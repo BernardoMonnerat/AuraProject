@@ -1,0 +1,248 @@
+/**
+ * Server-only client for the multi-model layer (OpenRouter).
+ * Never import this from a client component: it reads OPENROUTER_API_KEY.
+ */
+import "server-only";
+import { serverEnv, EnvError } from "./env";
+
+export interface ORMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+export interface ORUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  cost?: number;
+}
+
+export type ORStreamEvent = { type: "delta"; text: string } | { type: "usage"; usage: ORUsage };
+
+export type ORErrorCode =
+  | "not_configured"
+  | "auth"
+  | "credits"
+  | "model_unavailable"
+  | "rate_limit"
+  | "timeout"
+  | "context_length"
+  | "blocked"
+  | "provider_error"
+  | "empty"
+  | "stopped"
+  | "failed";
+
+export class OpenRouterError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public code: ORErrorCode,
+  ) {
+    super(message);
+    this.name = "OpenRouterError";
+  }
+}
+
+const COMPLETIONS = "https://openrouter.ai/api/v1/chat/completions";
+const MODELS_LIST = "https://openrouter.ai/api/v1/models";
+
+/** Time allowed until the first token arrives (network + provider queue). */
+const FIRST_TOKEN_TIMEOUT_MS = 45_000;
+/** Maximum silence between chunks once the answer started streaming. */
+const IDLE_TIMEOUT_MS = 30_000;
+/** Never read more than this from an error body. */
+const MAX_ERROR_BODY = 2_000;
+
+/** Maps an HTTP status (and, when available, the provider message) to an Aura error code. */
+export function mapStatus(status: number, message = ""): ORErrorCode {
+  const m = message.toLowerCase();
+  if (/context length|context window|maximum context|too many tokens|token limit|exceeds the limit/.test(m)) return "context_length";
+  if (status === 403 && /moderation|flagged|content policy|safety/.test(m)) return "blocked";
+  if (status === 401 || status === 403) return "auth";
+  if (status === 402) return "credits";
+  if (status === 404 || status === 400) return "model_unavailable";
+  if (status === 429) return "rate_limit";
+  if (status === 408 || status === 504) return "timeout";
+  if (status >= 500) return "provider_error";
+  return "failed";
+}
+
+interface StreamOptions {
+  model: string;
+  messages: ORMessage[];
+  signal?: AbortSignal;
+  maxTokens?: number;
+  temperature?: number;
+}
+
+/**
+ * Streams tokens from a model. Yields deltas and (when the provider reports it) usage.
+ * Throws OpenRouterError for every failure mode: bad key, no credits, unknown model,
+ * rate limit, timeout (no first token / idle), invalid chunks, user stop.
+ */
+export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORStreamEvent> {
+  let key: string | null;
+  let referer: string;
+  try {
+    const env = serverEnv();
+    key = env.openRouterApiKey;
+    referer = env.siteUrl;
+  } catch (err) {
+    const what = err instanceof EnvError ? err.missing.join(", ") : "environment";
+    throw new OpenRouterError(500, `Server configuration incomplete (${what}).`, "not_configured");
+  }
+  if (!key) throw new OpenRouterError(500, "OPENROUTER_API_KEY is not configured on the server.", "not_configured");
+  if (opts.signal?.aborted) throw new OpenRouterError(499, "Stopped.", "stopped");
+  // Hard ceiling regardless of plan: protects the account if a caller ever passes a huge value.
+  const maxTokens = Math.min(Math.max(256, Math.floor(opts.maxTokens ?? 4096)), 16_384);
+
+  const ac = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const arm = (ms: number) => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timedOut = true;
+      ac.abort();
+    }, ms);
+  };
+  const disarm = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  };
+  const onParentAbort = () => ac.abort();
+  opts.signal?.addEventListener("abort", onParentAbort, { once: true });
+
+  // Turns any thrown value into an OpenRouterError with the right code.
+  const fail = (err: unknown): never => {
+    if (err instanceof OpenRouterError) throw err;
+    if (timedOut) throw new OpenRouterError(504, "The model did not respond in time.", "timeout");
+    if (opts.signal?.aborted || (err as Error)?.name === "AbortError") throw new OpenRouterError(499, "Stopped.", "stopped");
+    throw new OpenRouterError(502, (err as Error)?.message || "Could not reach the provider layer.", "provider_error");
+  };
+
+  let res: Response;
+  try {
+    arm(FIRST_TOKEN_TIMEOUT_MS);
+    res = await fetch(COMPLETIONS, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": referer,
+        "X-Title": "Aura",
+      },
+      body: JSON.stringify({
+        model: opts.model,
+        messages: opts.messages,
+        stream: true,
+        max_tokens: maxTokens,
+        temperature: opts.temperature ?? 0.7,
+        usage: { include: true },
+      }),
+      signal: ac.signal,
+    });
+  } catch (err) {
+    disarm();
+    opts.signal?.removeEventListener("abort", onParentAbort);
+    fail(err);
+  }
+
+  try {
+    if (!res!.ok || !res!.body) {
+      let message = `Provider layer returned ${res!.status}.`;
+      try {
+        const raw = (await res!.text()).slice(0, MAX_ERROR_BODY);
+        try {
+          const j = JSON.parse(raw) as { error?: { message?: string } | string; message?: string };
+          const fromJson = typeof j?.error === "string" ? j.error : j?.error?.message ?? j?.message;
+          if (fromJson) message = fromJson;
+        } catch {
+          if (raw.trim()) message = raw.trim().slice(0, 300);
+        }
+      } catch {
+        /* keep the generic message */
+      }
+      throw new OpenRouterError(res!.status, message, mapStatus(res!.status, message));
+    }
+
+    const reader = res!.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let started = false;
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read().catch(fail);
+        if (done) break;
+        // Keep-alive comments arrive while the provider queues the request; the first-token timer keeps running
+        // until real content shows up. After that, every chunk re-arms the idle timer.
+        if (started) arm(IDLE_TIMEOUT_MS);
+        buffer += decoder.decode(value, { stream: true });
+
+        let idx: number;
+        while ((idx = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, idx).trim();
+          buffer = buffer.slice(idx + 1);
+          if (!line || line.startsWith(":")) continue; // SSE comments (": OPENROUTER PROCESSING")
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (payload === "[DONE]") return;
+
+          let json: {
+            error?: { message?: string; code?: number | string };
+            choices?: { delta?: { content?: string }; finish_reason?: string | null; error?: { message?: string; code?: number | string } }[];
+            usage?: ORUsage;
+          };
+          try {
+            json = JSON.parse(payload);
+          } catch {
+            continue; // malformed chunk: skip, don't break the whole answer
+          }
+          if (!json || typeof json !== "object") continue;
+
+          const err = json.error ?? json.choices?.[0]?.error;
+          if (err) {
+            const status = Number(err.code) || 500;
+            const message = err.message ?? "Provider error.";
+            throw new OpenRouterError(status, message, mapStatus(status, message));
+          }
+
+          const delta = json.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta.length > 0) {
+            if (!started) {
+              started = true;
+              arm(IDLE_TIMEOUT_MS);
+            }
+            yield { type: "delta", text: delta };
+          }
+          if (json.usage && typeof json.usage === "object") yield { type: "usage", usage: json.usage };
+        }
+      }
+    } finally {
+      try {
+        if (timedOut || opts.signal?.aborted) await reader.cancel().catch(() => undefined);
+        reader.releaseLock();
+      } catch {
+        /* stream already closed */
+      }
+    }
+  } finally {
+    disarm();
+    opts.signal?.removeEventListener("abort", onParentAbort);
+  }
+}
+
+/** Public model list — used to check that catalog ids still exist. Returns null if the check fails. */
+export async function fetchAvailableModelIds(): Promise<Set<string> | null> {
+  try {
+    const res = await fetch(MODELS_LIST, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8_000) });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { data?: { id: string }[] };
+    if (!Array.isArray(j?.data)) return null;
+    return new Set(j.data.map((m) => m.id));
+  } catch {
+    return null;
+  }
+}

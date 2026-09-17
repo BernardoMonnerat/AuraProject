@@ -1,0 +1,11 @@
+import type { NextRequest } from "next/server";
+import { updateSession } from "@/lib/supabase/middleware";
+
+export async function middleware(request: NextRequest) {
+  return updateSession(request);
+}
+
+// Only the routes that read the session. The landing page and static assets skip the auth round-trip.
+export const config = {
+  matcher: ["/app/:path*", "/api/chat", "/api/account/:path*", "/login", "/auth/:path*"],
+};

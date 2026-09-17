@@ -1,0 +1,16 @@
+# dependencies / build
+node_modules
+.next
+out
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets — every env file except the example is ignored
+.env
+.env.*
+!.env.example
+
+# local
+*.log
+.DS_Store

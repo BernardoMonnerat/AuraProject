@@ -1,0 +1,298 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle } from "lucide-react";
+import Composer from "./Composer";
+import EmptyState from "./EmptyState";
+import Message from "./Message";
+import RoutingIndicator, { type RoutingPhase } from "./RoutingIndicator";
+import { readEvents, describeError, type MetaEvent, type DoneEvent, type ErrorEvent } from "@/lib/stream";
+import type { ChatMessage } from "@/lib/types";
+
+interface Props {
+  chatId: string | null;
+  initialMessages: ChatMessage[];
+  initialMode?: string;
+}
+
+type UiError = ReturnType<typeof describeError>;
+
+export default function ChatView({ chatId: initialChatId, initialMessages, initialMode = "auto" }: Props) {
+  const router = useRouter();
+  const [chatId, setChatId] = useState<string | null>(initialChatId);
+  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const [input, setInput] = useState("");
+  const [mode, setMode] = useState(initialMode);
+  const [status, setStatus] = useState<"idle" | "routing" | "streaming">("idle");
+  const [phase, setPhase] = useState<RoutingPhase>("analyzing");
+  const [activeMeta, setActiveMeta] = useState<MetaEvent | null>(null);
+  const [error, setError] = useState<UiError | null>(null);
+  const [streamingId, setStreamingId] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const lastPromptRef = useRef<string>("");
+  const composerRef = useRef<HTMLDivElement>(null);
+
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+    if (nearBottom || status === "routing") bottomRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, status, phase]);
+
+  const lastUserPrompt = useCallback(() => {
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === "user") return messages[i].content;
+    return lastPromptRef.current;
+  }, [messages]);
+
+  const send = useCallback(
+    async (rawPrompt: string, opts?: { mode?: string; regenerate?: boolean }) => {
+      const prompt = rawPrompt.trim();
+      if (!prompt || status !== "idle") return;
+      const useMode = opts?.mode ?? mode;
+      const regenerate = opts?.regenerate === true;
+      lastPromptRef.current = prompt;
+      setError(null);
+      setInput("");
+
+      const now = new Date().toISOString();
+      const assistantId = `local-a-${Date.now()}`;
+      if (!regenerate) {
+        setMessages((prev) => [...prev, { id: `local-u-${Date.now()}`, role: "user", content: prompt, createdAt: now }]);
+      }
+
+      setStatus("routing");
+      setPhase("analyzing");
+      setActiveMeta(null);
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const startedAt = Date.now();
+
+      // Choreography: tokens are held until the routing reveal has played (~1.2s), then flushed.
+      const state = { ready: false, pending: "", done: null as DoneEvent | null, error: null as ErrorEvent | null, added: false, meta: null as MetaEvent | null };
+      let resolveReady: () => void = () => {};
+      const ready = new Promise<void>((r) => (resolveReady = r));
+
+      const ensureAssistant = () => {
+        if (state.added) return;
+        state.added = true;
+        const m = state.meta;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: assistantId,
+            role: "assistant",
+            content: "",
+            createdAt: new Date().toISOString(),
+            meta: m ? { model: m.model, category: m.category, mode: m.mode, reason: m.reason, fallback: m.fallback } : undefined,
+          },
+        ]);
+        setStreamingId(assistantId);
+      };
+
+      const flush = () => {
+        if (!state.ready) return;
+        if (state.pending) {
+          const chunk = state.pending;
+          state.pending = "";
+          ensureAssistant();
+          setStatus("streaming");
+          setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + chunk } : m)));
+        }
+        if (state.done) {
+          const d = state.done;
+          state.done = null;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId ? { ...m, id: d.messageId ?? m.id, meta: { ...(m.meta ?? {}), latencyMs: d.latencyMs } } : m,
+            ),
+          );
+        }
+        if (state.error) {
+          const e = state.error;
+          state.error = null;
+          setError(describeError(e.code, e.message));
+        }
+      };
+
+      const markReady = () => {
+        state.ready = true;
+        resolveReady();
+        flush();
+      };
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, mode: useMode, chatId, regenerate }),
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          const code: string = res.status === 401 ? "unauthorized" : (j?.error?.code ?? "failed");
+          if (code === "unauthorized") {
+            router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+            return;
+          }
+          setError(describeError(code, j?.error?.message));
+          return;
+        }
+
+        await readEvents(res, (ev) => {
+          if (ev.type === "meta") {
+            const firstMeta = state.meta === null;
+            state.meta = ev;
+            setActiveMeta(ev);
+            if (ev.chatId && !chatId) {
+              setChatId(ev.chatId);
+              window.history.replaceState(null, "", `/app/c/${ev.chatId}`);
+              window.dispatchEvent(new CustomEvent("aura:chats-changed"));
+            }
+            if (ev.fallback && state.added) {
+              setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), model: ev.model, fallback: true } } : m)));
+            }
+            if (firstMeta) {
+              const elapsed = Date.now() - startedAt;
+              const toSelecting = Math.max(0, 450 - elapsed);
+              setTimeout(() => {
+                setPhase("selecting");
+                setTimeout(() => {
+                  setPhase("using");
+                  setTimeout(markReady, 350);
+                }, 600);
+              }, toSelecting);
+            }
+          } else if (ev.type === "delta") {
+            state.pending += ev.text;
+            flush();
+          } else if (ev.type === "done") {
+            state.done = ev;
+            flush();
+          } else if (ev.type === "error") {
+            state.error = ev;
+            flush();
+          }
+        });
+
+        if (state.meta) await ready;
+        flush();
+      } catch (err) {
+        if ((err as Error).name === "AbortError") {
+          markReady();
+        } else {
+          console.error("[aura] chat request failed", err);
+          setError(describeError("failed", "Connection lost. Check your internet and retry."));
+        }
+      } finally {
+        setStatus("idle");
+        setStreamingId(null);
+        setActiveMeta(null);
+        abortRef.current = null;
+        if (chatId || state.meta?.chatId) window.dispatchEvent(new CustomEvent("aura:chats-changed"));
+      }
+    },
+    [mode, status, chatId],
+  );
+
+  const stop = () => abortRef.current?.abort();
+
+  const empty = messages.length === 0 && status === "idle";
+  const lastAssistantIndex = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === "assistant") return i;
+    return -1;
+  })();
+
+  return (
+    <div className="flex h-full flex-col">
+      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
+        {empty ? (
+          <EmptyState
+            onPick={(s) => {
+              if (s.href) {
+                router.push(s.href);
+                return;
+              }
+              setInput(s.prompt ?? "");
+              composerRef.current?.querySelector("textarea")?.focus();
+            }}
+          />
+        ) : (
+          <div className="mx-auto max-w-chat space-y-8 px-5 py-8">
+            {messages.map((m, i) => (
+              <Message
+                key={m.id}
+                message={m}
+                streaming={m.id === streamingId && status === "streaming"}
+                isLast={i === lastAssistantIndex && i === messages.length - 1}
+                busy={status !== "idle"}
+                onRegenerate={() => send(lastUserPrompt(), { regenerate: true })}
+                onTryAnother={(modelId) => send(lastUserPrompt(), { regenerate: true, mode: modelId })}
+                onCompare={() => {
+                  let q = "";
+                  for (let k = i - 1; k >= 0; k--) if (messages[k].role === "user") { q = messages[k].content; break; }
+                  router.push(`/app/compare?q=${encodeURIComponent(q.slice(0, 4000))}`);
+                }}
+              />
+            ))}
+            {status === "routing" && <RoutingIndicator phase={phase} model={activeMeta?.model ?? null} mode={activeMeta?.mode} />}
+            {error && (
+              <div role="alert" className="fade-in flex flex-col gap-3 rounded-2xl border border-red-400/30 bg-red-400/[0.06] p-4 sm:flex-row sm:items-center">
+                <AlertTriangle size={18} className="shrink-0 text-red-300" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{error.title}</p>
+                  <p className="text-sm text-muted">{[error.message !== error.title ? error.message : null, error.suggestion].filter(Boolean).join(" ")}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {error.retryable && (
+                    <button onClick={() => send(lastPromptRef.current, { regenerate: true })} className="rounded-lg border border-white/15 px-3 py-1.5 text-sm hover:bg-white/[0.06]">
+                      Retry
+                    </button>
+                  )}
+                  {(error.code === "model_unavailable" || error.code === "rate_limit" || error.code === "provider_error" || error.code === "timeout" || error.code === "empty") && mode !== "auto" ? (
+                    <button onClick={() => { setMode("auto"); send(lastPromptRef.current, { regenerate: true, mode: "auto" }); }} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                      Let Aura choose
+                    </button>
+                  ) : null}
+                  {error.code === "context_length" && (
+                    <button onClick={() => router.push("/app")} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                      New chat
+                    </button>
+                  )}
+                  {error.code === "unauthorized" && (
+                    <button onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                      Sign in
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+        )}
+      </div>
+
+      <div ref={composerRef} className="safe-bottom shrink-0 px-3 pb-3 pt-2 sm:px-5 sm:pb-5">
+        <div className="mx-auto max-w-chat">
+          <Composer
+            value={input}
+            onChange={setInput}
+            onSend={() => send(input)}
+            onStop={stop}
+            busy={status !== "idle"}
+            mode={mode}
+            onModeChange={setMode}
+            autoFocus
+          />
+          <p className="mt-2 hidden text-center text-[11px] text-muted/60 sm:block">
+            Aura brings the right mind to each task. Answers can be wrong — verify important information.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

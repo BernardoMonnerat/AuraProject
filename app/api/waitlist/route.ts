@@ -1,0 +1,86 @@
+import { createClient } from "@/lib/supabase/server";
+import { EnvError } from "@/lib/env";
+import { log } from "@/lib/log";
+import { hit } from "@/lib/ratelimit";
+import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ALLOWED_KEYS = ["name", "email", "whatsapp", "main_use", "website"] as const;
+const MAX_BODY_BYTES = 8_000;
+
+function ok() {
+  return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+}
+function fail(message: string, status: number, headers?: Record<string, string>) {
+  return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store", ...(headers ?? {}) } });
+}
+
+/**
+ * Public endpoint (no session). Protections: same-origin, JSON-only, small body, per-IP limiter,
+ * honeypot field, strict validation, and no email enumeration (a duplicate looks like a success).
+ */
+export async function POST(req: Request) {
+  const ip = clientIp(req);
+  try {
+    if (!sameOrigin(req)) {
+      log.security("origin_mismatch", { route: "/api/waitlist", origin: req.headers.get("origin"), ip });
+      return fail("Cross-site requests are not allowed.", 403);
+    }
+    if (!isJson(req)) return fail("Unsupported content type.", 415);
+    if (bodyTooLarge(req, MAX_BODY_BYTES)) return fail("Request too large.", 413);
+
+    const limit = hit(`waitlist:${ip}`, 5, 10 * 60_000);
+    if (!limit.ok) {
+      log.security("waitlist_rate_limit", { ip });
+      return fail("Too many attempts. Please try again later.", 429, { "Retry-After": String(limit.retryAfterSec) });
+    }
+
+    let raw: unknown;
+    try {
+      raw = await req.json();
+    } catch {
+      return fail("Invalid request.", 400);
+    }
+    if (!isRecord(raw)) return fail("Invalid request.", 400);
+
+    let name: string, email: string, whatsapp: string, mainUse: string;
+    try {
+      rejectUnknownKeys(raw, ALLOWED_KEYS);
+      // Honeypot: real people never see or fill this field. Bots do. Pretend it worked.
+      if (str(raw.website, { field: "website", max: 200, optional: true })) {
+        log.security("waitlist_honeypot", { ip });
+        return ok();
+      }
+      name = str(raw.name, { field: "Name", max: 120, min: 1 });
+      email = str(raw.email, { field: "Email", max: 200, min: 3 }).toLowerCase();
+      whatsapp = str(raw.whatsapp, { field: "WhatsApp", max: 40, optional: true });
+      mainUse = str(raw.main_use, { field: "Main use", max: 80, optional: true });
+    } catch (err) {
+      if (err instanceof ValidationError) return fail(err.message, 400);
+      throw err;
+    }
+    if (!EMAIL.test(email)) return fail("Please enter a valid email.", 400);
+    if (whatsapp && !/^[+\d\s().-]{6,40}$/.test(whatsapp)) return fail("Please enter a valid WhatsApp number.", 400);
+
+    const supabase = await createClient();
+    const { error } = await supabase.from("waitlist").insert({ name, email, whatsapp: whatsapp || null, main_use: mainUse || null, source: "landing" });
+
+    if (error) {
+      if (error.code === "23505") return ok(); // already on the list: same answer, no enumeration
+      log.error("waitlist_insert_failed", { code: error.code, message: error.message });
+      return fail("Could not save your request. Try again in a moment.", 500);
+    }
+    return ok();
+  } catch (err) {
+    if (err instanceof EnvError) {
+      log.alert("env_missing", { route: "/api/waitlist", missing: err.missing });
+      return fail("Service unavailable. Try again later.", 503);
+    }
+    log.error("waitlist_crash", { err });
+    return fail("Something went wrong. Try again.", 500);
+  }
+}

@@ -1,0 +1,499 @@
+--- a/components/app/ChatView.tsx
++++ b/components/app/ChatView.tsx
+@@ -43,8 +43,12 @@
+   const lastPromptRef = useRef<string>("");
+   const composerRef = useRef<HTMLDivElement>(null);
+ 
++  const scrollerRef = useRef<HTMLDivElement>(null);
+   useEffect(() => {
+-    bottomRef.current?.scrollIntoView({ block: "end" });
++    const el = scrollerRef.current;
++    if (!el) return;
++    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
++    if (nearBottom || status === "routing") bottomRef.current?.scrollIntoView({ block: "end" });
+   }, [messages, status, phase]);
+ 
+   const lastUserPrompt = useCallback(() => {
+@@ -139,9 +143,12 @@
+ 
+         if (!res.ok) {
+           const j = await res.json().catch(() => ({}));
+-          const code = j?.error?.code ?? "failed";
++          const code: string = res.status === 401 ? "unauthorized" : (j?.error?.code ?? "failed");
++          if (code === "unauthorized") {
++            router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
++            return;
++          }
+           setError(describeError(code, j?.error?.message));
+-          setStatus("idle");
+           return;
+         }
+ 
+@@ -187,7 +194,8 @@
+         if ((err as Error).name === "AbortError") {
+           markReady();
+         } else {
+-          setError(describeError("failed", "Connection lost."));
++          console.error("[aura] chat request failed", err);
++          setError(describeError("failed", "Connection lost. Check your internet and retry."));
+         }
+       } finally {
+         setStatus("idle");
+@@ -210,7 +218,7 @@
+ 
+   return (
+     <div className="flex h-full flex-col">
+-      <div className="min-h-0 flex-1 overflow-y-auto">
++      <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
+         {empty ? (
+           <div className="mx-auto flex h-full max-w-chat flex-col items-center justify-center px-5 pb-10">
+             <AuraMark size={64} glow />
+@@ -241,19 +249,29 @@
+                 <AlertTriangle size={18} className="shrink-0 text-red-300" aria-hidden="true" />
+                 <div className="min-w-0 flex-1">
+                   <p className="text-sm font-medium">{error.title}</p>
+-                  <p className="text-sm text-muted">{error.message === error.title ? error.suggestion : `${error.message} ${error.suggestion}`}</p>
++                  <p className="text-sm text-muted">{[error.message !== error.title ? error.message : null, error.suggestion].filter(Boolean).join(" ")}</p>
+                 </div>
+-                <div className="flex gap-2">
++                <div className="flex flex-wrap gap-2">
+                   {error.retryable && (
+                     <button onClick={() => send(lastPromptRef.current, { regenerate: true })} className="rounded-lg border border-white/15 px-3 py-1.5 text-sm hover:bg-white/[0.06]">
+                       Retry
+                     </button>
+                   )}
+-                  {error.code === "model_unavailable" || error.code === "rate_limit" || error.code === "provider_error" ? (
++                  {(error.code === "model_unavailable" || error.code === "rate_limit" || error.code === "provider_error" || error.code === "timeout" || error.code === "empty") && mode !== "auto" ? (
+                     <button onClick={() => { setMode("auto"); send(lastPromptRef.current, { regenerate: true, mode: "auto" }); }} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                       Use Aura Auto
+                     </button>
+                   ) : null}
++                  {error.code === "context_length" && (
++                    <button onClick={() => router.push("/app")} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
++                      New chat
++                    </button>
++                  )}
++                  {error.code === "unauthorized" && (
++                    <button onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
++                      Sign in
++                    </button>
++                  )}
+                 </div>
+               </div>
+             )}
+--- a/components/app/CompareView.tsx
++++ b/components/app/CompareView.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useCallback, useEffect, useRef, useState } from "react";
+-import { useSearchParams } from "next/navigation";
++import { useRouter, useSearchParams } from "next/navigation";
+ import ReactMarkdown from "react-markdown";
+ import remarkGfm from "remark-gfm";
+ import { ArrowUp, Square, Loader2, AlertTriangle, Check } from "lucide-react";
+@@ -13,14 +13,19 @@
+ 
+ const MAX_MODELS = 3;
+ const DEFAULTS = ["gpt", "claude-sonnet", "gemini-pro"];
++/** Each answer is trimmed before synthesis so the combined prompt stays under the API limit. */
++const MAX_ANSWER_CHARS_FOR_SYNTHESIS = 6_000;
+ 
+-type ColState = { status: "idle" | "running" | "done" | "error"; text: string; error?: string; latencyMs?: number };
++type ColState = { status: "idle" | "running" | "done" | "error"; text: string; error?: string; latencyMs?: number; stopped?: boolean };
+ 
+ export default function CompareView() {
+   const params = useSearchParams();
++  const router = useRouter();
+   const [tab, setTab] = useState<"compare" | "council">("compare");
+   const [prompt, setPrompt] = useState(params.get("q") ?? "");
+   const [selected, setSelected] = useState<string[]>(DEFAULTS);
++  /** Models of the run currently shown (so changing the selection afterwards doesn't reshuffle the results). */
++  const [resultIds, setResultIds] = useState<string[]>([]);
+   const [cols, setCols] = useState<Record<string, ColState>>({});
+   const [synth, setSynth] = useState<ColState>({ status: "idle", text: "" });
+   const [running, setRunning] = useState(false);
+@@ -40,6 +45,10 @@
+         signal,
+       });
+       if (!res.ok) {
++        if (res.status === 401) {
++          router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
++          return;
++        }
+         const j = await res.json().catch(() => ({}));
+         const e = describeError(j?.error?.code ?? "failed", j?.error?.message);
+         setCols((c) => ({ ...c, [model.id]: { status: "error", text: "", error: `${e.title}. ${e.suggestion}` } }));
+@@ -55,10 +64,14 @@
+       });
+       setCols((c) => (c[model.id]?.status === "running" ? { ...c, [model.id]: { ...c[model.id], status: "done" } } : c));
+     } catch (err) {
+-      if ((err as Error).name !== "AbortError")
+-        setCols((c) => ({ ...c, [model.id]: { status: "error", text: c[model.id]?.text ?? "", error: "Connection lost. Retry." } }));
++      if ((err as Error).name === "AbortError") {
++        // Stopped by the person: keep whatever arrived.
++        setCols((c) => ({ ...c, [model.id]: { ...c[model.id], status: "done", stopped: true } }));
++      } else {
++        setCols((c) => ({ ...c, [model.id]: { status: "error", text: c[model.id]?.text ?? "", error: "Connection lost. Check your internet and retry." } }));
++      }
+     }
+-  }, []);
++  }, [router]);
+ 
+   const run = useCallback(async () => {
+     const text = prompt.trim();
+@@ -67,25 +80,27 @@
+     setRunning(true);
+     setSynth({ status: "idle", text: "" });
+     setCols({});
++    setResultIds(selected);
+     const controller = new AbortController();
+     abortRef.current = controller;
+-    const models = selected.map((id) => MODELS.find((m) => m.id === id)!).filter(Boolean);
++    const models = selected.map((id) => MODELS.find((m) => m.id === id)).filter((m): m is AuraModel => Boolean(m));
+     await Promise.all(models.map((m) => runOne(m, text, controller.signal)));
+     setRunning(false);
+     abortRef.current = null;
+   }, [prompt, selected, running, runOne]);
+ 
+   const synthesize = useCallback(async () => {
+-    const answers = selected
+-      .map((id) => ({ model: MODELS.find((m) => m.id === id)!, col: cols[id] }))
+-      .filter((a) => a.col?.status === "done" && a.col.text.trim());
++    const answers = resultIds
++      .map((id) => ({ model: MODELS.find((m) => m.id === id), col: cols[id] }))
++      .filter((a): a is { model: AuraModel; col: ColState } => Boolean(a.model) && a.col?.status === "done" && Boolean(a.col.text.trim()));
+     if (answers.length < 2 || running) return;
+     setRunning(true);
+     setSynth({ status: "running", text: "" });
+     const letters = ["A", "B", "C"];
++    const trim = (t: string) => (t.length > MAX_ANSWER_CHARS_FOR_SYNTHESIS ? t.slice(0, MAX_ANSWER_CHARS_FOR_SYNTHESIS) + "\n[answer truncated]" : t);
+     const body =
+-      `Question:\n${lastPrompt.current}\n\n` +
+-      answers.map((a, i) => `### Answer ${letters[i]} (${a.model.label})\n${a.col.text.trim()}`).join("\n\n") +
++      `Question:\n${lastPrompt.current.slice(0, 4000)}\n\n` +
++      answers.map((a, i) => `### Answer ${letters[i]} (${a.model.label})\n${trim(a.col.text.trim())}`).join("\n\n") +
+       `\n\nProduce the single best answer to the question.`;
+     const controller = new AbortController();
+     abortRef.current = controller;
+@@ -97,6 +112,10 @@
+         signal: controller.signal,
+       });
+       if (!res.ok) {
++        if (res.status === 401) {
++          router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
++          return;
++        }
+         const j = await res.json().catch(() => ({}));
+         const e = describeError(j?.error?.code ?? "failed", j?.error?.message);
+         setSynth({ status: "error", text: "", error: `${e.title}. ${e.suggestion}` });
+@@ -112,12 +131,13 @@
+         setSynth((s) => (s.status === "running" ? { ...s, status: "done" } : s));
+       }
+     } catch (err) {
+-      if ((err as Error).name !== "AbortError") setSynth({ status: "error", text: "", error: "Connection lost. Retry." });
++      if ((err as Error).name === "AbortError") setSynth((s) => ({ ...s, status: s.text ? "done" : "idle", stopped: true }));
++      else setSynth({ status: "error", text: "", error: "Connection lost. Check your internet and retry." });
+     } finally {
+       setRunning(false);
+       abortRef.current = null;
+     }
+-  }, [selected, cols, running]);
++  }, [resultIds, cols, running, router]);
+ 
+   useEffect(() => {
+     // Auto-run when arriving from a chat's "Compare" action.
+@@ -125,8 +145,8 @@
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, []);
+ 
+-  const doneCount = selected.filter((id) => cols[id]?.status === "done" && cols[id].text.trim()).length;
+-  const hasResults = Object.keys(cols).length > 0;
++  const doneCount = resultIds.filter((id) => cols[id]?.status === "done" && cols[id].text.trim()).length;
++  const hasResults = resultIds.length > 0;
+ 
+   return (
+     <div className="flex h-full flex-col overflow-y-auto">
+@@ -212,10 +232,11 @@
+             </div>
+ 
+             {hasResults && (
+-              <div className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:overflow-visible" style={{ gridTemplateColumns: `repeat(${selected.length}, minmax(0, 1fr))` }}>
+-                {selected.map((id) => {
+-                  const m = MODELS.find((x) => x.id === id)!;
+-                  const c = cols[id] ?? { status: "idle", text: "" };
++              <div className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:grid md:overflow-visible" style={{ gridTemplateColumns: `repeat(${resultIds.length}, minmax(0, 1fr))` }}>
++                {resultIds.map((id) => {
++                  const m = MODELS.find((x) => x.id === id);
++                  if (!m) return null;
++                  const c: ColState = cols[id] ?? { status: "idle", text: "" };
+                   return (
+                     <div key={id} className="flex min-w-[86%] snap-center flex-col rounded-2xl border border-line bg-surface/40 md:min-w-0">
+                       <div className="flex items-center justify-between border-b border-line px-4 py-3">
+@@ -223,7 +244,8 @@
+                           {m.label} <ProviderChip provider={m.provider} label={m.providerLabel} />
+                         </div>
+                         {c.status === "running" && <Loader2 size={15} className="animate-spin text-muted" />}
+-                        {c.status === "done" && c.latencyMs ? <span className="text-[11px] text-muted/60">{(c.latencyMs / 1000).toFixed(1)}s</span> : null}
++                        {c.status === "done" && c.stopped ? <span className="text-[11px] text-muted/60">stopped</span> : null}
++                        {c.status === "done" && !c.stopped && c.latencyMs ? <span className="text-[11px] text-muted/60">{(c.latencyMs / 1000).toFixed(1)}s</span> : null}
+                       </div>
+                       <div className="md max-h-[60vh] flex-1 overflow-y-auto p-4 text-sm">
+                         {c.status === "error" ? (
+@@ -232,8 +254,10 @@
+                           </p>
+                         ) : c.text ? (
+                           <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.text}</ReactMarkdown>
++                        ) : c.status === "running" ? (
++                          <span className="text-muted">Thinking…</span>
+                         ) : (
+-                          <span className="text-muted">…</span>
++                          <span className="text-muted">No answer.</span>
+                         )}
+                       </div>
+                     </div>
+@@ -260,7 +284,12 @@
+                     </div>
+                     <div className="md mt-4 text-[15px]">
+                       {synth.status === "error" ? (
+-                        <p className="text-red-300">{synth.error}</p>
++                        <div className="not-prose flex flex-col gap-3 sm:flex-row sm:items-center">
++                          <p className="flex-1 text-red-300">{synth.error}</p>
++                          <button onClick={synthesize} disabled={running} className="rounded-lg border border-white/15 px-3 py-1.5 text-sm hover:bg-white/[0.06] disabled:opacity-40">
++                            Try again
++                          </button>
++                        </div>
+                       ) : synth.text ? (
+                         <ReactMarkdown remarkPlugins={[remarkGfm]}>{synth.text}</ReactMarkdown>
+                       ) : (
+--- a/components/app/Sidebar.tsx
++++ b/components/app/Sidebar.tsx
+@@ -38,15 +38,26 @@
+   const [toast, setToast] = useState<string | null>(null);
+ 
+   const load = useCallback(async () => {
+-    const supabase = createClient();
+-    const { data } = await supabase
+-      .from("chats")
+-      .select("id, title, mode, archived, created_at, updated_at")
+-      .eq("archived", false)
+-      .order("updated_at", { ascending: false })
+-      .limit(200);
+-    setChats((data as ChatRow[]) ?? []);
+-    setLoading(false);
++    try {
++      const supabase = createClient();
++      const { data, error } = await supabase
++        .from("chats")
++        .select("id, title, mode, archived, created_at, updated_at")
++        .eq("archived", false)
++        .order("updated_at", { ascending: false })
++        .limit(200);
++      if (error) {
++        console.error("[aura] could not load chats", error);
++        setToast("Could not load your chats.");
++      } else {
++        setChats((data as ChatRow[]) ?? []);
++      }
++    } catch (err) {
++      console.error("[aura] could not load chats", err);
++      setToast("Could not load your chats.");
++    } finally {
++      setLoading(false);
++    }
+   }, []);
+ 
+   useEffect(() => {
+@@ -80,14 +91,22 @@
+     setEditing(null);
+     if (!clean) return;
+     const supabase = createClient();
+-    await supabase.from("chats").update({ title: clean }).eq("id", id);
++    const { error } = await supabase.from("chats").update({ title: clean }).eq("id", id);
++    if (error) {
++      setToast("Could not rename the chat.");
++      return;
++    }
+     setChats((prev) => prev.map((c) => (c.id === id ? { ...c, title: clean } : c)));
+   }
+ 
+   async function archive(id: string) {
+     setMenuFor(null);
+     const supabase = createClient();
+-    await supabase.from("chats").update({ archived: true }).eq("id", id);
++    const { error } = await supabase.from("chats").update({ archived: true }).eq("id", id);
++    if (error) {
++      setToast("Could not archive the chat.");
++      return;
++    }
+     setChats((prev) => prev.filter((c) => c.id !== id));
+     if (currentId === id) router.push("/app");
+   }
+@@ -96,14 +115,22 @@
+     setMenuFor(null);
+     if (!window.confirm("Delete this chat? This cannot be undone.")) return;
+     const supabase = createClient();
+-    await supabase.from("chats").delete().eq("id", id);
++    const { error } = await supabase.from("chats").delete().eq("id", id);
++    if (error) {
++      setToast("Could not delete the chat.");
++      return;
++    }
+     setChats((prev) => prev.filter((c) => c.id !== id));
+     if (currentId === id) router.push("/app");
+   }
+ 
+   async function signOut() {
+-    const supabase = createClient();
+-    await supabase.auth.signOut();
++    try {
++      const supabase = createClient();
++      await supabase.auth.signOut();
++    } catch (err) {
++      console.error("[aura] sign out failed", err);
++    }
+     router.push("/");
+     router.refresh();
+   }
+--- a/app/app/settings/SettingsActions.tsx
++++ b/app/app/settings/SettingsActions.tsx
+@@ -12,8 +12,12 @@
+ 
+   async function signOut() {
+     setBusy("signout");
+-    const supabase = createClient();
+-    await supabase.auth.signOut();
++    try {
++      const supabase = createClient();
++      await supabase.auth.signOut();
++    } catch (err) {
++      console.error("[aura] sign out failed", err);
++    }
+     router.push("/");
+     router.refresh();
+   }
+@@ -22,17 +26,23 @@
+     if (!window.confirm("Delete your account and all chats permanently? This cannot be undone.")) return;
+     setBusy("delete");
+     setMsg(null);
+-    const res = await fetch("/api/account/delete", { method: "POST" });
+-    const j = await res.json().catch(() => ({}));
+-    if (!res.ok) {
+-      setMsg(j?.error ?? "Could not delete the account.");
++    try {
++      const res = await fetch("/api/account/delete", { method: "POST" });
++      const j = await res.json().catch(() => ({}));
++      if (!res.ok) {
++        setMsg(typeof j?.error === "string" ? j.error : "Could not delete the account. Try again later.");
++        setBusy(null);
++        return;
++      }
++      const supabase = createClient();
++      await supabase.auth.signOut().catch(() => undefined); // the user no longer exists; just clear local state
++      router.push("/");
++      router.refresh();
++    } catch (err) {
++      console.error("[aura] delete account failed", err);
++      setMsg("Could not reach the server. Check your connection and try again.");
+       setBusy(null);
+-      return;
+     }
+-    const supabase = createClient();
+-    await supabase.auth.signOut();
+-    router.push("/");
+-    router.refresh();
+   }
+ 
+   const btn = "inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm hover:bg-white/[0.06] disabled:opacity-50";
+--- a/supabase/schema.sql
++++ b/supabase/schema.sql
+@@ -162,7 +162,8 @@
+   after insert on public.messages
+   for each row execute procedure public.touch_chat_on_message();
+ 
+--- Roll every model request into the daily usage table
++-- Roll every model request into the daily usage table.
++-- Only successful requests count toward the daily limit; tokens/cost are summed either way.
+ create or replace function public.bump_usage()
+ returns trigger
+ language plpgsql
+@@ -174,13 +175,13 @@
+   values (
+     new.user_id,
+     (new.created_at at time zone 'utc')::date,
+-    1,
++    (case when new.status = 'ok' then 1 else 0 end),
+     coalesce(new.prompt_tokens, 0),
+     coalesce(new.completion_tokens, 0),
+     coalesce(new.estimated_cost, 0)
+   )
+   on conflict (user_id, day) do update set
+-    requests = public.usage.requests + 1,
++    requests = public.usage.requests + (case when new.status = 'ok' then 1 else 0 end),
+     prompt_tokens = public.usage.prompt_tokens + coalesce(new.prompt_tokens, 0),
+     completion_tokens = public.usage.completion_tokens + coalesce(new.completion_tokens, 0),
+     estimated_cost = public.usage.estimated_cost + coalesce(new.estimated_cost, 0);
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -3,11 +3,26 @@
+ import { GeistMono } from "geist/font/mono";
+ import "./globals.css";
+ 
++/** Never lets a malformed NEXT_PUBLIC_SITE_URL break the build. */
++function siteUrl(): URL {
++  const raw =
++    process.env.NEXT_PUBLIC_SITE_URL ||
++    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
++  if (raw) {
++    try {
++      return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
++    } catch {
++      console.warn(`[aura] NEXT_PUBLIC_SITE_URL is not a valid URL: "${raw}"`);
++    }
++  }
++  return new URL("http://localhost:3000");
++}
++
+ export const metadata: Metadata = {
+   title: "Aura — One AI. Multiple minds.",
+   description:
+     "Access leading AI models through one intelligent interface. Ask once, compare answers or let Aura choose the right intelligence for every task.",
+-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
++  metadataBase: siteUrl(),
+   manifest: "/manifest.webmanifest",
+   icons: { icon: "/icon.svg" },
+   appleWebApp: { capable: true, title: "Aura", statusBarStyle: "black-translucent" },
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -1,7 +1,18 @@
+ import type { NextConfig } from "next";
+ 
++const securityHeaders = [
++  { key: "X-Content-Type-Options", value: "nosniff" },
++  { key: "X-Frame-Options", value: "DENY" },
++  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
++  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
++];
++
+ const nextConfig: NextConfig = {
+   reactStrictMode: true,
++  poweredByHeader: false,
++  async headers() {
++    return [{ source: "/(.*)", headers: securityHeaders }];
++  },
+ };
+ 
+ export default nextConfig;
+--- a/middleware.ts
++++ b/middleware.ts
+@@ -5,8 +5,7 @@
+   return updateSession(request);
+ }
+ 
++// Only the routes that read the session. The landing page and static assets skip the auth round-trip.
+ export const config = {
+-  matcher: [
+-    "/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+-  ],
++  matcher: ["/app/:path*", "/api/chat", "/api/account/:path*", "/login", "/auth/:path*"],
+ };
