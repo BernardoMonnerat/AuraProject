@@ -57,6 +57,13 @@ export default function Waitlist() {
             </div>
           ) : (
             <form onSubmit={onSubmit} className="mt-8 grid gap-4">
+              {/* Honeypot: hidden from people and screen readers; bots fill it and /api/waitlist silently drops them. */}
+              <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                <label>
+                  Website
+                  <input name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+                </label>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="grid gap-1.5 text-sm">
                   <span className="text-muted">{w.fields.name}</span>

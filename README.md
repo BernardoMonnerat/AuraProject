@@ -1,5 +1,7 @@
 # AURA — One AI. Multiple minds.
 
+> **Programador assumindo o projeto: comece por [`docs/HANDOFF.md`](docs/HANDOFF.md).**
+
 Interface única para vários modelos de IA. Next.js 15 (App Router) + TypeScript + Tailwind + Supabase (Auth e banco) + OpenRouter (camada multi-modelo, chave só no servidor).
 
 > Estado: MVP completo, revisado para beta (`docs/REVISAO-BETA.md`) e redesenhado (`docs/REDESIGN.md`), **ainda não compilado** (o ambiente onde foi gerado não tinha acesso à internet para `npm install`). O primeiro `npm run build` pode apontar 2–3 ajustes pequenos de tipo. Corrija e siga.
