@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 import { Menu, Plus, X } from "lucide-react";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import Sidebar from "./Sidebar";
+import { useT } from "./Idioma";
 import type { AppUser } from "@/lib/types";
 
 export default function AppShell({ user, children }: { user: AppUser; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const t = useT();
 
   useEffect(() => {
     setOpen(false);
@@ -46,9 +48,9 @@ export default function AppShell({ user, children }: { user: AppUser; children: 
           className={`absolute inset-y-0 left-0 flex w-[86vw] max-w-[320px] flex-col border-r border-line bg-[#090F1D] shadow-elev transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
-          aria-label="Navigation"
+          aria-label={t.shell.navegacao}
         >
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-2 top-3 rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
+          <button onClick={() => setOpen(false)} aria-label={t.shell.fecharMenu} className="absolute right-2 top-3 rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
             <X size={18} />
           </button>
           <Sidebar user={user} onNavigate={() => setOpen(false)} />
@@ -57,13 +59,13 @@ export default function AppShell({ user, children }: { user: AppUser; children: 
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-2 md:hidden">
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
+          <button onClick={() => setOpen(true)} aria-label={t.shell.abrirMenu} className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
             <Menu size={20} />
           </button>
           <Link href="/app" aria-label="Aura">
             <AuraWordmark size={11} />
           </Link>
-          <Link href="/app" aria-label="New chat" className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
+          <Link href="/app" aria-label={t.shell.novoChat} className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
             <Plus size={20} />
           </Link>
         </header>

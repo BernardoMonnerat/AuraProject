@@ -1,8 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { planFor } from "@/lib/plans";
 import SettingsActions from "./SettingsActions";
+import { TEXTO_APP } from "@/lib/app-texto";
+import { idiomaServidor } from "@/lib/app-idioma-servidor";
 
-export const metadata = { title: "Settings — Aura" };
+export async function generateMetadata() {
+  return { title: TEXTO_APP[await idiomaServidor()].titulos.config };
+}
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -16,31 +20,32 @@ export default async function SettingsPage() {
     supabase.from("usage").select("requests, prompt_tokens, completion_tokens").eq("user_id", uid).eq("day", today).maybeSingle(),
   ]);
   const plan = planFor(sub?.plan);
+  const t = TEXTO_APP[await idiomaServidor()];
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
-      <h1 className="text-2xl font-semibold tracking-tightest">Settings</h1>
+      <h1 className="text-2xl font-semibold tracking-tightest">{t.config.titulo}</h1>
 
       <section className="mt-8 rounded-3xl border border-line bg-surface/40 p-5">
-        <h2 className="text-sm font-medium text-muted">Account</h2>
+        <h2 className="text-sm font-medium text-muted">{t.config.conta}</h2>
         <p className="mt-2">{user!.email}</p>
-        <p className="mt-1 text-sm text-muted">Signed in with {user!.app_metadata?.provider ?? "email"}.</p>
+        <p className="mt-1 text-sm text-muted">{t.config.entrouCom(user!.app_metadata?.provider ?? "email")}</p>
       </section>
 
       <section className="mt-4 rounded-3xl border border-line bg-surface/40 p-5">
-        <h2 className="text-sm font-medium text-muted">Plan and usage</h2>
+        <h2 className="text-sm font-medium text-muted">{t.config.planoUso}</h2>
         <p className="mt-2">
-          {plan.label} plan. Today: {usage?.requests ?? 0} of {plan.dailyRequests} requests.
+          {t.config.usoHoje(t.config.nomePlano[plan.label] ?? plan.label, usage?.requests ?? 0, plan.dailyRequests)}
         </p>
         <p className="mt-1 text-sm text-muted">
-          Tokens today: {(usage?.prompt_tokens ?? 0) + (usage?.completion_tokens ?? 0)} (when reported by the provider).
+          {t.config.tokensHoje((usage?.prompt_tokens ?? 0) + (usage?.completion_tokens ?? 0))}
         </p>
       </section>
 
       <section className="mt-4 rounded-3xl border border-line bg-surface/40 p-5">
-        <h2 className="text-sm font-medium text-muted">Your data</h2>
+        <h2 className="text-sm font-medium text-muted">{t.config.seusDados}</h2>
         <p className="mt-2 text-sm text-muted">
-          You can download everything Aura stores about you, or delete your account and all its data.
+          {t.config.seusDadosTexto}
         </p>
         <SettingsActions />
       </section>

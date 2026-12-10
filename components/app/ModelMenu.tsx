@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { Zap, Brain, Check } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
-import { MODELS, DISCLAIMER } from "@/lib/models";
+import { MODELS } from "@/lib/models";
+import { useT } from "./Idioma";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -18,13 +19,14 @@ interface Props {
 }
 
 const PRESETS = [
-  { id: "fast", label: "Fast", desc: "Optimized for speed.", Icon: Zap },
-  { id: "think", label: "Think", desc: "Optimized for complex reasoning.", Icon: Brain },
-];
+  { id: "fast", Icon: Zap },
+  { id: "think", Icon: Brain },
+] as const;
 
 /** The mode/model selector. Aura Auto is the primary choice; manual control is one level below it. */
 export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly = false, align = "left" }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const t = useT();
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -66,10 +68,10 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
             <AuraMark size={26} glow={value === "auto"} />
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-sm font-medium">
-                Aura Auto
-                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">Recommended</span>
+                {t.modos.auto}
+                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">{t.menuModelos.recomendado}</span>
               </span>
-              <span className="mt-0.5 block text-xs leading-snug text-muted">Aura picks the right mind for each request.</span>
+              <span className="mt-0.5 block text-xs leading-snug text-muted">{t.menuModelos.autoDesc}</span>
             </span>
             {value === "auto" && <Check size={15} className="text-primary" />}
           </button>
@@ -88,8 +90,8 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
               >
                 <p.Icon size={15} className="mt-0.5 text-primary" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">{p.label}</span>
-                  <span className="block text-[11px] leading-snug text-muted">{p.desc}</span>
+                  <span className="block text-sm font-medium">{t.modos[p.id]}</span>
+                  <span className="block text-[11px] leading-snug text-muted">{p.id === "fast" ? t.modos.fastDesc : t.modos.thinkDesc}</span>
                 </span>
               </button>
             ))}
@@ -98,7 +100,7 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
         </div>
       )}
 
-      <p className="px-4 pb-1 pt-1.5 text-xs text-muted">{modelsOnly ? "Minds" : "Choose a mind yourself"}</p>
+      <p className="px-4 pb-1 pt-1.5 text-xs text-muted">{modelsOnly ? t.menuModelos.ias : t.menuModelos.escolherVoce}</p>
       <div className="max-h-[272px] space-y-0.5 overflow-y-auto px-1.5 pb-1.5">
         {MODELS.map((m) => (
           <button
@@ -117,13 +119,13 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
                 <span className="font-medium">{m.label}</span>
                 <span className="text-[11px] text-muted">{m.providerLabel}</span>
               </span>
-              <span className="block truncate text-[11px] text-muted">{m.strength}</span>
+              <span className="block truncate text-[11px] text-muted">{t.modelos.forca[m.id] ?? m.strength}</span>
             </span>
             {value === m.id && <Check size={14} className="shrink-0 text-primary" />}
           </button>
         ))}
       </div>
-      <p className="border-t border-line px-4 py-2 text-[10px] leading-snug text-muted/70">{DISCLAIMER}</p>
+      <p className="border-t border-line px-4 py-2 text-[10px] leading-snug text-muted/70">{t.modelos.aviso}</p>
     </div>
   );
 }

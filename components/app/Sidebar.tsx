@@ -24,12 +24,14 @@ import { AuraWordmark } from "@/components/brand/AuraMark";
 import { createClient } from "@/lib/supabase/client";
 import { cn, groupLabel } from "@/lib/utils";
 import type { AppUser, ChatRow } from "@/lib/types";
+import { useT } from "./Idioma";
 
 const GROUP_ORDER = ["Today", "Yesterday", "Previous 7 days", "Previous 30 days", "Older"];
 
 export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
   const [chats, setChats] = useState<ChatRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -48,16 +50,17 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         .limit(200);
       if (error) {
         console.error("[aura] could not load chats", error);
-        setToast("Could not load your chats.");
+        setToast(t.sidebar.erroCarregar);
       } else {
         setChats((data as ChatRow[]) ?? []);
       }
     } catch (err) {
       console.error("[aura] could not load chats", err);
-      setToast("Could not load your chats.");
+      setToast(t.sidebar.erroCarregar);
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -69,8 +72,8 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 1800);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setToast(null), 1800);
+    return () => clearTimeout(id);
   }, [toast]);
 
   useEffect(() => {
@@ -100,7 +103,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
     const supabase = createClient();
     const { error } = await supabase.from("chats").update({ title: clean }).eq("id", id);
     if (error) {
-      setToast("Could not rename the chat.");
+      setToast(t.sidebar.erroRenomear);
       return;
     }
     setChats((prev) => prev.map((c) => (c.id === id ? { ...c, title: clean } : c)));
@@ -111,7 +114,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
     const supabase = createClient();
     const { error } = await supabase.from("chats").update({ archived: true }).eq("id", id);
     if (error) {
-      setToast("Could not archive the chat.");
+      setToast(t.sidebar.erroArquivar);
       return;
     }
     setChats((prev) => prev.filter((c) => c.id !== id));
@@ -120,11 +123,11 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
 
   async function remove(id: string) {
     setMenuFor(null);
-    if (!window.confirm("Delete this chat? This cannot be undone.")) return;
+    if (!window.confirm(t.sidebar.confirmarApagar)) return;
     const supabase = createClient();
     const { error } = await supabase.from("chats").delete().eq("id", id);
     if (error) {
-      setToast("Could not delete the chat.");
+      setToast(t.sidebar.erroApagar);
       return;
     }
     setChats((prev) => prev.filter((c) => c.id !== id));
@@ -177,26 +180,26 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
           onClick={onNavigate}
           className="flex h-10 items-center gap-2.5 rounded-xl border border-ink/[0.12] bg-ink/[0.04] px-3 text-sm font-medium text-text transition-colors hover:border-ink/20 hover:bg-ink/[0.07]"
         >
-          <Plus size={16} /> New chat
+          <Plus size={16} /> {t.sidebar.novoChat}
         </Link>
         <label className="relative block">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search chats"
-            aria-label="Search chats"
+            placeholder={t.sidebar.buscar}
+            aria-label={t.sidebar.buscar}
             className="h-9 w-full rounded-lg border border-transparent bg-ink/[0.04] pl-8 pr-3 text-[13px] text-text placeholder:text-muted/70 focus:border-ink/15 focus:outline-none"
           />
         </label>
       </div>
 
-      <nav className="mt-3 space-y-0.5 px-3" aria-label="App">
-        {navItem("/app", "Chats", MessageSquare)}
-        {navItem("/app/compare", "Compare", Columns3)}
-        {navItem("/app/models", "Minds", Layers)}
-        {navItem("/app/creative", "Creative", Wand2, "Soon")}
-        {navItem("/app/projects", "Projects", FolderKanban, "Soon")}
+      <nav className="mt-3 space-y-0.5 px-3" aria-label={t.sidebar.navApp}>
+        {navItem("/app", t.sidebar.chats, MessageSquare)}
+        {navItem("/app/compare", t.sidebar.comparar, Columns3)}
+        {navItem("/app/models", t.sidebar.ias, Layers)}
+        {navItem("/app/creative", t.sidebar.criativo, Wand2, t.sidebar.emBreve)}
+        {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
       </nav>
 
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
@@ -207,11 +210,11 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
             ))}
           </div>
         ) : grouped.length === 0 ? (
-          <p className="px-2.5 py-3 text-xs leading-relaxed text-muted">{query ? "No chats match." : "Your conversations will appear here."}</p>
+          <p className="px-2.5 py-3 text-xs leading-relaxed text-muted">{query ? t.sidebar.nenhumResultado : t.sidebar.vazio}</p>
         ) : (
           grouped.map(([group, items]) => (
             <div key={group} className="mb-3">
-              <p className="px-2.5 pb-1 pt-2 text-[11px] text-muted/80">{group}</p>
+              <p className="px-2.5 pb-1 pt-2 text-[11px] text-muted/80">{t.sidebar.grupos[group] ?? group}</p>
               {items.map((c) => (
                 <div key={c.id} className="group relative">
                   {editing?.id === c.id ? (
@@ -244,7 +247,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
                       e.stopPropagation();
                       setMenuFor(menuFor === c.id ? null : c.id);
                     }}
-                    aria-label="Chat options"
+                    aria-label={t.sidebar.opcoesChat}
                     aria-haspopup="menu"
                     aria-expanded={menuFor === c.id}
                     className={cn(
@@ -256,10 +259,10 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
                   </button>
                   {menuFor === c.id && (
                     <div role="menu" className="fade-in absolute right-1 top-9 z-20 w-40 rounded-xl border border-line bg-elevated p-1 shadow-elev" onClick={(e) => e.stopPropagation()}>
-                      <MenuItem icon={Pencil} label="Rename" onClick={() => { setMenuFor(null); setEditing({ id: c.id, title: c.title }); }} />
-                      <MenuItem icon={Share2} label="Share" onClick={() => { setMenuFor(null); setToast("Share is coming soon"); }} muted />
-                      <MenuItem icon={Archive} label="Archive" onClick={() => archive(c.id)} />
-                      <MenuItem icon={Trash2} label="Delete" onClick={() => remove(c.id)} danger />
+                      <MenuItem icon={Pencil} label={t.sidebar.renomear} onClick={() => { setMenuFor(null); setEditing({ id: c.id, title: c.title }); }} />
+                      <MenuItem icon={Share2} label={t.sidebar.compartilhar} onClick={() => { setMenuFor(null); setToast(t.sidebar.compartilharEmBreve); }} muted />
+                      <MenuItem icon={Archive} label={t.sidebar.arquivar} onClick={() => archive(c.id)} />
+                      <MenuItem icon={Trash2} label={t.sidebar.apagar} onClick={() => remove(c.id)} danger />
                     </div>
                   )}
                 </div>
@@ -277,11 +280,11 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         >
           <Sparkles size={15} className="text-primary" />
           <span className="flex-1">
-            <span className="block font-medium text-text">Free plan</span>
-            <span className="block text-[11px] text-muted">Early access · Pro coming soon</span>
+            <span className="block font-medium text-text">{t.sidebar.planoGratis}</span>
+            <span className="block text-[11px] text-muted">{t.sidebar.planoDetalhe}</span>
           </span>
         </Link>
-        {navItem("/app/settings", "Settings", Settings)}
+        {navItem("/app/settings", t.sidebar.configuracoes, Settings)}
         <div className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2">
           {user.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -290,7 +293,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aura-gradient text-[11px] font-semibold text-white">{initial}</span>
           )}
           <span className="min-w-0 flex-1 truncate text-[13px] text-muted">{user.name ?? user.email}</span>
-          <button onClick={signOut} aria-label="Sign out" title="Sign out" className="rounded-md p-1 text-muted hover:bg-ink/10 hover:text-text">
+          <button onClick={signOut} aria-label={t.sidebar.sair} title={t.sidebar.sair} className="rounded-md p-1 text-muted hover:bg-ink/10 hover:text-text">
             <LogOut size={15} />
           </button>
         </div>

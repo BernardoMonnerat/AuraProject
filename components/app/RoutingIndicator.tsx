@@ -3,6 +3,7 @@
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
 import type { ModelInfo } from "@/lib/stream";
+import { useT } from "./Idioma";
 
 export type RoutingPhase = "analyzing" | "selecting" | "using";
 
@@ -14,16 +15,17 @@ interface Props {
 
 /** The moment Aura chooses: three quiet lines, then the answer. */
 export default function RoutingIndicator({ phase, model, mode }: Props) {
+  const t = useT();
   const text =
     phase === "analyzing"
-      ? "Analyzing your request…"
+      ? t.roteamento.analisando
       : phase === "selecting"
-        ? "Choosing the best intelligence…"
+        ? t.roteamento.escolhendo
         : model
           ? mode === "manual"
-            ? `Using ${model.label}`
-            : `Aura selected ${model.label}`
-          : "Connecting…";
+            ? t.roteamento.usando(model.label)
+            : t.roteamento.escolheu(model.label)
+          : t.roteamento.conectando;
 
   return (
     <div className="flex items-center gap-3 py-2" role="status" aria-live="polite">

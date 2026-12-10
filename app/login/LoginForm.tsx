@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
 import { Loader2, Mail } from "lucide-react";
-import { NEXT_COOKIE, safeNext, LOGIN_ERROR_MESSAGES, friendlyAuthMessage } from "@/lib/auth";
+import { NEXT_COOKIE, safeNext, tipoFalhaAuth } from "@/lib/auth";
+import { useT } from "@/components/app/Idioma";
 
 const RESEND_SECONDS = 60;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -14,16 +15,17 @@ export default function LoginForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const reason = params.get("error");
+  const t = useT();
 
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "google" | "email" | "sent">("idle");
-  const [error, setError] = useState<string | null>(reason ? (LOGIN_ERROR_MESSAGES[reason] ?? LOGIN_ERROR_MESSAGES.auth) : null);
+  const [error, setError] = useState<string | null>(reason ? (t.login.erros[reason] ?? t.login.erros.auth) : null);
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
     if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
   }, [cooldown]);
 
   const origin = () => window.location.origin;
@@ -39,12 +41,12 @@ export default function LoginForm() {
         options: { redirectTo: `${origin()}/auth/callback?next=${encodeURIComponent(next)}` },
       });
       if (error) {
-        setError(friendlyAuthMessage(error.message));
+        setError(t.login.falhas[tipoFalhaAuth(error.message)]);
         setState("idle");
       }
       // On success the browser navigates to Google; nothing else to do here.
     } catch (err) {
-      setError(friendlyAuthMessage((err as Error)?.message ?? ""));
+      setError(t.login.falhas[tipoFalhaAuth((err as Error)?.message ?? "")]);
       setState("idle");
     }
   }
@@ -52,7 +54,7 @@ export default function LoginForm() {
   async function sendLink() {
     const address = email.trim().toLowerCase();
     if (!EMAIL.test(address)) {
-      setError("That email address doesn't look right.");
+      setError(t.login.emailInvalido);
       return;
     }
     setError(null);
@@ -69,7 +71,7 @@ export default function LoginForm() {
         options: { emailRedirectTo: `${origin()}/auth/callback` },
       });
       if (error) {
-        setError(friendlyAuthMessage(error.message));
+        setError(t.login.falhas[tipoFalhaAuth(error.message)]);
         setState("idle");
         return;
       }
@@ -77,7 +79,7 @@ export default function LoginForm() {
       setCooldown(RESEND_SECONDS);
       setState("sent");
     } catch (err) {
-      setError(friendlyAuthMessage((err as Error)?.message ?? ""));
+      setError(t.login.falhas[tipoFalhaAuth((err as Error)?.message ?? "")]);
       setState("idle");
     }
   }
@@ -91,11 +93,11 @@ export default function LoginForm() {
     return (
       <div className="fade-in text-center">
         <Mail className="mx-auto text-primary" size={22} aria-hidden="true" />
-        <p className="mt-3 font-medium">Check your email</p>
+        <p className="mt-3 font-medium">{t.login.confiraEmail}</p>
         <p className="mt-1 text-sm text-muted">
-          We sent a sign-in link to <span className="text-text">{email}</span>. It works once and expires after a short while.
+          {t.login.enviamosPara} <span className="text-text">{email}</span>. {t.login.enviamosDepois}
         </p>
-        <p className="mt-3 text-xs text-muted/80">Nothing there? Check spam, or resend below.</p>
+        <p className="mt-3 text-xs text-muted/80">{t.login.nadaLa}</p>
         {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
         <div className="mt-4 flex flex-col items-center gap-2 text-sm">
           <button
@@ -103,10 +105,10 @@ export default function LoginForm() {
             disabled={cooldown > 0}
             className="text-text underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60"
           >
-            {cooldown > 0 ? `Resend link in ${cooldown}s` : "Resend link"}
+            {cooldown > 0 ? t.login.reenviarEm(cooldown) : t.login.reenviar}
           </button>
           <button onClick={() => { setState("idle"); setError(null); }} className="text-muted underline">
-            Use a different email
+            {t.login.outroEmail}
           </button>
         </div>
       </div>
@@ -125,22 +127,22 @@ export default function LoginForm() {
 
       <Button variant="secondary" size="lg" onClick={withGoogle} disabled={busy} className="w-full">
         {state === "google" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <GoogleGlyph />}
-        Continue with Google
+        {t.login.google}
       </Button>
-      <Button variant="secondary" size="lg" disabled className="w-full" title="Coming soon">
-        Continue with Apple
-        <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-[10px] text-muted">Coming soon</span>
+      <Button variant="secondary" size="lg" disabled className="w-full" title={t.login.emBreve}>
+        {t.login.apple}
+        <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-[10px] text-muted">{t.login.emBreve}</span>
       </Button>
 
       <div className="my-1 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-ink/10" />
-        or
+        {t.login.ou}
         <span className="h-px flex-1 bg-ink/10" />
       </div>
 
       <form onSubmit={withEmail} className="grid gap-3" noValidate>
         <label htmlFor="email" className="sr-only">
-          Email
+          {t.login.email}
         </label>
         <input
           id="email"
@@ -148,7 +150,7 @@ export default function LoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@company.com"
+          placeholder={t.login.emailPlaceholder}
           autoComplete="email"
           inputMode="email"
           disabled={busy}
@@ -156,10 +158,10 @@ export default function LoginForm() {
         />
         <Button type="submit" size="lg" disabled={busy || !email.trim()} className="w-full">
           {state === "email" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : null}
-          {state === "email" ? "Sending link…" : "Continue with email"}
+          {state === "email" ? t.login.enviando : t.login.continuarEmail}
         </Button>
       </form>
-      <p className="text-center text-xs text-muted/70">We’ll email you a sign-in link. No password needed.</p>
+      <p className="text-center text-xs text-muted/70">{t.login.semSenha}</p>
     </div>
   );
 }

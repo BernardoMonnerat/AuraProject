@@ -6,8 +6,10 @@ import Markdown from "@/components/ui/Markdown";
 import { ArrowUp, Square, Loader2, AlertTriangle, Check, Sparkles } from "lucide-react";
 import AuraMark, { AuraCore } from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
-import { MODELS, DISCLAIMER, type AuraModel } from "@/lib/models";
-import { readEvents, describeError } from "@/lib/stream";
+import { MODELS, type AuraModel } from "@/lib/models";
+import { readEvents } from "@/lib/stream";
+import { descreverErro } from "@/lib/app-erros";
+import { useT, useIdioma } from "./Idioma";
 import { cn } from "@/lib/utils";
 
 const MAX_MODELS = 3;
@@ -20,6 +22,10 @@ type ColState = { status: "idle" | "running" | "done" | "error"; text: string; e
 export default function CompareView() {
   const params = useSearchParams();
   const router = useRouter();
+  const t = useT();
+  const idioma = useIdioma();
+  /** A mensagem do servidor vem em inglês: aqui só usamos título e sugestão traduzidos. */
+  const describeError = (code: string, message?: string) => descreverErro(t, code, idioma === "en" ? message : undefined);
   const [tab, setTab] = useState<"compare" | "council">("compare");
   const [prompt, setPrompt] = useState(params.get("q") ?? "");
   const [selected, setSelected] = useState<string[]>(DEFAULTS);
@@ -67,10 +73,11 @@ export default function CompareView() {
         // Stopped by the person: keep whatever arrived.
         setCols((c) => ({ ...c, [model.id]: { ...c[model.id], status: "done", stopped: true } }));
       } else {
-        setCols((c) => ({ ...c, [model.id]: { status: "error", text: c[model.id]?.text ?? "", error: "Connection lost. Check your internet and retry." } }));
+        setCols((c) => ({ ...c, [model.id]: { status: "error", text: c[model.id]?.text ?? "", error: t.geral.conexaoPerdida } }));
       }
     }
-  }, [router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, t, idioma]);
 
   const run = useCallback(async () => {
     const text = prompt.trim();
@@ -131,12 +138,13 @@ export default function CompareView() {
       }
     } catch (err) {
       if ((err as Error).name === "AbortError") setSynth((s) => ({ ...s, status: s.text ? "done" : "idle", stopped: true }));
-      else setSynth({ status: "error", text: "", error: "Connection lost. Check your internet and retry." });
+      else setSynth({ status: "error", text: "", error: t.geral.conexaoPerdida });
     } finally {
       setRunning(false);
       abortRef.current = null;
     }
-  }, [resultIds, cols, running, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultIds, cols, running, router, t, idioma]);
 
   useEffect(() => {
     // Auto-run when arriving from a chat's "Compare" action.
@@ -153,10 +161,10 @@ export default function CompareView() {
       <div className="mx-auto w-full max-w-content px-4 py-6 sm:px-6 sm:py-10">
         <div className="flex items-center gap-1 rounded-full border border-line bg-surface/40 p-1 text-sm sm:w-fit" role="tablist">
           <button role="tab" aria-selected={tab === "compare"} onClick={() => setTab("compare")} className={cn("flex-1 rounded-full px-4 py-1.5 transition-colors", tab === "compare" ? "bg-ink/[0.08] text-text" : "text-muted hover:text-text")}>
-            Compare
+            {t.comparar.aba}
           </button>
           <button role="tab" aria-selected={tab === "council"} onClick={() => setTab("council")} className={cn("flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 transition-colors", tab === "council" ? "bg-ink/[0.08] text-text" : "text-muted hover:text-text")}>
-            Council <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">Soon</span>
+            {t.comparar.conselho} <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">{t.comparar.emBreve}</span>
           </button>
         </div>
 
@@ -164,21 +172,21 @@ export default function CompareView() {
           <div className="mt-10 max-w-xl">
             <div className="flex items-center gap-3">
               <AuraCore size={44} />
-              <h1 className="text-2xl font-semibold tracking-tightest">Aura Council</h1>
+              <h1 className="text-2xl font-semibold tracking-tightest">{t.comparar.conselhoTitulo}</h1>
             </div>
             <p className="mt-4 text-muted">
-              Several minds analyze the same question, challenge and complement each other, and a final judge writes the consolidated answer.
+              {t.comparar.conselhoTexto}
             </p>
-            <p className="mt-2 text-sm text-muted/80">Coming soon. Compare with synthesis is available today.</p>
+            <p className="mt-2 text-sm text-muted/80">{t.comparar.conselhoEmBreve}</p>
           </div>
         ) : (
           <>
-            <h1 className="mt-8 text-2xl font-semibold tracking-tightest sm:text-3xl">Compare minds</h1>
-            <p className="mt-1 text-muted">One question. Up to three answers. Then one Aura answer.</p>
+            <h1 className="mt-8 text-2xl font-semibold tracking-tightest sm:text-3xl">{t.comparar.titulo}</h1>
+            <p className="mt-1 text-muted">{t.comparar.subtitulo}</p>
 
             <div className="mt-6 rounded-3xl border border-ink/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
               <label htmlFor="compare-prompt" className="sr-only">
-                Question
+                {t.comparar.pergunta}
               </label>
               <textarea
                 id="compare-prompt"
@@ -191,16 +199,16 @@ export default function CompareView() {
                   }
                 }}
                 rows={3}
-                placeholder="Ask one question. Compare multiple minds."
+                placeholder={t.comparar.placeholder}
                 className="block w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed placeholder:text-muted/60 focus:outline-none"
               />
               <div className="flex items-center gap-3 px-3 pb-3 pt-2">
                 <span className="text-xs text-muted">
-                  {selected.length}/{MAX_MODELS} minds
+                  {t.comparar.contador(selected.length, MAX_MODELS)}
                 </span>
                 <div className="flex-1" />
                 {running ? (
-                  <button onClick={() => abortRef.current?.abort()} aria-label="Stop" className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.15] transition-colors hover:bg-ink/[0.06]">
+                  <button onClick={() => abortRef.current?.abort()} aria-label={t.comparar.parar} className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.15] transition-colors hover:bg-ink/[0.06]">
                     <Square size={14} />
                   </button>
                 ) : (
@@ -209,13 +217,13 @@ export default function CompareView() {
                     disabled={!canCompare}
                     className="flex h-10 items-center gap-2 rounded-full bg-aura-gradient pl-4 pr-3 text-sm font-medium text-white transition-[opacity] hover:brightness-110 disabled:opacity-30"
                   >
-                    Compare <ArrowUp size={15} />
+                    {t.comparar.botao} <ArrowUp size={15} />
                   </button>
                 )}
               </div>
             </div>
 
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap" role="group" aria-label="Minds to compare">
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap" role="group" aria-label={t.comparar.iasAria}>
               {MODELS.map((m) => {
                 const on = selected.includes(m.id);
                 const full = !on && selected.length >= MAX_MODELS;
@@ -255,7 +263,7 @@ export default function CompareView() {
                           </span>
                         </div>
                         {c.status === "running" && <Loader2 size={15} className="animate-spin text-muted" />}
-                        {c.status === "done" && c.stopped ? <span className="text-[11px] text-muted/60">stopped</span> : null}
+                        {c.status === "done" && c.stopped ? <span className="text-[11px] text-muted/60">{t.comparar.interrompido}</span> : null}
                         {c.status === "done" && !c.stopped && c.latencyMs ? <span className="text-[11px] text-muted/60">{(c.latencyMs / 1000).toFixed(1)}s</span> : null}
                       </div>
                       <div className="md max-h-[60vh] flex-1 overflow-y-auto p-4 text-sm">
@@ -266,9 +274,9 @@ export default function CompareView() {
                         ) : c.text ? (
                           <Markdown>{c.text}</Markdown>
                         ) : c.status === "running" ? (
-                          <span className="text-muted">Thinking…</span>
+                          <span className="text-muted">{t.comparar.pensando}</span>
                         ) : (
-                          <span className="text-muted">No answer.</span>
+                          <span className="text-muted">{t.comparar.semResposta}</span>
                         )}
                       </div>
                     </div>
@@ -285,18 +293,18 @@ export default function CompareView() {
                     disabled={doneCount < 2 || running}
                     className="flex h-14 w-full items-center justify-center gap-2.5 rounded-3xl bg-aura-gradient text-base font-medium text-white transition-[opacity] hover:brightness-110 disabled:opacity-30"
                   >
-                    <Sparkles size={18} /> Create Aura Answer
+                    <Sparkles size={18} /> {t.comparar.criarResposta}
                   </button>
                 ) : (
                   <div className="rounded-3xl border border-primary/30 bg-aura-soft p-5 sm:p-6">
                     <div className="flex items-center gap-3">
                       <AuraCore size={44} active={synth.status === "running"} />
                       <div>
-                        <p className="font-medium">Aura Synthesis</p>
-                        <p className="text-xs text-muted">{synth.status === "running" ? "Combining the strongest points…" : `Best of ${doneCount} minds`}</p>
+                        <p className="font-medium">{t.comparar.sintese}</p>
+                        <p className="text-xs text-muted">{synth.status === "running" ? t.comparar.combinando : t.comparar.melhorDe(doneCount)}</p>
                       </div>
                       {synth.status === "running" && (
-                        <button onClick={() => abortRef.current?.abort()} aria-label="Stop" className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-ink/[0.15]">
+                        <button onClick={() => abortRef.current?.abort()} aria-label={t.comparar.parar} className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-ink/[0.15]">
                           <Square size={13} />
                         </button>
                       )}
@@ -306,7 +314,7 @@ export default function CompareView() {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                           <p className="flex-1 text-red-300">{synth.error}</p>
                           <button onClick={synthesize} disabled={running} className="rounded-full border border-ink/[0.15] px-3 py-1.5 text-sm hover:bg-ink/[0.06] disabled:opacity-40">
-                            Try again
+                            {t.comparar.tentarDeNovo}
                           </button>
                         </div>
                       ) : synth.text ? (
@@ -318,7 +326,7 @@ export default function CompareView() {
                   </div>
                 )}
                 <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted/60">
-                  <AuraMark size={12} className="mt-0.5" /> Compare results are not saved to your history yet. {DISCLAIMER}
+                  <AuraMark size={12} className="mt-0.5" /> {t.comparar.naoSalvo} {t.modelos.aviso}
                 </p>
               </div>
             )}

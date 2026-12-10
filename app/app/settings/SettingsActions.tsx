@@ -4,9 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Trash2, LogOut, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useT, useIdioma } from "@/components/app/Idioma";
 
 export default function SettingsActions() {
   const router = useRouter();
+  const t = useT();
+  const idioma = useIdioma();
   const [busy, setBusy] = useState<"delete" | "signout" | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -23,14 +26,15 @@ export default function SettingsActions() {
   }
 
   async function deleteAccount() {
-    if (!window.confirm("Delete your account and all chats permanently? This cannot be undone.")) return;
+    if (!window.confirm(t.config.confirmarApagar)) return;
     setBusy("delete");
     setMsg(null);
     try {
       const res = await fetch("/api/account/delete", { method: "POST" });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMsg(typeof j?.error === "string" ? j.error : "Could not delete the account. Try again later.");
+        // A mensagem do servidor vem em inglês: só aparece quando a tela está em inglês.
+        setMsg(idioma === "en" && typeof j?.error === "string" ? j.error : t.config.erroApagar);
         setBusy(null);
         return;
       }
@@ -40,7 +44,7 @@ export default function SettingsActions() {
       router.refresh();
     } catch (err) {
       console.error("[aura] delete account failed", err);
-      setMsg("Could not reach the server. Check your connection and try again.");
+      setMsg(t.config.erroServidor);
       setBusy(null);
     }
   }
@@ -50,13 +54,13 @@ export default function SettingsActions() {
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       <a href="/api/account/export" className={btn}>
-        <Download size={15} /> Export my data
+        <Download size={15} /> {t.config.exportar}
       </a>
       <button onClick={signOut} disabled={busy !== null} className={btn}>
-        {busy === "signout" ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />} Sign out
+        {busy === "signout" ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />} {t.config.sair}
       </button>
       <button onClick={deleteAccount} disabled={busy !== null} className={`${btn} border-red-400/30 text-red-300`}>
-        {busy === "delete" ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} Delete account
+        {busy === "delete" ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />} {t.config.apagarConta}
       </button>
       {msg && <p className="w-full text-sm text-red-300">{msg}</p>}
     </div>

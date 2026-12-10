@@ -7,7 +7,9 @@ import Composer from "./Composer";
 import EmptyState from "./EmptyState";
 import Message from "./Message";
 import RoutingIndicator, { type RoutingPhase } from "./RoutingIndicator";
-import { readEvents, describeError, type MetaEvent, type DoneEvent, type ErrorEvent } from "@/lib/stream";
+import { readEvents, type MetaEvent, type DoneEvent, type ErrorEvent } from "@/lib/stream";
+import { descreverErro, type ErroTela } from "@/lib/app-erros";
+import { useT, useIdioma } from "./Idioma";
 import type { ChatMessage } from "@/lib/types";
 
 interface Props {
@@ -16,10 +18,14 @@ interface Props {
   initialMode?: string;
 }
 
-type UiError = ReturnType<typeof describeError>;
+type UiError = ErroTela;
 
 export default function ChatView({ chatId: initialChatId, initialMessages, initialMode = "auto" }: Props) {
   const router = useRouter();
+  const t = useT();
+  const idioma = useIdioma();
+  /** A mensagem do servidor vem em inglês: só aparece quando a tela está em inglês. */
+  const describeError = (code: string, message?: string) => descreverErro(t, code, idioma === "en" ? message : undefined);
   const [chatId, setChatId] = useState<string | null>(initialChatId);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState("");
@@ -186,7 +192,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
           markReady();
         } else {
           console.error("[aura] chat request failed", err);
-          setError(describeError("failed", "Connection lost. Check your internet and retry."));
+          setError(descreverErro(t, "failed", t.geral.conexaoPerdida));
         }
       } finally {
         setStatus("idle");
@@ -196,7 +202,8 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
         if (chatId || state.meta?.chatId) window.dispatchEvent(new CustomEvent("aura:chats-changed"));
       }
     },
-    [mode, status, chatId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [mode, status, chatId, t, idioma],
   );
 
   const stop = () => abortRef.current?.abort();
@@ -250,22 +257,22 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
                 <div className="flex flex-wrap gap-2">
                   {error.retryable && (
                     <button onClick={() => send(lastPromptRef.current, { regenerate: true })} className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm hover:bg-ink/[0.06]">
-                      Retry
+                      {t.chat.tentarDeNovo}
                     </button>
                   )}
                   {(error.code === "model_unavailable" || error.code === "rate_limit" || error.code === "provider_error" || error.code === "timeout" || error.code === "empty") && mode !== "auto" ? (
                     <button onClick={() => { setMode("auto"); send(lastPromptRef.current, { regenerate: true, mode: "auto" }); }} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
-                      Let Aura choose
+                      {t.chat.deixarAuraEscolher}
                     </button>
                   ) : null}
                   {error.code === "context_length" && (
                     <button onClick={() => router.push("/app")} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
-                      New chat
+                      {t.chat.novoChat}
                     </button>
                   )}
                   {error.code === "unauthorized" && (
                     <button onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
-                      Sign in
+                      {t.chat.entrar}
                     </button>
                   )}
                 </div>
@@ -289,7 +296,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             autoFocus
           />
           <p className="mt-2 hidden text-center text-[11px] text-muted/60 sm:block">
-            Aura brings the right mind to each task. Answers can be wrong — verify important information.
+            {t.chat.aviso}
           </p>
         </div>
       </div>

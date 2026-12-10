@@ -9,6 +9,7 @@ import ModelMenu from "./ModelMenu";
 import { createClient } from "@/lib/supabase/client";
 import { cn, isUuid } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/types";
+import { useT } from "./Idioma";
 
 interface Props {
   message: ChatMessage;
@@ -39,11 +40,22 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
   const [menu, setMenu] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const meta = message.meta;
+  const t = useT();
+  /** Motivo da escolha, traduzido a partir do modo/categoria (o servidor manda em inglês). */
+  const motivo = !meta?.reason
+    ? undefined
+    : meta.mode === "fast"
+      ? t.roteamento.modoFast
+      : meta.mode === "think"
+        ? t.roteamento.modoThink
+        : meta.mode === "manual"
+          ? t.roteamento.modoManual
+          : (meta.category && t.roteamento.motivo[meta.category]) || meta.reason;
 
   useEffect(() => {
     if (!hint) return;
-    const t = setTimeout(() => setHint(null), 1800);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setHint(null), 1800);
+    return () => clearTimeout(id);
   }, [hint]);
 
   async function copy() {
@@ -52,13 +64,13 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      setHint("Could not copy");
+      setHint(t.mensagem.naoCopiou);
     }
   }
 
   async function rate(value: "like" | "dislike") {
     if (!isUuid(message.id)) {
-      setHint("Feedback is available once the answer finishes");
+      setHint(t.mensagem.avaliarDepois);
       return;
     }
     const next = rating === value ? null : value;
@@ -87,14 +99,14 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
         </span>
         {meta?.model && (
           <span
-            title={meta.reason ?? undefined}
+            title={motivo}
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink/[0.03] py-0.5 pl-0.5 pr-2 text-[11px] text-muted"
           >
             <ProviderMark provider={meta.model.provider} size={16} />
-            {meta.mode === "manual" ? `using ${meta.model.label}` : `selected ${meta.model.label}`}
+            {meta.mode === "manual" ? t.mensagem.usando(meta.model.label) : t.mensagem.escolheu(meta.model.label)}
           </span>
         )}
-        {meta?.fallback && <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">fallback</span>}
+        {meta?.fallback && <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">{t.mensagem.reserva}</span>}
       </div>
 
       <div className={cn("md text-[15.5px]", streaming && "caret")}>
@@ -107,26 +119,26 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
 
       {!streaming && (
         <div className="mt-3 flex flex-wrap items-center gap-1">
-          <button onClick={copy} className={iconBtn} aria-label="Copy" title="Copy">
+          <button onClick={copy} className={iconBtn} aria-label={t.mensagem.copiar} title={t.mensagem.copiar}>
             {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}
           </button>
           {isLast && onRegenerate && (
-            <button onClick={onRegenerate} disabled={busy} className={iconBtn} aria-label="Regenerate" title="Regenerate">
+            <button onClick={onRegenerate} disabled={busy} className={iconBtn} aria-label={t.mensagem.gerarDeNovo} title={t.mensagem.gerarDeNovo}>
               <RefreshCw size={15} />
             </button>
           )}
           {onCompare && (
-            <button onClick={onCompare} className={iconBtn} aria-label="Compare" title="Compare with other models">
+            <button onClick={onCompare} className={iconBtn} aria-label={t.mensagem.comparar} title={t.mensagem.compararTitulo}>
               <Columns3 size={15} />
             </button>
           )}
-          <button onClick={() => rate("like")} className={cn(iconBtn, rating === "like" && "text-primary")} aria-label="Like" title="Like">
+          <button onClick={() => rate("like")} className={cn(iconBtn, rating === "like" && "text-primary")} aria-label={t.mensagem.gostei} title={t.mensagem.gostei}>
             <ThumbsUp size={15} />
           </button>
-          <button onClick={() => rate("dislike")} className={cn(iconBtn, rating === "dislike" && "text-primary")} aria-label="Dislike" title="Dislike">
+          <button onClick={() => rate("dislike")} className={cn(iconBtn, rating === "dislike" && "text-primary")} aria-label={t.mensagem.naoGostei} title={t.mensagem.naoGostei}>
             <ThumbsDown size={15} />
           </button>
-          <button onClick={() => setHint("Share is coming soon")} className={iconBtn} aria-label="Share" title="Share (coming soon)">
+          <button onClick={() => setHint(t.mensagem.compartilharEmBreve)} className={iconBtn} aria-label={t.mensagem.compartilhar} title={t.mensagem.compartilharTitulo}>
             <Share2 size={15} />
           </button>
 
@@ -137,12 +149,12 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
                 disabled={busy}
                 className="flex items-center gap-1.5 rounded-full border border-ink/[0.12] px-2.5 py-1.5 text-xs text-text transition-colors hover:bg-ink/[0.06] disabled:opacity-40"
               >
-                <Repeat size={13} /> Try another mind
+                <Repeat size={13} /> {t.mensagem.outraIa}
               </button>
               {menu && (
                 <ModelMenu
                   modelsOnly
-                  title="Answer the same question with another mind"
+                  title={t.mensagem.outraIaTitulo}
                   value={meta?.model?.id ?? ""}
                   onSelect={(id) => {
                     setMenu(false);

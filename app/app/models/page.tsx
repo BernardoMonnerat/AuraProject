@@ -1,19 +1,24 @@
 import ProviderMark from "@/components/ui/ProviderMark";
-import { MODELS, TRAIT_WORDS, LAST_VERIFIED, DISCLAIMER } from "@/lib/models";
+import { MODELS, LAST_VERIFIED } from "@/lib/models";
 import { fetchAvailableModelIds } from "@/lib/openrouter";
+import { TEXTO_APP } from "@/lib/app-texto";
+import { idiomaServidor } from "@/lib/app-idioma-servidor";
 
-export const metadata = { title: "Minds — Aura" };
+export async function generateMetadata() {
+  return { title: TEXTO_APP[await idiomaServidor()].titulos.modelos };
+}
 
 const TRAITS = ["speed", "reasoning", "coding", "cost", "context"] as const;
 
 export default async function ModelsPage() {
   const available = await fetchAvailableModelIds();
+  const t = TEXTO_APP[await idiomaServidor()];
 
   return (
     <div className="mx-auto max-w-content px-5 py-10">
-      <h1 className="text-2xl font-semibold tracking-tightest">The minds behind Aura</h1>
+      <h1 className="text-2xl font-semibold tracking-tightest">{t.modelos.titulo}</h1>
       <p className="mt-2 max-w-2xl text-muted">
-        Every model Aura can route to. Aura Auto picks among them per request; you can also choose one yourself. Traits are editorial descriptions, not benchmarks.
+        {t.modelos.intro}
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -28,20 +33,20 @@ export default async function ModelsPage() {
                   <p className="text-xs text-muted">{m.providerLabel}</p>
                 </div>
               </div>
-              <p className="mt-3 text-sm text-text/85">{m.strength}</p>
-              <p className="mt-1 text-sm text-muted">{m.description}</p>
+              <p className="mt-3 text-sm text-text/85">{t.modelos.forca[m.id] ?? m.strength}</p>
+              <p className="mt-1 text-sm text-muted">{t.modelos.descricao[m.id] ?? m.description}</p>
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 {TRAITS.map((k) => (
                   <div key={k} className="flex justify-between border-b border-ink/5 pb-1">
-                    <dt className="capitalize text-muted">{k}</dt>
-                    <dd>{TRAIT_WORDS[m.traits[k]]}</dd>
+                    <dt className="capitalize text-muted">{t.modelos.atributo[k] ?? k}</dt>
+                    <dd>{t.modelos.traco[m.traits[k]] ?? m.traits[k]}</dd>
                   </div>
                 ))}
               </dl>
               <div className="mt-4 flex items-center justify-between text-[11px]">
                 <code className="truncate text-muted/70">{m.openRouterId}</code>
                 <span className={status === "available" ? "text-emerald-300" : status === "missing" ? "text-amber-300" : "text-muted"}>
-                  {status === "available" ? "Available" : status === "missing" ? "Check id" : "Unverified"}
+                  {status === "available" ? t.modelos.disponivel : status === "missing" ? t.modelos.conferirId : t.modelos.naoVerificado}
                 </span>
               </div>
             </div>
@@ -50,7 +55,7 @@ export default async function ModelsPage() {
       </div>
 
       <p className="mt-8 text-xs text-muted/70">
-        Catalog last verified {LAST_VERIFIED}. {DISCLAIMER}
+        {t.modelos.verificadoEm(LAST_VERIFIED)} {t.modelos.aviso}
       </p>
     </div>
   );

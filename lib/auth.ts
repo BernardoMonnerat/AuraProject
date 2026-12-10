@@ -31,3 +31,15 @@ export function friendlyAuthMessage(raw: string): string {
   if (/network|fetch|failed to/.test(m)) return "Could not reach the sign-in service. Check your connection and try again.";
   return "Could not send the sign-in link. Check the email address and try again.";
 }
+
+/** Same rules as friendlyAuthMessage, but returns a key so the login screen can show it in the person's language. */
+export type FalhaAuth = "muitas" | "cadastroFechado" | "googleDesligado" | "emailInvalido" | "rede" | "outro";
+export function tipoFalhaAuth(raw: string): FalhaAuth {
+  const m = raw.toLowerCase();
+  if (/only request this after|rate limit|too many/.test(m)) return "muitas";
+  if (/signups not allowed|signup is disabled/.test(m)) return "cadastroFechado";
+  if (/unsupported provider|provider is not enabled/.test(m)) return "googleDesligado";
+  if (/invalid email|unable to validate email/.test(m)) return "emailInvalido";
+  if (/network|fetch|failed to/.test(m)) return "rede";
+  return "outro";
+}

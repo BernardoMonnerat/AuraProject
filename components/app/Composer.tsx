@@ -8,6 +8,7 @@ import ProviderMark from "@/components/ui/ProviderMark";
 import ModelMenu from "./ModelMenu";
 import { getModel } from "@/lib/models";
 import { cn } from "@/lib/utils";
+import { useT } from "./Idioma";
 
 interface Props {
   value: string;
@@ -22,16 +23,17 @@ interface Props {
 }
 
 function ModeLabel({ mode }: { mode: string }) {
+  const t = useT();
   if (mode === "fast")
     return (
       <>
-        <Zap size={14} className="text-primary" /> Fast
+        <Zap size={14} className="text-primary" /> {t.modos.fast}
       </>
     );
   if (mode === "think")
     return (
       <>
-        <Brain size={14} className="text-primary" /> Think
+        <Brain size={14} className="text-primary" /> {t.modos.think}
       </>
     );
   const m = getModel(mode);
@@ -43,13 +45,14 @@ function ModeLabel({ mode }: { mode: string }) {
     );
   return (
     <>
-      <AuraMark size={14} /> Aura Auto
+      <AuraMark size={14} /> {t.modos.auto}
     </>
   );
 }
 
-export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder = "Ask Aura anything…" }: Props) {
+export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder }: Props) {
   const router = useRouter();
+  const t = useT();
   const ref = useRef<HTMLTextAreaElement>(null);
   const [menu, setMenu] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -63,8 +66,8 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
 
   useEffect(() => {
     if (!hint) return;
-    const t = setTimeout(() => setHint(null), 1800);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setHint(null), 1800);
+    return () => clearTimeout(id);
   }, [hint]);
 
   const canSend = value.trim().length > 0 && !busy;
@@ -73,7 +76,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
   return (
     <div className="relative rounded-3xl border border-ink/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
       <label htmlFor="composer" className="sr-only">
-        Message Aura
+        {t.composer.rotulo}
       </label>
       <textarea
         id="composer"
@@ -88,7 +91,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
             if (canSend) onSend();
           }
         }}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t.composer.placeholder}
         className="block max-h-[240px] w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed text-text placeholder:text-muted/60 focus:outline-none"
       />
       <div className="flex items-center gap-1 px-2.5 pb-2.5 pt-1.5">
@@ -118,19 +121,19 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
           )}
         </div>
 
-        <button type="button" onClick={() => setHint("File analysis is coming soon")} className={soonBtn} title="Attach a file (coming soon)">
-          <Paperclip size={15} /> <span className="hidden sm:inline">Attach</span>
+        <button type="button" onClick={() => setHint(t.composer.anexarEmBreve)} className={soonBtn} title={t.composer.anexarTitulo}>
+          <Paperclip size={15} /> <span className="hidden sm:inline">{t.composer.anexar}</span>
         </button>
-        <button type="button" onClick={() => setHint("Web search is coming soon")} className={soonBtn} title="Search the web (coming soon)">
-          <Globe size={15} /> <span className="hidden sm:inline">Web</span>
+        <button type="button" onClick={() => setHint(t.composer.webEmBreve)} className={soonBtn} title={t.composer.webTitulo}>
+          <Globe size={15} /> <span className="hidden sm:inline">{t.composer.web}</span>
         </button>
         <button
           type="button"
           onClick={() => router.push(value.trim() ? `/app/compare?q=${encodeURIComponent(value.trim().slice(0, 4000))}` : "/app/compare")}
           className={soonBtn}
-          title="Compare this question across models"
+          title={t.composer.compararTitulo}
         >
-          <Columns3 size={15} /> <span className="hidden sm:inline">Compare</span>
+          <Columns3 size={15} /> <span className="hidden sm:inline">{t.composer.comparar}</span>
         </button>
 
         <div className="flex-1" />
@@ -139,7 +142,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
           <button
             type="button"
             onClick={onStop}
-            aria-label="Stop generating"
+            aria-label={t.composer.parar}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.15] text-text transition-colors hover:bg-ink/[0.06]"
           >
             <Square size={14} />
@@ -149,7 +152,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
             type="button"
             onClick={onSend}
             disabled={!canSend}
-            aria-label="Send"
+            aria-label={t.composer.enviar}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-aura-gradient text-white transition-[opacity,transform] hover:brightness-110 disabled:opacity-30"
           >
             <ArrowUp size={17} />
