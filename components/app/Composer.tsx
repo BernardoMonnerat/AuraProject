@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Globe, Paperclip, ArrowUp, Square, Columns3, Zap, Brain } from "lucide-react";
+import { ChevronDown, Globe, Paperclip, ArrowUp, Square, Columns3, Zap, Brain, X, Loader2, FileText, AlertTriangle } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
 import ModelMenu from "./ModelMenu";
 import { getModel } from "@/lib/models";
 import { cn } from "@/lib/utils";
 import { useT } from "./Idioma";
+import { usePlano } from "./Plano";
+
+export type AnexoTela = { id: string; nome: string; estado: "lendo" | "pronto" | "erro"; texto?: string; erro?: string; cortado?: boolean };
+const ACEITOS = ".pdf,.docx,.xlsx,.csv,.tsv,.txt,.md,.json,.xml,.html,.js,.jsx,.ts,.tsx,.py,.java,.c,.cpp,.cs,.go,.rb,.php,.sql,.yml,.yaml,.log,.css";
 
 interface Props {
   value: string;
@@ -20,6 +24,11 @@ interface Props {
   onModeChange: (m: string) => void;
   autoFocus?: boolean;
   placeholder?: string;
+  anexos?: AnexoTela[];
+  onAnexar?: (arquivos: File[]) => void;
+  onRemoverAnexo?: (id: string) => void;
+  web?: boolean;
+  onWeb?: (ligada: boolean) => void;
 }
 
 function ModeLabel({ mode }: { mode: string }) {
@@ -50,12 +59,17 @@ function ModeLabel({ mode }: { mode: string }) {
   );
 }
 
-export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder }: Props) {
+export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder, anexos = [], onAnexar, onRemoverAnexo, web = false, onWeb }: Props) {
   const router = useRouter();
   const t = useT();
   const ref = useRef<HTMLTextAreaElement>(null);
   const [menu, setMenu] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const { uso, logado } = usePlano();
+  const tn = t.novo.composer;
+  const arquivoRef = useRef<HTMLInputElement>(null);
+  const lendo = anexos.some((a) => a.estado === "lendo");
+  const podeWeb = logado && uso?.plano !== "visitante" && uso?.plano !== undefined;
 
   useEffect(() => {
     const el = ref.current;
@@ -70,11 +84,31 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
     return () => clearTimeout(id);
   }, [hint]);
 
-  const canSend = value.trim().length > 0 && !busy;
+  const canSend = value.trim().length > 0 && !busy && !lendo;
   const soonBtn = "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-ink/[0.06] hover:text-text";
 
   return (
     <div className="relative rounded-3xl border border-ink/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
+      {anexos.length > 0 && (
+        <div className="flex flex-wrap gap-2 px-4 pt-3">
+          {anexos.map((a) => (
+            <span
+              key={a.id}
+              title={a.erro ?? (a.cortado ? tn.cortado : a.nome)}
+              className={cn(
+                "inline-flex max-w-[240px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs",
+                a.estado === "erro" ? "border-red-400/40 bg-red-400/[0.06] text-red-200" : "border-line bg-ink/[0.04] text-text",
+              )}
+            >
+              {a.estado === "lendo" ? <Loader2 size={13} className="animate-spin text-muted" /> : a.estado === "erro" ? <AlertTriangle size={13} /> : <FileText size={13} className="text-primary" />}
+              <span className="truncate">{a.estado === "lendo" ? tn.lendo : a.estado === "erro" ? a.erro : a.nome}</span>
+              <button type="button" onClick={() => onRemoverAnexo?.(a.id)} aria-label={tn.removerAnexo(a.nome)} className="rounded p-0.5 text-muted hover:bg-ink/10 hover:text-text">
+                <X size={12} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <label htmlFor="composer" className="sr-only">
         {t.composer.rotulo}
       </label>
@@ -121,11 +155,34 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
           )}
         </div>
 
-        <button type="button" onClick={() => setHint(t.composer.anexarEmBreve)} className={soonBtn} title={t.composer.anexarTitulo}>
+        <input
+          ref={arquivoRef}
+          type="file"
+          multiple
+          accept={ACEITOS}
+          className="hidden"
+          onChange={(e) => {
+            const fs = Array.from(e.target.files ?? []);
+            e.target.value = "";
+            if (fs.length) onAnexar?.(fs);
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => (logado ? arquivoRef.current?.click() : setHint(tn.anexosSoConta))}
+          className={soonBtn}
+          title={`${t.composer.anexarTitulo} · ${tn.tiposAceitos}`}
+        >
           <Paperclip size={15} /> <span className="hidden sm:inline">{t.composer.anexar}</span>
         </button>
-        <button type="button" onClick={() => setHint(t.composer.webEmBreve)} className={soonBtn} title={t.composer.webTitulo}>
-          <Globe size={15} /> <span className="hidden sm:inline">{t.composer.web}</span>
+        <button
+          type="button"
+          aria-pressed={web}
+          onClick={() => (!logado ? setHint(tn.webSoConta) : !podeWeb ? setHint(tn.webSemPlano) : onWeb?.(!web))}
+          className={cn(soonBtn, web && "bg-primary/15 text-text ring-1 ring-primary/40 hover:bg-primary/20")}
+          title={web ? tn.webLigada : tn.webDesligada}
+        >
+          <Globe size={15} className={web ? "text-primary" : undefined} /> <span className="hidden sm:inline">{t.composer.web}</span>
         </button>
         <button
           type="button"

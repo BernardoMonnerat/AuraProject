@@ -21,7 +21,7 @@ export default function Hero({ t, lang, planos }: { t: Copy["hero"]; lang: Lang;
           </h1>
           <p className="fade-up fade-up-2 mt-6 max-w-lg text-[17px] leading-relaxed text-muted sm:text-lg">{t.sub}</p>
           <div className="fade-up fade-up-3 mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" href="/login">
+            <Button size="lg" href="/app">
               {t.cta}
             </Button>
             <Button size="lg" variant="secondary" href={planos}>

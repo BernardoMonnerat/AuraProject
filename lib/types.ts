@@ -9,6 +9,11 @@ export interface MessageMeta {
   reason?: string;
   latencyMs?: number;
   fallback?: boolean;
+  /** Nomes dos arquivos enviados com a pergunta. */
+  anexos?: string[];
+  /** Fontes da busca na internet. */
+  fontes?: { url: string; titulo: string }[];
+  web?: boolean;
 }
 
 export interface ChatMessage {

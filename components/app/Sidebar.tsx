@@ -25,10 +25,12 @@ import { createClient } from "@/lib/supabase/client";
 import { cn, groupLabel } from "@/lib/utils";
 import type { AppUser, ChatRow } from "@/lib/types";
 import { useT } from "./Idioma";
+import { usePlano } from "./Plano";
+import { Users, LogIn } from "lucide-react";
 
 const GROUP_ORDER = ["Today", "Yesterday", "Previous 7 days", "Previous 30 days", "Older"];
 
-export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigate?: () => void }) {
+export default function Sidebar({ user, onNavigate }: { user: AppUser | null; onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useT();
@@ -38,8 +40,14 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const { uso } = usePlano();
 
   const load = useCallback(async () => {
+    if (!user) {
+      // Visitante: nada salvo no banco, então não há histórico para listar.
+      setLoading(false);
+      return;
+    }
     try {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -164,7 +172,13 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
     );
   };
 
-  const initial = (user.name ?? user.email ?? "?").slice(0, 1).toUpperCase();
+  const initial = (user?.name ?? user?.email ?? "?").slice(0, 1).toUpperCase();
+  const nomePlano = uso ? (t.novo.planos[uso.plano] ?? uso.plano) : t.sidebar.planoGratis;
+  const detalhePlano = !uso
+    ? "…"
+    : uso.plano === "visitante" || uso.plano === "free"
+      ? t.novo.barra.hoje(uso.hoje.restantes, uso.hoje.limite)
+      : t.novo.barra.mes(uso.mesPct);
 
   return (
     <div className="relative flex h-full flex-col">
@@ -200,10 +214,22 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         {navItem("/app/models", t.sidebar.ias, Layers)}
         {navItem("/app/creative", t.sidebar.criativo, Wand2, t.sidebar.emBreve)}
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
+        {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
       </nav>
 
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
-        {loading ? (
+        {!user ? (
+          <div className="mt-2 rounded-2xl border border-line bg-aura-soft p-3.5">
+            <p className="text-[13px] font-medium text-text">{t.novo.sidebar.visitanteTitulo}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">{t.novo.sidebar.visitanteTexto}</p>
+            <Link href="/login?next=/app" onClick={onNavigate} className="mt-3 flex h-9 items-center justify-center rounded-lg bg-aura-gradient text-[13px] font-medium text-white hover:brightness-110">
+              {t.novo.sidebar.criarConta}
+            </Link>
+            <Link href="/login?next=/app" onClick={onNavigate} className="mt-1.5 flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs text-muted hover:text-text">
+              <LogIn size={13} /> {t.novo.sidebar.entrar}
+            </Link>
+          </div>
+        ) : loading ? (
           <div className="space-y-2 px-2.5 py-2" aria-busy="true">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-4 rounded bg-ink/[0.05]" style={{ width: `${80 - i * 15}%` }} />
@@ -274,17 +300,18 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
 
       <div className="border-t border-line px-3 py-3">
         <Link
-          href="/app/upgrade"
+          href={user ? "/app/upgrade" : "/precos"}
           onClick={onNavigate}
           className="mb-2 flex items-center gap-2.5 rounded-xl border border-line bg-aura-soft px-3 py-2.5 text-[13px] transition-colors hover:border-ink/15"
         >
           <Sparkles size={15} className="text-primary" />
           <span className="flex-1">
-            <span className="block font-medium text-text">{t.sidebar.planoGratis}</span>
-            <span className="block text-[11px] text-muted">{t.sidebar.planoDetalhe}</span>
+            <span className="block font-medium text-text">{nomePlano}</span>
+            <span className="block text-[11px] text-muted">{detalhePlano}</span>
           </span>
         </Link>
-        {navItem("/app/settings", t.sidebar.configuracoes, Settings)}
+        {user && navItem("/app/settings", t.sidebar.configuracoes, Settings)}
+        {user && (
         <div className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2">
           {user.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -297,6 +324,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
             <LogOut size={15} />
           </button>
         </div>
+        )}
       </div>
 
       {toast && (

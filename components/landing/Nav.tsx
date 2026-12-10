@@ -124,7 +124,7 @@ export default function Nav({
           <Button variant="ghost" size="sm" href="/login">
             {t.signIn}
           </Button>
-          <Button size="sm" href="/login">
+          <Button size="sm" href="/app">
             {t.cta}
           </Button>
         </div>
@@ -163,7 +163,7 @@ export default function Nav({
             <Button variant="secondary" href="/login" className="flex-1">
               {t.signIn}
             </Button>
-            <Button href="/login" className="flex-1">
+            <Button href="/app" className="flex-1">
               {t.cta}
             </Button>
           </div>

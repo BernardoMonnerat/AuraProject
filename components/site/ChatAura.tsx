@@ -202,7 +202,10 @@ function Conversa({ lang, chat, compacto }: { lang: Lang; chat: ReturnType<typeo
           <div className="fade-in rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm">
             <p>{t.limite}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/login" className="inline-flex h-9 items-center rounded-lg bg-primary px-3 font-medium text-white hover:bg-primary/90">
+              <Link href="/app" className="inline-flex h-9 items-center rounded-lg bg-primary px-3 font-medium text-white hover:bg-primary/90">
+                {t.continuar}
+              </Link>
+              <Link href="/login?next=/app" className="inline-flex h-9 items-center rounded-lg border border-line px-3 font-medium hover:bg-ink/5">
                 {t.criarConta}
               </Link>
               <Link href={precos} className="inline-flex h-9 items-center rounded-lg border border-line px-3 font-medium hover:bg-ink/5">

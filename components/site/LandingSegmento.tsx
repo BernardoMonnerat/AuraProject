@@ -66,7 +66,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
             </h1>
             <p className="fade-up fade-up-2 mt-6 text-[17px] leading-relaxed text-muted sm:text-lg">{s.hero.sub}</p>
             <div className="fade-up fade-up-3 mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" href="/login">{tp.segmento.cta}</Button>
+              <Button size="lg" href="/app">{tp.segmento.cta}</Button>
               <Button size="lg" variant="secondary" href="#planos">{tp.segmento.assinar[s.hero.plano]}</Button>
             </div>
             <ul className="fade-up fade-up-3 mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">

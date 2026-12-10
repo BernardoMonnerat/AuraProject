@@ -9,7 +9,7 @@ import Sidebar from "./Sidebar";
 import { useT } from "./Idioma";
 import type { AppUser } from "@/lib/types";
 
-export default function AppShell({ user, children }: { user: AppUser; children: React.ReactNode }) {
+export default function AppShell({ user, children }: { user: AppUser | null; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const t = useT();

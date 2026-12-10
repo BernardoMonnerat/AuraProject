@@ -13,14 +13,12 @@ export default async function ChatPage({ params }: { params: Promise<{ chatId: s
   const { data: chat } = await supabase.from("chats").select("id, title, mode").eq("id", chatId).maybeSingle();
   if (!chat) notFound();
 
-  const { data: rows } = await supabase
-    .from("messages")
-    .select("id, role, content, created_at, provider, model, route_category")
-    .eq("chat_id", chatId)
-    .order("created_at", { ascending: true })
-    .limit(200);
+  type Linha = { id: string; role: string; content: string; created_at: string; provider: string | null; model: string | null; route_category: string | null; meta?: { anexos?: { nome: string }[]; fontes?: { url: string; titulo: string }[] } | null };
+  const buscar = (colunas: string) => supabase.from("messages").select(colunas).eq("chat_id", chatId).order("created_at", { ascending: true }).limit(200);
+  let { data: rows, error } = await buscar("id, role, content, created_at, provider, model, route_category, meta");
+  if (error) ({ data: rows } = await buscar("id, role, content, created_at, provider, model, route_category")); // banco sem a coluna "meta" ainda
 
-  const messages: ChatMessage[] = (rows ?? []).map((r) => {
+  const messages: ChatMessage[] = ((rows ?? []) as unknown as Linha[]).map((r) => {
     const m = r.model ? getModelByOpenRouterId(r.model) : undefined;
     return {
       id: r.id,
@@ -37,8 +35,11 @@ export default async function ChatPage({ params }: { params: Promise<{ chatId: s
                   : undefined,
               category: r.route_category ?? undefined,
               mode: chat.mode === "auto" ? "auto" : chat.mode === "fast" ? "fast" : chat.mode === "think" ? "think" : "manual",
+              fontes: r.meta?.fontes?.length ? r.meta.fontes : undefined,
             }
-          : undefined,
+          : r.meta?.anexos?.length
+            ? { anexos: r.meta.anexos.map((a) => a.nome) }
+            : undefined,
     };
   });
 

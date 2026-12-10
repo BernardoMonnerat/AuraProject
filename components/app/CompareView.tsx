@@ -11,6 +11,13 @@ import { readEvents } from "@/lib/stream";
 import { descreverErro } from "@/lib/app-erros";
 import { useT, useIdioma } from "./Idioma";
 import { cn } from "@/lib/utils";
+import { usePlano, avisarUso } from "./Plano";
+import { ShieldAlert, ShieldCheck, Lock, RefreshCw } from "lucide-react";
+import type { Divergencia } from "@/app/api/divergencia/route";
+
+/** Sem IAs top no plano: compara as versões rápidas das mesmas empresas. */
+const DEFAULTS_RAPIDAS = ["gpt-mini", "claude-haiku", "gemini-flash"];
+type EstadoDiv = { status: "idle" | "checando" | "pronto" | "erro"; dados?: Divergencia };
 
 const MAX_MODELS = 3;
 const DEFAULTS = ["gpt", "claude-sonnet", "gemini-pro"];
@@ -34,6 +41,16 @@ export default function CompareView() {
   const [cols, setCols] = useState<Record<string, ColState>>({});
   const [synth, setSynth] = useState<ColState>({ status: "idle", text: "" });
   const [running, setRunning] = useState(false);
+  const { uso } = usePlano();
+  const semPremium = Boolean(uso) && !uso!.premium;
+  const [div, setDiv] = useState<EstadoDiv>({ status: "idle" });
+  const rodada = useRef(0);
+  const conferida = useRef(-1);
+
+  // Plano sem IAs top: troca a seleção padrão pelas rápidas (uma vez, quando o plano carrega).
+  useEffect(() => {
+    if (semPremium) setSelected((sel) => sel.map((id) => (MODELS.find((m) => m.id === id)?.premium ? DEFAULTS_RAPIDAS.find((r) => MODELS.find((m) => m.id === r)?.provider === MODELS.find((m) => m.id === id)?.provider) ?? id : id)));
+  }, [semPremium]);
   const abortRef = useRef<AbortController | null>(null);
   const lastPrompt = useRef("");
 
@@ -85,6 +102,8 @@ export default function CompareView() {
     lastPrompt.current = text;
     setRunning(true);
     setSynth({ status: "idle", text: "" });
+    setDiv({ status: "idle" });
+    rodada.current += 1;
     setCols({});
     setResultIds(selected);
     const controller = new AbortController();
@@ -92,6 +111,7 @@ export default function CompareView() {
     const models = selected.map((id) => MODELS.find((m) => m.id === id)).filter((m): m is AuraModel => Boolean(m));
     await Promise.all(models.map((m) => runOne(m, text, controller.signal)));
     setRunning(false);
+    avisarUso();
     abortRef.current = null;
   }, [prompt, selected, running, runOne]);
 
@@ -107,7 +127,7 @@ export default function CompareView() {
     const body =
       `Question:\n${lastPrompt.current.slice(0, 4000)}\n\n` +
       answers.map((a, i) => `### Answer ${letters[i]} (${a.model.label})\n${trim(a.col.text.trim())}`).join("\n\n") +
-      `\n\nProduce the single best answer to the question.`;
+      `\n\nProduce the single best answer to the question, written in the same language as the question.`;
     const controller = new AbortController();
     abortRef.current = controller;
     try {
@@ -145,6 +165,36 @@ export default function CompareView() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resultIds, cols, running, router, t, idioma]);
+
+  /** Alerta de divergência: uma IA barata lê as respostas e aponta onde elas discordam. */
+  const conferir = useCallback(async () => {
+    const respostas = resultIds
+      .map((id) => ({ m: MODELS.find((x) => x.id === id), c: cols[id] }))
+      .filter((a) => a.m && a.c?.status === "done" && a.c.text.trim())
+      .map((a) => ({ modelo: a.m!.label, texto: a.c!.text }));
+    if (respostas.length < 2) return;
+    conferida.current = rodada.current;
+    setDiv({ status: "checando" });
+    try {
+      const r = await fetch("/api/divergencia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pergunta: lastPrompt.current, respostas, lang: idioma }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      setDiv({ status: "pronto", dados: (await r.json()) as Divergencia });
+      avisarUso();
+    } catch {
+      setDiv({ status: "erro" });
+    }
+  }, [resultIds, cols, idioma]);
+
+  // Confere sozinho assim que as respostas terminam (uma vez por rodada).
+  useEffect(() => {
+    if (running || conferida.current === rodada.current) return;
+    const prontas = resultIds.filter((id) => cols[id]?.status === "done" && cols[id].text.trim()).length;
+    if (prontas >= 2 && resultIds.every((id) => cols[id]?.status === "done" || cols[id]?.status === "error")) conferir();
+  }, [running, cols, resultIds, conferir]);
 
   useEffect(() => {
     // Auto-run when arriving from a chat's "Compare" action.
@@ -227,10 +277,12 @@ export default function CompareView() {
               {MODELS.map((m) => {
                 const on = selected.includes(m.id);
                 const full = !on && selected.length >= MAX_MODELS;
+                const travada = m.premium && semPremium;
                 return (
                   <button
                     key={m.id}
-                    onClick={() => toggle(m.id)}
+                    onClick={() => (travada ? (window.location.href = uso?.logado ? (uso.premiumEsgotado ? "/app/settings#pacote" : "/app/upgrade") : "/login?next=/app/compare") : toggle(m.id))}
+                    title={travada ? "Pro" : undefined}
                     disabled={full || running}
                     aria-pressed={on}
                     className={cn(
@@ -242,6 +294,7 @@ export default function CompareView() {
                     <ProviderMark provider={m.provider} size={20} />
                     {m.label}
                     {on && <Check size={12} className="text-primary" />}
+                    {travada && <Lock size={11} className="text-primary" />}
                   </button>
                 );
               })}
@@ -284,6 +337,8 @@ export default function CompareView() {
                 })}
               </div>
             )}
+
+            {hasResults && div.status !== "idle" && <PainelDivergencia div={div} onRefazer={conferir} />}
 
             {hasResults && (
               <div className="mt-6">
@@ -334,5 +389,65 @@ export default function CompareView() {
         )}
       </div>
     </div>
+  );
+}
+
+function PainelDivergencia({ div, onRefazer }: { div: EstadoDiv; onRefazer: () => void }) {
+  const t = useT().novo.divergencia;
+  if (div.status === "checando")
+    return (
+      <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-line bg-surface/40 px-4 py-3 text-sm text-muted" role="status">
+        <Loader2 size={15} className="animate-spin text-primary" /> {t.conferindo}
+      </div>
+    );
+  if (div.status === "erro" || !div.dados)
+    return (
+      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface/40 px-4 py-3 text-sm text-muted">
+        <ShieldAlert size={16} className="text-muted" /> <span className="flex-1">{t.erro}</span>
+        <button onClick={onRefazer} className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 px-2.5 py-1 text-xs hover:bg-ink/[0.06]">
+          <RefreshCw size={12} /> {t.refazer}
+        </button>
+      </div>
+    );
+  const d = div.dados;
+  const tom =
+    d.nivel === "divergem"
+      ? "border-amber-400/50 bg-amber-400/[0.07]"
+      : d.nivel === "parcial"
+        ? "border-sky-400/40 bg-sky-400/[0.06]"
+        : "border-primary/30 bg-primary/[0.06]";
+  const Icone = d.nivel === "concordam" ? ShieldCheck : ShieldAlert;
+  return (
+    <section className={cn("fade-in mt-6 rounded-2xl border p-4 sm:p-5", tom)} aria-live="polite">
+      <div className="flex items-start gap-3">
+        <Icone size={20} className={cn("mt-0.5 shrink-0", d.nivel === "divergem" ? "text-amber-300" : "text-primary")} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{t.titulo}</p>
+          <p className="mt-0.5 font-medium">{t[d.nivel]}</p>
+          {d.resumo && <p className="mt-1 text-sm text-muted">{d.resumo}</p>}
+        </div>
+      </div>
+      {d.pontos.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {d.pontos.map((p, i) => (
+            <li key={i} className="rounded-xl border border-line bg-bg/40 p-3">
+              <p className="text-sm font-medium">{p.tema}</p>
+              <ul className="mt-2 space-y-1.5">
+                {p.posicoes.map((x, k) => (
+                  <li key={k} className="text-sm text-muted">
+                    <span className="font-medium text-text">{x.modelo}:</span> {x.diz}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.conferir && (
+        <p className="mt-3 text-sm">
+          <span className="font-medium">{t.conferir}</span> <span className="text-muted">{d.conferir}</span>
+        </p>
+      )}
+    </section>
   );
 }

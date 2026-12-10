@@ -13,7 +13,7 @@ import { ERROR_INFO, type StreamEvent } from "@/lib/stream";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { isRecord, str, oneOf, rejectUnknownKeys, cleanText, ValidationError } from "@/lib/validate";
-import { situacaoVisitante, contarPedidoVisitante, somarCustoVisitante } from "@/lib/visitante";
+import { situacaoVisitante, contarPedidoVisitante, devolverPedidoVisitante, somarCustoVisitante } from "@/lib/visitante";
 
 const PLANO = PLANS.visitante;
 const KINDS = ["chat", "compare", "synthesis"] as const;
@@ -141,6 +141,7 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
       }
       const custo = typeof usage?.cost === "number" && usage.cost > 0 ? usage.cost : 0;
       await somarCustoVisitante(ip, custo).catch((e) => log.error("uso_visitante_custo_falhou", { err: e }));
+      if (!ok && !text) await devolverPedidoVisitante(ip).catch(() => undefined);
       if (ok) {
         const u = usage as ORUsage | null;
         send({

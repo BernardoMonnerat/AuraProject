@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
-import { GARANTIA_DIAS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import { GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import { Minus, Plus } from "lucide-react";
 import type { Copy, Lang } from "@/lib/landing-copy";
 
 type Pix = { id: string; qr: string | null; copiaECola: string };
@@ -34,6 +35,8 @@ export default function Checkout({
 }) {
   const [etapa, setEtapa] = useState<Etapa>(0);
   const [ciclo, setCiclo] = useState<Ciclo>(cicloInicial);
+  /** Business: quantas pessoas da equipe (cada lugar é um usuário). */
+  const [assentos, setAssentos] = useState(1);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
@@ -46,7 +49,7 @@ export default function Checkout({
   const caixa = useRef<HTMLDivElement>(null);
 
   const tier = tp.tiers.find((x) => x.id === plano)!;
-  const total = reais(valorCobrado(plano, ciclo), lang);
+  const total = reais(valorCobrado(plano, ciclo, assentos), lang);
 
   // Fecha no Esc, trava a rolagem do fundo e põe o foco no modal.
   useEffect(() => {
@@ -93,7 +96,7 @@ export default function Checkout({
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang }),
+        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, ...(plano === "business" ? { assentos } : {}) }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) {
@@ -181,6 +184,20 @@ export default function Checkout({
                 ))}
               </div>
             </div>
+            {plano === "business" && (
+              <div className="mt-3 flex items-center justify-between text-sm">
+                <span className="text-muted">{lang === "en" ? "People on the team" : "Pessoas na equipe"}</span>
+                <div className="inline-flex items-center gap-1 rounded-full border border-line p-0.5">
+                  <button type="button" disabled={!!pix || assentos <= 1} onClick={() => setAssentos((n) => Math.max(1, n - 1))} aria-label={lang === "en" ? "Fewer people" : "Menos pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
+                    <Minus size={13} />
+                  </button>
+                  <span className="min-w-[2ch] text-center font-medium tabular-nums">{assentos}</span>
+                  <button type="button" disabled={!!pix || assentos >= MAX_ASSENTOS} onClick={() => setAssentos((n) => Math.min(MAX_ASSENTOS, n + 1))} aria-label={lang === "en" ? "More people" : "Mais pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
+                    <Plus size={13} />
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
               <span className="text-sm text-muted">{t.total}</span>
               <span className="text-lg font-semibold">{total}</span>

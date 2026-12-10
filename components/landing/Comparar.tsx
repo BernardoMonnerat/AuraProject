@@ -52,7 +52,7 @@ export default function Comparar({ t }: { t: Copy["compare"] }) {
             </p>
             <p className="mt-2 text-sm leading-relaxed text-text/90">{t.result}</p>
             <div className="mt-4">
-              <Button size="sm" href="/login">
+              <Button size="sm" href="/app/compare">
                 {t.cta}
               </Button>
             </div>

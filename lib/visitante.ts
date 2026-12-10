@@ -42,7 +42,7 @@ async function somar(chave: string, pedidos: number, custo: number) {
   }
   const k = `${chave}|${hoje()}`;
   const u = memoria.get(k) ?? { pedidos: 0, custo: 0 };
-  memoria.set(k, { pedidos: u.pedidos + pedidos, custo: u.custo + custo });
+  memoria.set(k, { pedidos: Math.max(0, u.pedidos + pedidos), custo: u.custo + custo });
   if (memoria.size > 20_000) memoria.clear(); // nunca cresce sem limite
 }
 
@@ -61,6 +61,8 @@ export async function situacaoVisitante(ip: string): Promise<SituacaoVisitante> 
 
 /** Registra um pedido de visitante (conta o pedido já no início; o custo chega no fim). */
 export const contarPedidoVisitante = (ip: string) => somar(chaveVisitante(ip), 1, 0);
+/** Devolve a pergunta quando a resposta falhou (não foi culpa do visitante). */
+export const devolverPedidoVisitante = (ip: string) => somar(chaveVisitante(ip), -1, 0);
 export async function somarCustoVisitante(ip: string, custoUsd: number) {
   if (!(custoUsd > 0)) return;
   await Promise.all([somar(chaveVisitante(ip), 0, custoUsd), somar(TOTAL, 0, custoUsd)]);

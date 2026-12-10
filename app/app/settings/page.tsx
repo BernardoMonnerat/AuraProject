@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { planFor } from "@/lib/plans";
 import SettingsActions from "./SettingsActions";
+import ConfigExtras from "@/components/app/ConfigExtras";
+import { Suspense } from "react";
 import { TEXTO_APP } from "@/lib/app-texto";
 import { idiomaServidor } from "@/lib/app-idioma-servidor";
 
@@ -32,15 +34,10 @@ export default async function SettingsPage() {
         <p className="mt-1 text-sm text-muted">{t.config.entrouCom(user!.app_metadata?.provider ?? "email")}</p>
       </section>
 
-      <section className="mt-4 rounded-3xl border border-line bg-surface/40 p-5">
-        <h2 className="text-sm font-medium text-muted">{t.config.planoUso}</h2>
-        <p className="mt-2">
-          {t.config.usoHoje(t.config.nomePlano[plan.label] ?? plan.label, usage?.requests ?? 0, plan.dailyRequests)}
-        </p>
-        <p className="mt-1 text-sm text-muted">
-          {t.config.tokensHoje((usage?.prompt_tokens ?? 0) + (usage?.completion_tokens ?? 0))}
-        </p>
-      </section>
+
+      <Suspense>
+        <ConfigExtras nome={String(user!.user_metadata?.full_name ?? user!.user_metadata?.name ?? "")} email={user!.email ?? ""} />
+      </Suspense>
 
       <section className="mt-4 rounded-3xl border border-line bg-surface/40 p-5">
         <h2 className="text-sm font-medium text-muted">{t.config.seusDados}</h2>

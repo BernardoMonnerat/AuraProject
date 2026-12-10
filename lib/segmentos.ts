@@ -154,7 +154,7 @@ const pt: Record<SegmentoId, Segmento> = {
     ],
     faq: [
       { q: "Posso escolher o modelo na mão?", a: "Sim. O Aura Auto escolhe por você, mas você pode fixar um modelo específico quando quiser." },
-      { q: "Tem integração com o editor de código?", a: "Ainda não. Hoje a Aura funciona no navegador, com conversa, comparação e síntese." },
+      { q: "Tem integração com o editor de código?", a: "Ainda não. Hoje a Aura funciona no navegador e no WhatsApp, com conversa, envio de arquivos (inclusive código e logs), comparação e síntese." },
       { q: "Quantas mensagens tenho?", a: "No Pro, cerca de 500 por mês com as IAs top e 800 no total. No Business, o dobro." },
       { q: "Quanto custa?", a: "O plano Pro custa R$ 79,90 por mês (R$ 69,90 no anual). Dá para começar grátis." },
     ],
@@ -245,10 +245,10 @@ const pt: Record<SegmentoId, Segmento> = {
       { valor: "Raio-X", rotulo: "IA e custo visíveis em cada resposta" },
     ],
     faq: [
-      { q: "Como funciona a cobrança por pessoa?", a: "Cada pessoa da equipe tem o próprio acesso no plano Business, por R$ 129,90 por mês (R$ 109,90 no anual), com o dobro do uso do Pro." },
+      { q: "Como funciona a cobrança por pessoa?", a: "Cada pessoa da equipe tem o próprio acesso no plano Business, por R$ 129,90 por mês (R$ 109,90 no anual), com o dobro do uso do Pro. O gestor escolhe quantos lugares quer, convida a equipe por link e acompanha o uso de cada pessoa no painel." },
       { q: "O uso de uma pessoa afeta a outra?", a: "Não. Cada pessoa tem a própria cota mensal." },
       { q: "Equipes grandes têm condição especial?", a: "Para mais de 10 pessoas, fale com a gente pelo e-mail do rodapé." },
-      { q: "Que tarefas a equipe pode fazer?", a: "Atendimento, e-mails, propostas, análise de documentos e planilhas coladas, resumos, código e pesquisa. A Aura escolhe a IA certa para cada uma." },
+      { q: "Que tarefas a equipe pode fazer?", a: "Atendimento, e-mails, propostas, análise de documentos e planilhas enviados (PDF, Word, Excel), resumos, código e pesquisa. A Aura escolhe a IA certa para cada uma." },
     ],
     final: { titulo: "Uma assinatura. Todas as IAs. A equipe inteira.", texto: "Assine o Business ou teste grátis primeiro." },
   },
@@ -386,7 +386,7 @@ const en: Record<SegmentoId, Segmento> = {
     ],
     faq: [
       { q: "Can I pick the model myself?", a: "Yes. Aura Auto picks for you, but you can pin a specific model whenever you want." },
-      { q: "Is there an editor integration?", a: "Not yet. Today Aura runs in the browser, with chat, comparison and synthesis." },
+      { q: "Is there an editor integration?", a: "Not yet. Today Aura runs in the browser and on WhatsApp, with chat, file uploads (code and logs included), comparison and synthesis." },
       { q: "How many messages do I get?", a: "On Pro, about 500 top-model messages a month and 800 in total. Business doubles that." },
       { q: "How much is it?", a: "Pro is R$ 79.90 a month (R$ 69.90 billed yearly). You can start free." },
     ],
@@ -475,7 +475,7 @@ const en: Record<SegmentoId, Segmento> = {
       { valor: "X-ray", rotulo: "model and cost visible on every answer" },
     ],
     faq: [
-      { q: "How does per-person billing work?", a: "Each team member gets their own Business access for R$ 129.90 a month (R$ 109.90 billed yearly), with double the Pro usage." },
+      { q: "How does per-person billing work?", a: "Each team member gets their own Business access for R$ 129.90 a month (R$ 109.90 billed yearly), with double the Pro usage. The manager picks how many seats, invites the team by link and follows each person's usage on the dashboard." },
       { q: "Does one person's usage affect another's?", a: "No. Each person has their own monthly allowance." },
       { q: "Are there terms for large teams?", a: "For more than 10 people, contact us at the email in the footer." },
       { q: "What can the team do with it?", a: "Customer replies, emails, proposals, document and pasted spreadsheet analysis, summaries, code and research. Aura picks the right AI for each." },

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
-import Composer from "./Composer";
+import Composer, { type AnexoTela } from "./Composer";
+import { BarraPlano, usePlano, avisarUso } from "./Plano";
 import EmptyState from "./EmptyState";
 import Message from "./Message";
 import RoutingIndicator, { type RoutingPhase } from "./RoutingIndicator";
@@ -16,11 +17,12 @@ interface Props {
   chatId: string | null;
   initialMessages: ChatMessage[];
   initialMode?: string;
+  initialInput?: string;
 }
 
 type UiError = ErroTela;
 
-export default function ChatView({ chatId: initialChatId, initialMessages, initialMode = "auto" }: Props) {
+export default function ChatView({ chatId: initialChatId, initialMessages, initialMode = "auto", initialInput = "" }: Props) {
   const router = useRouter();
   const t = useT();
   const idioma = useIdioma();
@@ -28,13 +30,39 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
   const describeError = (code: string, message?: string) => descreverErro(t, code, idioma === "en" ? message : undefined);
   const [chatId, setChatId] = useState<string | null>(initialChatId);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialInput);
   const [mode, setMode] = useState(initialMode);
   const [status, setStatus] = useState<"idle" | "routing" | "streaming">("idle");
   const [phase, setPhase] = useState<RoutingPhase>("analyzing");
   const [activeMeta, setActiveMeta] = useState<MetaEvent | null>(null);
   const [error, setError] = useState<UiError | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
+  const [anexos, setAnexos] = useState<AnexoTela[]>([]);
+  const [web, setWeb] = useState(false);
+  const { logado } = usePlano();
+  const tn = t.novo;
+
+  /** Envia cada arquivo para /api/arquivo, que devolve só o texto (a IA lê o texto). */
+  const anexar = useCallback(
+    (arquivos: File[]) => {
+      const livres = Math.max(0, 5 - anexos.length);
+      if (arquivos.length > livres) setError({ code: "invalid", title: tn.composer.maxAnexos, message: tn.composer.maxAnexos, suggestion: "", retryable: false });
+      for (const f of arquivos.slice(0, livres)) {
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        setAnexos((a) => [...a, { id, nome: f.name, estado: "lendo" }]);
+        const fd = new FormData();
+        fd.append("arquivo", f);
+        fetch("/api/arquivo", { method: "POST", body: fd })
+          .then(async (r) => {
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok || typeof j.texto !== "string") throw new Error(j?.erro ?? "falhou");
+            setAnexos((a) => a.map((x) => (x.id === id ? { ...x, estado: "pronto", nome: j.nome ?? x.nome, texto: j.texto, cortado: Boolean(j.cortado) } : x)));
+          })
+          .catch((e: Error) => setAnexos((a) => a.map((x) => (x.id === id ? { ...x, estado: "erro", erro: tn.composer.erroArquivo[e.message] ?? tn.composer.erroArquivo.falhou } : x))));
+      }
+    },
+    [anexos.length, tn],
+  );
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const lastPromptRef = useRef<string>("");
@@ -62,11 +90,27 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       lastPromptRef.current = prompt;
       setError(null);
       setInput("");
+      const prontos = regenerate ? [] : anexos.filter((a) => a.estado === "pronto" && a.texto).map((a) => ({ nome: a.nome, texto: a.texto as string }));
+      if (!regenerate) setAnexos([]);
+      // Visitante: nada fica salvo no servidor, então a conversa vai junto (últimas 20 mensagens).
+      let historico: { role: string; content: string }[] | undefined;
+      if (!logado) {
+        const h = messages.filter((m) => m.role === "user" || m.role === "assistant").map((m) => ({ role: m.role, content: m.content.slice(0, 8000) }));
+        if (regenerate) {
+          // Refazer: tira a resposta anterior e a própria pergunta (ela vai de novo em "prompt").
+          while (h.length && h[h.length - 1].role === "assistant") h.pop();
+          if (h.length && h[h.length - 1].role === "user") h.pop();
+        }
+        historico = h.slice(-20);
+      }
 
       const now = new Date().toISOString();
       const assistantId = `local-a-${Date.now()}`;
       if (!regenerate) {
-        setMessages((prev) => [...prev, { id: `local-u-${Date.now()}`, role: "user", content: prompt, createdAt: now }]);
+        setMessages((prev) => [
+          ...prev,
+          { id: `local-u-${Date.now()}`, role: "user", content: prompt, createdAt: now, meta: prontos.length ? { anexos: prontos.map((a) => a.nome) } : undefined },
+        ]);
       }
 
       setStatus("routing");
@@ -78,7 +122,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       const startedAt = Date.now();
 
       // Choreography: tokens are held until the routing reveal has played (~1.2s), then flushed.
-      const state = { ready: false, pending: "", done: null as DoneEvent | null, error: null as ErrorEvent | null, added: false, meta: null as MetaEvent | null };
+      const state = { ready: false, pending: "", done: null as DoneEvent | null, error: null as ErrorEvent | null, added: false, meta: null as MetaEvent | null, fontes: [] as { url: string; titulo: string }[] };
       let resolveReady: () => void = () => {};
       const ready = new Promise<void>((r) => (resolveReady = r));
 
@@ -93,7 +137,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             role: "assistant",
             content: "",
             createdAt: new Date().toISOString(),
-            meta: m ? { model: m.model, category: m.category, mode: m.mode, reason: m.reason, fallback: m.fallback } : undefined,
+            meta: m ? { model: m.model, category: m.category, mode: m.mode, reason: m.reason, fallback: m.fallback, web: m.web, fontes: state.fontes.length ? state.fontes : undefined } : undefined,
           },
         ]);
         setStreamingId(assistantId);
@@ -134,7 +178,15 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, mode: useMode, chatId, regenerate }),
+          body: JSON.stringify({
+            prompt,
+            mode: useMode,
+            chatId: logado ? chatId : null,
+            regenerate,
+            ...(web ? { web: true } : {}),
+            ...(prontos.length ? { anexos: prontos } : {}),
+            ...(historico ? { history: historico } : {}),
+          }),
           signal: controller.signal,
         });
 
@@ -173,6 +225,9 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
                 }, 600);
               }, toSelecting);
             }
+          } else if (ev.type === "fontes") {
+            state.fontes = ev.fontes;
+            if (state.added) setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), fontes: ev.fontes } } : m)));
           } else if (ev.type === "delta") {
             state.pending += ev.text;
             flush();
@@ -199,11 +254,12 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
         setStreamingId(null);
         setActiveMeta(null);
         abortRef.current = null;
+        avisarUso();
         if (chatId || state.meta?.chatId) window.dispatchEvent(new CustomEvent("aura:chats-changed"));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, status, chatId, t, idioma],
+    [mode, status, chatId, t, idioma, anexos, web, logado, messages],
   );
 
   const stop = () => abortRef.current?.abort();
@@ -270,6 +326,21 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
                       {t.chat.novoChat}
                     </button>
                   )}
+                  {(error.code === "guest_limit" || (!logado && (error.code === "plan_required" || error.code === "daily_limit"))) && (
+                    <button onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                      {tn.chat.criarConta}
+                    </button>
+                  )}
+                  {logado && (error.code === "plan_required" || error.code === "daily_limit") && (
+                    <button onClick={() => router.push("/app/upgrade")} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                      {tn.chat.verPlanos}
+                    </button>
+                  )}
+                  {logado && (error.code === "monthly_limit" || error.code === "premium_quota") && (
+                    <button onClick={() => router.push("/app/settings#pacote")} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
+                      {tn.barra.pacote}
+                    </button>
+                  )}
                   {error.code === "unauthorized" && (
                     <button onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)} className="rounded-lg bg-aura-gradient px-3 py-1.5 text-sm text-white">
                       {t.chat.entrar}
@@ -294,7 +365,13 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             mode={mode}
             onModeChange={setMode}
             autoFocus
+            anexos={anexos}
+            onAnexar={anexar}
+            onRemoverAnexo={(id) => setAnexos((a) => a.filter((x) => x.id !== id))}
+            web={web}
+            onWeb={setWeb}
           />
+          <BarraPlano className="mt-2" />
           <p className="mt-2 hidden text-center text-[11px] text-muted/60 sm:block">
             {t.chat.aviso}
           </p>

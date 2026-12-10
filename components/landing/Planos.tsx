@@ -120,7 +120,7 @@ export default function Planos({ t, tc, lang }: { t: Copy["pricing"]; tc: Copy["
                     {tier.cta}
                   </Button>
                 ) : (
-                  <Button variant="secondary" href="/login" className="w-full">
+                  <Button variant="secondary" href="/app" className="w-full">
                     {tier.cta}
                   </Button>
                 )}

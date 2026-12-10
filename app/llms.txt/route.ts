@@ -1,5 +1,5 @@
 import { COPY } from "@/lib/landing-copy";
-import { PRECOS, reais } from "@/lib/precos";
+import { PACOTE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
@@ -22,6 +22,16 @@ export function GET() {
     "",
     "## Diferenciais",
     ...t.diff.cards.map((c) => `- ${c.title}: ${c.body}`),
+    "",
+    "## Recursos",
+    "- Chat aberto em /app: dá para usar sem conta (15 perguntas por dia, só IAs rápidas, nada fica salvo).",
+    "- Envio de arquivos: PDF, Word, Excel, CSV e texto.",
+    "- Busca na internet com fontes citadas (3 por dia no Grátis, 40 no Pro, 80 no Business).",
+    "- Comparar até 3 IAs, síntese e alerta de divergência (aponta onde as IAs discordam).",
+    "- Modelos prontos por profissão.",
+    "- Aura no WhatsApp, com os limites do plano.",
+    "- Business: painel da equipe com convites e uso por pessoa.",
+    `- Pacote extra avulso: ${reais(PACOTE.centavos)} por mais ${PACOTE.mensagensTop} mensagens com as IAs top no mês.`,
     "",
     "## Planos (em reais)",
     `- Grátis: R$ 0, 30 mensagens por dia com as IAs rápidas.`,

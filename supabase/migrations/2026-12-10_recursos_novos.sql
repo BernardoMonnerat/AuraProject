@@ -89,7 +89,7 @@ begin
   insert into public.uso_visitantes (chave, dia, pedidos, custo)
   values (p_chave, (now() at time zone 'utc')::date, greatest(p_pedidos, 0), greatest(p_custo, 0))
   on conflict (chave, dia) do update set
-    pedidos = public.uso_visitantes.pedidos + greatest(p_pedidos, 0),
+    pedidos = greatest(public.uso_visitantes.pedidos + p_pedidos, 0), -- p_pedidos = -1 devolve uma pergunta que falhou
     custo = public.uso_visitantes.custo + greatest(p_custo, 0);
 end;
 $$;

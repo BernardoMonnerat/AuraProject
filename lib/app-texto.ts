@@ -17,7 +17,10 @@ const MAIS_TARDE_PT = "Tente de novo em alguns minutos.";
 const SEM_RESPOSTA_EN = "We couldn't finish this answer right now";
 const MAIS_TARDE_EN = "Please try again in a few minutes.";
 
+import { NOVO_PT, NOVO_EN } from "./app-texto-novo";
+
 const pt = {
+  novo: NOVO_PT,
   geral: {
     carregando: "Carregando…",
     emBreve: "Em breve",
@@ -80,7 +83,7 @@ const pt = {
       estrategia: { label: "Montar uma estratégia", hint: "Posicionamento, plano, próximos passos", prompt: "Me ajude a montar uma estratégia para " },
       site: { label: "Criar um site", hint: "Estrutura e textos por enquanto; o construtor está chegando", prompt: "Planeje a estrutura e os textos de um site sobre " },
       comparar: { label: "Comparar IAs", hint: "Uma pergunta, três respostas, uma síntese", prompt: "" },
-      documento: { label: "Analisar um documento", hint: "Cole o texto; o envio de arquivos está chegando", prompt: "Analise este documento e me diga o que importa:\n\n" },
+      documento: { label: "Analisar um documento", hint: "Envie um PDF, Word ou planilha pelo clipe", prompt: "Analise este documento e me diga o que importa:\n\n" },
       escrever: { label: "Escrever conteúdo", hint: "Posts, e-mails, roteiros, páginas", prompt: "Escreva " },
       problema: { label: "Resolver um problema", hint: "Pensar passo a passo", prompt: "Me ajude a resolver este problema: " },
     },
@@ -96,10 +99,10 @@ const pt = {
     placeholder: "Pergunte qualquer coisa à Aura…",
     rotulo: "Mensagem para a Aura",
     anexarEmBreve: "A análise de arquivos chega em breve",
-    anexarTitulo: "Anexar um arquivo (em breve)",
+    anexarTitulo: "Anexar um arquivo",
     anexar: "Anexar",
     webEmBreve: "A busca na internet chega em breve",
-    webTitulo: "Buscar na internet (em breve)",
+    webTitulo: "Buscar na internet",
     web: "Internet",
     compararTitulo: "Comparar esta pergunta entre IAs",
     comparar: "Comparar",
@@ -122,7 +125,7 @@ const pt = {
       simple: "Pedido curto e direto. Enviado para uma IA rápida.",
       reasoning: "Pedido com vários passos de raciocínio. Enviado para uma IA forte em raciocínio.",
       coding: "Código detectado. Enviado para uma IA forte em programação.",
-      research: "Parece precisar de informação atual. Enviado para uma IA de conhecimento amplo (a busca na internet chega em breve).",
+      research: "Parece precisar de informação atual. Enviado para uma IA de conhecimento amplo. Ligue a busca na internet para dados atuais com fontes.",
       creative: "Texto criativo. Enviado para uma IA que escreve de forma natural.",
       long_context: "Muito texto de contexto. Enviado para uma IA que aceita textos longos.",
       synthesis: "A síntese usa a IA juíza da Aura.",
@@ -185,7 +188,7 @@ const pt = {
     model_unavailable: { titulo: "Esta IA está fora do ar no momento", sugestao: "Deixe a Aura escolher outra IA, ou escolha uma você mesmo." },
     rate_limit: { titulo: "Esta IA está ocupada agora", sugestao: "Espere alguns segundos ou deixe a Aura escolher outra IA." },
     slow_down: { titulo: "Você atingiu um limite temporário", sugestao: "Tente de novo em um minuto." },
-    daily_limit: { titulo: "Você chegou ao limite de hoje", sugestao: "O plano Grátis renova amanhã. O Pro chega em breve." },
+    daily_limit: { titulo: "Você chegou ao limite de hoje", sugestao: "O limite renova amanhã. Para usar mais, assine o Pro." },
     context_length: { titulo: "Esta conversa ficou longa demais para a IA", sugestao: "Comece um chat novo ou escolha uma IA que aceite textos longos." },
     blocked: { titulo: "Não foi possível processar este pedido", sugestao: "Escreva a mensagem de outro jeito ou tente outra IA." },
     provider_error: { titulo: "Algo deu errado com esta IA", sugestao: "Tente de novo ou use outra IA." },
@@ -347,6 +350,7 @@ const pt = {
 export type TextoApp = typeof pt;
 
 const en: TextoApp = {
+  novo: NOVO_EN,
   geral: {
     carregando: "Loading…",
     emBreve: "Soon",
@@ -409,7 +413,7 @@ const en: TextoApp = {
       estrategia: { label: "Build a strategy", hint: "Positioning, plan, next steps", prompt: "Help me build a strategy for " },
       site: { label: "Build a website", hint: "Structure and copy for now; the builder is coming", prompt: "Plan the structure and copy for a website about " },
       comparar: { label: "Compare minds", hint: "One question, three answers, one synthesis", prompt: "" },
-      documento: { label: "Analyze a document", hint: "Paste the text; file upload is coming", prompt: "Analyze this document and tell me what matters:\n\n" },
+      documento: { label: "Analyze a document", hint: "Send a PDF, Word file or spreadsheet with the clip", prompt: "Analyze this document and tell me what matters:\n\n" },
       escrever: { label: "Write content", hint: "Posts, emails, scripts, pages", prompt: "Write " },
       problema: { label: "Solve a problem", hint: "Reason it through step by step", prompt: "Help me solve this problem: " },
     },
@@ -425,10 +429,10 @@ const en: TextoApp = {
     placeholder: "Ask Aura anything…",
     rotulo: "Message Aura",
     anexarEmBreve: "File analysis is coming soon",
-    anexarTitulo: "Attach a file (coming soon)",
+    anexarTitulo: "Attach a file",
     anexar: "Attach",
     webEmBreve: "Web search is coming soon",
-    webTitulo: "Search the web (coming soon)",
+    webTitulo: "Search the web",
     web: "Web",
     compararTitulo: "Compare this question across models",
     comparar: "Compare",
@@ -451,7 +455,7 @@ const en: TextoApp = {
       simple: "Short, direct request. Routed to a fast model.",
       reasoning: "Multi-step reasoning detected. Routed to a reasoning-strong model.",
       coding: "Code detected. Routed to a coding-strong model.",
-      research: "Looks like it needs current information. Routed to a broad-knowledge model (web search is coming soon).",
+      research: "Looks like it needs current information. Routed to a broad-knowledge model. Turn on web search for current data with sources.",
       creative: "Creative writing. Routed to a model strong at natural prose.",
       long_context: "Large amount of context. Routed to a long-context model.",
       synthesis: "Synthesis uses Aura's judge model.",
@@ -514,7 +518,7 @@ const en: TextoApp = {
     model_unavailable: { titulo: "This model is temporarily unavailable", sugestao: "Let Aura choose another mind, or pick one yourself." },
     rate_limit: { titulo: "This model is busy right now", sugestao: "Wait a few seconds, or let Aura choose another mind." },
     slow_down: { titulo: "You've hit a temporary limit", sugestao: "Try again in a minute." },
-    daily_limit: { titulo: "You've reached today's limit", sugestao: "Your Free plan resets tomorrow. Pro is coming soon." },
+    daily_limit: { titulo: "You've reached today's limit", sugestao: "The limit resets tomorrow. For more, get Pro." },
     context_length: { titulo: "This conversation got too long for the model", sugestao: "Start a new chat, or pick a long-context mind." },
     blocked: { titulo: "This request couldn't be processed", sugestao: "Rephrase your message, or try another mind." },
     provider_error: { titulo: "Something went wrong with this model", sugestao: "Retry, or try another mind." },

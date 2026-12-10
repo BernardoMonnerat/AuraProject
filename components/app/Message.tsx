@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Markdown from "@/components/ui/Markdown";
-import { Copy, Check, RefreshCw, Columns3, ThumbsUp, ThumbsDown, Share2, Repeat } from "lucide-react";
+import { Copy, Check, RefreshCw, Columns3, ThumbsUp, ThumbsDown, Share2, Repeat, FileText, Globe } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
 import ModelMenu from "./ModelMenu";
@@ -24,7 +24,16 @@ interface Props {
 export default function Message({ message, streaming, isLast, busy, onRegenerate, onTryAnother, onCompare }: Props) {
   if (message.role === "user") {
     return (
-      <div className="flex justify-end">
+      <div className="flex flex-col items-end gap-1.5">
+        {message.meta?.anexos?.length ? (
+          <div className="flex max-w-[85%] flex-wrap justify-end gap-1.5">
+            {message.meta.anexos.map((n, i) => (
+              <span key={i} className="inline-flex max-w-[220px] items-center gap-1.5 rounded-xl border border-line bg-ink/[0.04] px-2.5 py-1 text-xs text-muted">
+                <FileText size={12} className="shrink-0 text-primary" /> <span className="truncate">{n}</span>
+              </span>
+            ))}
+          </div>
+        ) : null}
         <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg bg-ink/[0.07] px-4 py-3 text-[15px] leading-relaxed">
           {message.content}
         </div>
@@ -107,6 +116,11 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
           </span>
         )}
         {meta?.fallback && <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">{t.mensagem.reserva}</span>}
+        {(meta?.web || meta?.fontes?.length) && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-text/90">
+            <Globe size={11} className="text-primary" /> {t.novo.mensagem.buscouWeb}
+          </span>
+        )}
       </div>
 
       <div className={cn("md text-[15.5px]", streaming && "caret")}>
@@ -116,6 +130,37 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
           <span className="text-muted">…</span>
         )}
       </div>
+
+      {meta?.fontes?.length ? (
+        <div className="mt-3">
+          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted/80">{t.novo.mensagem.fontes}</p>
+          <ol className="flex flex-wrap gap-1.5">
+            {meta.fontes.map((f, i) => {
+              let dominio = f.url;
+              try {
+                dominio = new URL(f.url).hostname.replace(/^www\./, "");
+              } catch {
+                /* mantém a URL */
+              }
+              return (
+                <li key={f.url}>
+                  <a
+                    href={f.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    title={f.titulo || f.url}
+                    className="inline-flex max-w-[260px] items-center gap-1.5 rounded-lg border border-line bg-ink/[0.03] px-2 py-1 text-xs text-muted transition-colors hover:border-primary/40 hover:text-text"
+                  >
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-primary/15 text-[10px] text-primary">{i + 1}</span>
+                    <span className="truncate">{f.titulo || dominio}</span>
+                    <span className="shrink-0 text-muted/60">{dominio}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ) : null}
 
       {!streaming && (
         <div className="mt-3 flex flex-wrap items-center gap-1">
