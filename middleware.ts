@@ -7,5 +7,5 @@ export async function middleware(request: NextRequest) {
 
 // Only the routes that read the session. The landing page and static assets skip the auth round-trip.
 export const config = {
-  matcher: ["/app/:path*", "/api/chat", "/api/uso", "/api/checkout/:path*", "/api/account/:path*", "/login", "/auth/:path*"],
+  matcher: ["/app/:path*", "/api/chat", "/api/uso", "/api/equipe/:path*", "/api/whatsapp/vincular", "/api/arquivo", "/api/divergencia", "/convite/:path*", "/api/checkout/:path*", "/api/account/:path*", "/login", "/auth/:path*"],
 };
