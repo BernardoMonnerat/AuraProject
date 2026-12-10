@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AppShell from "@/components/app/AppShell";
+import { ProvedorIdioma } from "@/components/app/Idioma";
+import { idiomaServidor } from "@/lib/app-idioma-servidor";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect("/login?next=/app");
 
   const meta = (user.user_metadata ?? {}) as { full_name?: string; name?: string; avatar_url?: string };
+  const idioma = await idiomaServidor();
   return (
+    <ProvedorIdioma idioma={idioma}>
     <AppShell
       user={{
         id: user.id,
@@ -23,5 +27,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       {children}
     </AppShell>
+    </ProvedorIdioma>
   );
 }
