@@ -211,6 +211,16 @@ async function handle(req: NextRequest) {
     return jsonError("daily_limit", `You reached today's usage budget on the ${plan.label} plan.`, 429);
   }
 
+  // Monthly spend: premium quota (then Auto falls back to included minds) and a hard fair-use ceiling.
+  const firstOfMonth = `${today.slice(0, 7)}-01`;
+  const { data: monthRows } = await supabase.from("usage").select("estimated_cost").eq("user_id", userId).gte("day", firstOfMonth);
+  const monthCost = (monthRows ?? []).reduce((t, r) => t + Number(r.estimated_cost ?? 0), 0);
+  if (monthCost >= plan.monthlyMaxUsd) {
+    log.security("monthly_limit", { userId, plan: plan.label });
+    return jsonError("monthly_limit", `You reached this month's fair-use limit on the ${plan.label} plan.`, 429);
+  }
+  const premiumOk = plan.premiumModels && monthCost < plan.monthlyPremiumUsd;
+
   // In-flight cap: requests still running count against each other (needs the service-role ledger).
   const admin = createAdminClient();
   if (admin) {
@@ -260,8 +270,11 @@ async function handle(req: NextRequest) {
 
   // ---- 7. routing + plan gate ----
   const decision = routeTask({ prompt, conversation: history, requestedMode, kind });
-  const gated = enforcePlan(decision.model, plan, decision.mode === "manual");
-  if (gated === "plan_required") return jsonError("plan_required", "This mind is available on Pro.", 403);
+  const gated = enforcePlan(decision.model, { ...plan, premiumModels: premiumOk }, decision.mode === "manual");
+  if (gated === "plan_required")
+    return plan.premiumModels
+      ? jsonError("premium_quota", "You used this month's premium allowance. Aura Auto keeps working with the included minds.", 403)
+      : jsonError("plan_required", "This mind is available on Pro.", 403);
   let model: AuraModel = gated;
   let fallback = false;
 

@@ -329,3 +329,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none !important; }
 }
+
+/* Cores "prontas" (não em trio RGB) para componentes do 21st.dev que leem var(--color-*) direto (globo, hélice). */
+:root, .dark {
+  --color-background: rgb(var(--bg));
+  --color-foreground: rgb(var(--text));
+  --helice-rgb: 125, 211, 252;
+}
+.light {
+  --color-background: rgb(var(--bg));
+  --color-foreground: rgb(var(--text));
+  --helice-rgb: 37, 99, 235;
+}

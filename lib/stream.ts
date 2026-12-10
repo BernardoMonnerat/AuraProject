@@ -65,6 +65,8 @@ export const ERROR_INFO: Record<string, ErrorInfo> = {
   stopped: { title: "Stopped", suggestion: "", retryable: true },
   unauthorized: { title: "Your session expired", suggestion: "Sign in again to continue.", retryable: false },
   forbidden: { title: "This request was blocked", suggestion: "Reload Aura and try again.", retryable: false },
+  monthly_limit: { title: "You reached this month's fair-use limit", suggestion: "It renews on the 1st. Need more? Business has a higher limit.", retryable: false },
+  premium_quota: { title: "Premium allowance used for this month", suggestion: "Aura Auto keeps answering with the included minds. The allowance renews on the 1st.", retryable: false },
   plan_required: { title: "This mind is available on Pro", suggestion: "Aura Auto and the included minds are free.", retryable: false },
   invalid: { title: "That request didn't look right", suggestion: "Reload Aura and try again.", retryable: false },
   credits: { title: UNAVAILABLE, suggestion: TRY_LATER, retryable: false, operator: true },

@@ -6,8 +6,9 @@ export type PlanoPago = "pro" | "business";
 export type Ciclo = "mensal" | "anual";
 
 export const PRECOS: Record<PlanoPago, { mensal: number; anualPorMes: number }> = {
-  pro: { mensal: 4990, anualPorMes: 3990 },
-  business: { mensal: 8990, anualPorMes: 7190 },
+  // Calculados em scripts/precificacao.mjs (custo de IA + taxas + impostos, com lucro no usuário médio).
+  pro: { mensal: 7990, anualPorMes: 6990 },
+  business: { mensal: 12990, anualPorMes: 10990 },
 };
 
 /** Valor total cobrado em uma vez (centavos). Anual = 12 × preço mensal do plano anual. */

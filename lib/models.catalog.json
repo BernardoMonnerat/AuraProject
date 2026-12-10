@@ -1,6 +1,6 @@
 {
   "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing.",
-  "lastVerified": "2026-09-07",
+  "lastVerified": "2026-12-10",
   "fallbackAuto": "openrouter/auto",
   "tiers": {
     "fast": "gpt-mini",
@@ -127,7 +127,7 @@
       "family": "Grok",
       "provider": "xai",
       "providerLabel": "xAI",
-      "openRouterId": "x-ai/grok-4-fast",
+      "openRouterId": "x-ai/grok-4.3",
       "premium": false,
       "traits": {
         "speed": "high",
@@ -163,7 +163,7 @@
       "family": "Mistral",
       "provider": "mistral",
       "providerLabel": "Mistral AI",
-      "openRouterId": "mistralai/mistral-medium-3",
+      "openRouterId": "mistralai/mistral-large-2512",
       "premium": false,
       "traits": {
         "speed": "high",
