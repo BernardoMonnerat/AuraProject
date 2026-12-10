@@ -5,21 +5,33 @@ import { Check, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "l
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
 import { reais } from "@/lib/precos";
-import { PACOTE_STUDIO, planoStudio, type PlanoStudioId } from "@/lib/studio";
+import { COMBO_STUDIO, PACOTE_STUDIO, planoStudio, precoStudio, type CicloStudio, type PlanoStudioId } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import type { Lang } from "@/lib/landing-copy";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Compra de um plano do Studio ou do pacote avulso. O valor é sempre o do servidor (lib/studio.ts). */
-export default function CompraStudio({ produto, lang, onClose, voltar = "/app/studio" }: { produto: PlanoStudioId | "studio-pacote"; lang: Lang; onClose: () => void; voltar?: string }) {
+export type ProdutoStudio = PlanoStudioId | "studio-pacote" | "combo";
+
+export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose, voltar = "/app/studio" }: { produto: ProdutoStudio; ciclo?: CicloStudio; lang: Lang; onClose: () => void; voltar?: string }) {
   const t = STUDIO_TEXTO[lang].compra;
-  const plano = produto === "studio-pacote" ? null : planoStudio(produto)!;
-  const nomeProduto = plano ? plano.nome : PACOTE_STUDIO.nome;
+  const combo = produto === "combo";
+  const plano = produto === "studio-pacote" ? null : planoStudio(combo ? COMBO_STUDIO.studio : produto)!;
+  const anual = !combo && !!plano && ciclo === "anual";
+  const nomeProduto = combo ? COMBO_STUDIO.nome : plano ? `${plano.nome}${anual ? (lang === "en" ? " (yearly)" : " (anual)") : ""}` : PACOTE_STUDIO.nome;
   const creditos = plano ? plano.creditos : PACOTE_STUDIO.creditos;
-  const valor = plano ? plano.centavos : PACOTE_STUDIO.centavos;
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
+  const valor = combo ? COMBO_STUDIO.centavos : plano ? precoStudio(plano, anual ? "anual" : "mensal") : PACOTE_STUDIO.centavos;
+  // Recarga rápida: nome e e-mail da última compra ficam salvos neste navegador.
+  const salvo = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("aura_compra") ?? "{}") as { nome?: string; email?: string };
+    } catch {
+      return {};
+    }
+  })();
+  const [nome, setNome] = useState(salvo.nome ?? "");
+  const [email, setEmail] = useState(salvo.email ?? "");
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -65,10 +77,15 @@ export default function CompraStudio({ produto, lang, onClose, voltar = "/app/st
     setErro(null);
     setCarregando(true);
     try {
+      localStorage.setItem("aura_compra", JSON.stringify({ nome: nome.trim(), email: email.trim() }));
+    } catch {
+      /* navegador sem armazenamento: segue sem salvar */
+    }
+    try {
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: "mensal", metodo, nome: nome.trim(), email: email.trim(), lang }),
+        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: anual ? "anual" : "mensal", metodo, nome: nome.trim(), email: email.trim(), lang }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) return setLogin(true);
@@ -112,7 +129,7 @@ export default function CompraStudio({ produto, lang, onClose, voltar = "/app/st
             <span className="text-muted">{t.total}</span>
             <span className="text-right">
               <span className="text-lg font-semibold">{reais(valor, lang)}</span>
-              <span className="block text-xs text-muted">{plano ? t.mensal : t.unico}</span>
+              <span className="block text-xs text-muted">{anual ? (lang === "en" ? "one-time, 12 months" : "pagamento único, 12 meses") : plano ? t.mensal : t.unico}</span>
             </span>
           </div>
         </div>

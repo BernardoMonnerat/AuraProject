@@ -4,7 +4,7 @@ import { completar } from "./ia-simples";
 import { getModel } from "./models";
 import { serverEnv } from "./env";
 import { log } from "./log";
-import { CENAS_MAX, CENAS_MIN, EXTRAS_STUDIO, OCASIOES, modeloDaOcasiao, modeloStudio, type OcasiaoId } from "./studio";
+import { CENAS_MAX, CENAS_MIN, EXTRAS_STUDIO, OCASIOES, duracaoProxima, modeloDaOcasiao, type OcasiaoId } from "./studio";
 
 const ia = () => (serverEnv().openRouterApiKey ? (getModel("gemini-flash") ?? getModel("gpt-mini")) : null);
 
@@ -40,12 +40,7 @@ export type RoteiroIA = {
 
 const OCASIOES_CENA = OCASIOES.filter((o) => o.id !== "auto").map((o) => o.id);
 
-/** Duração válida mais próxima para o modelo. */
-export function duracaoValida(modelo: string, d: number) {
-  const m = modeloStudio(modelo);
-  if (!m) return 5;
-  return m.duracoes.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a), m.duracoes[0]);
-}
+export const duracaoValida = duracaoProxima;
 
 /**
  * Monta o roteiro: de 2 a 5 cenas, cada uma com a ocasião certa (e por isso a melhor IA), mais o texto da narração

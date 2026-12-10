@@ -1,5 +1,5 @@
 import { COPY } from "@/lib/landing-copy";
-import { PACOTE_STUDIO, PLANOS_STUDIO } from "@/lib/studio";
+import { COMBO_STUDIO, PACOTE_STUDIO, PLANOS_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { PACOTE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
@@ -46,6 +46,8 @@ export function GET() {
     "- Funciona por créditos; cada vídeo mostra o custo antes de gerar e os créditos voltam se o vídeo falhar.",
     ...PLANOS_STUDIO.map((p) => `- ${p.nome}: ${reais(p.centavos)} por mês, ${p.creditos} créditos.`),
     `- Pacote avulso: ${reais(PACOTE_STUDIO.centavos)} por ${PACOTE_STUDIO.creditos} créditos. Os planos do Studio são separados dos planos de chat.`,
+    `- Plano anual: paga 10 meses e usa 12. Combinado ${COMBO_STUDIO.nome}: ${reais(COMBO_STUDIO.centavos)} por mês.`,
+    ...STUDIO_TEXTO.pt.site.recursos.map(([t, d]) => `- ${t}: ${d}`),
     "",
     "## Perguntas frequentes",
     ...t.faq.items.flatMap((f) => [`### ${f.q}`, f.a, ""]),

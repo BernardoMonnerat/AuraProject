@@ -302,3 +302,10 @@ export function modeloDaOcasiao(o: OcasiaoId, temFoto: boolean): ModeloStudioId 
 
 /** Próxima IA na "versão final" de um rascunho. */
 export const VERSAO_FINAL: ModeloStudioId[] = ["seedance-pro", "kling", "seedance-fast", "veo"];
+
+/** Duração válida mais próxima para o modelo (usada na tela e no servidor). */
+export function duracaoProxima(modelo: string, d: number) {
+  const m = modeloStudio(modelo);
+  if (!m) return 5;
+  return m.duracoes.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a), m.duracoes[0]);
+}

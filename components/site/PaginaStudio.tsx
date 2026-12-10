@@ -4,6 +4,7 @@ import Button from "@/components/ui/Button";
 import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import PlanosStudio from "@/components/studio/PlanosStudio";
+import GuardarIndicacao from "@/components/studio/GuardarIndicacao";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { caminho } from "@/lib/rotas";
 import { creditosDoVideo, MODELOS_STUDIO } from "@/lib/studio";
@@ -24,6 +25,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
   ];
   return (
     <Casca lang={lang} onde={{ pagina: "studio" }}>
+      <GuardarIndicacao />
       <JsonLdPagina lang={lang} caminho={aqui} nome={s.meta.title} descricao={s.meta.description} migalhas={migalhas} faq={s.faq.map(([q, a]) => ({ q, a }))} />
 
       <section className="mesh relative overflow-hidden" aria-labelledby="titulo-pagina">
@@ -63,6 +65,20 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
               );
             })}
           </ol>
+        </div>
+      </section>
+
+      <section className="border-t border-line" aria-labelledby="recursos-studio">
+        <div className="mx-auto max-w-content px-5 py-20">
+          <h2 id="recursos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.recursosTitulo}</h2>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {s.recursos.map(([titulo, texto]) => (
+              <li key={titulo} className="card p-5">
+                <p className="font-semibold">{titulo}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{texto}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
