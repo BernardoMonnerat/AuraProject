@@ -5,6 +5,7 @@ import { SEGMENTO_COPY } from "@/lib/segmentos";
 import { SEGMENTOS, caminho, outroIdioma, type Onde } from "@/lib/rotas";
 import Nav from "@/components/landing/Nav";
 import Footer from "@/components/landing/Footer";
+import { ChatFlutuante } from "./ChatAura";
 
 /** Menu + conteúdo + rodapé, iguais em todas as páginas públicas. `onde` = página atual (para idioma e destaque). */
 export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde; children: ReactNode }) {
@@ -35,6 +36,8 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
         perfis={perfis}
       />
       <main id="conteudo">{children}</main>
+      {/* Na página inicial o chat já está no topo: o botão só aparece depois de rolar a primeira dobra */}
+      <ChatFlutuante lang={lang} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />
       <Footer
         t={t.footer}
         updated={t.meta.updated}

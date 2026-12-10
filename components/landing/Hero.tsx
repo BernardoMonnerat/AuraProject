@@ -1,9 +1,10 @@
 import { Check } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Constellation from "./Constellation";
-import type { Copy } from "@/lib/landing-copy";
+import { ChatTopo } from "@/components/site/ChatAura";
+import type { Copy, Lang } from "@/lib/landing-copy";
 
-export default function Hero({ t }: { t: Copy["hero"] }) {
+/** Primeira dobra: promessa à esquerda e o chat da Aura funcionando à direita (o visitante testa na hora). */
+export default function Hero({ t, lang, planos }: { t: Copy["hero"]; lang: Lang; planos: string }) {
   return (
     <section className="mesh relative overflow-hidden" aria-labelledby="titulo-principal">
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -23,7 +24,7 @@ export default function Hero({ t }: { t: Copy["hero"] }) {
             <Button size="lg" href="/login">
               {t.cta}
             </Button>
-            <Button size="lg" variant="secondary" href="#planos">
+            <Button size="lg" variant="secondary" href={planos}>
               {t.secondary}
             </Button>
           </div>
@@ -38,8 +39,7 @@ export default function Hero({ t }: { t: Copy["hero"] }) {
         </div>
 
         <div className="fade-in">
-          <Constellation label={t.caption} />
-          <p className="mt-2 text-center text-sm text-muted">{t.caption}</p>
+          <ChatTopo lang={lang} />
         </div>
       </div>
     </section>

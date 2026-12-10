@@ -23,7 +23,7 @@ export default function Landing({ lang }: { lang: Lang }) {
   return (
     <Casca lang={lang} onde={{ pagina: "home" }}>
       <JsonLd lang={lang} />
-      <Hero t={t.hero} />
+      <Hero t={t.hero} lang={lang} planos="#planos" />
       <Modelos t={t.models} />
       <ComoFunciona t={t.what} />
       <Diferenciais t={t.diff} />
