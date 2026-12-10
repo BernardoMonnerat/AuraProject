@@ -1,0 +1,200 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
+import Button from "@/components/ui/Button";
+import AuraMark from "@/components/brand/AuraMark";
+import { reais } from "@/lib/precos";
+import { PACOTE_STUDIO, planoStudio, type PlanoStudioId } from "@/lib/studio";
+import { STUDIO_TEXTO } from "@/lib/studio-texto";
+import type { Lang } from "@/lib/landing-copy";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Compra de um plano do Studio ou do pacote avulso. O valor é sempre o do servidor (lib/studio.ts). */
+export default function CompraStudio({ produto, lang, onClose, voltar = "/app/studio" }: { produto: PlanoStudioId | "studio-pacote"; lang: Lang; onClose: () => void; voltar?: string }) {
+  const t = STUDIO_TEXTO[lang].compra;
+  const plano = produto === "studio-pacote" ? null : planoStudio(produto)!;
+  const nomeProduto = plano ? plano.nome : PACOTE_STUDIO.nome;
+  const creditos = plano ? plano.creditos : PACOTE_STUDIO.creditos;
+  const valor = plano ? plano.centavos : PACOTE_STUDIO.centavos;
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
+  const [erro, setErro] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(false);
+  const [demo, setDemo] = useState(false);
+  const [login, setLogin] = useState(false);
+  const [pix, setPix] = useState<{ id: string; qr: string | null; codigo: string } | null>(null);
+  const [pago, setPago] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const o = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    caixa.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = o;
+    };
+  }, [onClose]);
+
+  // Pix real: confere a cada 4 s se o pagamento foi aprovado.
+  useEffect(() => {
+    if (!pix || demo) return;
+    const id = setInterval(async () => {
+      try {
+        const j = await (await fetch(`/api/checkout/status?id=${encodeURIComponent(pix.id)}`, { cache: "no-store" })).json();
+        if (j.status === "approved") {
+          clearInterval(id);
+          setPago(true);
+          window.dispatchEvent(new CustomEvent("aura:studio"));
+        }
+      } catch {
+        /* tenta de novo */
+      }
+    }, 4000);
+    return () => clearInterval(id);
+  }, [pix, demo]);
+
+  async function pagar() {
+    if (!nome.trim() || !EMAIL.test(email.trim())) return setErro(t.erroDados);
+    setErro(null);
+    setCarregando(true);
+    try {
+      const r = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: "mensal", metodo, nome: nome.trim(), email: email.trim(), lang }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 && j.precisaLogin) return setLogin(true);
+      if (!r.ok) throw new Error();
+      if (j.modo === "demo") {
+        setDemo(true);
+        setPix({ id: "demo", qr: null, codigo: j.copiaECola });
+        return;
+      }
+      if (j.tipo === "pix") setPix({ id: j.id, qr: j.qr, codigo: j.copiaECola });
+      else if (j.tipo === "cartao" && typeof j.url === "string" && j.url.startsWith("https://")) window.location.href = j.url;
+    } catch {
+      setErro(t.erro);
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  const campo = "h-11 w-full rounded-xl border border-line bg-bg px-3.5 text-sm text-text outline-none transition-colors placeholder:text-muted/60 focus:border-primary";
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="compra-studio-titulo">
+      <button type="button" aria-label={t.fechar} onClick={onClose} className="fade-in absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" />
+      <div ref={caixa} tabIndex={-1} className="fade-up relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-elev outline-none sm:rounded-3xl">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <AuraMark size={20} />
+            <h2 id="compra-studio-titulo" className="font-semibold">{t.titulo}</h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label={t.fechar} className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-text">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="mt-5 rounded-2xl border border-line bg-bg/60 p-4 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-muted">{t.produto}</span>
+            <span className="font-medium">{nomeProduto} · {creditos} {lang === "en" ? "credits" : "créditos"}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-muted">{t.total}</span>
+            <span className="text-right">
+              <span className="text-lg font-semibold">{reais(valor, lang)}</span>
+              <span className="block text-xs text-muted">{plano ? t.mensal : t.unico}</span>
+            </span>
+          </div>
+        </div>
+
+        {pago ? (
+          <div className="mt-6 text-center">
+            <Check className="mx-auto text-emerald-500" size={36} />
+            <p className="mt-2 font-medium">{lang === "en" ? "Payment approved. Your credits are in." : "Pagamento aprovado. Seus créditos já entraram."}</p>
+            <Button className="mt-4 w-full" onClick={onClose}>{t.fechar}</Button>
+          </div>
+        ) : login ? (
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted">{t.precisaLogin}</p>
+            <Button className="mt-4 w-full" href={`/login?next=${encodeURIComponent(voltar)}`}>{t.entrar}</Button>
+          </div>
+        ) : pix ? (
+          <div className="mt-6">
+            {demo && <p className="mb-3 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-300">{t.demo}</p>}
+            <p className="font-medium">{t.pixTitulo}</p>
+            <p className="mt-1 text-sm text-muted">{t.pixTexto}</p>
+            {pix.qr ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`data:image/png;base64,${pix.qr}`} alt="QR code Pix" className="mx-auto mt-4 h-44 w-44 rounded-xl bg-white p-2" />
+            ) : (
+              <QrCode size={120} className="mx-auto mt-4 text-muted/40" aria-hidden="true" />
+            )}
+            <div className="mt-4 flex gap-2">
+              <input readOnly value={pix.codigo} className={`${campo} font-mono text-xs`} aria-label="Pix copia e cola" />
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(pix.codigo);
+                    setCopiado(true);
+                    setTimeout(() => setCopiado(false), 2500);
+                  } catch {
+                    /* o código continua visível */
+                  }
+                }}
+              >
+                {copiado ? <Check size={15} /> : <CopyIcon size={15} />}
+                <span className="sr-only sm:not-sr-only">{copiado ? t.copiado : t.copiar}</span>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 space-y-3">
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-muted">{t.nome}</span>
+              <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" className={campo} />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-muted">{t.email}</span>
+              <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" className={campo} />
+            </label>
+            <div className="grid grid-cols-2 gap-2 pt-1" role="radiogroup">
+              {(["pix", "cartao"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={metodo === m}
+                  onClick={() => setMetodo(m)}
+                  className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm transition-colors ${metodo === m ? "border-primary bg-primary/10 text-text" : "border-line text-muted hover:text-text"}`}
+                >
+                  {m === "pix" ? <QrCode size={15} /> : <CreditCard size={15} />}
+                  {m === "pix" ? t.pix : t.cartao}
+                </button>
+              ))}
+            </div>
+            {erro && <p className="text-sm text-red-500" role="alert">{erro}</p>}
+            <Button className="w-full" onClick={pagar} disabled={carregando}>
+              {carregando && <Loader2 size={16} className="animate-spin" />}
+              {t.pagar}
+            </Button>
+            <p className="flex items-start gap-1.5 text-xs text-muted">
+              <Lock size={12} className="mt-0.5 shrink-0" />
+              {t.seguro}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

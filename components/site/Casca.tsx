@@ -21,6 +21,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
     como: caminho({ pagina: "como" }, lang),
     precos: caminho({ pagina: "precos" }, lang),
     comparar: caminho({ pagina: "comparar" }, lang),
+    studio: caminho({ pagina: "studio" }, lang),
   };
   return (
     <>

@@ -4,7 +4,7 @@ import type { Lang } from "./landing-copy";
  * Mapa de páginas do site nos dois idiomas. Cada página tem um endereço em português e outro em inglês;
  * o botão de idioma e o hreflang usam este mapa para apontar sempre para a página equivalente.
  */
-export type Pagina = "home" | "precos" | "como" | "comparar";
+export type Pagina = "home" | "precos" | "como" | "comparar" | "studio";
 export type SegmentoId = "advogados" | "marketing" | "programadores" | "estudantes" | "empresas";
 
 export const SEGMENTOS: SegmentoId[] = ["advogados", "marketing", "programadores", "estudantes", "empresas"];
@@ -14,6 +14,7 @@ const PAGINAS: Record<Pagina, Record<Lang, string>> = {
   precos: { pt: "/precos", en: "/en/pricing" },
   como: { pt: "/como-funciona", en: "/en/how-it-works" },
   comparar: { pt: "/comparar", en: "/en/compare" },
+  studio: { pt: "/studio", en: "/en/studio" },
 };
 
 /** Endereço do segmento em cada idioma (o "slug" fica no idioma da página, melhor para busca). */
@@ -46,5 +47,6 @@ export const TODAS: Onde[] = [
   { pagina: "como" },
   { pagina: "precos" },
   { pagina: "comparar" },
+  { pagina: "studio" },
   ...SEGMENTOS.map((segmento) => ({ segmento })),
 ];

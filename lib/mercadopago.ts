@@ -5,6 +5,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Ciclo, PlanoPago } from "./precos";
+import { isPlanoStudio, type PlanoStudioId } from "./studio";
 
 const API = "https://api.mercadopago.com";
 
@@ -25,13 +26,16 @@ async function mp<T>(path: string, init: RequestInit & { idempotencia?: string }
 
 /**
  * Referência que viaja com o pagamento e volta no aviso: quem pagou, o quê, ciclo e lugares.
- * Formatos: "user|pro|mensal|1", "user|business|anual|5", "user|pacote|unico|1" (o antigo, sem lugares, ainda vale).
+ * Formatos: "user|pro|mensal|1", "user|business|anual|5", "user|pacote|unico|1" (o antigo, sem lugares, ainda vale),
+ * Studio: "user|studio-start|mensal|1" (plano mensal do Studio) e "user|studio-pacote|unico|1" (créditos avulsos).
  */
 export type Referencia =
   | { userId: string; produto: "plano"; plano: PlanoPago; ciclo: Ciclo; assentos: number }
-  | { userId: string; produto: "pacote" };
+  | { userId: string; produto: "pacote" }
+  | { userId: string; produto: "studio"; plano: PlanoStudioId }
+  | { userId: string; produto: "studio-pacote" };
 
-export function referencia(userId: string, plano: PlanoPago | "pacote", ciclo: Ciclo | "unico", assentos = 1): string {
+export function referencia(userId: string, plano: PlanoPago | "pacote" | PlanoStudioId | "studio-pacote", ciclo: Ciclo | "unico", assentos = 1): string {
   return `${userId}|${plano}|${ciclo}|${assentos}`;
 }
 export function lerReferencia(ref: unknown): Referencia | null {
@@ -39,6 +43,8 @@ export function lerReferencia(ref: unknown): Referencia | null {
   const [userId, plano, ciclo, lugares] = ref.split("|");
   if (!/^[0-9a-f-]{36}$/i.test(userId ?? "")) return null;
   if (plano === "pacote" && ciclo === "unico") return { userId, produto: "pacote" };
+  if (plano === "studio-pacote" && ciclo === "unico") return { userId, produto: "studio-pacote" };
+  if (isPlanoStudio(plano) && ciclo === "mensal") return { userId, produto: "studio", plano };
   if (plano !== "pro" && plano !== "business") return null;
   if (ciclo !== "mensal" && ciclo !== "anual") return null;
   const assentos = plano === "business" ? Math.min(Math.max(1, Number.parseInt(lugares ?? "1", 10) || 1), 500) : 1;

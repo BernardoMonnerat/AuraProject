@@ -2,6 +2,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { avisoAutentico, buscarAssinatura, buscarPagamento, lerReferencia } from "@/lib/mercadopago";
 import { PACOTE, valorCobrado } from "@/lib/precos";
 import { log } from "@/lib/log";
+import { PACOTE_STUDIO, planoStudio } from "@/lib/studio";
+import { concederCreditos } from "@/lib/studio-servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,6 +40,24 @@ export async function POST(req: Request) {
       if (!ref || p.status !== "approved") return new Response(null, { status: 200 });
       const pago = Math.round(p.transaction_amount * 100);
 
+      // Aura Studio: cada pagamento aprovado soma créditos (ref "mp:<id>" impede somar duas vezes).
+      if (ref.produto === "studio" || ref.produto === "studio-pacote") {
+        const ps = ref.produto === "studio" ? planoStudio(ref.plano) : null;
+        const preco = ps ? ps.centavos : PACOTE_STUDIO.centavos;
+        if (pago < preco) {
+          log.security("aviso_mp_valor_divergente", { pagamento: p.id });
+          return new Response(null, { status: 200 });
+        }
+        await concederCreditos(admin, ref.userId, ps ? ps.creditos : PACOTE_STUDIO.creditos, ps ? "plano" : "pacote", `mp:${p.id}`);
+        if (ps) {
+          const fim = new Date(agora);
+          fim.setMonth(fim.getMonth() + 1);
+          await admin.from("studio_assinaturas").upsert({ user_id: ref.userId, plano: ps.id, status: "active", current_period_end: fim.toISOString(), updated_at: agora.toISOString() }, { onConflict: "user_id" });
+        }
+        log.info("studio_creditos_pagos", { user: ref.userId, produto: ref.produto, pagamento: p.id });
+        return new Response(null, { status: 200 });
+      }
+
       // Pacote de mensagens extras: soma ao teto do mês. payment_id único impede crédito em dobro.
       if (ref.produto === "pacote") {
         if (pago < PACOTE.centavos) {
@@ -67,6 +87,12 @@ export async function POST(req: Request) {
     } else if (tipo === "subscription_preapproval" || tipo === "preapproval") {
       const a = await buscarAssinatura(dataId);
       const ref = lerReferencia(a.external_reference);
+      if (ref?.produto === "studio") {
+        // Assinatura do Studio no cartão: só muda o status. Os créditos entram a cada pagamento aprovado (acima).
+        await admin.from("studio_assinaturas").upsert({ user_id: ref.userId, plano: ref.plano, status: a.status === "authorized" ? "active" : a.status, provider_subscription_id: a.id, updated_at: agora.toISOString() }, { onConflict: "user_id" });
+        log.info("studio_assinatura_atualizada", { user: ref.userId, status: a.status });
+        return new Response(null, { status: 200 });
+      }
       if (!ref || ref.produto !== "plano") return new Response(null, { status: 200 });
       const ativa = a.status === "authorized";
       await admin

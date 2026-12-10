@@ -10,7 +10,7 @@ import {
   Columns3,
   Layers,
   FolderKanban,
-  Wand2,
+  Clapperboard,
   Sparkles,
   Settings,
   LogOut,
@@ -24,7 +24,7 @@ import { AuraWordmark } from "@/components/brand/AuraMark";
 import { createClient } from "@/lib/supabase/client";
 import { cn, groupLabel } from "@/lib/utils";
 import type { AppUser, ChatRow } from "@/lib/types";
-import { useT } from "./Idioma";
+import { useIdioma, useT } from "./Idioma";
 import { usePlano } from "./Plano";
 import { Users, LogIn } from "lucide-react";
 
@@ -34,6 +34,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
   const pathname = usePathname();
   const router = useRouter();
   const t = useT();
+  const idioma = useIdioma();
   const [chats, setChats] = useState<ChatRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -212,7 +213,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {navItem("/app", t.sidebar.chats, MessageSquare)}
         {navItem("/app/compare", t.sidebar.comparar, Columns3)}
         {navItem("/app/models", t.sidebar.ias, Layers)}
-        {navItem("/app/creative", t.sidebar.criativo, Wand2, t.sidebar.emBreve)}
+        {navItem("/app/studio", "Studio", Clapperboard, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
         {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
       </nav>

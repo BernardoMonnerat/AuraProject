@@ -1,4 +1,6 @@
 import { COPY } from "@/lib/landing-copy";
+import { PACOTE_STUDIO, PLANOS_STUDIO } from "@/lib/studio";
+import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { PACOTE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
@@ -39,6 +41,12 @@ export function GET() {
     `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês, ou ${reais(PRECOS.business.anualPorMes)} no anual. O dobro do uso do Pro.`,
     "- Pagamento com Pix ou cartão, dentro do site. Garantia de 7 dias.",
     "",
+    "## Aura Studio (vídeos com IA)",
+    "- Gera vídeos a partir de texto ou de uma foto com Seedance 2.0 e 2.5 (ByteDance), Kling 3.0, Veo 3.1 (Google) e Hailuo 02. A Aura escolhe o modelo pelo pedido.",
+    "- Funciona por créditos; cada vídeo mostra o custo antes de gerar e os créditos voltam se o vídeo falhar.",
+    ...PLANOS_STUDIO.map((p) => `- ${p.nome}: ${reais(p.centavos)} por mês, ${p.creditos} créditos.`),
+    `- Pacote avulso: ${reais(PACOTE_STUDIO.centavos)} por ${PACOTE_STUDIO.creditos} créditos. Os planos do Studio são separados dos planos de chat.`,
+    "",
     "## Perguntas frequentes",
     ...t.faq.items.flatMap((f) => [`### ${f.q}`, f.a, ""]),
     "## Para quem é",
@@ -49,6 +57,7 @@ export function GET() {
     `- [Como funciona](${b}${caminho({ pagina: "como" }, "pt")}): ${PAGINAS_COPY.pt.como.meta.description}`,
     `- [Preços](${b}${caminho({ pagina: "precos" }, "pt")}): ${PAGINAS_COPY.pt.precos.meta.description}`,
     `- [Comparar](${b}${caminho({ pagina: "comparar" }, "pt")}): ${PAGINAS_COPY.pt.comparar.meta.description}`,
+    `- [Aura Studio](${b}${caminho({ pagina: "studio" }, "pt")}): ${STUDIO_TEXTO.pt.site.meta.description}`,
     `- [Aura in English](${b}/en): ${e.meta.description}`,
     `- [Termos de uso](${b}/termos)`,
     `- [Política de privacidade](${b}/privacidade)`,

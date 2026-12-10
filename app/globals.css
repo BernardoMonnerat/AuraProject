@@ -341,3 +341,17 @@ body {
   --color-foreground: rgb(var(--text));
   --helice-rgb: 37, 99, 235;
 }
+
+/* Aura Studio: fundo animado enquanto o vídeo é gerado */
+.studio-espera {
+  background: linear-gradient(120deg, #0b1b45, #1e40af, #0e7490, #1e3a8a);
+  background-size: 300% 300%;
+  animation: studio-espera 6s ease-in-out infinite;
+}
+@keyframes studio-espera {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-espera { animation: none; }
+}

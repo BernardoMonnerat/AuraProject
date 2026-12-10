@@ -8,6 +8,7 @@ import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
+import { PACOTE_STUDIO, planoStudio } from "@/lib/studio";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +48,37 @@ export async function POST(req: Request) {
     }
     if (!EMAIL.test(email)) return resp({ erro: "E-mail inválido." }, 400);
     const metodoOk = raw.metodo === "pix" || raw.metodo === "cartao";
+
+    // ---------- Aura Studio: plano mensal só do Studio, ou pacote avulso de créditos (qualquer conta) ----------
+    if (raw.produto === "studio") {
+      if (!metodoOk) return resp({ erro: "Forma de pagamento inválida." }, 400);
+      const ps = raw.plano === PACOTE_STUDIO.id ? null : planoStudio(String(raw.plano));
+      if (!ps && raw.plano !== PACOTE_STUDIO.id) return resp({ erro: "Plano inválido." }, 400);
+      const valor = ps ? ps.centavos : PACOTE_STUDIO.centavos;
+      const creditos = ps ? ps.creditos : PACOTE_STUDIO.creditos;
+      if (!tokenMp()) return resp({ modo: "demo", valor, copiaECola: `DEMONSTRACAO-AURA-${(ps?.id ?? PACOTE_STUDIO.id).toUpperCase()}-SEM-COBRANCA` });
+      const sb = await createClient();
+      const {
+        data: { user: u },
+      } = await sb.auth.getUser();
+      if (!u) return resp({ precisaLogin: true }, 401);
+      const ref = ps ? referencia(u.id, ps.id, "mensal") : referencia(u.id, PACOTE_STUDIO.id, "unico");
+      const base = siteUrl();
+      const titulo = ps ? `Aura ${ps.nome}: ${creditos} créditos por mês` : `Aura Studio: pacote de ${creditos} créditos`;
+      if (raw.metodo === "pix") {
+        const p = await criarPix({ valorCentavos: valor, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: randomUUID() });
+        const td = p.point_of_interaction?.transaction_data;
+        if (!td?.qr_code) throw new Error("pix_sem_qr");
+        log.info("checkout_studio_pix", { user: u.id, produto: ps?.id ?? PACOTE_STUDIO.id, pagamento: p.id });
+        return resp({ modo: "real", tipo: "pix", id: String(p.id), qr: td.qr_code_base64 ?? null, copiaECola: td.qr_code });
+      }
+      if (ps) {
+        const a = await criarAssinaturaCartao({ valorCentavos: valor, meses: 1, motivo: titulo, email, ref, voltaUrl: `${base}/app/studio?assinatura=ok` });
+        return resp({ modo: "real", tipo: "cartao", url: a.init_point });
+      }
+      const pref = await criarPreferenciaCartao({ valorCentavos: valor, titulo, email, ref, voltaUrl: `${base}/app/studio?pacote=ok`, avisoUrl: `${base}/api/pagamentos/aviso` });
+      return resp({ modo: "real", tipo: "cartao", url: pref.init_point });
+    }
 
     // ---------- Pacote de mensagens extras (só para quem já é Pro ou Business) ----------
     if (raw.produto === "pacote") {
