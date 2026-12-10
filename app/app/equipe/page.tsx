@@ -3,7 +3,7 @@ import { idiomaServidor } from "@/lib/app-idioma-servidor";
 import PainelEquipe from "@/components/app/PainelEquipe";
 
 export async function generateMetadata() {
-  return { title: `${TEXTO_APP[await idiomaServidor()].novo.equipe.titulo} — Aura` };
+  return { title: TEXTO_APP[await idiomaServidor()].novo.equipe.titulo };
 }
 
 export default function EquipePage() {

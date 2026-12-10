@@ -7,7 +7,7 @@ import AceitarConvite from "./AceitarConvite";
 import AuraMark from "@/components/brand/AuraMark";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Convite — Aura", robots: { index: false } };
+export const metadata = { title: "Convite", robots: { index: false } };
 
 /** Link de convite da equipe Business. Sem conta: manda entrar e volta para cá. */
 export default async function ConvitePage({ params }: { params: Promise<{ token: string }> }) {
