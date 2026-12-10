@@ -23,17 +23,26 @@ async function mp<T>(path: string, init: RequestInit & { idempotencia?: string }
   return (await r.json()) as T;
 }
 
-/** Referência que viaja com o pagamento e volta no aviso: quem pagou, qual plano e ciclo. */
-export function referencia(userId: string, plano: PlanoPago, ciclo: Ciclo): string {
-  return `${userId}|${plano}|${ciclo}`;
+/**
+ * Referência que viaja com o pagamento e volta no aviso: quem pagou, o quê, ciclo e lugares.
+ * Formatos: "user|pro|mensal|1", "user|business|anual|5", "user|pacote|unico|1" (o antigo, sem lugares, ainda vale).
+ */
+export type Referencia =
+  | { userId: string; produto: "plano"; plano: PlanoPago; ciclo: Ciclo; assentos: number }
+  | { userId: string; produto: "pacote" };
+
+export function referencia(userId: string, plano: PlanoPago | "pacote", ciclo: Ciclo | "unico", assentos = 1): string {
+  return `${userId}|${plano}|${ciclo}|${assentos}`;
 }
-export function lerReferencia(ref: unknown): { userId: string; plano: PlanoPago; ciclo: Ciclo } | null {
+export function lerReferencia(ref: unknown): Referencia | null {
   if (typeof ref !== "string") return null;
-  const [userId, plano, ciclo] = ref.split("|");
+  const [userId, plano, ciclo, lugares] = ref.split("|");
   if (!/^[0-9a-f-]{36}$/i.test(userId ?? "")) return null;
+  if (plano === "pacote" && ciclo === "unico") return { userId, produto: "pacote" };
   if (plano !== "pro" && plano !== "business") return null;
   if (ciclo !== "mensal" && ciclo !== "anual") return null;
-  return { userId, plano, ciclo };
+  const assentos = plano === "business" ? Math.min(Math.max(1, Number.parseInt(lugares ?? "1", 10) || 1), 500) : 1;
+  return { userId, produto: "plano", plano, ciclo, assentos };
 }
 
 type PagamentoMp = {
@@ -73,6 +82,22 @@ export async function criarAssinaturaCartao(p: { valorCentavos: number; meses: n
       back_url: p.voltaUrl,
       status: "pending",
       auto_recurring: { frequency: p.meses, frequency_type: "months", transaction_amount: p.valorCentavos / 100, currency_id: "BRL" },
+    }),
+  });
+}
+
+/** Pagamento avulso no cartão (Checkout Pro do MP): devolve o link do ambiente seguro. Usado no pacote extra. */
+export async function criarPreferenciaCartao(p: { valorCentavos: number; titulo: string; email: string; ref: string; voltaUrl: string; avisoUrl: string }) {
+  return mp<{ id: string; init_point: string }>("/checkout/preferences", {
+    method: "POST",
+    body: JSON.stringify({
+      items: [{ title: p.titulo, quantity: 1, unit_price: p.valorCentavos / 100, currency_id: "BRL" }],
+      payer: { email: p.email },
+      external_reference: p.ref,
+      notification_url: p.avisoUrl,
+      back_urls: { success: p.voltaUrl, pending: p.voltaUrl, failure: p.voltaUrl },
+      auto_return: "approved",
+      payment_methods: { excluded_payment_types: [{ id: "ticket" }] },
     }),
   });
 }

@@ -17,7 +17,7 @@ export interface ORUsage {
   cost?: number;
 }
 
-export type ORStreamEvent = { type: "delta"; text: string } | { type: "usage"; usage: ORUsage };
+export type ORStreamEvent = { type: "delta"; text: string } | { type: "usage"; usage: ORUsage } | { type: "fontes"; fontes: { url: string; titulo: string }[] };
 
 export type ORErrorCode =
   | "not_configured"
@@ -74,6 +74,8 @@ interface StreamOptions {
   signal?: AbortSignal;
   maxTokens?: number;
   temperature?: number;
+  /** Busca na internet (plugin "web" da OpenRouter, ~US$ 0,004 por resultado). Número = quantos resultados. */
+  web?: number;
 }
 
 /**
@@ -140,6 +142,7 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
         max_tokens: maxTokens,
         temperature: opts.temperature ?? 0.7,
         usage: { include: true },
+        ...(opts.web ? { plugins: [{ id: "web", max_results: Math.min(Math.max(1, opts.web), 5) }] } : {}),
       }),
       signal: ac.signal,
     });
@@ -192,7 +195,7 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
 
           let json: {
             error?: { message?: string; code?: number | string };
-            choices?: { delta?: { content?: string }; finish_reason?: string | null; error?: { message?: string; code?: number | string } }[];
+            choices?: { delta?: { content?: string; annotations?: { type?: string; url_citation?: { url?: string; title?: string } }[] }; finish_reason?: string | null; error?: { message?: string; code?: number | string } }[];
             usage?: ORUsage;
           };
           try {
@@ -216,6 +219,13 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
               arm(IDLE_TIMEOUT_MS);
             }
             yield { type: "delta", text: delta };
+          }
+          const notas = json.choices?.[0]?.delta?.annotations;
+          if (Array.isArray(notas) && notas.length) {
+            const fontes = notas
+              .filter((a) => a?.type === "url_citation" && typeof a.url_citation?.url === "string" && /^https?:\/\//.test(a.url_citation.url))
+              .map((a) => ({ url: String(a.url_citation!.url).slice(0, 500), titulo: String(a.url_citation!.title ?? "").slice(0, 200) }));
+            if (fontes.length) yield { type: "fontes", fontes };
           }
           if (json.usage && typeof json.usage === "object") yield { type: "usage", usage: json.usage };
         }

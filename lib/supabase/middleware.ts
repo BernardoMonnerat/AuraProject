@@ -2,7 +2,8 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Paths that require a signed-in user. */
-const PROTECTED = ["/app", "/api/chat", "/api/account"];
+// /app e /api/chat são abertos: sem conta, a pessoa usa a Aura como visitante (plano "visitante").
+const PROTECTED = ["/app/c", "/app/settings", "/app/projects", "/app/equipe", "/api/account", "/api/equipe"];
 
 function isProtectedPath(path: string) {
   return PROTECTED.some((p) => path === p || path.startsWith(p + "/"));

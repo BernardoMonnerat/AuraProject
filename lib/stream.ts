@@ -18,6 +18,13 @@ export interface MetaEvent {
   model: ModelInfo;
   needsWeb: boolean;
   fallback: boolean;
+  /** true quando esta resposta usa busca na internet. */
+  web?: boolean;
+}
+/** Fontes da busca na internet (chega durante ou no fim da resposta). */
+export interface FontesEvent {
+  type: "fontes";
+  fontes: { url: string; titulo: string }[];
 }
 export interface DeltaEvent {
   type: "delta";
@@ -36,7 +43,7 @@ export interface ErrorEvent {
   suggestion: string;
   retryable: boolean;
 }
-export type StreamEvent = MetaEvent | DeltaEvent | DoneEvent | ErrorEvent;
+export type StreamEvent = MetaEvent | DeltaEvent | DoneEvent | ErrorEvent | FontesEvent;
 
 export interface ErrorInfo {
   title: string;
@@ -68,6 +75,7 @@ export const ERROR_INFO: Record<string, ErrorInfo> = {
   monthly_limit: { title: "You reached this month's fair-use limit", suggestion: "It renews on the 1st. Need more? Business has a higher limit.", retryable: false },
   premium_quota: { title: "Premium allowance used for this month", suggestion: "Aura Auto keeps answering with the included minds. The allowance renews on the 1st.", retryable: false },
   plan_required: { title: "This mind is available on Pro", suggestion: "Aura Auto and the included minds are free.", retryable: false },
+  guest_limit: { title: "Free questions without an account are over for today", suggestion: "Create a free account to keep going. It takes 10 seconds.", retryable: false },
   invalid: { title: "That request didn't look right", suggestion: "Reload Aura and try again.", retryable: false },
   credits: { title: UNAVAILABLE, suggestion: TRY_LATER, retryable: false, operator: true },
   auth: { title: UNAVAILABLE, suggestion: TRY_LATER, retryable: false, operator: true },

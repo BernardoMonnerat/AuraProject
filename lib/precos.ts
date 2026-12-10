@@ -11,9 +11,20 @@ export const PRECOS: Record<PlanoPago, { mensal: number; anualPorMes: number }> 
   business: { mensal: 12990, anualPorMes: 10990 },
 };
 
-/** Valor total cobrado em uma vez (centavos). Anual = 12 × preço mensal do plano anual. */
-export function valorCobrado(plano: PlanoPago, ciclo: Ciclo): number {
-  return ciclo === "anual" ? PRECOS[plano].anualPorMes * 12 : PRECOS[plano].mensal;
+/**
+ * Pacote de mensagens extras (compra avulsa, vale no mês da compra). Só para quem já é Pro ou Business.
+ * US$ 2,40 de orçamento ≈ 150 mensagens com as IAs top ou 450 com as rápidas (scripts/precificacao.mjs).
+ * Lucro mínimo: R$ 29,90 − 11% de taxa/imposto − R$ 15,93 de IA no pior caso = R$ 10,68 (36%).
+ */
+export const PACOTE = { centavos: 2990, usd: 2.4, mensagensTop: 150, mensagensRapidas: 450 };
+
+/** Lugares no Business: mínimo 1, máximo 50 pela compra no site (mais que isso, falar com a equipe). */
+export const MAX_ASSENTOS = 50;
+
+/** Valor total cobrado em uma vez (centavos). Anual = 12 × preço mensal do plano anual. Business multiplica pelos lugares. */
+export function valorCobrado(plano: PlanoPago, ciclo: Ciclo, assentos = 1): number {
+  const unidade = ciclo === "anual" ? PRECOS[plano].anualPorMes * 12 : PRECOS[plano].mensal;
+  return unidade * (plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1);
 }
 
 export function reais(centavos: number, lang: "pt" | "en" = "pt"): string {

@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { avisoAutentico, buscarAssinatura, buscarPagamento, lerReferencia } from "@/lib/mercadopago";
-import { valorCobrado } from "@/lib/precos";
+import { PACOTE, valorCobrado } from "@/lib/precos";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -36,8 +36,23 @@ export async function POST(req: Request) {
       const p = await buscarPagamento(dataId);
       const ref = lerReferencia(p.external_reference);
       if (!ref || p.status !== "approved") return new Response(null, { status: 200 });
+      const pago = Math.round(p.transaction_amount * 100);
+
+      // Pacote de mensagens extras: soma ao teto do mês. payment_id único impede crédito em dobro.
+      if (ref.produto === "pacote") {
+        if (pago < PACOTE.centavos) {
+          log.security("aviso_mp_valor_divergente", { pagamento: p.id });
+          return new Response(null, { status: 200 });
+        }
+        const mes = `${agora.toISOString().slice(0, 7)}-01`;
+        const { error } = await admin.from("pacotes_extras").insert({ user_id: ref.userId, payment_id: String(p.id), usd: PACOTE.usd, mes });
+        if (error && error.code !== "23505") throw error; // 23505 = já creditado
+        log.info("pacote_extra_creditado", { user: ref.userId, pagamento: p.id });
+        return new Response(null, { status: 200 });
+      }
+
       // Confere o valor: um pagamento menor que o preço do plano não ativa nada.
-      if (Math.round(p.transaction_amount * 100) < valorCobrado(ref.plano, ref.ciclo)) {
+      if (pago < valorCobrado(ref.plano, ref.ciclo, ref.assentos)) {
         log.security("aviso_mp_valor_divergente", { pagamento: p.id });
         return new Response(null, { status: 200 });
       }
@@ -47,20 +62,34 @@ export async function POST(req: Request) {
         .from("subscriptions")
         .update({ plan: ref.plano, status: "active", provider: "mercadopago", provider_customer_id: p.payer?.id ? String(p.payer.id) : null, current_period_end: fim.toISOString(), updated_at: agora.toISOString() })
         .eq("user_id", ref.userId);
-      log.info("plano_ativado", { user: ref.userId, plano: ref.plano, ciclo: ref.ciclo, pagamento: p.id });
+      if (ref.plano === "business") await garantirEquipe(admin, ref.userId, ref.assentos);
+      log.info("plano_ativado", { user: ref.userId, plano: ref.plano, ciclo: ref.ciclo, assentos: ref.assentos, pagamento: p.id });
     } else if (tipo === "subscription_preapproval" || tipo === "preapproval") {
       const a = await buscarAssinatura(dataId);
       const ref = lerReferencia(a.external_reference);
-      if (!ref) return new Response(null, { status: 200 });
+      if (!ref || ref.produto !== "plano") return new Response(null, { status: 200 });
       const ativa = a.status === "authorized";
       await admin
         .from("subscriptions")
         .update({ plan: ativa ? ref.plano : "free", status: ativa ? "active" : a.status, provider: "mercadopago", provider_subscription_id: a.id, updated_at: agora.toISOString() })
         .eq("user_id", ref.userId);
+      if (ativa && ref.plano === "business") await garantirEquipe(admin, ref.userId, ref.assentos);
       log.info("assinatura_atualizada", { user: ref.userId, status: a.status });
     }
   } catch (err) {
     log.error("aviso_mp_falhou", { err, tipo });
   }
   return new Response(null, { status: 200 });
+}
+
+/** Business: cria a equipe do gestor (ou atualiza os lugares) e coloca o próprio gestor como membro ativo. */
+async function garantirEquipe(admin: NonNullable<ReturnType<typeof createAdminClient>>, dono: string, assentos: number) {
+  const { data: eq } = await admin.from("equipes").upsert({ dono, assentos }, { onConflict: "dono" }).select("id").single();
+  if (!eq) return;
+  const { data: u } = await admin.auth.admin.getUserById(dono);
+  const email = (u?.user?.email ?? "").toLowerCase();
+  if (email)
+    await admin
+      .from("equipe_membros")
+      .upsert({ equipe_id: eq.id, user_id: dono, email, papel: "gestor", status: "ativo" }, { onConflict: "equipe_id,email" });
 }

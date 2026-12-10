@@ -1,4 +1,4 @@
-export type PlanId = "free" | "pro" | "business";
+export type PlanId = "visitante" | "free" | "pro" | "business";
 
 /**
  * Every financial limit lives here and is enforced on the server from the plan stored in
@@ -28,12 +28,32 @@ export interface PlanLimits {
   maxContextChars: number;
   maxCompareModels: number;
   premiumModels: boolean;
+  /** Buscas na internet por dia (0 = sem busca). Cada busca custa ~US$ 0,012 (3 resultados). */
+  webPorDia: number;
 }
 
 /** Early Access: premium models are unlocked on Free while we learn what people use. Flip to false to gate them. */
 export const EARLY_ACCESS = false; // true deu prejuízo na conta (scripts/precificacao.mjs): o grátis só usa os modelos econômicos
 
 export const PLANS: Record<PlanId, PlanLimits> = {
+  /**
+   * Quem usa a Aura sem conta. Só as IAs econômicas, respostas mais curtas, nada fica salvo.
+   * Custo máximo por visitante ≈ US$ 0,03/dia; o servidor inteiro tem um teto diário (lib/visitante.ts).
+   */
+  visitante: {
+    label: "Visitante",
+    dailyRequests: 15,
+    perMinute: 5,
+    maxConcurrent: 3,
+    dailyCostUsd: 0.03,
+    monthlyPremiumUsd: 0,
+    monthlyMaxUsd: 0.3,
+    maxOutputTokens: 1500,
+    maxContextChars: 16_000,
+    maxCompareModels: 3,
+    premiumModels: false,
+    webPorDia: 0,
+  },
   free: {
     label: "Free",
     dailyRequests: 30,
@@ -46,6 +66,7 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     maxContextChars: 48_000,
     maxCompareModels: 3,
     premiumModels: EARLY_ACCESS,
+    webPorDia: 3,
   },
   pro: {
     label: "Pro",
@@ -59,6 +80,7 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     maxContextChars: 96_000,
     maxCompareModels: 3,
     premiumModels: true,
+    webPorDia: 40,
   },
   business: {
     label: "Business",
@@ -72,9 +94,12 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     maxContextChars: 120_000,
     maxCompareModels: 3,
     premiumModels: true,
+    webPorDia: 80,
   },
 };
 
+/** Plano de quem tem conta (nunca devolve "visitante": esse só vale para quem não entrou). */
 export function planFor(id: string | null | undefined): PlanLimits {
-  return PLANS[(id as PlanId) ?? "free"] ?? PLANS.free;
+  if (id === "pro" || id === "business") return PLANS[id];
+  return PLANS.free;
 }

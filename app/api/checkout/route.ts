@@ -4,15 +4,16 @@ import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
 import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
-import { isCiclo, isPlanoPago, valorCobrado } from "@/lib/precos";
-import { criarAssinaturaCartao, criarPix, referencia, tokenMp } from "@/lib/mercadopago";
+import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/precos";
+import { planoDaConta } from "@/lib/plano-conta";
+import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang"] as const;
+const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto"] as const;
 
 function resp(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -44,12 +45,39 @@ export async function POST(req: Request) {
       if (err instanceof ValidationError) return resp({ erro: err.message }, 400);
       throw err;
     }
-    const { plano, ciclo, metodo } = raw;
-    if (!isPlanoPago(plano) || !isCiclo(ciclo) || (metodo !== "pix" && metodo !== "cartao")) return resp({ erro: "Plano inválido." }, 400);
     if (!EMAIL.test(email)) return resp({ erro: "E-mail inválido." }, 400);
+    const metodoOk = raw.metodo === "pix" || raw.metodo === "cartao";
 
-    const valor = valorCobrado(plano, ciclo);
-    const nomePlano = `Aura ${plano === "pro" ? "Pro" : "Business"} (${ciclo})`;
+    // ---------- Pacote de mensagens extras (só para quem já é Pro ou Business) ----------
+    if (raw.produto === "pacote") {
+      if (!metodoOk) return resp({ erro: "Forma de pagamento inválida." }, 400);
+      if (!tokenMp()) return resp({ modo: "demo", valor: PACOTE.centavos, copiaECola: "DEMONSTRACAO-AURA-PACOTE-EXTRA-SEM-COBRANCA" });
+      const sb = await createClient();
+      const {
+        data: { user: u },
+      } = await sb.auth.getUser();
+      if (!u) return resp({ precisaLogin: true }, 401);
+      const conta = await planoDaConta(sb, u.id);
+      if (conta.id !== "pro" && conta.id !== "business") return resp({ erro: "O pacote extra é para quem já assina o Pro ou o Business." }, 400);
+      const ref = referencia(u.id, "pacote", "unico");
+      const base = siteUrl();
+      const titulo = `Aura: pacote de mensagens extras (${PACOTE.mensagensTop} com IAs top)`;
+      if (raw.metodo === "pix") {
+        const p = await criarPix({ valorCentavos: PACOTE.centavos, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: randomUUID() });
+        const td = p.point_of_interaction?.transaction_data;
+        if (!td?.qr_code) throw new Error("pix_sem_qr");
+        return resp({ modo: "real", tipo: "pix", id: String(p.id), qr: td.qr_code_base64 ?? null, copiaECola: td.qr_code });
+      }
+      const pref = await criarPreferenciaCartao({ valorCentavos: PACOTE.centavos, titulo, email, ref, voltaUrl: `${base}/app/settings?pacote=ok`, avisoUrl: `${base}/api/pagamentos/aviso` });
+      return resp({ modo: "real", tipo: "cartao", url: pref.init_point });
+    }
+
+    const { plano, ciclo, metodo } = raw;
+    const assentos = plano === "business" ? Math.min(Math.max(1, Math.floor(Number(raw.assentos ?? 1)) || 1), MAX_ASSENTOS) : 1;
+    if (!isPlanoPago(plano) || !isCiclo(ciclo) || (metodo !== "pix" && metodo !== "cartao")) return resp({ erro: "Plano inválido." }, 400);
+
+    const valor = valorCobrado(plano, ciclo, assentos);
+    const nomePlano = `Aura ${plano === "pro" ? "Pro" : `Business, ${assentos} ${assentos === 1 ? "lugar" : "lugares"}`} (${ciclo})`;
 
     // ---------- Modo de demonstração ----------
     if (!tokenMp()) {
@@ -63,7 +91,7 @@ export async function POST(req: Request) {
     } = await supabase.auth.getUser();
     if (!user) return resp({ precisaLogin: true }, 401);
 
-    const ref = referencia(user.id, plano, ciclo);
+    const ref = referencia(user.id, plano, ciclo, assentos);
     const base = siteUrl();
 
     if (metodo === "pix") {

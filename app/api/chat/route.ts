@@ -5,13 +5,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { routeTask } from "@/lib/router";
 import { streamCompletion, OpenRouterError, type ORMessage, type ORUsage } from "@/lib/openrouter";
 import { FALLBACK_MODEL, MODELS, getModel, modelForTier, type AuraModel } from "@/lib/models";
-import { planFor, type PlanLimits } from "@/lib/plans";
+import { type PlanLimits } from "@/lib/plans";
+import { planoDaConta } from "@/lib/plano-conta";
 import { ERROR_INFO, type StreamEvent } from "@/lib/stream";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
 import { isRecord, str, oneOf, bool, uuidOrNull, rejectUnknownKeys, cleanText, ValidationError } from "@/lib/validate";
+import { chatVisitante } from "./visitante";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +41,9 @@ const HISTORY_LIMIT = 20;
 const IN_FLIGHT_WINDOW_MS = 3 * 60_000;
 const BURST_LIMIT = 6;
 const BURST_WINDOW_MS = 5_000;
-const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history"] as const;
+const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos"] as const;
+const MAX_ANEXOS = 5;
+type Anexo = { nome: string; texto: string };
 const KINDS = ["chat", "compare", "synthesis"] as const;
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -68,7 +72,9 @@ function systemPrompt(model: AuraModel, kind: Kind): string {
     "Be accurate, clear and useful. Use Markdown where it helps: code blocks for code, lists for steps, headings only for long answers.",
     "If you are not sure about something, say so instead of guessing.",
     "Answer in the language the user writes in.",
-    "You have no tools, no access to files, accounts, keys or other users' data; if asked, say so plainly.",
+    "Files the person attaches arrive as plain text inside <arquivo> tags in their message: read and use them; quote page or sheet names when useful.",
+    "When web search results are included, base time-sensitive facts on them and cite the sources as Markdown links.",
+    "You have no access to accounts, keys or other users' data; if asked, say so plainly.",
   ].join(" ");
   if (kind === "synthesis") {
     return (
@@ -90,6 +96,13 @@ function enforcePlan(model: AuraModel, plan: PlanLimits, manual: boolean): AuraM
   if (!model.premium || plan.premiumModels) return model;
   if (manual) return "plan_required";
   return MODELS.find((m) => !m.premium && m.provider === model.provider) ?? MODELS.find((m) => !m.premium) ?? modelForTier("fast");
+}
+
+/** Junta o texto dos arquivos anexados antes do pedido (é assim que a IA "lê" o arquivo). */
+function comAnexos(prompt: string, anexos: Anexo[] | undefined): string {
+  if (!anexos?.length) return prompt;
+  const blocos = anexos.map((a) => `<arquivo nome="${a.nome.replace(/"/g, "'")}">\n${a.texto}\n</arquivo>`).join("\n\n");
+  return `Arquivos anexados pela pessoa:\n\n${blocos}\n\nPedido:\n${prompt}`;
 }
 
 /** Keeps the newest messages that fit the plan's context budget. */
@@ -136,7 +149,11 @@ async function handle(req: NextRequest) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return jsonError("unauthorized", "Please sign in.", 401);
+    if (!user) {
+      // Sem conta: plano "visitante" (IAs econômicas, limite diário, nada salvo).
+      const corpo: unknown = await req.json().catch(() => null);
+      return chatVisitante(req, ip, corpo);
+    }
     userId = user.id;
   } catch (err) {
     log.error("session_check_failed", { err });
@@ -159,6 +176,8 @@ async function handle(req: NextRequest) {
   let regenerate = false;
   let chatId: string | null = null;
   let clientHistory: ORMessage[] = [];
+  let pediuWeb = false;
+  let anexos: Anexo[] = [];
   try {
     rejectUnknownKeys(raw, ALLOWED_KEYS);
     prompt = str(raw.prompt, { field: "Message", max: MAX_PROMPT_CHARS, min: 1 });
@@ -169,6 +188,13 @@ async function handle(req: NextRequest) {
     persist = kind === "chat" && bool(raw.persist, true);
     regenerate = bool(raw.regenerate, false);
     chatId = uuidOrNull(raw.chatId);
+    pediuWeb = bool(raw.web, false);
+    if (raw.anexos !== undefined) {
+      if (!Array.isArray(raw.anexos) || raw.anexos.length > MAX_ANEXOS) throw new ValidationError("Too many files.");
+      anexos = raw.anexos
+        .filter((a): a is Anexo => isRecord(a) && typeof a.nome === "string" && typeof a.texto === "string")
+        .map((a) => ({ nome: cleanText(a.nome).slice(0, 120), texto: cleanText(a.texto).slice(0, 120_000) }));
+    }
     if (raw.history !== undefined) {
       if (!Array.isArray(raw.history) || raw.history.length > HISTORY_LIMIT) throw new ValidationError("History is too long.");
       clientHistory = raw.history
@@ -188,12 +214,12 @@ async function handle(req: NextRequest) {
   }
 
   // ---- 5. plan and durable limits (database, never the client) ----
-  const { data: sub, error: subError } = await supabase.from("subscriptions").select("plan").eq("user_id", userId).maybeSingle();
-  if (isMissingTable(subError)) {
+  const conta = await planoDaConta(supabase, userId);
+  if (conta.erroTabela) {
     log.alert("schema_missing", { table: "subscriptions" });
     return jsonError("service_unavailable", IS_PROD ? "Database is not ready." : "Database not set up: run supabase/schema.sql in the Supabase SQL Editor.", 503);
   }
-  const plan = planFor(sub?.plan);
+  const plan = conta.limites; // assinatura própria ou da equipe + pacotes extras do mês
 
   const since = new Date(Date.now() - 60_000).toISOString();
   const { count: lastMinute } = await supabase.from("model_requests").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since);
@@ -244,14 +270,14 @@ async function handle(req: NextRequest) {
     if (!chat) return jsonError("failed", "Chat not found.", 404); // RLS: another user's chat looks exactly like a missing one
     const { data: rows } = await supabase
       .from("messages")
-      .select("role, content")
+      .select("role, content, meta")
       .eq("chat_id", chatId)
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT);
     history = (rows ?? [])
       .reverse()
       .filter((r) => r.role === "user" || r.role === "assistant")
-      .map((r) => ({ role: r.role as "user" | "assistant", content: String(r.content ?? "").slice(0, MAX_HISTORY_MESSAGE_CHARS) }));
+      .map((r) => ({ role: r.role as "user" | "assistant", content: comAnexos(String(r.content ?? ""), (r.meta as { anexos?: Anexo[] } | null)?.anexos).slice(0, MAX_HISTORY_MESSAGE_CHARS * 4) }));
   } else {
     history = clientHistory;
   }
@@ -278,6 +304,29 @@ async function handle(req: NextRequest) {
   let model: AuraModel = gated;
   let fallback = false;
 
+  // Anexos: cabem no limite de contexto do plano (metade dele, para sobrar espaço para a conversa).
+  const orcamentoAnexos = Math.floor(plan.maxContextChars / 2);
+  let usadoAnexos = 0;
+  anexos = anexos.map((a) => {
+    const cabe = Math.max(0, orcamentoAnexos - usadoAnexos);
+    usadoAnexos += Math.min(cabe, a.texto.length);
+    return a.texto.length > cabe ? { nome: a.nome, texto: a.texto.slice(0, cabe) + "\n[arquivo cortado: passou do limite do plano]" } : a;
+  });
+  const promptParaIa = comAnexos(prompt, anexos);
+
+  // Busca na internet: quando a pessoa liga, ou quando o roteador percebe que precisa (notícias, preços, datas).
+  let web = false;
+  if ((pediuWeb || decision.needsWeb) && kind === "chat" && plan.webPorDia > 0) {
+    const desde = new Date().toISOString().slice(0, 10);
+    const { count: buscasHoje, error: errWeb } = await supabase
+      .from("model_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("web", true)
+      .gte("created_at", desde);
+    web = !errWeb && (buscasHoje ?? 0) < plan.webPorDia;
+  }
+
   // ---- 8. persistence (user side) ----
   if (persist) {
     if (!chatId) {
@@ -293,7 +342,9 @@ async function handle(req: NextRequest) {
       chatId = chat.id;
     }
     if (!skipUserInsert) {
-      const { error } = await supabase.from("messages").insert({ chat_id: chatId, user_id: userId, role: "user", content: prompt });
+      const { error } = await supabase
+        .from("messages")
+        .insert({ chat_id: chatId, user_id: userId, role: "user", content: prompt, ...(anexos.length ? { meta: { anexos } } : {}) });
       if (error) {
         log.error("message_save_failed", { err: error });
         return jsonError("failed", "Could not save your message. Try again.", 500);
@@ -329,23 +380,28 @@ async function handle(req: NextRequest) {
           model: { id: model.id, label: model.label, openRouterId: model.openRouterId, provider: model.provider, providerLabel: model.providerLabel },
           needsWeb: decision.needsWeb,
           fallback,
+          web,
         });
 
       sendMeta();
 
-      const messages: ORMessage[] = [{ role: "system", content: systemPrompt(model, kind) }, ...history, { role: "user", content: prompt }];
+      const messages: ORMessage[] = [{ role: "system", content: systemPrompt(model, kind) }, ...history, { role: "user", content: promptParaIa }];
       let text = "";
+      const fontes: { url: string; titulo: string }[] = [];
       const acc: { usage: ORUsage | null } = { usage: null };
       let status: "ok" | "error" = "ok";
       let errorCode: string | null = null;
 
       const run = async (openRouterId: string) => {
-        for await (const ev of streamCompletion({ model: openRouterId, messages, signal: req.signal, maxTokens: plan.maxOutputTokens })) {
+        for await (const ev of streamCompletion({ model: openRouterId, messages, signal: req.signal, maxTokens: plan.maxOutputTokens, web: web ? 3 : 0 })) {
           if (ev.type === "delta") {
             text += ev.text;
             send({ type: "delta", text: ev.text });
           } else if (ev.type === "usage") {
             acc.usage = ev.usage;
+          } else if (ev.type === "fontes") {
+            for (const f of ev.fontes) if (!fontes.some((x) => x.url === f.url) && fontes.length < 8) fontes.push(f);
+            send({ type: "fontes", fontes });
           }
         }
         if (!text && !req.signal.aborted) throw new OpenRouterError(502, "The model returned an empty answer.", "empty");
@@ -387,7 +443,7 @@ async function handle(req: NextRequest) {
         if (persist && chatId && text) {
           const { data: m } = await supabase
             .from("messages")
-            .insert({ chat_id: chatId, user_id: userId, role: "assistant", content: text, provider: model.provider, model: model.openRouterId, route_category: decision.category })
+            .insert({ chat_id: chatId, user_id: userId, role: "assistant", content: text, provider: model.provider, model: model.openRouterId, route_category: decision.category, ...(fontes.length ? { meta: { fontes } } : {}) })
             .select("id")
             .single();
           messageId = m?.id ?? null;
@@ -406,6 +462,7 @@ async function handle(req: NextRequest) {
           latencyMs,
           status,
           errorCode,
+          web,
         });
       } catch (e) {
         log.error("ledger_write_failed", { err: e });
@@ -460,6 +517,7 @@ interface LedgerClose extends LedgerOpen {
   latencyMs: number;
   status: "ok" | "error";
   errorCode: string | null;
+  web?: boolean;
 }
 
 async function openLedger(admin: SupabaseClient | null, open: LedgerOpen): Promise<string | null> {
@@ -502,6 +560,7 @@ async function closeLedger(admin: SupabaseClient | null, user: SupabaseClient, l
     latency_ms: c.latencyMs,
     status: c.status,
     error_code: c.errorCode,
+    ...(c.web ? { web: true } : {}),
   };
   if (admin && ledgerId) {
     const { error } = await admin.from("model_requests").update(row).eq("id", ledgerId).eq("user_id", c.userId);
