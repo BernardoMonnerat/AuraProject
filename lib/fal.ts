@@ -60,7 +60,44 @@ function urlFal(u: string) {
 
 export type StatusFal = { status: "IN_QUEUE" | "IN_PROGRESS" | "COMPLETED"; queue_position?: number; error?: string; error_type?: string };
 export const statusFal = (statusUrl: string) => fal<StatusFal>(urlFal(statusUrl));
-export const resultadoFal = (responseUrl: string) => fal<{ video?: { url?: string } }>(urlFal(responseUrl));
+export type SaidaFal = { video?: { url?: string }; video_url?: string; audio?: { url?: string }; images?: { url?: string }[]; duration_ms?: number };
+export const resultadoFal = (responseUrl: string) => fal<SaidaFal>(urlFal(responseUrl));
+/** O arquivo de saída, seja vídeo, áudio ou imagem (cada ferramenta devolve num campo). Só aceita https. */
+export function urlSaida(r: SaidaFal | null | undefined): string | null {
+  const u = r?.video?.url ?? r?.video_url ?? r?.audio?.url ?? r?.images?.[0]?.url;
+  return u && /^https:\/\//.test(u) ? u : null;
+}
+
+// ---------------------------------------------------------------- Ferramentas (campos conferidos nos llms.txt do fal, 10/12/2026)
+
+/** Junta vídeos na ordem, no formato do primeiro. */
+export const entradaJuntar = (urls: string[]) => ({ video_urls: urls, resolution_aspect_ratio_video_index: 0 });
+/** Último quadro do vídeo, para continuar a cena. */
+export const entradaQuadro = (url: string) => ({ video_url: url, frame_type: "last" });
+/** Vídeo + faixas de áudio (narração, música). */
+export const entradaMixar = (videoUrl: string, duracaoMs: number, audios: string[]) => ({
+  tracks: [
+    { id: "video", type: "video", keyframes: [{ url: videoUrl, timestamp: 0, duration: duracaoMs }] },
+    ...audios.map((url, i) => ({ id: `audio${i}`, type: "audio", keyframes: [{ url, timestamp: 0, duration: duracaoMs }] })),
+  ],
+});
+/** Imagem parada virando um vídeo curto (tela final). */
+export const entradaImagemParaVideo = (imagemUrl: string, duracaoMs: number) => ({
+  tracks: [{ id: "tela", type: "image", keyframes: [{ url: imagemUrl, timestamp: 0, duration: duracaoMs }] }],
+});
+/** Legenda queimada no vídeo, estilo Reels (3 palavras por vez, destaque amarelo). */
+export const entradaLegenda = (url: string, lang: "pt" | "en") => ({
+  video_url: url, language: lang, font_name: "Montserrat", font_weight: "black", font_color: "white", highlight_color: "yellow",
+  stroke_width: 3, stroke_color: "black", position: "bottom", words_per_subtitle: 3, enable_animation: true,
+});
+export const entradaNarracao = (texto: string, voz: string, lang: "pt" | "en") => ({
+  prompt: texto, voice_setting: { voice_id: voz, speed: 1 }, language_boost: lang === "en" ? "English" : "Portuguese", output_format: "url",
+});
+export const entradaMusica = (estilo: string, segundos: number) => ({
+  prompt: `${estilo}. Instrumental background music, no vocals, soft and steady volume, suitable under a voice-over.`,
+  seconds_total: Math.max(5, Math.min(190, Math.round(segundos))),
+});
+export const entradaReformatar = (url: string, formato: "9:16" | "16:9" | "1:1") => ({ video_url: url, aspect_ratio: formato, resolution: "720p" });
 
 /** Assinatura do endereço de aviso do fal: impede que alguém de fora "avise" sobre um vídeo qualquer. */
 export function assinarAviso(videoId: string) {

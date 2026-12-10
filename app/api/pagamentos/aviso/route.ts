@@ -2,7 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { avisoAutentico, buscarAssinatura, buscarPagamento, lerReferencia } from "@/lib/mercadopago";
 import { PACOTE, valorCobrado } from "@/lib/precos";
 import { log } from "@/lib/log";
-import { PACOTE_STUDIO, planoStudio } from "@/lib/studio";
+import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
 import { concederCreditos } from "@/lib/studio-servidor";
 
 export const runtime = "nodejs";
@@ -41,20 +41,33 @@ export async function POST(req: Request) {
       const pago = Math.round(p.transaction_amount * 100);
 
       // Aura Studio: cada pagamento aprovado soma créditos (ref "mp:<id>" impede somar duas vezes).
-      if (ref.produto === "studio" || ref.produto === "studio-pacote") {
-        const ps = ref.produto === "studio" ? planoStudio(ref.plano) : null;
-        const preco = ps ? ps.centavos : PACOTE_STUDIO.centavos;
+      if (ref.produto === "studio" || ref.produto === "studio-pacote" || ref.produto === "combo") {
+        const combo = ref.produto === "combo";
+        const ps = ref.produto === "studio" ? planoStudio(ref.plano) : combo ? planoStudio(COMBO_STUDIO.studio) : null;
+        const ciclo = ref.produto === "studio" ? ref.ciclo : "mensal";
+        const preco = combo ? COMBO_STUDIO.centavos : ps ? precoStudio(ps, ciclo) : PACOTE_STUDIO.centavos;
         if (pago < preco) {
           log.security("aviso_mp_valor_divergente", { pagamento: p.id });
           return new Response(null, { status: 200 });
         }
-        await concederCreditos(admin, ref.userId, ps ? ps.creditos : PACOTE_STUDIO.creditos, ps ? "plano" : "pacote", `mp:${p.id}`);
+        await concederCreditos(admin, ref.userId, ps ? ps.creditos : PACOTE_STUDIO.creditos, ps ? "plano" : "pacote", `mp:${p.id}`, pago);
         if (ps) {
           const fim = new Date(agora);
-          fim.setMonth(fim.getMonth() + 1);
-          await admin.from("studio_assinaturas").upsert({ user_id: ref.userId, plano: ps.id, status: "active", current_period_end: fim.toISOString(), updated_at: agora.toISOString() }, { onConflict: "user_id" });
+          fim.setMonth(fim.getMonth() + (ciclo === "anual" ? 12 : 1));
+          const prox = new Date(agora);
+          prox.setMonth(prox.getMonth() + 1);
+          await admin
+            .from("studio_assinaturas")
+            .upsert({ user_id: ref.userId, plano: ps.id, status: "active", ciclo, combo, current_period_end: fim.toISOString(), proxima_recarga: ciclo === "anual" ? prox.toISOString() : null, updated_at: agora.toISOString() }, { onConflict: "user_id" });
         }
-        log.info("studio_creditos_pagos", { user: ref.userId, produto: ref.produto, pagamento: p.id });
+        if (combo) {
+          // O combinado também ativa o plano Pro do chat por 1 mês.
+          const fim = new Date(agora);
+          fim.setMonth(fim.getMonth() + 1);
+          await admin.from("subscriptions").update({ plan: COMBO_STUDIO.chat, status: "active", provider: "mercadopago", current_period_end: fim.toISOString(), updated_at: agora.toISOString() }).eq("user_id", ref.userId);
+        }
+        await premiarIndicacao(admin, ref.userId);
+        log.info("studio_creditos_pagos", { user: ref.userId, produto: ref.produto, ciclo, pagamento: p.id });
         return new Response(null, { status: 200 });
       }
 
@@ -87,9 +100,13 @@ export async function POST(req: Request) {
     } else if (tipo === "subscription_preapproval" || tipo === "preapproval") {
       const a = await buscarAssinatura(dataId);
       const ref = lerReferencia(a.external_reference);
-      if (ref?.produto === "studio") {
-        // Assinatura do Studio no cartão: só muda o status. Os créditos entram a cada pagamento aprovado (acima).
-        await admin.from("studio_assinaturas").upsert({ user_id: ref.userId, plano: ref.plano, status: a.status === "authorized" ? "active" : a.status, provider_subscription_id: a.id, updated_at: agora.toISOString() }, { onConflict: "user_id" });
+      if (ref?.produto === "studio" || ref?.produto === "combo") {
+        // Assinatura do Studio (ou do combinado) no cartão: só muda o status. Os créditos entram a cada pagamento aprovado (acima).
+        const combo = ref.produto === "combo";
+        const plano = combo ? COMBO_STUDIO.studio : ref.plano;
+        const ativa = a.status === "authorized";
+        await admin.from("studio_assinaturas").upsert({ user_id: ref.userId, plano, combo, ciclo: "mensal", status: ativa ? "active" : a.status, provider_subscription_id: a.id, updated_at: agora.toISOString() }, { onConflict: "user_id" });
+        if (combo) await admin.from("subscriptions").update({ plan: ativa ? COMBO_STUDIO.chat : "free", status: ativa ? "active" : a.status, provider: "mercadopago", provider_subscription_id: a.id, updated_at: agora.toISOString() }).eq("user_id", ref.userId);
         log.info("studio_assinatura_atualizada", { user: ref.userId, status: a.status });
         return new Response(null, { status: 200 });
       }
@@ -118,4 +135,13 @@ async function garantirEquipe(admin: NonNullable<ReturnType<typeof createAdminCl
     await admin
       .from("equipe_membros")
       .upsert({ equipe_id: eq.id, user_id: dono, email, papel: "gestor", status: "ativo" }, { onConflict: "equipe_id,email" });
+}
+
+/** Indique e ganhe: no primeiro pagamento do Studio de quem foi indicado, os dois ganham créditos (uma vez só). */
+async function premiarIndicacao(admin: NonNullable<ReturnType<typeof createAdminClient>>, userId: string) {
+  const { data: perfil } = await admin.from("studio_perfil").update({ indicacao_paga: true }).eq("user_id", userId).eq("indicacao_paga", false).not("indicado_por", "is", null).select("indicado_por").maybeSingle();
+  if (!perfil?.indicado_por) return;
+  await concederCreditos(admin, userId, CREDITOS_INDICACAO, "indicacao", `indicacao:${userId}:indicado`);
+  await concederCreditos(admin, perfil.indicado_por, CREDITOS_INDICACAO, "indicacao", `indicacao:${userId}:quem-indicou`);
+  log.info("studio_indicacao_premiada", { indicado: userId });
 }

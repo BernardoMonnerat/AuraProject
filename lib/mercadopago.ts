@@ -27,15 +27,17 @@ async function mp<T>(path: string, init: RequestInit & { idempotencia?: string }
 /**
  * Referência que viaja com o pagamento e volta no aviso: quem pagou, o quê, ciclo e lugares.
  * Formatos: "user|pro|mensal|1", "user|business|anual|5", "user|pacote|unico|1" (o antigo, sem lugares, ainda vale),
- * Studio: "user|studio-start|mensal|1" (plano mensal do Studio) e "user|studio-pacote|unico|1" (créditos avulsos).
+ * Studio: "user|studio-start|mensal|1" ou "user|studio-start|anual|1" (plano do Studio), "user|studio-pacote|unico|1" (créditos avulsos)
+ * e "user|combo|mensal|1" (Aura Pro + Studio Criador).
  */
 export type Referencia =
   | { userId: string; produto: "plano"; plano: PlanoPago; ciclo: Ciclo; assentos: number }
   | { userId: string; produto: "pacote" }
-  | { userId: string; produto: "studio"; plano: PlanoStudioId }
-  | { userId: string; produto: "studio-pacote" };
+  | { userId: string; produto: "studio"; plano: PlanoStudioId; ciclo: Ciclo }
+  | { userId: string; produto: "studio-pacote" }
+  | { userId: string; produto: "combo" };
 
-export function referencia(userId: string, plano: PlanoPago | "pacote" | PlanoStudioId | "studio-pacote", ciclo: Ciclo | "unico", assentos = 1): string {
+export function referencia(userId: string, plano: PlanoPago | "pacote" | PlanoStudioId | "studio-pacote" | "combo", ciclo: Ciclo | "unico", assentos = 1): string {
   return `${userId}|${plano}|${ciclo}|${assentos}`;
 }
 export function lerReferencia(ref: unknown): Referencia | null {
@@ -44,7 +46,8 @@ export function lerReferencia(ref: unknown): Referencia | null {
   if (!/^[0-9a-f-]{36}$/i.test(userId ?? "")) return null;
   if (plano === "pacote" && ciclo === "unico") return { userId, produto: "pacote" };
   if (plano === "studio-pacote" && ciclo === "unico") return { userId, produto: "studio-pacote" };
-  if (isPlanoStudio(plano) && ciclo === "mensal") return { userId, produto: "studio", plano };
+  if (isPlanoStudio(plano) && (ciclo === "mensal" || ciclo === "anual")) return { userId, produto: "studio", plano, ciclo };
+  if (plano === "combo" && ciclo === "mensal") return { userId, produto: "combo" };
   if (plano !== "pro" && plano !== "business") return null;
   if (ciclo !== "mensal" && ciclo !== "anual") return null;
   const assentos = plano === "business" ? Math.min(Math.max(1, Number.parseInt(lugares ?? "1", 10) || 1), 500) : 1;

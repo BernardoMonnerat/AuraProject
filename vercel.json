@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/studio/rotina", "schedule": "0 9 * * *" }]
+}

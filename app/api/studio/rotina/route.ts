@@ -1,0 +1,89 @@
+import { timingSafeEqual } from "node:crypto";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { log } from "@/lib/log";
+import { planoStudio } from "@/lib/studio";
+import { atualizarVideo, CAMPOS_VIDEO, concederCreditos, type VideoLinha } from "@/lib/studio-servidor";
+import { avancarProjeto, CAMPOS_PROJETO, type Projeto } from "@/lib/studio-fluxo";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+function autorizado(req: Request) {
+  const segredo = process.env.CRON_SECRET;
+  if (!segredo) return false;
+  const a = Buffer.from(req.headers.get("authorization") ?? "");
+  const b = Buffer.from(`Bearer ${segredo}`);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Rotina diária do Studio (Vercel Cron, vercel.json). Precisa de CRON_SECRET nas variáveis da Vercel.
+ * 1) Plano anual: entrega os créditos do mês.
+ * 2) Créditos de plano com mais de 60 dias: o que sobrou deles vence.
+ * 3) Vídeos e vídeos completos parados (o aviso do fal não chegou e ninguém abriu a tela): confere e segue a montagem.
+ */
+export async function GET(req: Request) {
+  if (!autorizado(req)) return new Response(null, { status: 401 });
+  const admin = createAdminClient();
+  if (!admin) return new Response(null, { status: 500 });
+  const agora = new Date();
+  const r = { anual: 0, vencidos: 0, projetos: 0, clipes: 0 };
+
+  // 1) Anual: créditos do mês
+  const { data: anuais } = await admin
+    .from("studio_assinaturas")
+    .select("user_id,plano,proxima_recarga,current_period_end")
+    .eq("ciclo", "anual")
+    .eq("status", "active")
+    .lte("proxima_recarga", agora.toISOString())
+    .gt("current_period_end", agora.toISOString())
+    .limit(500);
+  for (const a of anuais ?? []) {
+    const p = planoStudio(a.plano);
+    if (!p || !a.proxima_recarga) continue;
+    const mes = String(a.proxima_recarga).slice(0, 7);
+    await concederCreditos(admin, a.user_id, p.creditos, "plano", `anual:${a.user_id}:${mes}`);
+    const prox = new Date(a.proxima_recarga);
+    prox.setMonth(prox.getMonth() + 1);
+    await admin.from("studio_assinaturas").update({ proxima_recarga: prox.toISOString() }).eq("user_id", a.user_id);
+    r.anual++;
+  }
+
+  // 2) Vencimento: o que sobrou de cada entrega de plano com mais de 60 dias.
+  //    Conta como se os créditos mais antigos fossem gastos primeiro; pacote, teste e indicação nunca vencem.
+  const { data: vencendo } = await admin
+    .from("studio_creditos")
+    .select("id,user_id,delta,created_at")
+    .eq("motivo", "plano")
+    .eq("vencimento_feito", false)
+    .lte("expira_em", agora.toISOString())
+    .order("created_at")
+    .limit(500);
+  for (const g of vencendo ?? []) {
+    const { data: linhas } = await admin.from("studio_creditos").select("delta,motivo,created_at").eq("user_id", g.user_id);
+    const saldo = (linhas ?? []).reduce((s, l) => s + l.delta, 0);
+    const protegido = (linhas ?? []).filter((l) => l.delta > 0 && (l.created_at > g.created_at || ["pacote", "teste", "indicacao", "devolucao"].includes(l.motivo))).reduce((s, l) => s + l.delta, 0);
+    const sobra = Math.max(0, Math.min(g.delta, saldo - protegido));
+    if (sobra > 0) await admin.from("studio_creditos").insert({ user_id: g.user_id, delta: -sobra, motivo: "vencido", ref: `vencido:${g.id}` });
+    await admin.from("studio_creditos").update({ vencimento_feito: true }).eq("id", g.id);
+    if (sobra > 0) r.vencidos += sobra;
+  }
+
+  // 3) Parados
+  const antes = new Date(agora.getTime() - 3 * 60_000).toISOString();
+  await admin.from("studio_projetos").update({ etapa: "final" }).eq("etapa", "guardando").lt("updated_at", new Date(agora.getTime() - 10 * 60_000).toISOString());
+  const { data: projetos } = await admin.from("studio_projetos").select(CAMPOS_PROJETO).in("status", ["gerando", "montando"]).lt("updated_at", antes).limit(40);
+  for (const p of (projetos ?? []) as Projeto[]) {
+    await avancarProjeto(admin, p).catch((err) => log.warn("rotina_projeto_falhou", { projeto: p.id, err }));
+    r.projetos++;
+  }
+  const { data: clipes } = await admin.from("studio_videos").select(CAMPOS_VIDEO).in("status", ["fila", "gerando"]).is("projeto_id", null).lt("created_at", antes).limit(80);
+  for (const v of (clipes ?? []) as VideoLinha[]) {
+    await atualizarVideo(admin, v).catch(() => {});
+    r.clipes++;
+  }
+
+  log.info("studio_rotina", r);
+  return Response.json(r);
+}

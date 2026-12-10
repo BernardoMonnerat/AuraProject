@@ -123,18 +123,33 @@ export function escolherModeloStudio(pedido: string, temImagem: boolean): Modelo
 // ---------------------------------------------------------------- Planos do Studio
 
 export type PlanoStudioId = "studio-start" | "studio-criador" | "studio-agencia";
-export type PlanoStudio = { id: PlanoStudioId; nome: string; centavos: number; creditos: number; destaque?: boolean };
+export type PlanoStudio = { id: PlanoStudioId; nome: string; centavos: number; creditos: number; destaque?: boolean; /** Kits de marca (clientes) que dá para cadastrar. */ marcas: number };
 
 /** Planos mensais só do Studio (independentes dos planos de chat). Créditos entram a cada mês pago. */
 export const PLANOS_STUDIO: PlanoStudio[] = [
-  { id: "studio-start", nome: "Studio Start", centavos: 5990, creditos: 50 },
-  { id: "studio-criador", nome: "Studio Criador", centavos: 14990, creditos: 130, destaque: true },
-  { id: "studio-agencia", nome: "Studio Agência", centavos: 39990, creditos: 360 },
+  { id: "studio-start", nome: "Studio Start", centavos: 5990, creditos: 50, marcas: 1 },
+  { id: "studio-criador", nome: "Studio Criador", centavos: 14990, creditos: 130, destaque: true, marcas: 3 },
+  { id: "studio-agencia", nome: "Studio Agência", centavos: 39990, creditos: 360, marcas: 20 },
 ];
 /** Pacote avulso de créditos (qualquer conta, sem assinatura). */
 export const PACOTE_STUDIO = { id: "studio-pacote" as const, nome: "Pacote Studio", centavos: 3990, creditos: 30 };
 /** Créditos de teste, uma vez por conta: dá para um vídeo no Hailuo 02. */
 export const CREDITOS_TESTE = 3;
+
+/** Plano anual: paga 10 meses e leva 12. Os créditos continuam entrando mês a mês (rotina diária). */
+export const MESES_PAGOS_NO_ANUAL = 10;
+export type CicloStudio = "mensal" | "anual";
+export const precoStudio = (p: PlanoStudio, ciclo: CicloStudio) => (ciclo === "anual" ? p.centavos * MESES_PAGOS_NO_ANUAL : p.centavos);
+
+/** Combinado chat + Studio: Aura Pro (R$ 79,90) + Studio Criador (R$ 149,90) = R$ 229,80, por R$ 209,90. */
+export const COMBO_STUDIO = { id: "combo" as const, nome: "Aura Pro + Studio Criador", centavos: 20990, chat: "pro" as const, studio: "studio-criador" as const };
+
+/** Créditos de plano valem 2 meses (acumulam de um mês para o outro). Os de pacote, teste e indicação não vencem. */
+export const VALIDADE_CREDITOS_DIAS = 60;
+/** Indique e ganhe: quando o indicado faz o primeiro pagamento do Studio, os dois ganham. */
+export const CREDITOS_INDICACAO = 10;
+/** Saldo abaixo disto mostra o aviso de recarga. */
+export const SALDO_BAIXO = 6;
 
 export const planoStudio = (id: string) => PLANOS_STUDIO.find((p) => p.id === id);
 export const isPlanoStudio = (v: unknown): v is PlanoStudioId => typeof v === "string" && !!planoStudio(v);
@@ -222,3 +237,68 @@ export const OCASIOES: Ocasiao[] = [
   },
 ];
 export const ocasiao = (id: string) => OCASIOES.find((o) => o.id === id);
+
+// ---------------------------------------------------------------- Extras: vídeo completo, acabamento e ferramentas
+
+/**
+ * Custos conferidos no fal.ai em 10/12/2026 (llms.txt de cada um). Créditos sempre cobrem o custo com folga.
+ * - Narração: MiniMax Speech 2.8 HD, US$ 0,10 por 1.000 caracteres (texto limitado a 600) → 1 crédito.
+ * - Música: Stable Audio 2.5, US$ 0,20 por música → 2 créditos.
+ * - Legenda: Auto Subtitle, US$ 0,03 por minuto → 1 crédito.
+ * - Montagem (juntar cenas, mixar o som, tela final): ffmpeg do fal, frações de centavo → 1 crédito.
+ * - Outro formato: LTX 2.3 Reframe a 720p, US$ 0,10 por segundo → 1 crédito por segundo.
+ */
+export const EXTRAS_STUDIO = {
+  narracao: { creditos: 1, endpoint: "fal-ai/minimax/speech-2.8-hd", maxCaracteres: 600 },
+  musica: { creditos: 2, endpoint: "fal-ai/stable-audio-25/text-to-audio" },
+  legenda: { creditos: 1, endpoint: "fal-ai/workflow-utilities/auto-subtitle" },
+  montagem: { creditos: 1 },
+};
+export const ENDPOINTS_FERRAMENTAS = {
+  juntar: "fal-ai/ffmpeg-api/merge-videos",
+  quadro: "fal-ai/ffmpeg-api/extract-frame",
+  mixar: "fal-ai/ffmpeg-api/compose",
+  reformatar: "fal-ai/ltx-2.3/reframe",
+};
+export const creditosReformatar = (duracaoSegundos: number) => Math.max(1, Math.ceil(duracaoSegundos - 1e-9));
+/** Vídeo completo: de 2 a 5 cenas. */
+export const CENAS_MIN = 2;
+export const CENAS_MAX = 5;
+export const VOZES_NARRACAO = [
+  { id: "Wise_Woman", nome: { pt: "Voz feminina", en: "Female voice" } },
+  { id: "Deep_Voice_Man", nome: { pt: "Voz masculina", en: "Male voice" } },
+] as const;
+export type VozId = (typeof VOZES_NARRACAO)[number]["id"];
+
+export type ExtrasProjeto = { legenda: boolean; narracao: string | null; voz: VozId; musica: string | null; telaFinal: boolean };
+export type CenaPlano = { ocasiao: OcasiaoId; modelo: ModeloStudioId; pedido: string; duracao: number; usaFoto: boolean };
+
+/** Uma cena com narração ou música sai sem o som próprio (o som do vídeo completo é trocado). */
+export function somDaCena(m: ModeloStudio, extras: Pick<ExtrasProjeto, "narracao" | "musica">) {
+  return m.som && !extras.narracao && !extras.musica;
+}
+
+/** Créditos de um vídeo completo: cenas + extras + montagem (quando junta mais de uma coisa). */
+export function creditosProjeto(cenas: { modelo: ModeloStudioId; duracao: number }[], extras: ExtrasProjeto, cenasProntas = 0) {
+  let total = 0;
+  for (const c of cenas) {
+    const m = modeloStudio(c.modelo);
+    if (m) total += creditosDoVideo(m, c.duracao, somDaCena(m, extras));
+  }
+  if (extras.narracao) total += EXTRAS_STUDIO.narracao.creditos;
+  if (extras.musica) total += EXTRAS_STUDIO.musica.creditos;
+  if (extras.legenda) total += EXTRAS_STUDIO.legenda.creditos;
+  if (cenas.length + cenasProntas > 1 || extras.narracao || extras.musica || extras.telaFinal) total += EXTRAS_STUDIO.montagem.creditos;
+  return total;
+}
+
+/** IA de cada ocasião numa cena. Produto sem foto vai para o Seedance (o Kling brilha animando a foto). */
+export function modeloDaOcasiao(o: OcasiaoId, temFoto: boolean): ModeloStudioId {
+  const oc = ocasiao(o);
+  if (!oc || oc.modelo === "auto") return temFoto ? "kling" : "seedance-fast";
+  if (oc.modelo === "kling" && !temFoto) return "seedance-fast";
+  return oc.modelo;
+}
+
+/** Próxima IA na "versão final" de um rascunho. */
+export const VERSAO_FINAL: ModeloStudioId[] = ["seedance-pro", "kling", "seedance-fast", "veo"];
