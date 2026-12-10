@@ -1,3 +1,5 @@
+'use client';
+
 // Peças visuais reaproveitadas do modelo "glassy-dashboard" (21st.dev), traduzidas e
 // adaptadas para o relatório de origem dos leads.
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';

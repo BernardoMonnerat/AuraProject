@@ -1,6 +1,9 @@
 import { COPY } from "@/lib/landing-copy";
 import { PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
+import { PAGINAS_COPY } from "@/lib/paginas-copy";
+import { SEGMENTO_COPY } from "@/lib/segmentos";
+import { SEGMENTOS, caminho } from "@/lib/rotas";
 
 /**
  * /llms.txt: resumo do site em texto simples para assistentes de IA (padrão llmstxt.org).
@@ -21,15 +24,21 @@ export function GET() {
     ...t.diff.cards.map((c) => `- ${c.title}: ${c.body}`),
     "",
     "## Planos (em reais)",
-    `- Grátis: R$ 0, mensagens limitadas por dia.`,
-    `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual.`,
-    `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês.`,
+    `- Grátis: R$ 0, 30 mensagens por dia com as IAs rápidas.`,
+    `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 500 mensagens por mês com as IAs top e 800 no total.`,
+    `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês, ou ${reais(PRECOS.business.anualPorMes)} no anual. O dobro do uso do Pro.`,
     "- Pagamento com Pix ou cartão, dentro do site. Garantia de 7 dias.",
     "",
     "## Perguntas frequentes",
     ...t.faq.items.flatMap((f) => [`### ${f.q}`, f.a, ""]),
+    "## Para quem é",
+    ...SEGMENTOS.map((id) => `- [${SEGMENTO_COPY.pt[id].menu}](${b}${caminho({ segmento: id }, "pt")}): ${SEGMENTO_COPY.pt[id].meta.description}`),
+    "",
     "## Páginas",
     `- [Aura em português](${b}/): página principal`,
+    `- [Como funciona](${b}${caminho({ pagina: "como" }, "pt")}): ${PAGINAS_COPY.pt.como.meta.description}`,
+    `- [Preços](${b}${caminho({ pagina: "precos" }, "pt")}): ${PAGINAS_COPY.pt.precos.meta.description}`,
+    `- [Comparar](${b}${caminho({ pagina: "comparar" }, "pt")}): ${PAGINAS_COPY.pt.comparar.meta.description}`,
     `- [Aura in English](${b}/en): ${e.meta.description}`,
     `- [Termos de uso](${b}/termos)`,
     `- [Política de privacidade](${b}/privacidade)`,

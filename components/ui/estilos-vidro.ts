@@ -262,13 +262,13 @@ export const estilosVidro = `
 .gd-panel-head p { font-size: 11px; color: var(--gd-muted); margin-block-start: 3px; }
 .gd-metric { display: flex; flex-direction: column; justify-content: space-between; min-block-size: 112px; padding: 11px 12px; }
 .gd-metric[data-tone="teal"] {
-  --gd-coral: #ffc8b8;
-  --gd-teal: #b8f1dd;
-  --gd-muted: #e4f5ef;
+  --gd-coral: #bfdbfe;
+  --gd-teal: #bae6fd;
+  --gd-muted: #e0f2fe;
   color: #fff;
-  border-color: rgb(196 248 231 / 55%);
-  background: radial-gradient(ellipse at 5% -20%, #3a9381, transparent 68%), linear-gradient(145deg, #1e7461, #08443a);
-  box-shadow: inset 0 1px 2px rgb(214 252 240 / 45%), 0 6px 14px rgb(19 78 64 / 17%);
+  border-color: rgb(186 230 253 / 55%);
+  background: radial-gradient(ellipse at 5% -20%, #38bdf8, transparent 68%), linear-gradient(145deg, #2563eb, #1e3a8a);
+  box-shadow: inset 0 1px 2px rgb(219 234 254 / 45%), 0 6px 14px rgb(30 58 138 / 20%);
 }
 .gd-metric-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-inline-size: 0; font-size: 11px; font-weight: 740; }
 .gd-metric-icon, .gd-list-icon {
@@ -277,7 +277,7 @@ export const estilosVidro = `
   background: var(--gd-inner); box-shadow: inset 0 1px 0 var(--gd-gloss);
 }
 .gd-metric-icon svg, .gd-list-icon svg { width: 14px; height: 14px; }
-.gd-metric[data-tone="teal"] .gd-metric-icon { background: rgb(235 255 247 / 16%); }
+.gd-metric[data-tone="teal"] .gd-metric-icon { background: rgb(224 242 254 / 16%); }
 .gd-metric-value { display: block; font-size: clamp(22px, 2.35vw, 35px); line-height: 1.05; margin-block: 3px 7px; letter-spacing: -.052em; font-weight: 815; }
 .gd-summary .gd-metric-value { font-size: clamp(20px, 2vw, 31px); }
 .gd-metric-caption, .gd-balance-change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--gd-muted); font-size: 10px; font-weight: 680; }

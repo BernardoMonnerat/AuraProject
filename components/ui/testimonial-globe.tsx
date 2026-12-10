@@ -1,5 +1,7 @@
 "use client";
 
+/* Globo de depoimentos do 21st.dev ("testimonial-globe"), já usado na página de feedbacks. Na Aura mostra EXEMPLOS de uso, não avaliações. */
+
 import * as React from "react";
 import { flushSync } from "react-dom";
 import createGlobe from "cobe";
@@ -39,6 +41,11 @@ export interface TestimonialGlobeLabels {
   next: string;
   /** Start of each pin's accessible name, followed by "<name>, <city>". */
   pin: string;
+  /** Aura: counter words (default "review"/"reviews"). The Aura site shows "exemplo"/"exemplos" — they are not customer reviews. */
+  itemOne?: string;
+  itemMany?: string;
+  /** Aura: hide the country counter (all examples are in Brazil). */
+  hideCountries?: boolean;
 }
 
 export interface TestimonialGlobeProps extends React.ComponentProps<"section"> {
@@ -1224,7 +1231,7 @@ export function TestimonialGlobe({
           <div className={cx("flex flex-wrap items-center gap-x-5 gap-y-2", wide ? "mt-5 justify-start" : "mt-3 justify-center")}>
             <dl className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <div className="flex items-baseline gap-1">
-                <dt className="order-2">{count === 1 ? "review" : "reviews"}</dt>
+                <dt className="order-2">{count === 1 ? (text.itemOne ?? "review") : (text.itemMany ?? "reviews")}</dt>
                 <dd className="order-1 m-0 font-semibold tabular-nums text-foreground">{count}</dd>
               </div>
               {avg !== null && (
@@ -1239,11 +1246,15 @@ export function TestimonialGlobe({
                   </div>
                 </>
               )}
-              <span aria-hidden="true" className="h-3 w-px bg-border" />
-              <div className="flex items-baseline gap-1">
-                <dt className="order-2">{countries === 1 ? "country" : "countries"}</dt>
-                <dd className="order-1 m-0 font-semibold tabular-nums text-foreground">{countries}</dd>
-              </div>
+              {!text.hideCountries && (
+                <>
+                  <span aria-hidden="true" className="h-3 w-px bg-border" />
+                  <div className="flex items-baseline gap-1">
+                    <dt className="order-2">{countries === 1 ? "country" : "countries"}</dt>
+                    <dd className="order-1 m-0 font-semibold tabular-nums text-foreground">{countries}</dd>
+                  </div>
+                </>
+              )}
             </dl>
             {action}
           </div>

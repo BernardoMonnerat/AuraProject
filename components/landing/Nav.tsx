@@ -1,16 +1,45 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import Button from "@/components/ui/Button";
 import type { Copy } from "@/lib/landing-copy";
+import type { PaginasCopy } from "@/lib/paginas-copy";
 import { BotaoIdioma, BotaoTema } from "./Preferencias";
 
-export default function Nav({ t, home }: { t: Copy["nav"]; home: string }) {
+export interface LinkNav {
+  href: string;
+  label: string;
+  desc?: string;
+}
+
+/**
+ * Menu do site: páginas principais + lista "Para quem" (landing pages por perfil).
+ * `atual` marca a página aberta (aria-current); `alt` é a mesma página no outro idioma.
+ */
+export default function Nav({
+  t,
+  tp,
+  home,
+  alt,
+  atual,
+  links,
+  perfis,
+}: {
+  t: Copy["nav"];
+  tp: PaginasCopy["nav"];
+  home: string;
+  alt: string;
+  atual: string;
+  links: { como: string; precos: string; comparar: string };
+  perfis: LinkNav[];
+}) {
   const [open, setOpen] = useState(false);
+  const [lista, setLista] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -19,13 +48,26 @@ export default function Nav({ t, home }: { t: Copy["nav"]; home: string }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const links = [
-    { href: "#como-funciona", label: t.how },
-    { href: "#diferenciais", label: t.diff },
-    { href: "#comparar", label: t.compare },
-    { href: "#planos", label: t.pricing },
-    { href: "#duvidas", label: t.faq },
+  // Fecha a lista "Para quem" com Esc ou clique fora
+  useEffect(() => {
+    if (!lista) return;
+    const fora = (e: MouseEvent) => !caixa.current?.contains(e.target as Node) && setLista(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setLista(false);
+    document.addEventListener("mousedown", fora);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", fora);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [lista]);
+
+  const principais: LinkNav[] = [
+    { href: links.como, label: tp.produto },
+    { href: links.precos, label: tp.precos },
+    { href: links.comparar, label: tp.comparar },
   ];
+  const ehAtual = (href: string) => (href === atual ? "page" : undefined);
+  const perfilAtivo = perfis.some((p) => p.href === atual);
 
   return (
     <header className={`sticky top-0 z-40 transition-colors ${scrolled || open ? "border-b border-line bg-bg/80 backdrop-blur-md" : "bg-transparent"}`}>
@@ -35,15 +77,49 @@ export default function Nav({ t, home }: { t: Copy["nav"]; home: string }) {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm text-muted lg:flex" aria-label="Principal">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} className="transition-colors hover:text-text">
+          <Link href={links.como} aria-current={ehAtual(links.como)} className="transition-colors hover:text-text aria-[current=page]:text-text">
+            {tp.produto}
+          </Link>
+          <div ref={caixa} className="relative">
+            <button
+              type="button"
+              aria-expanded={lista}
+              aria-controls="lista-perfis"
+              onClick={() => setLista((v) => !v)}
+              className={`inline-flex items-center gap-1 transition-colors hover:text-text ${perfilAtivo ? "text-text" : ""}`}
+            >
+              {tp.paraQuem}
+              <ChevronDown size={14} className={`transition-transform ${lista ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+            {lista && (
+              <div id="lista-perfis" className="fade-in absolute left-1/2 top-full z-50 mt-3 w-[22rem] -translate-x-1/2 rounded-2xl border border-line bg-surface p-2 shadow-elev">
+                <ul className="grid gap-0.5">
+                  {perfis.map((p) => (
+                    <li key={p.href}>
+                      <Link
+                        href={p.href}
+                        aria-current={ehAtual(p.href)}
+                        onClick={() => setLista(false)}
+                        className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/5 aria-[current=page]:bg-primary/10"
+                      >
+                        <span className="block text-sm font-medium text-text">{p.label}</span>
+                        {p.desc && <span className="block text-xs text-muted">{p.desc}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          {principais.slice(1).map((l) => (
+            <Link key={l.href} href={l.href} aria-current={ehAtual(l.href)} className="transition-colors hover:text-text aria-[current=page]:text-text">
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <BotaoIdioma t={t} />
+          <BotaoIdioma t={t} href={alt} />
           <BotaoTema t={t} />
           <Button variant="ghost" size="sm" href="/login">
             {t.signIn}
@@ -68,16 +144,22 @@ export default function Nav({ t, home }: { t: Copy["nav"]; home: string }) {
       </div>
 
       {open && (
-        <div className="fade-in border-t border-line px-5 pb-5 pt-3 md:hidden">
+        <div className="fade-in max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-line px-5 pb-5 pt-3 md:hidden">
           <nav className="grid gap-1" aria-label="Principal">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-2 py-2.5 text-base text-text hover:bg-ink/5">
+            {principais.map((l) => (
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-2 py-2.5 text-base text-text hover:bg-ink/5">
                 {l.label}
-              </a>
+              </Link>
+            ))}
+            <p className="mt-2 px-2 text-xs font-medium uppercase tracking-wider text-muted">{tp.paraQuem}</p>
+            {perfis.map((p) => (
+              <Link key={p.href} href={p.href} onClick={() => setOpen(false)} className="rounded-lg px-2 py-2 text-base text-text hover:bg-ink/5">
+                {p.label}
+              </Link>
             ))}
           </nav>
           <div className="mt-3 flex items-center gap-2">
-            <BotaoIdioma t={t} />
+            <BotaoIdioma t={t} href={alt} />
             <Button variant="secondary" href="/login" className="flex-1">
               {t.signIn}
             </Button>

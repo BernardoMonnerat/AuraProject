@@ -41,12 +41,13 @@ export function BotaoTema({ t }: { t: Copy["nav"] }) {
   );
 }
 
-export function BotaoIdioma({ t }: { t: Copy["nav"] }) {
+/** `href` = a mesma página no outro idioma (lib/rotas.ts). */
+export function BotaoIdioma({ t, href }: { t: Copy["nav"]; href?: string }) {
   return (
     // <a> comum (recarrega a página): o idioma do documento e o histórico ficam certos para leitores de tela e robôs.
     <a
-      href={t.lang.href}
-      hrefLang={t.lang.href === "/en" ? "en" : "pt-BR"}
+      href={href ?? t.lang.href}
+      hrefLang={t.lang.otherShort === "EN" ? "en" : "pt-BR"}
       aria-label={`${t.lang.label}: ${t.lang.other}`}
       title={t.lang.other}
       className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line px-2.5 text-xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-text"
