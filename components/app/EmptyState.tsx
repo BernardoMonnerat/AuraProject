@@ -44,7 +44,7 @@ export default function EmptyState({ onPick }: Props) {
           <button
             key={s.label}
             onClick={() => onPick(s)}
-            className="group flex items-start gap-3 rounded-2xl border border-line bg-white/[0.02] px-3.5 py-3 text-left transition-colors hover:border-white/[0.16] hover:bg-white/[0.04] sm:flex-col sm:gap-2.5"
+            className="group flex items-start gap-3 rounded-2xl border border-line bg-ink/[0.02] px-3.5 py-3 text-left transition-colors hover:border-ink/[0.16] hover:bg-ink/[0.04] sm:flex-col sm:gap-2.5"
           >
             <s.icon size={17} className="mt-0.5 shrink-0 text-primary sm:mt-0" />
             <span className="min-w-0">

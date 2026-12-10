@@ -60,7 +60,7 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
             onClick={() => onSelect("auto")}
             className={cn(
               "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors",
-              value === "auto" ? "border-primary/40 bg-aura-soft" : "border-transparent hover:bg-white/[0.04]",
+              value === "auto" ? "border-primary/40 bg-aura-soft" : "border-transparent hover:bg-ink/[0.04]",
             )}
           >
             <AuraMark size={26} glow={value === "auto"} />
@@ -82,8 +82,8 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
                 aria-checked={value === p.id}
                 onClick={() => onSelect(p.id)}
                 className={cn(
-                  "flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/[0.05]",
-                  value === p.id && "bg-white/[0.06]",
+                  "flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-ink/[0.05]",
+                  value === p.id && "bg-ink/[0.06]",
                 )}
               >
                 <p.Icon size={15} className="mt-0.5 text-primary" />
@@ -94,7 +94,7 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
               </button>
             ))}
           </div>
-          <div className="mx-2 mt-1.5 h-px bg-white/[0.08]" />
+          <div className="mx-2 mt-1.5 h-px bg-ink/[0.08]" />
         </div>
       )}
 
@@ -107,8 +107,8 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
             aria-checked={value === m.id}
             onClick={() => onSelect(m.id)}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-white/[0.05]",
-              value === m.id && "bg-white/[0.06]",
+              "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-ink/[0.05]",
+              value === m.id && "bg-ink/[0.06]",
             )}
           >
             <ProviderMark provider={m.provider} size={26} />

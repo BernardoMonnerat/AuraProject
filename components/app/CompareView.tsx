@@ -152,10 +152,10 @@ export default function CompareView() {
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="mx-auto w-full max-w-content px-4 py-6 sm:px-6 sm:py-10">
         <div className="flex items-center gap-1 rounded-full border border-line bg-surface/40 p-1 text-sm sm:w-fit" role="tablist">
-          <button role="tab" aria-selected={tab === "compare"} onClick={() => setTab("compare")} className={cn("flex-1 rounded-full px-4 py-1.5 transition-colors", tab === "compare" ? "bg-white/[0.08] text-text" : "text-muted hover:text-text")}>
+          <button role="tab" aria-selected={tab === "compare"} onClick={() => setTab("compare")} className={cn("flex-1 rounded-full px-4 py-1.5 transition-colors", tab === "compare" ? "bg-ink/[0.08] text-text" : "text-muted hover:text-text")}>
             Compare
           </button>
-          <button role="tab" aria-selected={tab === "council"} onClick={() => setTab("council")} className={cn("flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 transition-colors", tab === "council" ? "bg-white/[0.08] text-text" : "text-muted hover:text-text")}>
+          <button role="tab" aria-selected={tab === "council"} onClick={() => setTab("council")} className={cn("flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 transition-colors", tab === "council" ? "bg-ink/[0.08] text-text" : "text-muted hover:text-text")}>
             Council <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">Soon</span>
           </button>
         </div>
@@ -176,7 +176,7 @@ export default function CompareView() {
             <h1 className="mt-8 text-2xl font-semibold tracking-tightest sm:text-3xl">Compare minds</h1>
             <p className="mt-1 text-muted">One question. Up to three answers. Then one Aura answer.</p>
 
-            <div className="mt-6 rounded-3xl border border-white/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
+            <div className="mt-6 rounded-3xl border border-ink/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
               <label htmlFor="compare-prompt" className="sr-only">
                 Question
               </label>
@@ -200,7 +200,7 @@ export default function CompareView() {
                 </span>
                 <div className="flex-1" />
                 {running ? (
-                  <button onClick={() => abortRef.current?.abort()} aria-label="Stop" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.15] transition-colors hover:bg-white/[0.06]">
+                  <button onClick={() => abortRef.current?.abort()} aria-label="Stop" className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.15] transition-colors hover:bg-ink/[0.06]">
                     <Square size={14} />
                   </button>
                 ) : (
@@ -227,7 +227,7 @@ export default function CompareView() {
                     aria-pressed={on}
                     className={cn(
                       "flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-[13px] transition-colors",
-                      on ? "border-primary/50 bg-primary/10 text-text" : "border-line text-muted hover:border-white/20 hover:text-text",
+                      on ? "border-primary/50 bg-primary/10 text-text" : "border-line text-muted hover:border-ink/20 hover:text-text",
                       full && "opacity-40",
                     )}
                   >
@@ -296,7 +296,7 @@ export default function CompareView() {
                         <p className="text-xs text-muted">{synth.status === "running" ? "Combining the strongest points…" : `Best of ${doneCount} minds`}</p>
                       </div>
                       {synth.status === "running" && (
-                        <button onClick={() => abortRef.current?.abort()} aria-label="Stop" className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.15]">
+                        <button onClick={() => abortRef.current?.abort()} aria-label="Stop" className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-ink/[0.15]">
                           <Square size={13} />
                         </button>
                       )}
@@ -305,7 +305,7 @@ export default function CompareView() {
                       {synth.status === "error" ? (
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                           <p className="flex-1 text-red-300">{synth.error}</p>
-                          <button onClick={synthesize} disabled={running} className="rounded-full border border-white/[0.15] px-3 py-1.5 text-sm hover:bg-white/[0.06] disabled:opacity-40">
+                          <button onClick={synthesize} disabled={running} className="rounded-full border border-ink/[0.15] px-3 py-1.5 text-sm hover:bg-ink/[0.06] disabled:opacity-40">
                             Try again
                           </button>
                         </div>

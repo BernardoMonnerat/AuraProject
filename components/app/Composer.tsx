@@ -68,10 +68,10 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
   }, [hint]);
 
   const canSend = value.trim().length > 0 && !busy;
-  const soonBtn = "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-white/[0.06] hover:text-text";
+  const soonBtn = "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-muted transition-colors hover:bg-ink/[0.06] hover:text-text";
 
   return (
-    <div className="relative rounded-3xl border border-white/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
+    <div className="relative rounded-3xl border border-ink/[0.12] bg-surface/70 shadow-field transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:shadow-glow">
       <label htmlFor="composer" className="sr-only">
         Message Aura
       </label>
@@ -100,7 +100,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
             aria-expanded={menu}
             className={cn(
               "flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-2.5 text-[13px] font-medium transition-colors",
-              mode === "auto" ? "border-primary/30 bg-aura-soft text-text" : "border-white/[0.12] bg-white/[0.03] text-text hover:bg-white/[0.06]",
+              mode === "auto" ? "border-primary/30 bg-aura-soft text-text" : "border-ink/[0.12] bg-ink/[0.03] text-text hover:bg-ink/[0.06]",
             )}
           >
             <ModeLabel mode={mode} />
@@ -140,7 +140,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
             type="button"
             onClick={onStop}
             aria-label="Stop generating"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.15] text-text transition-colors hover:bg-white/[0.06]"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.15] text-text transition-colors hover:bg-ink/[0.06]"
           >
             <Square size={14} />
           </button>

@@ -24,7 +24,7 @@ export default function Message({ message, streaming, isLast, busy, onRegenerate
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg bg-white/[0.07] px-4 py-3 text-[15px] leading-relaxed">
+        <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg bg-ink/[0.07] px-4 py-3 text-[15px] leading-relaxed">
           {message.content}
         </div>
       </div>
@@ -76,7 +76,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
     }
   }
 
-  const iconBtn = "rounded-md p-1.5 text-muted transition-colors hover:bg-white/[0.06] hover:text-text disabled:opacity-40";
+  const iconBtn = "rounded-md p-1.5 text-muted transition-colors hover:bg-ink/[0.06] hover:text-text disabled:opacity-40";
 
   return (
     <div className="group relative">
@@ -88,7 +88,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
         {meta?.model && (
           <span
             title={meta.reason ?? undefined}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] py-0.5 pl-0.5 pr-2 text-[11px] text-muted"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-ink/[0.03] py-0.5 pl-0.5 pr-2 text-[11px] text-muted"
           >
             <ProviderMark provider={meta.model.provider} size={16} />
             {meta.mode === "manual" ? `using ${meta.model.label}` : `selected ${meta.model.label}`}
@@ -135,7 +135,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
               <button
                 onClick={() => setMenu((v) => !v)}
                 disabled={busy}
-                className="flex items-center gap-1.5 rounded-full border border-white/[0.12] px-2.5 py-1.5 text-xs text-text transition-colors hover:bg-white/[0.06] disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full border border-ink/[0.12] px-2.5 py-1.5 text-xs text-text transition-colors hover:bg-ink/[0.06] disabled:opacity-40"
               >
                 <Repeat size={13} /> Try another mind
               </button>

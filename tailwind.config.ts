@@ -1,35 +1,46 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Cores em variáveis CSS (app/globals.css): o mesmo código serve ao tema escuro e ao claro.
+ * Paleta só em tons de azul. `ink` é a cor de contraste (branco no escuro, azul-marinho no claro),
+ * usada nas transparências de bordas e fundos (ex.: border-ink/10).
+ */
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#070B14",
-        surface: "#0F172A",
-        "surface-2": "#111A2E",
-        elevated: "#0B1222",
-        primary: "#4F7CFF",
-        secondary: "#8B5CF6",
-        accent: "#A855F7",
-        success: "#22C55E",
-        text: "#F8FAFC",
-        muted: "#94A3B8",
-        line: "rgba(255,255,255,0.08)",
-        "line-strong": "rgba(255,255,255,0.14)",
+        bg: v("bg"),
+        surface: v("surface"),
+        "surface-2": v("surface-2"),
+        elevated: v("elevated"),
+        primary: v("primary"),
+        secondary: v("secondary"),
+        accent: v("accent"),
+        sky: v("sky"),
+        navy: v("navy"),
+        success: v("success"),
+        text: v("text"),
+        muted: v("muted"),
+        ink: v("ink"),
+        line: "rgb(var(--ink) / 0.09)",
+        "line-strong": "rgb(var(--ink) / 0.16)",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       backgroundImage: {
-        "aura-gradient": "linear-gradient(135deg,#4F7CFF 0%,#8B5CF6 50%,#A855F7 100%)",
-        "aura-soft": "linear-gradient(135deg,rgba(79,124,255,.16) 0%,rgba(139,92,246,.12) 60%,rgba(168,85,247,.08) 100%)",
+        "aura-gradient": "linear-gradient(135deg,#1E40AF 0%,#2563EB 45%,#38BDF8 100%)",
+        "aura-soft": "linear-gradient(135deg,rgb(var(--primary) / .16) 0%,rgb(var(--accent) / .10) 60%,rgb(var(--sky) / .06) 100%)",
       },
       boxShadow: {
-        glow: "0 0 0 1px rgba(79,124,255,.25), 0 12px 40px -12px rgba(139,92,246,.45)",
-        elev: "0 24px 60px -24px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06)",
-        field: "0 20px 60px -30px rgba(0,0,0,.8)",
+        glow: "0 0 0 1px rgb(var(--primary) / .28), 0 12px 40px -12px rgb(var(--primary) / .5)",
+        elev: "0 24px 60px -24px rgb(var(--shadow) / .55), 0 0 0 1px rgb(var(--ink) / .06)",
+        field: "0 20px 60px -30px rgb(var(--shadow) / .6)",
       },
       borderRadius: {
         "2xl": "1rem",
@@ -37,7 +48,7 @@ export default {
         "4xl": "1.75rem",
       },
       maxWidth: {
-        content: "1120px",
+        content: "1160px",
         chat: "760px",
       },
       letterSpacing: {

@@ -14,12 +14,13 @@ const C = SIZE / 2;
 type Node = { provider: Provider; r: number; angle: number; pulse: string; float: string };
 
 const NODES: Node[] = [
-  { provider: "openai", r: 150, angle: -90, pulse: "orbit-d1", float: "orbit-f1" },
-  { provider: "anthropic", r: 150, angle: 30, pulse: "orbit-d2", float: "orbit-f2" },
-  { provider: "google", r: 150, angle: 150, pulse: "orbit-d3", float: "orbit-f3" },
-  { provider: "xai", r: 238, angle: -30, pulse: "orbit-d4", float: "orbit-f4" },
-  { provider: "meta", r: 238, angle: 90, pulse: "orbit-d5", float: "orbit-f1" },
-  { provider: "mistral", r: 238, angle: 210, pulse: "orbit-d6", float: "orbit-f3" },
+  // Órbita de dentro fica longe do rótulo "AURA" (logo abaixo do núcleo): nada entre 60° e 120° perto do centro.
+  { provider: "openai", r: 150, angle: -150, pulse: "orbit-d1", float: "orbit-f1" },
+  { provider: "anthropic", r: 150, angle: -30, pulse: "orbit-d2", float: "orbit-f2" },
+  { provider: "google", r: 165, angle: 90, pulse: "orbit-d3", float: "orbit-f3" },
+  { provider: "xai", r: 238, angle: -90, pulse: "orbit-d4", float: "orbit-f4" },
+  { provider: "meta", r: 238, angle: 30, pulse: "orbit-d5", float: "orbit-f1" },
+  { provider: "mistral", r: 238, angle: 150, pulse: "orbit-d6", float: "orbit-f3" },
 ];
 
 function pos(r: number, angle: number) {
@@ -27,15 +28,15 @@ function pos(r: number, angle: number) {
   return { x: C + r * Math.cos(a), y: C + r * Math.sin(a) };
 }
 
-export default function Constellation({ className = "" }: { className?: string }) {
+export default function Constellation({ className = "", label = "Aura" }: { className?: string; label?: string }) {
   return (
-    <div className={`relative mx-auto aspect-square w-full max-w-[560px] ${className}`} aria-label="Aura connected to the models it works with" role="img">
+    <div className={`relative mx-auto aspect-square w-full max-w-[560px] ${className}`} aria-label={label} role="img">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <radialGradient id="aura-field" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.22" />
-            <stop offset="45%" stopColor="#4F7CFF" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#070B14" stopOpacity="0" />
+            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.24" />
+            <stop offset="45%" stopColor="#38BDF8" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -73,7 +74,7 @@ export default function Constellation({ className = "" }: { className?: string }
             className={`orbit-float ${n.float} absolute -translate-x-1/2 -translate-y-1/2`}
             style={{ left: `${(p.x / SIZE) * 100}%`, top: `${(p.y / SIZE) * 100}%` }}
           >
-            <div className="flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#0B1222]/90 py-1.5 pl-1.5 pr-3 shadow-elev backdrop-blur">
+            <div className="flex items-center gap-2 rounded-full border border-ink/[0.12] bg-[rgb(var(--node-bg)/0.92)] py-1.5 pl-1.5 pr-3 shadow-elev backdrop-blur">
               <ProviderMark provider={n.provider} size={22} />
               <span className="text-[13px] font-medium leading-none text-text">{info.family}</span>
             </div>

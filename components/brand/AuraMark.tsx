@@ -30,8 +30,8 @@ export function AuraCore({ size = 96, className, active = false }: { size?: numb
   const ring = Math.round(size * 0.42);
   return (
     <span className={cn("relative inline-flex shrink-0 items-center justify-center", className)} style={{ width: size, height: size }} aria-hidden="true">
-      <span className="absolute inset-0 rounded-full border border-white/[0.06]" />
-      <span className="absolute rounded-full border border-white/[0.09]" style={{ inset: size * 0.14 }} />
+      <span className="absolute inset-0 rounded-full border border-ink/[0.06]" />
+      <span className="absolute rounded-full border border-ink/[0.09]" style={{ inset: size * 0.14 }} />
       <span className="aura-glow absolute rounded-full opacity-70" style={{ inset: size * 0.22 }} />
       <AuraMark size={ring} spinning={active} />
     </span>

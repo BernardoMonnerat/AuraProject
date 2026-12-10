@@ -15,7 +15,7 @@ export default function ProviderChip({ provider, label, className, size = "sm" }
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] text-muted",
+        "inline-flex items-center gap-1.5 rounded-full border border-line bg-ink/[0.03] text-muted",
         size === "sm" ? "py-0.5 pl-0.5 pr-2 text-[11px]" : "py-1 pl-1 pr-3 text-sm text-text",
         className,
       )}

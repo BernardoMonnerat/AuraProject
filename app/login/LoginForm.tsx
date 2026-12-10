@@ -133,9 +133,9 @@ export default function LoginForm() {
       </Button>
 
       <div className="my-1 flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-white/10" />
+        <span className="h-px flex-1 bg-ink/10" />
         or
-        <span className="h-px flex-1 bg-white/10" />
+        <span className="h-px flex-1 bg-ink/10" />
       </div>
 
       <form onSubmit={withEmail} className="grid gap-3" noValidate>
@@ -152,7 +152,7 @@ export default function LoginForm() {
           autoComplete="email"
           inputMode="email"
           disabled={busy}
-          className="h-12 w-full rounded-xl border border-white/15 bg-bg px-3.5 text-sm text-text placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+          className="h-12 w-full rounded-xl border border-ink/15 bg-bg px-3.5 text-sm text-text placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
         />
         <Button type="submit" size="lg" disabled={busy || !email.trim()} className="w-full">
           {state === "email" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : null}
@@ -168,7 +168,7 @@ function GoogleGlyph() {
   // Neutral "G" glyph drawn inline; not the official logo asset.
   return (
     <span
-      className="flex h-5 w-5 items-center justify-center rounded-full border border-white/20 text-[11px] font-semibold"
+      className="flex h-5 w-5 items-center justify-center rounded-full border border-ink/20 text-[11px] font-semibold"
       aria-hidden="true"
     >
       G

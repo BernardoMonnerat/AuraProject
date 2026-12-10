@@ -39,7 +39,7 @@ export default async function UpgradePage() {
               ))}
             </ul>
             {t.id !== "free" && (
-              <Link href="/#early-access" className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-xl border border-white/[0.12] text-sm transition-colors hover:bg-white/[0.06]">
+              <Link href="/#early-access" className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-xl border border-ink/[0.12] text-sm transition-colors hover:bg-ink/[0.06]">
                 Notify me
               </Link>
             )}

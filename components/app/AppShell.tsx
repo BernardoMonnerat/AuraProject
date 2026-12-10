@@ -48,7 +48,7 @@ export default function AppShell({ user, children }: { user: AppUser; children: 
           }`}
           aria-label="Navigation"
         >
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-2 top-3 rounded-lg p-2 text-muted hover:bg-white/5 hover:text-text">
+          <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-2 top-3 rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
             <X size={18} />
           </button>
           <Sidebar user={user} onNavigate={() => setOpen(false)} />
@@ -57,13 +57,13 @@ export default function AppShell({ user, children }: { user: AppUser; children: 
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-2 md:hidden">
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-lg p-2 text-muted hover:bg-white/5 hover:text-text">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
             <Menu size={20} />
           </button>
           <Link href="/app" aria-label="Aura">
             <AuraWordmark size={11} />
           </Link>
-          <Link href="/app" aria-label="New chat" className="rounded-lg p-2 text-muted hover:bg-white/5 hover:text-text">
+          <Link href="/app" aria-label="New chat" className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text">
             <Plus size={20} />
           </Link>
         </header>

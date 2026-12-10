@@ -45,7 +45,7 @@ export default function SettingsActions() {
     }
   }
 
-  const btn = "inline-flex h-10 items-center gap-2 rounded-xl border border-white/15 px-4 text-sm hover:bg-white/[0.06] disabled:opacity-50";
+  const btn = "inline-flex h-10 items-center gap-2 rounded-xl border border-ink/15 px-4 text-sm hover:bg-ink/[0.06] disabled:opacity-50";
 
   return (
     <div className="mt-4 flex flex-wrap gap-2">

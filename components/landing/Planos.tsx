@@ -1,0 +1,140 @@
+"use client";
+
+/**
+ * Planos com cobrança mensal/anual.
+ * Base: "Pricing" (Prism UI, licença MIT) do 21st.dev: cartões animados, chave mensal/anual com confete
+ * e preço animado (NumberFlow). Adaptado para reais, tons de azul, dois temas e checkout dentro do site.
+ */
+import { useRef, useState } from "react";
+import { motion } from "motion/react";
+import confetti from "canvas-confetti";
+import NumberFlow from "@number-flow/react";
+import { Check, ShieldCheck, Star } from "lucide-react";
+import Button from "@/components/ui/Button";
+import { PRECOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import type { Copy, Lang } from "@/lib/landing-copy";
+import Checkout from "./Checkout";
+
+export default function Planos({ t, tc, lang }: { t: Copy["pricing"]; tc: Copy["checkout"]; lang: Lang }) {
+  const [ciclo, setCiclo] = useState<Ciclo>("mensal");
+  const [aberto, setAberto] = useState<PlanoPago | null>(null);
+  const chave = useRef<HTMLButtonElement>(null);
+  const locale = lang === "pt" ? "pt-BR" : "en-US";
+
+  function trocarCiclo(novo: Ciclo) {
+    setCiclo(novo);
+    if (novo === "anual" && chave.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const r = chave.current.getBoundingClientRect();
+      confetti({
+        particleCount: 50,
+        spread: 60,
+        origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
+        colors: ["#1E40AF", "#2563EB", "#3B82F6", "#38BDF8", "#93C5FD"],
+        ticks: 200,
+        gravity: 1.2,
+        decay: 0.94,
+        startVelocity: 30,
+        shapes: ["circle"],
+      });
+    }
+  }
+
+  return (
+    <section id="planos" className="scroll-mt-20" aria-labelledby="planos-titulo">
+      <div className="mx-auto max-w-content px-5 py-20 sm:py-28">
+        <div className="mb-10 space-y-4 text-center">
+          <p className="text-sm font-medium text-sky">{t.kicker}</p>
+          <h2 id="planos-titulo" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+            {t.title}
+          </h2>
+          <p className="mx-auto max-w-xl text-lg text-muted">{t.body}</p>
+        </div>
+
+        <div className="mb-12 flex justify-center">
+          <div role="radiogroup" aria-label={t.kicker} className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/60 p-1">
+            {(["mensal", "anual"] as Ciclo[]).map((c) => (
+              <button
+                key={c}
+                ref={c === "anual" ? chave : undefined}
+                type="button"
+                role="radio"
+                aria-checked={ciclo === c}
+                onClick={() => trocarCiclo(c)}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${ciclo === c ? "bg-primary text-white" : "text-muted hover:text-text"}`}
+              >
+                {c === "mensal" ? t.monthly : t.yearly}
+                {c === "anual" && <span className={`ml-2 text-xs ${ciclo === c ? "text-blue-100" : "text-sky"}`}>{t.save}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ul className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+          {t.tiers.map((tier, index) => {
+            const pago = tier.id !== "free";
+            const popular = tier.id === "pro";
+            const plano = tier.id as PlanoPago;
+            const preco = pago ? (ciclo === "mensal" ? PRECOS[plano].mensal : PRECOS[plano].anualPorMes) / 100 : 0;
+            return (
+              <motion.li
+                key={tier.id}
+                initial={{ y: 40, opacity: 0 }}
+                whileInView={{ y: popular ? -12 : 0, opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, type: "spring", stiffness: 100, damping: 30, delay: 0.15 * index }}
+                className={`relative flex flex-col rounded-2xl p-6 text-left ${popular ? "border-2 border-primary bg-surface shadow-glow" : "card"}`}
+              >
+                {popular && (
+                  <div className="absolute right-0 top-0 flex items-center gap-1 rounded-bl-xl rounded-tr-xl bg-primary px-2.5 py-1 text-xs font-semibold text-white">
+                    <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> {t.popular}
+                  </div>
+                )}
+                <h3 className="text-base font-semibold text-muted">{tier.name}</h3>
+                <p className="mt-1 text-sm text-muted">{tier.desc}</p>
+
+                <div className="mt-6 flex items-baseline gap-x-1.5">
+                  <span className="text-5xl font-semibold tracking-tight text-text">
+                    <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: "BRL", minimumFractionDigits: pago ? 2 : 0 }} />
+                  </span>
+                  <span className="text-sm font-medium text-muted">
+                    {t.perMonth}
+                    {tier.id === "business" && ` · ${t.perSeat}`}
+                  </span>
+                </div>
+                <p className="mt-1 h-5 text-xs text-muted">
+                  {pago && (ciclo === "mensal" ? t.billedMonthly : `${reais(valorCobrado(plano, "anual"), lang)} ${t.billedYearly}`)}
+                </p>
+
+                <ul className="mt-6 flex flex-1 flex-col gap-2.5 text-sm">
+                  {tier.items.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-sky" aria-hidden="true" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <hr className="my-6 border-line" />
+                {pago ? (
+                  <Button variant={popular ? "primary" : "secondary"} onClick={() => setAberto(plano)} className="w-full">
+                    {tier.cta}
+                  </Button>
+                ) : (
+                  <Button variant="secondary" href="/login" className="w-full">
+                    {tier.cta}
+                  </Button>
+                )}
+              </motion.li>
+            );
+          })}
+        </ul>
+
+        <p className="mt-8 flex items-center justify-center gap-2 text-sm text-muted">
+          <ShieldCheck size={16} className="text-sky" aria-hidden="true" /> {t.guarantee}
+        </p>
+      </div>
+
+      {aberto && <Checkout plano={aberto} cicloInicial={ciclo} t={tc} tp={t} lang={lang} onClose={() => setAberto(null)} />}
+    </section>
+  );
+}

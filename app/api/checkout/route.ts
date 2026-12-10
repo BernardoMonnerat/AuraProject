@@ -1,0 +1,99 @@
+import { randomUUID } from "node:crypto";
+import { createClient } from "@/lib/supabase/server";
+import { log } from "@/lib/log";
+import { hit } from "@/lib/ratelimit";
+import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
+import { isCiclo, isPlanoPago, valorCobrado } from "@/lib/precos";
+import { criarAssinaturaCartao, criarPix, referencia, tokenMp } from "@/lib/mercadopago";
+import { siteUrl } from "@/lib/seo";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang"] as const;
+
+function resp(body: unknown, status = 200) {
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * Inicia a compra. O valor é calculado aqui (lib/precos.ts), nunca aceito do navegador.
+ * Sem chave do Mercado Pago: modo de demonstração (nada é cobrado, nada é gravado).
+ * Com chave: exige conta logada, para o plano ser ativado na conta certa quando o pagamento aprovar.
+ */
+export async function POST(req: Request) {
+  const ip = clientIp(req);
+  try {
+    if (!sameOrigin(req)) return resp({ erro: "Origem não permitida." }, 403);
+    if (!isJson(req)) return resp({ erro: "Formato inválido." }, 415);
+    if (bodyTooLarge(req, 4_000)) return resp({ erro: "Pedido grande demais." }, 413);
+    const lim = hit(`checkout:${ip}`, 10, 10 * 60_000);
+    if (!lim.ok) return resp({ erro: "Muitas tentativas. Tente daqui a pouco." }, 429);
+
+    const raw: unknown = await req.json().catch(() => null);
+    if (!isRecord(raw)) return resp({ erro: "Pedido inválido." }, 400);
+
+    let nome: string, email: string;
+    try {
+      rejectUnknownKeys(raw, CHAVES);
+      nome = str(raw.nome, { field: "Nome", min: 1, max: 120 });
+      email = str(raw.email, { field: "E-mail", min: 3, max: 200 }).toLowerCase();
+    } catch (err) {
+      if (err instanceof ValidationError) return resp({ erro: err.message }, 400);
+      throw err;
+    }
+    const { plano, ciclo, metodo } = raw;
+    if (!isPlanoPago(plano) || !isCiclo(ciclo) || (metodo !== "pix" && metodo !== "cartao")) return resp({ erro: "Plano inválido." }, 400);
+    if (!EMAIL.test(email)) return resp({ erro: "E-mail inválido." }, 400);
+
+    const valor = valorCobrado(plano, ciclo);
+    const nomePlano = `Aura ${plano === "pro" ? "Pro" : "Business"} (${ciclo})`;
+
+    // ---------- Modo de demonstração ----------
+    if (!tokenMp()) {
+      return resp({ modo: "demo", valor, copiaECola: `DEMONSTRACAO-AURA-${plano.toUpperCase()}-${ciclo.toUpperCase()}-SEM-COBRANCA` });
+    }
+
+    // ---------- Pagamento real ----------
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return resp({ precisaLogin: true }, 401);
+
+    const ref = referencia(user.id, plano, ciclo);
+    const base = siteUrl();
+
+    if (metodo === "pix") {
+      const p = await criarPix({
+        valorCentavos: valor,
+        descricao: nomePlano,
+        email,
+        nome,
+        ref,
+        avisoUrl: `${base}/api/pagamentos/aviso`,
+        chave: randomUUID(),
+      });
+      const td = p.point_of_interaction?.transaction_data;
+      if (!td?.qr_code) throw new Error("pix_sem_qr");
+      log.info("checkout_pix_criado", { user: user.id, plano, ciclo, pagamento: p.id });
+      return resp({ modo: "real", tipo: "pix", id: String(p.id), qr: td.qr_code_base64 ?? null, copiaECola: td.qr_code });
+    }
+
+    const a = await criarAssinaturaCartao({
+      valorCentavos: valor,
+      meses: ciclo === "anual" ? 12 : 1,
+      motivo: nomePlano,
+      email,
+      ref,
+      voltaUrl: `${base}/app/settings?assinatura=ok`,
+    });
+    log.info("checkout_cartao_criado", { user: user.id, plano, ciclo, assinatura: a.id });
+    return resp({ modo: "real", tipo: "cartao", url: a.init_point });
+  } catch (err) {
+    log.error("checkout_falhou", { err });
+    return resp({ erro: "Não foi possível iniciar o pagamento agora." }, 502);
+  }
+}

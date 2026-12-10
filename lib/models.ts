@@ -62,11 +62,11 @@ export const TRAIT_WORDS: Record<Trait, string> = {
 /** Neutral tones for provider chips (not brand colors). */
 export const PROVIDER_TONES: Record<Provider, string> = {
   openai: "bg-sky-300",
-  anthropic: "bg-violet-300",
-  google: "bg-indigo-300",
+  anthropic: "bg-sky-300",
+  google: "bg-cyan-300",
   xai: "bg-slate-300",
   meta: "bg-blue-300",
-  mistral: "bg-fuchsia-300",
+  mistral: "bg-blue-400",
   openrouter: "bg-primary",
 };
 

@@ -32,7 +32,7 @@ export default async function ModelsPage() {
               <p className="mt-1 text-sm text-muted">{m.description}</p>
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 {TRAITS.map((k) => (
-                  <div key={k} className="flex justify-between border-b border-white/5 pb-1">
+                  <div key={k} className="flex justify-between border-b border-ink/5 pb-1">
                     <dt className="capitalize text-muted">{k}</dt>
                     <dd>{TRAIT_WORDS[m.traits[k]]}</dd>
                   </div>

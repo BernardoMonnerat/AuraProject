@@ -1,0 +1,335 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
+import Button from "@/components/ui/Button";
+import AuraMark from "@/components/brand/AuraMark";
+import { GARANTIA_DIAS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import type { Copy, Lang } from "@/lib/landing-copy";
+
+type Pix = { id: string; qr: string | null; copiaECola: string };
+type Etapa = 0 | 1 | 2 | 3;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Compra dentro do site (como nos assistentes de IA mais conhecidos): o modal abre sobre a página,
+ * sem redirecionar no Pix. O valor vem sempre do servidor (lib/precos.ts), nunca daqui.
+ * Sem chave do Mercado Pago configurada, roda em modo de demonstração e avisa isso na tela.
+ */
+export default function Checkout({
+  plano,
+  cicloInicial,
+  t,
+  tp,
+  lang,
+  onClose,
+}: {
+  plano: PlanoPago;
+  cicloInicial: Ciclo;
+  t: Copy["checkout"];
+  tp: Copy["pricing"];
+  lang: Lang;
+  onClose: () => void;
+}) {
+  const [etapa, setEtapa] = useState<Etapa>(0);
+  const [ciclo, setCiclo] = useState<Ciclo>(cicloInicial);
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
+  const [erro, setErro] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(false);
+  const [demo, setDemo] = useState(false);
+  const [precisaLogin, setPrecisaLogin] = useState(false);
+  const [pix, setPix] = useState<Pix | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+
+  const tier = tp.tiers.find((x) => x.id === plano)!;
+  const total = reais(valorCobrado(plano, ciclo), lang);
+
+  // Fecha no Esc, trava a rolagem do fundo e põe o foco no modal.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    caixa.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose]);
+
+  // Pix real: consulta o status a cada 4 s até aprovar.
+  useEffect(() => {
+    if (!pix || demo) return;
+    const id = setInterval(async () => {
+      try {
+        const r = await fetch(`/api/checkout/status?id=${encodeURIComponent(pix.id)}`, { cache: "no-store" });
+        const j = await r.json();
+        if (j.status === "approved") {
+          clearInterval(id);
+          setEtapa(3);
+        }
+      } catch {
+        /* tenta de novo no próximo ciclo */
+      }
+    }, 4000);
+    return () => clearInterval(id);
+  }, [pix, demo]);
+
+  function validarDados() {
+    if (!nome.trim()) return setErro(t.errors.name);
+    if (!EMAIL.test(email.trim())) return setErro(t.errors.email);
+    setErro(null);
+    setEtapa(2);
+  }
+
+  async function pagar() {
+    setErro(null);
+    setCarregando(true);
+    try {
+      const r = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 && j.precisaLogin) {
+        setPrecisaLogin(true);
+        return;
+      }
+      if (!r.ok) throw new Error(j.erro || "erro");
+      if (j.modo === "demo") {
+        setDemo(true);
+        if (metodo === "pix") setPix({ id: "demo", qr: null, copiaECola: j.copiaECola });
+        return;
+      }
+      if (j.tipo === "pix") setPix({ id: j.id, qr: j.qr, copiaECola: j.copiaECola });
+      else if (j.tipo === "cartao" && typeof j.url === "string" && j.url.startsWith("https://")) window.location.href = j.url;
+    } catch {
+      setErro(t.errors.generic);
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  async function copiar() {
+    if (!pix) return;
+    try {
+      await navigator.clipboard.writeText(pix.copiaECola);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      /* sem permissão: o código continua visível para copiar à mão */
+    }
+  }
+
+  const campo = "h-11 w-full rounded-xl border border-line bg-bg px-3.5 text-sm text-text outline-none transition-colors placeholder:text-muted/60 focus:border-primary";
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo">
+      <button type="button" aria-label={t.close} onClick={onClose} className="fade-in absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" />
+      <div
+        ref={caixa}
+        tabIndex={-1}
+        className="fade-up relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-elev outline-none sm:rounded-3xl"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <AuraMark size={20} />
+            <h2 id="checkout-titulo" className="font-semibold">
+              {t.title}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label={t.close} className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-text">
+            <X size={18} />
+          </button>
+        </div>
+
+        {etapa < 3 && (
+          <ol className="mt-5 grid grid-cols-3 gap-2 text-xs" aria-label="Etapas">
+            {t.step.map((s, i) => (
+              <li key={s} className={`border-t-2 pt-2 ${i <= etapa ? "border-primary text-text" : "border-line text-muted"}`} aria-current={i === etapa ? "step" : undefined}>
+                {s}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {/* Resumo sempre visível */}
+        {etapa < 3 && (
+          <div className="mt-5 rounded-2xl border border-line bg-bg/60 p-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted">{t.plan}</span>
+              <span className="font-medium">Aura {tier.name}</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm">
+              <span className="text-muted">{t.cycle}</span>
+              <div className="inline-flex rounded-full border border-line p-0.5">
+                {(["mensal", "anual"] as Ciclo[]).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    disabled={!!pix}
+                    onClick={() => setCiclo(c)}
+                    className={`rounded-full px-3 py-1 text-xs transition-colors ${ciclo === c ? "bg-primary text-white" : "text-muted hover:text-text"}`}
+                  >
+                    {c === "mensal" ? tp.monthly : tp.yearly}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+              <span className="text-sm text-muted">{t.total}</span>
+              <span className="text-lg font-semibold">{total}</span>
+            </div>
+          </div>
+        )}
+
+        {etapa === 0 && (
+          <div className="mt-5 space-y-4">
+            <ul className="space-y-2 text-sm">
+              {tier.items.slice(0, 4).map((f) => (
+                <li key={f} className="flex items-start gap-2">
+                  <Check size={15} className="mt-0.5 text-sky" aria-hidden="true" /> {f}
+                </li>
+              ))}
+            </ul>
+            <Button className="w-full" onClick={() => setEtapa(1)}>
+              {t.next}
+            </Button>
+          </div>
+        )}
+
+        {etapa === 1 && (
+          <form
+            className="mt-5 space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              validarDados();
+            }}
+          >
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-muted">{t.name}</span>
+              <input className={campo} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" maxLength={120} required />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-muted">{t.email}</span>
+              <input className={campo} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} required />
+            </label>
+            {erro && <p className="text-sm text-sky">{erro}</p>}
+            <div className="flex gap-2 pt-1">
+              <Button type="button" variant="secondary" onClick={() => setEtapa(0)}>
+                <ArrowLeft size={16} /> {t.back}
+              </Button>
+              <Button type="submit" className="flex-1">
+                {t.next}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {etapa === 2 && (
+          <div className="mt-5 space-y-4">
+            {precisaLogin ? (
+              <div className="space-y-3 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm">
+                <p>{t.needLogin}</p>
+                <Button href="/login?next=/%23planos" className="w-full">
+                  {t.login}
+                </Button>
+              </div>
+            ) : !pix ? (
+              <>
+                <div role="radiogroup" className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      ["pix", t.pix, QrCode],
+                      ["cartao", t.card, CreditCard],
+                    ] as const
+                  ).map(([id, label, Icone]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={metodo === id}
+                      onClick={() => setMetodo(id)}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition-colors ${
+                        metodo === id ? "border-primary bg-primary/10 text-text" : "border-line text-muted hover:border-line-strong"
+                      }`}
+                    >
+                      <Icone size={17} /> {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-sm leading-relaxed text-muted">{metodo === "pix" ? t.pixHint : t.cardHint}</p>
+                {erro && <p className="text-sm text-sky">{erro}</p>}
+                <div className="flex gap-2">
+                  <Button type="button" variant="secondary" onClick={() => setEtapa(1)}>
+                    <ArrowLeft size={16} /> {t.back}
+                  </Button>
+                  <Button className="flex-1" onClick={pagar} disabled={carregando}>
+                    {carregando ? <Loader2 size={16} className="aura-spin" /> : <Lock size={15} />}
+                    {metodo === "pix" ? t.genPix : t.payCard} · {total}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="space-y-3 text-center">
+                <div className="mx-auto flex h-52 w-52 items-center justify-center rounded-2xl border border-line bg-white p-3">
+                  {pix.qr ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`data:image/png;base64,${pix.qr}`} alt="QR code Pix" className="h-full w-full" />
+                  ) : (
+                    <QrCode size={120} className="text-[#0F1F4A]" aria-label="QR code Pix (demonstração)" />
+                  )}
+                </div>
+                <p className="break-all rounded-xl border border-line bg-bg/60 px-3 py-2 text-left font-mono text-[11px] text-muted">{pix.copiaECola}</p>
+                <Button variant="secondary" className="w-full" onClick={copiar}>
+                  {copiado ? <Check size={16} /> : <CopyIcon size={16} />} {copiado ? t.copied : t.copy}
+                </Button>
+                {!demo && (
+                  <p className="inline-flex items-center gap-2 text-sm text-muted">
+                    <Loader2 size={14} className="aura-spin" /> {t.waiting}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {demo && (
+              <div className="space-y-2 rounded-xl border border-dashed border-sky/50 bg-sky/[0.07] p-3 text-xs leading-relaxed text-muted">
+                <p>{t.demo}</p>
+                <Button size="sm" className="w-full" onClick={() => setEtapa(3)}>
+                  {t.simulate}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {etapa === 3 && (
+          <div className="py-6 text-center">
+            <CheckCircle2 size={52} className="mx-auto text-sky" aria-hidden="true" />
+            <h3 className="mt-4 text-xl font-semibold">{t.successTitle}</h3>
+            <p className="mt-2 text-sm text-muted">{t.successBody}</p>
+            <Button href="/app" className="mt-6 w-full">
+              {t.goApp}
+            </Button>
+          </div>
+        )}
+
+        {etapa < 3 && (
+          <div className="mt-6 space-y-1.5 border-t border-line pt-4 text-[11px] leading-relaxed text-muted/80">
+            <p className="flex items-start gap-1.5">
+              <Lock size={12} className="mt-0.5 shrink-0" /> {t.secure}
+            </p>
+            <p>
+              {GARANTIA_DIAS} {lang === "pt" ? "dias de garantia." : "-day guarantee."} {t.terms}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -2,47 +2,37 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-
-/** Never lets a malformed NEXT_PUBLIC_SITE_URL break the build. */
-function siteUrl(): URL {
-  const raw =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
-  if (raw) {
-    try {
-      return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
-    } catch {
-      console.warn(`[aura] NEXT_PUBLIC_SITE_URL is not a valid URL: "${raw}"`);
-    }
-  }
-  return new URL("http://localhost:3000");
-}
+import { siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Aura — One AI. Multiple minds.",
-  description:
-    "Access leading AI models through one intelligent interface. Ask once, compare answers or let Aura choose the right intelligence for every task.",
-  metadataBase: siteUrl(),
+  metadataBase: new URL(siteUrl()),
+  title: { default: "Aura", template: "%s · Aura" },
+  applicationName: "Aura",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg" },
   appleWebApp: { capable: true, title: "Aura", statusBarStyle: "black-translucent" },
-  openGraph: {
-    title: "Aura — One AI. Multiple minds.",
-    description: "One interface. The right AI for every task.",
-    type: "website",
-  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070B14",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#040A18" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F9FF" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
 
+/** Aplica o tema salvo (ou o do sistema) antes de desenhar a página, para não piscar. */
+const SCRIPT_TEMA = `try{var t=localStorage.getItem("aura-tema");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}var h=document.documentElement;h.classList.remove("dark","light");h.classList.add(t)}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="pt-BR" className={`dark ${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-dvh bg-bg font-sans text-text antialiased">{children}</body>
     </html>
   );

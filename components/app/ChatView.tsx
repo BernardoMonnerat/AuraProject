@@ -249,7 +249,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {error.retryable && (
-                    <button onClick={() => send(lastPromptRef.current, { regenerate: true })} className="rounded-lg border border-white/15 px-3 py-1.5 text-sm hover:bg-white/[0.06]">
+                    <button onClick={() => send(lastPromptRef.current, { regenerate: true })} className="rounded-lg border border-ink/15 px-3 py-1.5 text-sm hover:bg-ink/[0.06]">
                       Retry
                     </button>
                   )}

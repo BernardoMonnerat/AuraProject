@@ -1,0 +1,1 @@
+Fonte: https://21st.dev/@shadcnspace/components/feature-28 (ShadcnSpace, MIT). Grade bento com cartão de ondas animadas; ondas refeitas em canvas próprio (o arquivo GradientWaves é bloqueado). Adaptado em components/landing/Diferenciais.tsx

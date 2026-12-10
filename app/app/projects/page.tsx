@@ -6,7 +6,7 @@ export const metadata = { title: "Projects — Aura" };
 export default function ProjectsPage() {
   return (
     <div className="mx-auto flex h-full max-w-chat flex-col items-center justify-center px-5 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-white/[0.03]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-ink/[0.03]">
         <FolderKanban size={22} className="text-primary" aria-hidden="true" />
       </span>
       <div className="mt-5 flex items-center gap-2">

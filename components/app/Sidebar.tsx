@@ -151,7 +151,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] transition-colors",
-          active ? "bg-white/[0.07] text-text" : "text-muted hover:bg-white/[0.04] hover:text-text",
+          active ? "bg-ink/[0.07] text-text" : "text-muted hover:bg-ink/[0.04] hover:text-text",
         )}
       >
         <Icon size={16} className={active ? "text-text" : "text-muted"} />
@@ -175,7 +175,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         <Link
           href="/app"
           onClick={onNavigate}
-          className="flex h-10 items-center gap-2.5 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 text-sm font-medium text-text transition-colors hover:border-white/20 hover:bg-white/[0.07]"
+          className="flex h-10 items-center gap-2.5 rounded-xl border border-ink/[0.12] bg-ink/[0.04] px-3 text-sm font-medium text-text transition-colors hover:border-ink/20 hover:bg-ink/[0.07]"
         >
           <Plus size={16} /> New chat
         </Link>
@@ -186,7 +186,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search chats"
             aria-label="Search chats"
-            className="h-9 w-full rounded-lg border border-transparent bg-white/[0.04] pl-8 pr-3 text-[13px] text-text placeholder:text-muted/70 focus:border-white/15 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-transparent bg-ink/[0.04] pl-8 pr-3 text-[13px] text-text placeholder:text-muted/70 focus:border-ink/15 focus:outline-none"
           />
         </label>
       </div>
@@ -203,7 +203,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         {loading ? (
           <div className="space-y-2 px-2.5 py-2" aria-busy="true">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-4 rounded bg-white/[0.05]" style={{ width: `${80 - i * 15}%` }} />
+              <div key={i} className="h-4 rounded bg-ink/[0.05]" style={{ width: `${80 - i * 15}%` }} />
             ))}
           </div>
         ) : grouped.length === 0 ? (
@@ -233,7 +233,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
                       aria-current={currentId === c.id ? "page" : undefined}
                       className={cn(
                         "block truncate rounded-lg py-2 pl-2.5 pr-8 text-[13.5px] transition-colors",
-                        currentId === c.id ? "bg-white/[0.07] text-text" : "text-muted hover:bg-white/[0.04] hover:text-text",
+                        currentId === c.id ? "bg-ink/[0.07] text-text" : "text-muted hover:bg-ink/[0.04] hover:text-text",
                       )}
                     >
                       {c.title}
@@ -248,7 +248,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
                     aria-haspopup="menu"
                     aria-expanded={menuFor === c.id}
                     className={cn(
-                      "absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:bg-white/10 hover:text-text md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100",
+                      "absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:bg-ink/10 hover:text-text md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100",
                       menuFor === c.id && "md:opacity-100",
                     )}
                   >
@@ -273,7 +273,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
         <Link
           href="/app/upgrade"
           onClick={onNavigate}
-          className="mb-2 flex items-center gap-2.5 rounded-xl border border-line bg-aura-soft px-3 py-2.5 text-[13px] transition-colors hover:border-white/15"
+          className="mb-2 flex items-center gap-2.5 rounded-xl border border-line bg-aura-soft px-3 py-2.5 text-[13px] transition-colors hover:border-ink/15"
         >
           <Sparkles size={15} className="text-primary" />
           <span className="flex-1">
@@ -290,7 +290,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser; onNavigat
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aura-gradient text-[11px] font-semibold text-white">{initial}</span>
           )}
           <span className="min-w-0 flex-1 truncate text-[13px] text-muted">{user.name ?? user.email}</span>
-          <button onClick={signOut} aria-label="Sign out" title="Sign out" className="rounded-md p-1 text-muted hover:bg-white/10 hover:text-text">
+          <button onClick={signOut} aria-label="Sign out" title="Sign out" className="rounded-md p-1 text-muted hover:bg-ink/10 hover:text-text">
             <LogOut size={15} />
           </button>
         </div>
@@ -323,7 +323,7 @@ function MenuItem({
       role="menuitem"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-white/[0.06]",
+        "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-ink/[0.06]",
         danger ? "text-red-300" : muted ? "text-muted" : "text-text",
       )}
     >
