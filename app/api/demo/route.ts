@@ -69,7 +69,7 @@ function fatos(lang: Lang): string {
 
 // ---- Respostas sobre a Aura sem IA: procura a pergunta frequente mais parecida ----
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
-const VAZIAS = new Set("a o as os de da do das dos e em um uma para por com que qual quais como e é eu me meu minha voce a aura the is to of and do does how what can i my you your for in on it".split(" "));
+const VAZIAS = new Set("a o as os de da do das dos e em um uma para por com que qual quais como e é eu me meu minha voce a aura tem posso pode existe sim nao isso esse essa ter ser vai faz the is to of and do does how what can i my you your for in on it".split(" "));
 const palavras = (s: string) => norm(s).split(/\s+/).filter((w) => w.length > 2 && !VAZIAS.has(w));
 const SOBRE_AURA = /\b(aura|prec|custa|custo|plano|planos|pix|cartao|assin|cancel|garanti|reembols|devolv|gratis|pagar|pagamento|cobr|nota fiscal|privacidade|free|price|pricing|cost|plan|subscri|cancel|refund|guarantee|business|pay|billing|privacy)/;
 
