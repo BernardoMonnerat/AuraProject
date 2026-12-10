@@ -8,7 +8,7 @@ import { ProvedorIdioma } from "@/components/app/Idioma";
 import { TEXTO_APP } from "@/lib/app-texto";
 import { idiomaServidor } from "@/lib/app-idioma-servidor";
 
-export const metadata = { title: "Entrar — Aura" };
+export const metadata = { title: "Entrar" };
 
 export default async function LoginPage() {
   const idioma = await idiomaServidor();
