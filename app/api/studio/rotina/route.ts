@@ -22,6 +22,7 @@ function autorizado(req: Request) {
  * 1) Plano anual: entrega os créditos do mês.
  * 2) Créditos de plano com mais de 60 dias: o que sobrou deles vence.
  * 3) Vídeos e vídeos completos parados (o aviso do fal não chegou e ninguém abriu a tela): confere e segue a montagem.
+ * 4) Registros de acesso com mais de 6 meses são apagados (Marco Civil, art. 15); contagem de visitantes, com mais de 30 dias.
  */
 export async function GET(req: Request) {
   if (!autorizado(req)) return new Response(null, { status: 401 });
@@ -85,5 +86,14 @@ export async function GET(req: Request) {
   }
 
   log.info("studio_rotina", r);
+  // 4) Registros de acesso: guardar 6 meses e depois apagar
+  const seisMeses = new Date(agora);
+  seisMeses.setMonth(seisMeses.getMonth() - 6);
+  const { error: erroRegistros } = await admin.from("registros_acesso").delete().lt("em", seisMeses.toISOString());
+  if (erroRegistros) log.error("rotina_registros_falhou", { message: erroRegistros.message });
+  const trintaDias = new Date(agora.getTime() - 30 * 86_400_000).toISOString().slice(0, 10);
+  const { error: erroVisitantes } = await admin.from("uso_visitantes").delete().lt("dia", trintaDias);
+  if (erroVisitantes) log.error("rotina_visitantes_falhou", { message: erroVisitantes.message });
+
   return Response.json(r);
 }

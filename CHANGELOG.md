@@ -14,6 +14,17 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.4.0] - 2026-12-11
+### Novo
+- Política de privacidade reescrita (LGPD): controlador e encarregado, todos os dados (Studio, WhatsApp, equipe, visitantes), base legal de cada uso, fornecedores, envio de dados para fora do Brasil, tempo de guarda, direitos, cookies e menores.
+- Termos de uso reescritos: idade mínima de 18 anos, uso proibido (deepfake, pessoa real sem autorização, propaganda eleitoral), direitos sobre o que a pessoa cria, regras dos créditos do Studio, suspensão, responsabilidade, aviso antes de mudanças e foro do consumidor.
+- Dados da empresa no rodapé, nas páginas legais e num só arquivo para preencher (`lib/empresa.ts`).
+- Registros de acesso exigidos pelo Marco Civil (IP, data e hora de cada entrada, guardados 6 meses e apagados depois). Precisa rodar `supabase/migrations/2026-12-14_registros_acesso.sql`.
+### Corrigido
+- Exportar dados agora inclui tudo (plano, Studio, WhatsApp, equipe, pacotes).
+- Apagar a conta agora apaga também as fotos, logos e vídeos do Studio guardados nos arquivos.
+- Contagem de uso de visitantes é apagada depois de 30 dias.
+
 ## [1.3.1] - 2026-12-10
 ### Corrigido
 - Editor: com a prévia parada, textos e imagens aparecem inteiros (antes, um texto novo ficava invisível até tocar o vídeo).

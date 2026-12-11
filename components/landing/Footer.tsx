@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import type { Copy } from "@/lib/landing-copy";
 import type { LinkNav } from "./Nav";
+import { EMPRESA, emailContato, ou } from "@/lib/empresa";
 
 /** Faixa final azul com chamada para começar. `planos` = página de preços. */
 export function Final({ t, planos, titulo, texto }: { t: Copy["final"]; planos: string; titulo?: string; texto?: string }) {
@@ -26,8 +27,8 @@ export function Final({ t, planos, titulo, texto }: { t: Copy["final"]; planos: 
   );
 }
 
-/** E-mail de contato (NEXT_PUBLIC_CONTATO_EMAIL na Vercel). Sem ele, o rodapé não mostra contato. */
-const CONTATO = process.env.NEXT_PUBLIC_CONTATO_EMAIL;
+/** E-mail de contato: lib/empresa.ts ou NEXT_PUBLIC_CONTATO_EMAIL na Vercel. */
+const CONTATO = emailContato();
 
 export default function Footer({
   t,
@@ -78,6 +79,10 @@ export default function Footer({
         <p className="max-w-3xl text-xs leading-relaxed text-muted/80">{t.disclaimer}</p>
         <p className="mt-2 text-xs text-muted/70">
           © {new Date().getFullYear()} Aura · <time dateTime="2026-12">{updated}</time>
+        </p>
+        {/* Identificação do fornecedor (Decreto 7.962/2013). Dados em lib/empresa.ts. */}
+        <p className="mt-1 text-xs text-muted/70">
+          {ou(EMPRESA.razaoSocial, "razão social")} · CNPJ {ou(EMPRESA.documento, "CNPJ")} · {ou(EMPRESA.endereco, "endereço")}
         </p>
       </div>
     </footer>

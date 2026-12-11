@@ -18,25 +18,24 @@ export async function GET() {
     const limit = hit(`export:${user.id}`, 5, 60 * 60_000);
     if (!limit.ok) return Response.json({ error: "Too many exports. Try again later." }, { status: 429, headers: { "Cache-Control": "no-store" } });
 
-    const [chats, messages, requests, feedback, usage] = await Promise.all([
-      supabase.from("chats").select("*").eq("user_id", user.id),
-      supabase.from("messages").select("*").eq("user_id", user.id),
-      supabase.from("model_requests").select("*").eq("user_id", user.id),
-      supabase.from("feedback").select("*").eq("user_id", user.id),
-      supabase.from("usage").select("*").eq("user_id", user.id),
-    ]);
+    const doUsuario = (tabela: string, coluna = "user_id") =>
+      supabase.from(tabela).select("*").eq(coluna, user.id).then((r) => r.data ?? []);
+    // Tudo o que a Aura guarda da pessoa (RLS limita cada consulta às linhas dela).
+    const tabelas: [string, string?][] = [
+      ["profiles", "id"], ["subscriptions"], ["chats"], ["messages"], ["model_requests"], ["feedback"], ["usage"],
+      ["pacotes_extras"], ["whatsapp_vinculos"], ["equipe_membros"],
+      ["studio_assinaturas"], ["studio_creditos"], ["studio_perfil"], ["studio_marcas"],
+      ["studio_projetos"], ["studio_videos"], ["studio_edicoes"],
+    ];
+    const dados = await Promise.all(tabelas.map(([t, c]) => doUsuario(t, c)));
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       exported_at: new Date().toISOString(),
-      user: { id: user.id, email: user.email, created_at: user.created_at },
-      chats: chats.data ?? [],
-      messages: messages.data ?? [],
-      model_requests: requests.data ?? [],
-      feedback: feedback.data ?? [],
-      usage: usage.data ?? [],
+      user: { id: user.id, email: user.email, created_at: user.created_at, last_sign_in_at: user.last_sign_in_at },
     };
+    tabelas.forEach(([t], i) => (payload[t] = dados[i]));
 
-    const date = payload.exported_at.slice(0, 10);
+    const date = String(payload.exported_at).slice(0, 10);
     return new Response(JSON.stringify(payload, null, 2), {
       headers: {
         "Content-Type": "application/json; charset=utf-8",

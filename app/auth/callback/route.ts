@@ -3,6 +3,8 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { NEXT_COOKIE, safeNext } from "@/lib/auth";
 import { log } from "@/lib/log";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { clientIp } from "@/lib/security";
 
 /**
  * Auth callback for Google OAuth and email magic links.
@@ -37,6 +39,26 @@ function reasonFor(message: string, supabaseCode?: string | null): string {
   return "auth";
 }
 
+/**
+ * Marco Civil, art. 15: guarda IP, data e hora de cada entrada por 6 meses (tabela registros_acesso, só servidor).
+ * Nunca impede o login: se a chave de serviço faltar ou a gravação falhar, só registra o erro.
+ */
+async function registrarAcesso(request: NextRequest, userId: string | undefined) {
+  if (!userId) return;
+  try {
+    const admin = createAdminClient();
+    if (!admin) return;
+    const { error } = await admin.from("registros_acesso").insert({
+      user_id: userId,
+      ip: clientIp(request),
+      navegador: request.headers.get("user-agent")?.slice(0, 300) ?? null,
+    });
+    if (error) log.error("registro_acesso_falhou", { message: error.message });
+  } catch (err) {
+    log.error("registro_acesso_falhou", { err });
+  }
+}
+
 export async function GET(request: NextRequest) {
   const params = new URL(request.url).searchParams;
   const base = baseUrl(request);
@@ -63,14 +85,16 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
 
     if (tokenHash && type && OTP_TYPES.includes(type)) {
-      const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+      const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
       if (error) return fail(reasonFor(error.message, (error as { code?: string }).code));
+      await registrarAcesso(request, data.user?.id);
       return ok();
     }
 
     if (code) {
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) return fail(reasonFor(error.message, (error as { code?: string }).code));
+      await registrarAcesso(request, data.user?.id);
       return ok();
     }
   } catch (err) {

@@ -8,6 +8,25 @@ import { sameOrigin, clientIp } from "@/lib/security";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
+
+/** Remove tudo em studio/<id>/ e studio/<id>/videos/ (o armazenamento não apaga em cascata com a conta). */
+async function apagarArquivosStudio(admin: Admin, userId: string) {
+  try {
+    for (const pasta of [userId, `${userId}/videos`]) {
+      for (let i = 0; i < 50; i++) {
+        const { data, error } = await admin.storage.from("studio").list(pasta, { limit: 100 });
+        if (error || !data) break;
+        const arquivos = data.filter((f) => f.id).map((f) => `${pasta}/${f.name}`);
+        if (!arquivos.length) break;
+        await admin.storage.from("studio").remove(arquivos);
+      }
+    }
+  } catch (err) {
+    log.error("account_delete_storage_failed", { userId, err });
+  }
+}
+
 function reply(body: Record<string, unknown>, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -38,6 +57,10 @@ export async function POST(req: Request) {
       log.alert("account_delete_unavailable", { reason: "SUPABASE_SERVICE_ROLE_KEY not set" });
       return reply({ error: "Account deletion is not enabled on this deployment yet. Ask support to delete your account." }, 501);
     }
+
+    // Arquivos do Studio (fotos enviadas, logos e vídeos gerados) ficam no armazenamento, fora das tabelas:
+    // apagamos antes da conta. Se falhar, segue e registra, para não travar o pedido do titular.
+    await apagarArquivosStudio(admin, user.id);
 
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) {
