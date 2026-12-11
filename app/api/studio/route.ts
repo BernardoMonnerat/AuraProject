@@ -64,7 +64,7 @@ export async function GET() {
       saldoStudio(admin, user.id),
       contaGratis(admin, user.id),
       admin.from("studio_assinaturas").select("plano,status,current_period_end,ciclo,combo").eq("user_id", user.id).maybeSingle(),
-      admin.from("studio_videos").select(CAMPOS_VIDEO).eq("user_id", user.id).in("tipo", ["clipe", "reformatar"]).is("projeto_id", null).order("created_at", { ascending: false }).limit(60),
+      admin.from("studio_videos").select(CAMPOS_VIDEO).eq("user_id", user.id).in("tipo", ["clipe", "reformatar", "edicao"]).is("projeto_id", null).order("created_at", { ascending: false }).limit(60),
       admin.from("studio_projetos").select(CAMPOS_PROJETO).eq("user_id", user.id).order("created_at", { ascending: false }).limit(30),
       admin.from("studio_marcas").select("id,nome,contato,cor,cor2,logo_path").eq("user_id", user.id).order("created_at"),
     ]);

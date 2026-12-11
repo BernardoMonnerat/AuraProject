@@ -27,6 +27,22 @@ async function fal<T>(url: string, init: RequestInit = {}): Promise<T> {
   return (texto ? JSON.parse(texto) : {}) as T;
 }
 
+/** Chamada direta (sem fila) para tarefas rápidas, como a transcrição da legenda do editor. */
+export async function rodarFal<T>(endpoint: string, entrada: Record<string, unknown>, segundos = 55): Promise<T> {
+  const k = chaveFal();
+  if (!k) throw new Error("fal_nao_configurado");
+  const r = await fetch(`https://fal.run/${endpoint}`, {
+    method: "POST",
+    headers: { Authorization: `Key ${k}`, "Content-Type": "application/json" },
+    body: JSON.stringify(entrada),
+    cache: "no-store",
+    signal: AbortSignal.timeout(segundos * 1000),
+  });
+  const texto = await r.text();
+  if (!r.ok) throw new Error(`fal_${r.status}:${texto.slice(0, 300)}`);
+  return JSON.parse(texto) as T;
+}
+
 /** Monta a entrada de cada modelo (os nomes dos campos mudam de um modelo para outro). */
 export function entradaFal(m: ModeloStudio, p: { prompt: string; duracao: number; formato: Formato; som: boolean; imagem?: string | null }) {
   const img = p.imagem ?? null;

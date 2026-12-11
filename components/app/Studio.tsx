@@ -334,6 +334,9 @@ export default function Studio() {
               <span className="hidden text-muted sm:inline">· {estado?.plano?.nome ?? t.semPlano}</span>
             </span>
           )}
+          <Button size="sm" variant="secondary" href="/app/studio/editor">
+            <Scissors size={14} /> {lang === "en" ? "Editor" : "Editor"}
+          </Button>
           <Button size="sm" variant="secondary" onClick={() => setVerPlanos(true)}>
             <Crown size={14} /> {t.planos}
           </Button>
@@ -473,6 +476,9 @@ export default function Studio() {
               {/* Ações sobre o vídeo escolhido */}
               {atualClipe?.status === "pronto" && atualClipe.tipo === "clipe" && real && (
                 <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-3 py-2">
+                  <Link href={`/app/studio/editor?video=${atualClipe.id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                    <Scissors size={13} /> {lang === "en" ? "Edit" : "Editar"}
+                  </Link>
                   {(["versao", "continuar", "formato", "acabamento"] as AcaoClipe[]).map((a) => {
                     const Icone = ICONE_ACAO[a];
                     return (
@@ -485,6 +491,9 @@ export default function Studio() {
               )}
               {atualProjeto?.status === "pronto" && real && (
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-line px-3 py-2">
+                  <Link href={`/app/studio/editor?projeto=${atualProjeto.id}`} className="mr-2 inline-flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-white hover:opacity-90">
+                    <Scissors size={13} /> {lang === "en" ? "Edit" : "Editar"}
+                  </Link>
                   <span className="text-xs text-muted">{t.acoes.formato}:</span>
                   {(["9:16", "16:9", "1:1"] as Formato[]).filter((f) => f !== atualProjeto.formato).map((f) => (
                     <button key={f} type="button" onClick={() => outroFormatoProjeto(atualProjeto, f)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted hover:text-text">

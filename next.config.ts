@@ -8,15 +8,19 @@ const isProd = process.env.NODE_ENV === "production";
  *   pipeline; external scripts are still restricted to this origin (and Vercel's preview toolbar).
  * - connect-src: Supabase (REST + realtime). OpenRouter is server-side only and is NOT listed on purpose.
  * - img-src: Google avatars from OAuth.
+ * - media-src / connect-src: vídeos e áudios do Studio (fal.ai e armazenamento do Supabase) e arquivos que a pessoa
+ *   abre no editor (blob:). O editor lê os vídeos com fetch para montar o MP4, por isso também em connect-src.
  * Document any new third-party domain here before adding it to the app.
  */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://vercel.live",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co https://*.fal.media https://fal.media",
+  "media-src 'self' data: blob: https://*.supabase.co https://*.fal.media https://fal.media",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vercel.live",
+  "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.fal.media https://fal.media https://vercel.live",
+  "worker-src 'self' blob:",
   "frame-src https://vercel.live",
   "frame-ancestors 'none'",
   "base-uri 'self'",

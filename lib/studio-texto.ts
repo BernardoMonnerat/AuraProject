@@ -225,6 +225,7 @@ const PT = {
     ] as [string, string][],
     recursosTitulo: "Do clipe ao vídeo pronto para postar",
     recursos: [
+      ["Editor de vídeo completo", "Linha do tempo com cortes, divisão, velocidade, filtros, transições, textos animados, legendas editáveis, música, logo por cima e exportação em MP4 1080p, tudo no navegador e sem gastar créditos."],
       ["Vídeo completo em cenas", "Diga o objetivo e a Aura monta o roteiro em 2 a 5 cenas, cada uma gerada na IA certa, e junta tudo num vídeo só."],
       ["Legenda, narração e música", "Legenda automática no estilo Reels, uma voz lendo o seu texto e trilha criada para o vídeo."],
       ["Rascunho barato, versão final caprichada", "Teste a ideia numa IA rápida e, quando gostar, refaça na IA de qualidade maior com um clique."],
@@ -473,6 +474,7 @@ const EN: typeof PT = {
     ],
     recursosTitulo: "From a clip to a video ready to post",
     recursos: [
+      ["Full video editor", "Timeline with trimming, splitting, speed, filters, transitions, animated text, editable captions, music, logo overlay and 1080p MP4 export, all in the browser without using credits."],
       ["Full video in scenes", "Tell Aura the goal and it writes a 2 to 5 scene script, generates each scene on the right AI and joins it all into one video."],
       ["Captions, voice-over and music", "Reels-style automatic captions, a voice reading your text and a track made for the video."],
       ["Cheap draft, polished final", "Test the idea on a fast AI and, once you like it, remake it on a higher-quality AI in one click."],
