@@ -8,7 +8,7 @@ import { modeloDaOcasiao } from "@/lib/studio";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 40;
+export const maxDuration = 60; // roteiro + revisão da equipe de IAs
 
 const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
 

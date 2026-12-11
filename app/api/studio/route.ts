@@ -241,7 +241,7 @@ export async function POST(req: Request) {
     const id0 = randomUUID();
     const imagemPath = imagem ? await guardarImagem(admin!, user.id, imagem, `fotos/${id0}`) : null;
     const imagemUrl = imagemPath ? ((await urlAssinada(admin!, imagemPath, 6 * 3600)) ?? imagem) : imagem;
-    const prompt = bool(raw.melhorar, true) ? await melhorarPedido(pedido, !!imagem) : pedido;
+    const prompt = bool(raw.melhorar, true) ? await melhorarPedido(pedido, !!imagem, planos.length === 1 ? planos[0].m.id : undefined) : pedido;
     const gratis = await contaGratis(admin!, user.id);
     return Promise.all(
       planos.map((p, i) =>

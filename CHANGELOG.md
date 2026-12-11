@@ -14,6 +14,18 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.5.0] - 2026-12-11
+### Novo
+- **Equipe de IAs** (diferencial): a pessoa escreve um pedido simples e as IAs trabalham juntas.
+  - Chat: uma IA entende o pedido e completa o que faltou (público, formato, estrutura, critérios); em pedido grande, faz até 3 perguntas de um toque (dá para pular); a IA escolhida responde com esse briefing; outra IA, de outra empresa, revisa e a primeira reescreve aplicando os ajustes.
+  - Na resposta, o selo "Equipe de IAs" abre o resumo: o que foi entendido, quem revisou, a nota e os ajustes aplicados.
+  - Botão "Equipe de IAs" na caixa de mensagem para ligar ou desligar (fica guardado no navegador). Pedidos curtos ("oi", "obrigado") vão direto, sem equipe.
+  - Studio: uma IA escreve o pedido do vídeo no jeito da IA de vídeo escolhida (Seedance, Kling, Veo, Hailuo) e outra revisa antes de enviar; no vídeo completo, uma segunda IA revisa o roteiro como editora de vídeo.
+- Site: "Pedido simples, resultado caprichado" como primeiro diferencial.
+### Técnico
+- `lib/equipe.ts` (intérprete, revisor, reescrita); novos eventos no chat (etapa, reescrever, texto, equipe); tempo máximo do chat 300 s; roteiro do Studio 60 s.
+- Visitantes sem conta ainda não usam a equipe.
+
 ## [1.4.0] - 2026-12-11
 ### Novo
 - Política de privacidade reescrita (LGPD): controlador e encarregado, todos os dados (Studio, WhatsApp, equipe, visitantes), base legal de cada uso, fornecedores, envio de dados para fora do Brasil, tempo de guarda, direitos, cookies e menores.

@@ -14,6 +14,10 @@ export interface MessageMeta {
   /** Fontes da busca na internet. */
   fontes?: { url: string; titulo: string }[];
   web?: boolean;
+  /** Equipe de IAs: o que foi entendido, quem revisou e os ajustes aplicados. */
+  equipe?: { entendi: string; revisor?: string; nota?: number; ajustes?: string[] };
+  /** Só na tela, enquanto a resposta chega: etapa da equipe em andamento. */
+  etapa?: { tipo: "revisando" | "reescrevendo"; revisor: string } | null;
 }
 
 export interface ChatMessage {

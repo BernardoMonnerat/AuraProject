@@ -20,6 +20,33 @@ export interface MetaEvent {
   fallback: boolean;
   /** true quando esta resposta usa busca na internet. */
   web?: boolean;
+  /** Equipe de IAs: o que a Aura entendeu do pedido. */
+  equipe?: { entendi: string; grande: boolean };
+}
+/** Equipe de IAs: uma etapa começou (ex.: outra IA está revisando). */
+export interface EtapaEvent {
+  type: "etapa";
+  etapa: "revisando";
+  revisor: string;
+}
+/** O revisor pediu ajustes: a resposta na tela é apagada e a versão final chega em seguida. */
+export interface ReescreverEvent {
+  type: "reescrever";
+  revisor: string;
+  ajustes: string[];
+}
+/** Troca o texto inteiro da resposta (quando a reescrita falha, volta o rascunho). */
+export interface TextoEvent {
+  type: "texto";
+  text: string;
+}
+/** Resumo do trabalho da equipe, no fim. */
+export interface EquipeEvent {
+  type: "equipe";
+  entendi: string;
+  revisor?: string;
+  nota?: number;
+  ajustes?: string[];
 }
 /** Fontes da busca na internet (chega durante ou no fim da resposta). */
 export interface FontesEvent {
@@ -43,7 +70,7 @@ export interface ErrorEvent {
   suggestion: string;
   retryable: boolean;
 }
-export type StreamEvent = MetaEvent | DeltaEvent | DoneEvent | ErrorEvent | FontesEvent;
+export type StreamEvent = MetaEvent | DeltaEvent | DoneEvent | ErrorEvent | FontesEvent | EtapaEvent | ReescreverEvent | TextoEvent | EquipeEvent;
 
 export interface ErrorInfo {
   title: string;

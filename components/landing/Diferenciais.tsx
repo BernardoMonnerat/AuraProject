@@ -6,7 +6,7 @@
  * adaptado para a paleta azul, os dois temas e o texto da Aura.
  */
 import { motion } from "motion/react";
-import { BadgeDollarSign, GitCompareArrows, Languages, Layers, QrCode, ScanSearch, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BadgeDollarSign, GitCompareArrows, Languages, Layers, QrCode, ScanSearch, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react";
 import OndasAzuis from "./OndasAzuis";
 import type { Copy } from "@/lib/landing-copy";
 
@@ -16,6 +16,7 @@ const ESCADA = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { stagg
 const CARTAO = { hidden: { opacity: 0, y: 24, scale: 0.98 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: EASE } } };
 
 const ICONES: Record<string, LucideIcon> = {
+  equipe: UsersRound,
   xray: ScanSearch,
   divergence: GitCompareArrows,
   one: Layers,
@@ -25,15 +26,16 @@ const ICONES: Record<string, LucideIcon> = {
   data: ShieldCheck,
 };
 
-/** Tamanho de cada cartão na grade de 5 colunas (linha de cima: 2+1+1+1, de baixo: 1+2+2). */
+/** Tamanho de cada cartão na grade de 5 colunas (linhas: 3+2, 1+1+1+2, 2+3). */
 const LARGURA: Record<string, string> = {
+  equipe: "lg:col-span-3",
   xray: "lg:col-span-2",
   divergence: "lg:col-span-1",
   one: "lg:col-span-1",
   pix: "lg:col-span-1",
-  cap: "lg:col-span-1",
+  cap: "lg:col-span-2",
   pt: "lg:col-span-2",
-  data: "lg:col-span-2",
+  data: "lg:col-span-3",
 };
 
 export default function Diferenciais({ t }: { t: Copy["diff"] }) {

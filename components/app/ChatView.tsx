@@ -7,6 +7,7 @@ import Composer, { type AnexoTela } from "./Composer";
 import { BarraPlano, usePlano, avisarUso } from "./Plano";
 import EmptyState from "./EmptyState";
 import Message from "./Message";
+import PerguntasEquipe, { type PerguntasPendentes } from "./PerguntasEquipe";
 import RoutingIndicator, { type RoutingPhase } from "./RoutingIndicator";
 import { readEvents, type MetaEvent, type DoneEvent, type ErrorEvent } from "@/lib/stream";
 import { descreverErro, type ErroTela } from "@/lib/app-erros";
@@ -39,6 +40,16 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [anexos, setAnexos] = useState<AnexoTela[]>([]);
   const [web, setWeb] = useState(false);
+  // Equipe de IAs: ligada por padrão; a escolha fica guardada no navegador.
+  const [equipe, setEquipeEstado] = useState(true);
+  const [perguntas, setPerguntas] = useState<PerguntasPendentes | null>(null);
+  useEffect(() => {
+    if (localStorage.getItem("aura-equipe") === "0") setEquipeEstado(false);
+  }, []);
+  const setEquipe = (v: boolean) => {
+    setEquipeEstado(v);
+    localStorage.setItem("aura-equipe", v ? "1" : "0");
+  };
   const { logado } = usePlano();
   const tn = t.novo;
 
@@ -82,11 +93,12 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
   }, [messages]);
 
   const send = useCallback(
-    async (rawPrompt: string, opts?: { mode?: string; regenerate?: boolean }) => {
+    async (rawPrompt: string, opts?: { mode?: string; regenerate?: boolean; seguir?: boolean; substituir?: boolean }) => {
       const prompt = rawPrompt.trim();
       if (!prompt || status !== "idle") return;
       const useMode = opts?.mode ?? mode;
       const regenerate = opts?.regenerate === true;
+      setPerguntas(null);
       lastPromptRef.current = prompt;
       setError(null);
       setInput("");
@@ -108,7 +120,8 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       const assistantId = `local-a-${Date.now()}`;
       if (!regenerate) {
         setMessages((prev) => [
-          ...prev,
+          // Depois das perguntas da equipe, o pedido com as respostas toma o lugar do original.
+          ...(opts?.substituir && prev.length && prev[prev.length - 1].role === "user" ? prev.slice(0, -1) : prev),
           { id: `local-u-${Date.now()}`, role: "user", content: prompt, createdAt: now, meta: prontos.length ? { anexos: prontos.map((a) => a.nome) } : undefined },
         ]);
       }
@@ -137,7 +150,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             role: "assistant",
             content: "",
             createdAt: new Date().toISOString(),
-            meta: m ? { model: m.model, category: m.category, mode: m.mode, reason: m.reason, fallback: m.fallback, web: m.web, fontes: state.fontes.length ? state.fontes : undefined } : undefined,
+            meta: m ? { model: m.model, category: m.category, mode: m.mode, reason: m.reason, fallback: m.fallback, web: m.web, fontes: state.fontes.length ? state.fontes : undefined, equipe: m.equipe ? { entendi: m.equipe.entendi } : undefined } : undefined,
           },
         ]);
         setStreamingId(assistantId);
@@ -186,6 +199,8 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             ...(web ? { web: true } : {}),
             ...(prontos.length ? { anexos: prontos } : {}),
             ...(historico ? { history: historico } : {}),
+            ...(logado ? { equipe } : {}),
+            ...(opts?.seguir ? { seguir: true } : {}),
           }),
           signal: controller.signal,
         });
@@ -198,6 +213,14 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             return;
           }
           setError(describeError(code, j?.error?.message));
+          return;
+        }
+
+        // Equipe de IAs: antes de um pedido grande, até 3 perguntas rápidas (nada foi salvo ainda).
+        if ((res.headers.get("content-type") ?? "").includes("application/json")) {
+          const j = await res.json().catch(() => null);
+          if (j?.perguntas?.length) setPerguntas({ prompt, entendi: String(j.entendi ?? ""), perguntas: j.perguntas });
+          else setError(describeError("failed"));
           return;
         }
 
@@ -231,6 +254,23 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
           } else if (ev.type === "delta") {
             state.pending += ev.text;
             flush();
+          } else if (ev.type === "etapa") {
+            ensureAssistant();
+            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), etapa: { tipo: "revisando", revisor: ev.revisor } } } : m)));
+          } else if (ev.type === "reescrever") {
+            // A revisão pediu ajustes: some o rascunho e a versão final chega no lugar.
+            state.pending = "";
+            ensureAssistant();
+            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: "", meta: { ...(m.meta ?? {}), etapa: { tipo: "reescrevendo", revisor: ev.revisor } } } : m)));
+          } else if (ev.type === "texto") {
+            state.pending = "";
+            ensureAssistant();
+            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: ev.text } : m)));
+          } else if (ev.type === "equipe") {
+            const { type: _t, ...info } = ev;
+            void _t;
+            ensureAssistant();
+            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), equipe: info, etapa: null } } : m)));
           } else if (ev.type === "done") {
             state.done = ev;
             flush();
@@ -259,7 +299,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, status, chatId, t, idioma, anexos, web, logado, messages],
+    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe],
   );
 
   const stop = () => abortRef.current?.abort();
@@ -302,6 +342,16 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
                 }}
               />
             ))}
+            {perguntas && status === "idle" && (
+              <PerguntasEquipe
+                dados={perguntas}
+                onResponder={(respostas) => {
+                  const p = perguntas;
+                  setPerguntas(null);
+                  send(respostas ? `${p.prompt}\n\n${t.equipe.respostas}:\n${respostas}` : p.prompt, { seguir: true, substituir: true });
+                }}
+              />
+            )}
             {status === "routing" && <RoutingIndicator phase={phase} model={activeMeta?.model ?? null} mode={activeMeta?.mode} />}
             {error && (
               <div role="alert" className="fade-in flex flex-col gap-3 rounded-2xl border border-red-400/30 bg-red-400/[0.06] p-4 sm:flex-row sm:items-center">
@@ -370,6 +420,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             onRemoverAnexo={(id) => setAnexos((a) => a.filter((x) => x.id !== id))}
             web={web}
             onWeb={setWeb}
+            {...(logado ? { equipe, onEquipe: setEquipe } : {})}
           />
           <BarraPlano className="mt-2" />
           <p className="mt-2 hidden text-center text-[11px] text-muted/60 sm:block">

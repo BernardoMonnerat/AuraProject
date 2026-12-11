@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Markdown from "@/components/ui/Markdown";
-import { Copy, Check, RefreshCw, Columns3, ThumbsUp, ThumbsDown, Share2, Repeat, FileText, Globe } from "lucide-react";
+import { Copy, Check, RefreshCw, Columns3, ThumbsUp, ThumbsDown, Share2, Repeat, FileText, Globe, UsersRound, Loader2, ChevronDown } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
 import ModelMenu from "./ModelMenu";
@@ -48,6 +48,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
   const [rating, setRating] = useState<"like" | "dislike" | null>(null);
   const [menu, setMenu] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [verEquipe, setVerEquipe] = useState(false);
   const meta = message.meta;
   const t = useT();
   /** Motivo da escolha, traduzido a partir do modo/categoria (o servidor manda em inglês). */
@@ -115,6 +116,18 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
             {meta.mode === "manual" ? t.mensagem.usando(meta.model.label) : t.mensagem.escolheu(meta.model.label)}
           </span>
         )}
+        {meta?.equipe && (
+          <button
+            type="button"
+            onClick={() => setVerEquipe((v) => !v)}
+            aria-expanded={verEquipe}
+            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-text/90 hover:bg-primary/15"
+          >
+            <UsersRound size={11} className="text-primary" /> {t.equipe.nome}
+            {meta.equipe.revisor && <span className="text-muted">· {meta.equipe.revisor}</span>}
+            <ChevronDown size={11} className={cn("transition-transform", verEquipe && "rotate-180")} />
+          </button>
+        )}
         {meta?.fallback && <span className="rounded-full border border-line px-1.5 py-0.5 text-[10px]">{t.mensagem.reserva}</span>}
         {(meta?.web || meta?.fontes?.length) && (
           <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] text-text/90">
@@ -122,6 +135,42 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
           </span>
         )}
       </div>
+
+      {meta?.equipe && (verEquipe || (streaming && !message.content)) && (
+        <div className="fade-in mb-3 rounded-2xl border border-line bg-ink/[0.03] px-3.5 py-3 text-[13px]">
+          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted/80">{t.equipe.resumo}</p>
+          <ul className="space-y-1 text-muted">
+            <li>
+              <span className="text-primary">✓</span> {t.equipe.passoEntendeu}
+              {meta.equipe.entendi && <span className="block pl-4 text-text/80">{t.equipe.entendi} {meta.equipe.entendi}</span>}
+            </li>
+            {meta.equipe.revisor && (
+              <li>
+                <span className="text-primary">✓</span> {t.equipe.passoRevisou(meta.equipe.revisor, meta.equipe.nota)}
+              </li>
+            )}
+            {meta.equipe.revisor && !streaming && (
+              <li>
+                <span className="text-primary">✓</span> {meta.equipe.ajustes?.length ? t.equipe.passoAjustes(meta.equipe.ajustes.length) : t.equipe.passoAprovou}
+                {meta.equipe.ajustes?.length ? (
+                  <ul className="mt-1 list-disc space-y-0.5 pl-8 text-[12px] text-muted/90">
+                    {meta.equipe.ajustes.map((a, i) => (
+                      <li key={i}>{a}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
+      {streaming && meta?.etapa && (
+        <div role="status" className="fade-in mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/[0.07] px-3 py-1.5 text-[13px]">
+          <Loader2 size={14} className="animate-spin text-primary" />
+          {meta.etapa.tipo === "revisando" ? t.equipe.revisando(meta.etapa.revisor) : t.equipe.reescrevendo(meta.etapa.revisor)}
+        </div>
+      )}
 
       <div className={cn("md text-[15.5px]", streaming && "caret")}>
         {message.content ? (

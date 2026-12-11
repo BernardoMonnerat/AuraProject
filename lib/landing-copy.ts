@@ -65,6 +65,7 @@ const pt = {
     title: "O que só a Aura faz por você",
     body: "Juntar IAs muita gente junta. A Aura foi pensada para quem quer a melhor resposta, sabendo de onde ela veio, pagando em reais.",
     cards: [
+      { key: "equipe", title: "Pedido simples, resultado caprichado", body: "Escreva do seu jeito, em poucas palavras. Uma IA entende e completa o pedido, outra faz o trabalho e uma terceira revisa antes de chegar em você. No chat e no Studio." },
       { key: "xray", title: "Raio-X da resposta", body: "Cada resposta mostra qual IA respondeu, por que foi escolhida, quanto tempo levou e quanto custou. Nada de caixa-preta." },
       { key: "divergence", title: "Alerta de divergência", body: "Quando você compara IAs e elas discordam num ponto importante, a Aura destaca o trecho para você checar antes de decidir." },
       { key: "one", title: "Uma assinatura no lugar de várias", body: "GPT, Claude, Gemini, Grok, Llama e Mistral pelo preço de uma assinatura só." },
@@ -272,6 +273,7 @@ const en: Copy = {
     title: "What only Aura does for you",
     body: "Plenty of tools put AI models side by side. Aura is built for people who want the best answer, know where it came from, and pay a fair, fixed price.",
     cards: [
+      { key: "equipe", title: "Simple request, polished result", body: "Write it your way, in a few words. One AI understands and completes the request, another does the work and a third reviews it before it reaches you. In chat and in Studio." },
       { key: "xray", title: "Answer X-ray", body: "Every answer shows which AI replied, why it was chosen, how long it took and what it cost. No black box." },
       { key: "divergence", title: "Disagreement alert", body: "When you compare models and they disagree on something important, Aura highlights it so you can check before you decide." },
       { key: "one", title: "One subscription instead of many", body: "GPT, Claude, Gemini, Grok, Llama and Mistral for the price of a single plan." },

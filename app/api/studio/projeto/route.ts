@@ -145,7 +145,7 @@ export async function POST(req: Request) {
         const m = modeloStudio(c.modelo)!;
         const som = somDaCena(m, extras);
         const imagem = c.usaFoto ? fotoUrl : null;
-        const prompt = melhorar ? await melhorarPedido(c.pedido, !!imagem) : c.pedido;
+        const prompt = melhorar ? await melhorarPedido(c.pedido, !!imagem, m.id) : c.pedido;
         return criarTrabalho(admin!, {
           ...base, id: cenas[i].videoId, tipo: "clipe", modelo: m.id, endpoint: imagem ? m.endpoints.imagem : m.endpoints.texto, pedido: c.pedido, promptFinal: prompt,
           duracao: c.duracao, som, creditos: creditosDoVideo(m, c.duracao, som), passo: `cena-${i + 1}`, comImagem: !!imagem, imagemPath: imagem ? fotoPath : null,

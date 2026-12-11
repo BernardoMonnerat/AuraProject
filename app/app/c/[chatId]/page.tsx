@@ -13,7 +13,7 @@ export default async function ChatPage({ params }: { params: Promise<{ chatId: s
   const { data: chat } = await supabase.from("chats").select("id, title, mode").eq("id", chatId).maybeSingle();
   if (!chat) notFound();
 
-  type Linha = { id: string; role: string; content: string; created_at: string; provider: string | null; model: string | null; route_category: string | null; meta?: { anexos?: { nome: string }[]; fontes?: { url: string; titulo: string }[] } | null };
+  type Linha = { id: string; role: string; content: string; created_at: string; provider: string | null; model: string | null; route_category: string | null; meta?: { anexos?: { nome: string }[]; fontes?: { url: string; titulo: string }[]; equipe?: { entendi: string; revisor?: string; nota?: number; ajustes?: string[] } } | null };
   const buscar = (colunas: string) => supabase.from("messages").select(colunas).eq("chat_id", chatId).order("created_at", { ascending: true }).limit(200);
   let { data: rows, error } = await buscar("id, role, content, created_at, provider, model, route_category, meta");
   if (error) ({ data: rows } = await buscar("id, role, content, created_at, provider, model, route_category")); // banco sem a coluna "meta" ainda
@@ -36,6 +36,7 @@ export default async function ChatPage({ params }: { params: Promise<{ chatId: s
               category: r.route_category ?? undefined,
               mode: chat.mode === "auto" ? "auto" : chat.mode === "fast" ? "fast" : chat.mode === "think" ? "think" : "manual",
               fontes: r.meta?.fontes?.length ? r.meta.fontes : undefined,
+              equipe: r.meta?.equipe?.entendi ? r.meta.equipe : undefined,
             }
           : r.meta?.anexos?.length
             ? { anexos: r.meta.anexos.map((a) => a.nome) }

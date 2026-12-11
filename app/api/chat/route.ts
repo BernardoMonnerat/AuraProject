@@ -14,11 +14,15 @@ import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
 import { isRecord, str, oneOf, bool, uuidOrNull, rejectUnknownKeys, cleanText, ValidationError } from "@/lib/validate";
 import { chatVisitante } from "./visitante";
+import { entenderPedido, escolherRevisor, instrucaoDoBriefing, pedidoDeReescrita, precisaDeEquipe, revisarResposta, type Entendimento } from "@/lib/equipe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// Long answers can take a while. Check the limit of your Vercel plan; 120 s works on Hobby with Fluid Compute.
-export const maxDuration = 120;
+// Long answers can take a while, and big requests get a review and a rewrite (Equipe de IAs).
+// 300 s works with Fluid Compute on Vercel; the review is skipped when time is running short.
+export const maxDuration = 300;
+/** Depois disto (ms desde o início), não começa revisão: não daria tempo de reescrever. */
+const REVISAO_ATE_MS = 140_000;
 
 /*
  * Financial and abuse controls on this route (defense in depth):
@@ -41,7 +45,7 @@ const HISTORY_LIMIT = 20;
 const IN_FLIGHT_WINDOW_MS = 3 * 60_000;
 const BURST_LIMIT = 6;
 const BURST_WINDOW_MS = 5_000;
-const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos"] as const;
+const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir"] as const;
 const MAX_ANEXOS = 5;
 type Anexo = { nome: string; texto: string };
 const KINDS = ["chat", "compare", "synthesis"] as const;
@@ -178,6 +182,8 @@ async function handle(req: NextRequest) {
   let clientHistory: ORMessage[] = [];
   let pediuWeb = false;
   let anexos: Anexo[] = [];
+  let equipeLigada = true;
+  let seguir = false;
   try {
     rejectUnknownKeys(raw, ALLOWED_KEYS);
     prompt = str(raw.prompt, { field: "Message", max: MAX_PROMPT_CHARS, min: 1 });
@@ -189,6 +195,8 @@ async function handle(req: NextRequest) {
     regenerate = bool(raw.regenerate, false);
     chatId = uuidOrNull(raw.chatId);
     pediuWeb = bool(raw.web, false);
+    equipeLigada = bool(raw.equipe, true);
+    seguir = bool(raw.seguir, false);
     if (raw.anexos !== undefined) {
       if (!Array.isArray(raw.anexos) || raw.anexos.length > MAX_ANEXOS) throw new ValidationError("Too many files.");
       anexos = raw.anexos
@@ -294,6 +302,18 @@ async function handle(req: NextRequest) {
     }
   }
 
+  // ---- 6b. Equipe de IAs: entende o pedido (e, em pedido grande, pode fazer até 3 perguntas rápidas) ----
+  let entendimento: Entendimento | null = null;
+  if (equipeLigada && kind === "chat" && precisaDeEquipe(prompt)) {
+    const nomesAnexos = anexos.length ? `\n[Attached files: ${anexos.map((a) => a.nome).join(", ")}]` : "";
+    entendimento = await entenderPedido({ prompt: prompt + nomesAnexos, historico: history, podePerguntar: !seguir && !regenerate && anexos.length === 0, signal: req.signal });
+    if (entendimento?.perguntas.length) {
+      // Nada é salvo ainda: a pessoa responde (ou pula) e o pedido volta com seguir = true.
+      return Response.json({ perguntas: entendimento.perguntas, entendi: entendimento.entendi }, { headers: { "Cache-Control": "no-store" } });
+    }
+  }
+  const sistema = (m: AuraModel) => systemPrompt(m, kind) + (entendimento ? instrucaoDoBriefing(entendimento) : "");
+
   // ---- 7. routing + plan gate ----
   const decision = routeTask({ prompt, conversation: history, requestedMode, kind });
   const gated = enforcePlan(decision.model, { ...plan, premiumModels: premiumOk }, decision.mode === "manual");
@@ -381,11 +401,16 @@ async function handle(req: NextRequest) {
           needsWeb: decision.needsWeb,
           fallback,
           web,
+          ...(entendimento ? { equipe: { entendi: entendimento.entendi, grande: entendimento.grande } } : {}),
         });
 
       sendMeta();
 
-      const messages: ORMessage[] = [{ role: "system", content: systemPrompt(model, kind) }, ...history, { role: "user", content: promptParaIa }];
+      const messages: ORMessage[] = [{ role: "system", content: sistema(model) }, ...history, { role: "user", content: promptParaIa }];
+      // Custo das etapas extras da equipe (intérprete, revisor e o rascunho antes da reescrita).
+      let custoExtra = entendimento?.custo ?? 0;
+      let tokensExtra = { entrada: 0, saida: 0 };
+      let equipeFinal: { entendi: string; revisor?: string; nota?: number; ajustes?: string[] } | null = entendimento ? { entendi: entendimento.entendi } : null;
       let text = "";
       const fontes: { url: string; titulo: string }[] = [];
       const acc: { usage: ORUsage | null } = { usage: null };
@@ -416,7 +441,7 @@ async function handle(req: NextRequest) {
             log.warn("model_fallback", { from: model.openRouterId, to: FALLBACK_MODEL.openRouterId, reason: err.message });
             fallback = true;
             model = FALLBACK_MODEL;
-            messages[0] = { role: "system", content: systemPrompt(model, kind) };
+            messages[0] = { role: "system", content: sistema(model) };
             sendMeta();
             await run(model.openRouterId);
           } else {
@@ -435,6 +460,40 @@ async function handle(req: NextRequest) {
         }
       }
 
+      // ---- Equipe de IAs: revisão por uma IA de outra empresa e reescrita com os ajustes (só em pedido grande) ----
+      const revisor = entendimento?.grande && status === "ok" && text && !req.signal.aborted && Date.now() - startedAt < REVISAO_ATE_MS ? escolherRevisor(model) : null;
+      if (revisor && entendimento && equipeFinal) {
+        send({ type: "etapa", etapa: "revisando", revisor: revisor.label });
+        const rev = await revisarResposta({ prompt, entendimento, resposta: text, revisor, signal: req.signal });
+        if (rev) {
+          custoExtra += rev.custo;
+          equipeFinal = { ...equipeFinal, revisor: revisor.label, nota: rev.nota, ajustes: rev.ajustes };
+          if (rev.ajustes.length && !req.signal.aborted) {
+            const rascunho = text;
+            const uso = acc.usage;
+            if (uso) {
+              custoExtra += typeof uso.cost === "number" && uso.cost >= 0 ? uso.cost : 0;
+              tokensExtra = { entrada: uso.prompt_tokens ?? 0, saida: uso.completion_tokens ?? 0 };
+            }
+            acc.usage = null;
+            send({ type: "reescrever", revisor: revisor.label, ajustes: rev.ajustes });
+            messages.push({ role: "assistant", content: rascunho }, { role: "user", content: pedidoDeReescrita(rev.ajustes) });
+            text = "";
+            try {
+              await run(model.openRouterId);
+            } catch (err) {
+              // A reescrita falhou: fica o rascunho, que já era uma boa resposta.
+              log.warn("equipe_reescrita_falhou", { err });
+              text = rascunho;
+              acc.usage = null;
+              equipeFinal = { ...equipeFinal, ajustes: [] };
+              if (!req.signal.aborted) send({ type: "texto", text: rascunho });
+            }
+          }
+        }
+      }
+      if (equipeFinal) send({ type: "equipe", ...equipeFinal });
+
       const latencyMs = Date.now() - startedAt;
       let messageId: string | null = null;
       const u = acc.usage;
@@ -443,7 +502,7 @@ async function handle(req: NextRequest) {
         if (persist && chatId && text) {
           const { data: m } = await supabase
             .from("messages")
-            .insert({ chat_id: chatId, user_id: userId, role: "assistant", content: text, provider: model.provider, model: model.openRouterId, route_category: decision.category, ...(fontes.length ? { meta: { fontes } } : {}) })
+            .insert({ chat_id: chatId, user_id: userId, role: "assistant", content: text, provider: model.provider, model: model.openRouterId, route_category: decision.category, ...(fontes.length || equipeFinal ? { meta: { ...(fontes.length ? { fontes } : {}), ...(equipeFinal ? { equipe: equipeFinal } : {}) } } : {}) })
             .select("id")
             .single();
           messageId = m?.id ?? null;
@@ -456,9 +515,9 @@ async function handle(req: NextRequest) {
           requestedMode,
           routeCategory: decision.category,
           model,
-          promptTokens: u?.prompt_tokens ?? null,
-          completionTokens: u?.completion_tokens ?? null,
-          cost: typeof u?.cost === "number" && u.cost >= 0 ? u.cost : null,
+          promptTokens: u?.prompt_tokens != null || tokensExtra.entrada ? (u?.prompt_tokens ?? 0) + tokensExtra.entrada : null,
+          completionTokens: u?.completion_tokens != null || tokensExtra.saida ? (u?.completion_tokens ?? 0) + tokensExtra.saida : null,
+          cost: typeof u?.cost === "number" && u.cost >= 0 ? u.cost + custoExtra : custoExtra > 0 ? custoExtra : null,
           latencyMs,
           status,
           errorCode,

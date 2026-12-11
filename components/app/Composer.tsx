@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Globe, Paperclip, ArrowUp, Square, Columns3, Zap, Brain, X, Loader2, FileText, AlertTriangle } from "lucide-react";
+import { ChevronDown, Globe, Paperclip, ArrowUp, Square, Columns3, Zap, Brain, X, Loader2, FileText, AlertTriangle, UsersRound } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
 import ModelMenu from "./ModelMenu";
@@ -29,6 +29,9 @@ interface Props {
   onRemoverAnexo?: (id: string) => void;
   web?: boolean;
   onWeb?: (ligada: boolean) => void;
+  /** Equipe de IAs (entende, completa e revisa o pedido). Sem onEquipe, o botão não aparece. */
+  equipe?: boolean;
+  onEquipe?: (ligada: boolean) => void;
 }
 
 function ModeLabel({ mode }: { mode: string }) {
@@ -59,7 +62,7 @@ function ModeLabel({ mode }: { mode: string }) {
   );
 }
 
-export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder, anexos = [], onAnexar, onRemoverAnexo, web = false, onWeb }: Props) {
+export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder, anexos = [], onAnexar, onRemoverAnexo, web = false, onWeb, equipe = true, onEquipe }: Props) {
   const router = useRouter();
   const t = useT();
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -184,6 +187,20 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
         >
           <Globe size={15} className={web ? "text-primary" : undefined} /> <span className="hidden sm:inline">{t.composer.web}</span>
         </button>
+        {onEquipe && (
+          <button
+            type="button"
+            aria-pressed={equipe}
+            onClick={() => {
+              onEquipe(!equipe);
+              setHint(equipe ? t.equipe.desligada : t.equipe.ligada);
+            }}
+            className={cn(soonBtn, equipe && "bg-primary/15 text-text ring-1 ring-primary/40 hover:bg-primary/20")}
+            title={equipe ? t.equipe.ligada : t.equipe.desligada}
+          >
+            <UsersRound size={15} className={equipe ? "text-primary" : undefined} /> <span className="hidden sm:inline">{t.equipe.nome}</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => router.push(value.trim() ? `/app/compare?q=${encodeURIComponent(value.trim().slice(0, 4000))}` : "/app/compare")}
