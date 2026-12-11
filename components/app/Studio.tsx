@@ -371,7 +371,7 @@ export default function Studio() {
         <span className="ml-2 hidden self-center text-xs text-muted md:inline">{t.modosDesc[modo]}</span>
       </nav>
 
-      <div className={`grid min-h-0 flex-1 ${modo === "completo" ? "lg:grid-cols-[250px_minmax(0,1fr)]" : "lg:grid-cols-[250px_minmax(0,1fr)_290px]"}`}>
+      <div className={`grid flex-none lg:min-h-0 lg:flex-1 ${modo === "completo" ? "lg:grid-cols-[250px_minmax(0,1fr)]" : "lg:grid-cols-[250px_minmax(0,1fr)_290px]"}`}>
         {/* Esquerda: ocasiões ou modelos por ramo */}
         <aside className="border-b border-line p-3 lg:overflow-y-auto lg:border-b-0 lg:border-r" aria-label={t.ocasiao}>
           <div className="flex gap-1 rounded-lg bg-ink/[0.04] p-0.5">
@@ -427,9 +427,9 @@ export default function Studio() {
         </aside>
 
         {/* Meio */}
-        <section className="flex min-h-0 flex-col" aria-label={t.previa}>
+        <section className="flex flex-col lg:min-h-0" aria-label={t.previa}>
           {modo === "completo" && !atualProjeto ? (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               <EditorCompleto
                 lang={lang} objetivo={objetivo} setObjetivo={setObjetivo} foto={foto} onFoto={() => arquivo.current?.click()} tirarFoto={() => setFoto(null)}
                 formato={formato} setFormato={setFormato} marcas={marcas} limiteMarcas={limiteMarcas} saldo={saldo} logado={logado} demo={!!estado?.demo}
@@ -439,7 +439,7 @@ export default function Studio() {
             </div>
           ) : (
             <>
-              <div className="relative grid min-h-[22rem] flex-1 place-items-center overflow-hidden bg-[#03060f] p-4">
+              <div className="relative grid h-[min(56dvh,30rem)] min-h-[16rem] place-items-center overflow-hidden bg-[#03060f] p-3 sm:p-4 lg:h-auto lg:min-h-[22rem] lg:flex-1">
                 <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(148,163,184,.18)_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden="true" />
                 {parComparar.length === 2 ? (
                   <div className={`relative grid h-full w-full gap-3 ${formatoPrevia === "16:9" ? "grid-rows-2" : "grid-cols-2"} place-items-center`}>

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, BadgeCheck, Captions, ChevronsLeft, Clapperboard, Cloud, CloudOff, Download, FolderOpen, Loader2, Maximize2, Music, Pause, Play, Redo2, Scissors, Type, Undo2, ZoomIn, ZoomOut,
+  ArrowLeft, BadgeCheck, Captions, ChevronsLeft, Clapperboard, Cloud, CloudOff, Copy, Download, FolderOpen, Loader2, Maximize2, Music, Pause, Play, Redo2, Scissors, SlidersHorizontal,
+  Trash2, Type, Undo2, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useIdioma } from "@/components/app/Idioma";
@@ -22,6 +23,19 @@ import Exportar from "./Exportar";
 
 type Info = { logado: boolean; demo: boolean; marcaDagua: boolean; biblioteca: ItemBiblioteca[]; marcas: Marca[]; edicoes: EdicaoSalva[] };
 const RASCUNHO = "aura_editor_rascunho";
+
+/** Tela estreita (celular): o editor troca as colunas por barra de ferramentas e gaveta. */
+function useCelular() {
+  const [sim, setSim] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767px)");
+    const f = () => setSim(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return sim;
+}
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 
 /** Lê duração e tamanho de um vídeo, foto ou áudio. */
@@ -64,6 +78,9 @@ export default function Editor() {
   const [porFrase, setPorFrase] = useState(3);
   const [erro, setErro] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
+  const [folha, setFolha] = useState<Aba | "ajustes" | null>(null);
+  const celular = useCelular();
+  const fecharNoCelular = () => { if (celular) setFolha(null); };
 
   const eRef = useRef(e);
   eRef.current = e;
@@ -341,6 +358,18 @@ export default function Editor() {
   const kPrevia = 640 / Math.max(tam.w, tam.h);
   const wPrevia = Math.round(tam.w * kPrevia);
   const hPrevia = Math.round(tam.h * kPrevia);
+  // Tamanho na tela: o maior que cabe no palco, sem distorcer.
+  const [palcoTam, setPalcoTam] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = palco.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([x]) => setPalcoTam({ w: x.contentRect.width, h: x.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const margem = celular ? 12 : 24;
+  const kTela = Math.max(0.05, Math.min((palcoTam.w - margem) / tam.w, (palcoTam.h - margem) / tam.h));
+  const tamTela = { w: Math.round(tam.w * kTela), h: Math.round(tam.h * kTela) };
 
   // ---------- Arrastar texto/imagem na prévia ----------
   function tocarPrevia(ev: React.PointerEvent<HTMLCanvasElement>) {
@@ -586,81 +615,124 @@ export default function Editor() {
   const estadoSalvo = salvo === "salvo" ? t.salvo : salvo === "salvando" ? t.salvando : salvo === "pendente" ? t.naoSalvo : t.soNeste;
   void hist;
 
+  const paineis = (
+    <Paineis
+      aba={aba} t={t} lang={lang} e={e} biblioteca={info?.biblioteca ?? []} marcas={info?.marcas ?? []} edicoes={info?.edicoes ?? []} edicaoId={edicaoId}
+      logado={!!info?.logado} demo={!!info?.demo} enviando={enviando} legendando={legendando} porFrase={porFrase}
+      onEnviar={(f, para) => { fecharNoCelular(); aoEnviar(f, para); }}
+      onClipe={(m) => { fecharNoCelular(); adicionarClipe(m); }}
+      onAudio={(m) => { fecharNoCelular(); adicionarAudio(m); }}
+      onImagem={(m) => { fecharNoCelular(); adicionarImagem(m); }}
+      onTexto={(id) => { fecharNoCelular(); adicionarTexto(id); }}
+      onCartao={(id) => { fecharNoCelular(); adicionarCartao(id); }}
+      onLogo={(m) => { fecharNoCelular(); adicionarLogo(m); }}
+      onLegendaAuto={legendaAuto} onFraseManual={() => { fecharNoCelular(); fraseManual(); }} mudarLegendas={mudarLegendas} setPorFrase={setPorFrase}
+      onAbrir={(id) => { fecharNoCelular(); abrir(id); }} onApagarEdicao={apagarEdicao} onNova={() => { fecharNoCelular(); novoProjeto(); }}
+    />
+  );
+  const propriedades = <Propriedades t={t} e={e} sel={sel} marcas={info?.marcas ?? []} mudar={mudar} comecarMudanca={comecarMudanca} onDividir={dividirAqui} onDuplicar={duplicarSel} onApagar={() => { apagarSel(); setFolha(null); }} />;
+  const botaoIcone = "grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-ink/5 hover:text-text disabled:opacity-30";
+
   return (
     <div className="flex h-full flex-col overflow-hidden bg-bg">
       {/* Topo */}
-      <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
-        <Link href="/app/studio" className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-ink/5 hover:text-text"><ArrowLeft size={14} /> {t.voltar}</Link>
+      <header className="flex shrink-0 items-center gap-1 border-b border-line px-2 py-1.5 sm:gap-2 sm:px-3 sm:py-2">
+        <Link href="/app/studio" aria-label={t.voltar} className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs text-muted hover:bg-ink/5 hover:text-text"><ArrowLeft size={15} /> <span className="hidden sm:inline">{t.voltar}</span></Link>
         <input value={e.titulo} onChange={(ev) => mudar((ed) => ({ ...ed, titulo: ev.target.value.slice(0, 80) }))} aria-label="Título" className="min-w-0 max-w-[16rem] flex-1 rounded-lg bg-transparent px-2 py-1 text-sm font-semibold outline-none hover:bg-ink/5 focus:bg-ink/5" />
-        <span className="hidden items-center gap-1 text-[11px] text-muted sm:inline-flex">{salvo === "local" ? <CloudOff size={12} /> : salvo === "salvando" ? <Loader2 size={12} className="animate-spin" /> : <Cloud size={12} />}{estadoSalvo}</span>
-        <div className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={desfazer} disabled={!passado.current.length} title={t.desfazer} className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text disabled:opacity-30"><Undo2 size={16} /></button>
-          <button type="button" onClick={refazer} disabled={!futuro.current.length} title={t.refazer} className="rounded-lg p-2 text-muted hover:bg-ink/5 hover:text-text disabled:opacity-30"><Redo2 size={16} /></button>
-          {real && salvo !== "salvo" && <Button size="sm" variant="secondary" onClick={salvar}>{t.salvar}</Button>}
-          <Button size="sm" onClick={() => { tocar(false); setExportando(true); }} disabled={!e.clipes.length && !e.textos.length}><Download size={14} /> {t.exportar}</Button>
+        <span className="hidden items-center gap-1 text-[11px] text-muted lg:inline-flex">{salvo === "local" ? <CloudOff size={12} /> : salvo === "salvando" ? <Loader2 size={12} className="animate-spin" /> : <Cloud size={12} />}{estadoSalvo}</span>
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <button type="button" onClick={desfazer} disabled={!passado.current.length} title={t.desfazer} aria-label={t.desfazer} className={botaoIcone}><Undo2 size={17} /></button>
+          <button type="button" onClick={refazer} disabled={!futuro.current.length} title={t.refazer} aria-label={t.refazer} className={botaoIcone}><Redo2 size={17} /></button>
+          {real && salvo !== "salvo" && <Button size="sm" variant="secondary" onClick={salvar} className="hidden sm:inline-flex">{t.salvar}</Button>}
+          <Button size="sm" onClick={() => { tocar(false); setExportando(true); }} disabled={!e.clipes.length && !e.textos.length} aria-label={t.exportar}><Download size={14} /> <span className="hidden sm:inline">{t.exportar}</span></Button>
         </div>
       </header>
       {erro && <p className="shrink-0 border-b border-red-500/20 bg-red-500/10 px-4 py-1.5 text-xs text-red-600 dark:text-red-300" role="alert">{erro} <button type="button" onClick={() => setErro(null)} className="ml-2 underline">ok</button></p>}
 
-      <div className="grid min-h-0 flex-1 grid-cols-[56px_minmax(0,1fr)] md:grid-cols-[56px_260px_minmax(0,1fr)_270px]">
-        {/* Abas */}
-        <nav className="flex flex-col gap-1 border-r border-line p-1.5" aria-label={t.titulo}>
+      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[56px_240px_minmax(0,1fr)_250px] xl:grid-cols-[56px_270px_minmax(0,1fr)_280px]">
+        {/* Abas (computador e tablet) */}
+        <nav className="hidden flex-col gap-1 border-r border-line p-1.5 md:flex" aria-label={t.titulo}>
           {abas.map(({ id, Icone }) => (
             <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`flex flex-col items-center gap-0.5 rounded-lg py-2 text-[9px] transition-colors ${aba === id ? "bg-primary/15 text-text" : "text-muted hover:bg-ink/5 hover:text-text"}`}>
               <Icone size={17} />{t.abas[id]}
             </button>
           ))}
         </nav>
-        {/* Painel da aba */}
-        <aside className="hidden overflow-y-auto border-r border-line md:block">
-          <Paineis
-            aba={aba} t={t} lang={lang} e={e} biblioteca={info?.biblioteca ?? []} marcas={info?.marcas ?? []} edicoes={info?.edicoes ?? []} edicaoId={edicaoId}
-            logado={!!info?.logado} demo={!!info?.demo} enviando={enviando} legendando={legendando} porFrase={porFrase}
-            onEnviar={aoEnviar} onClipe={adicionarClipe} onAudio={adicionarAudio} onImagem={adicionarImagem} onTexto={adicionarTexto} onCartao={adicionarCartao} onLogo={adicionarLogo}
-            onLegendaAuto={legendaAuto} onFraseManual={fraseManual} mudarLegendas={mudarLegendas} setPorFrase={setPorFrase} onAbrir={abrir} onApagarEdicao={apagarEdicao} onNova={novoProjeto}
-          />
-        </aside>
+        <aside className="hidden overflow-y-auto border-r border-line md:block">{!celular && paineis}</aside>
 
         {/* Prévia */}
         <section className="flex min-h-0 min-w-0 flex-col">
-          <div ref={palco} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden bg-[#03060f] p-3">
+          <div ref={palco} className="relative grid min-h-0 flex-1 place-items-center overflow-hidden bg-[#03060f]">
             <canvas
               ref={canvas}
               width={wPrevia}
               height={hPrevia}
               onPointerDown={tocarPrevia}
-              className="max-h-full max-w-full touch-none rounded-md shadow-2xl ring-1 ring-white/10"
-              style={{ aspectRatio: `${tam.w} / ${tam.h}`, height: tam.h >= tam.w ? "100%" : undefined, width: tam.w > tam.h ? "100%" : undefined }}
+              className="touch-none rounded-md shadow-2xl ring-1 ring-white/10"
+              style={{ width: tamTela.w, height: tamTela.h }}
             />
           </div>
-          <div className="flex shrink-0 items-center justify-center gap-2 border-t border-line px-3 py-1.5 text-xs">
-            <button type="button" onClick={() => irPara(0)} title={t.inicioBtn} className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-text"><ChevronsLeft size={16} /></button>
-            <button type="button" onClick={() => tocar(!tocando)} title={tocando ? t.pausar : t.tocar} className="grid h-9 w-9 place-items-center rounded-full bg-primary text-white hover:opacity-90">{tocando ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}</button>
-            <span className="w-28 text-center tabular-nums text-muted">{fmt(tempo)} / {fmt(total)}</span>
-            <button type="button" onClick={dividirAqui} title={t.dividir} className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-text"><Scissors size={15} /></button>
-            <button type="button" onClick={() => palco.current?.requestFullscreen?.().catch(() => {})} title={t.telaCheia} className="rounded-lg p-1.5 text-muted hover:bg-ink/5 hover:text-text"><Maximize2 size={15} /></button>
+          <div className="flex shrink-0 items-center justify-center gap-1 border-t border-line px-2 py-1 text-xs sm:gap-2 sm:px-3 sm:py-1.5">
+            <button type="button" onClick={() => irPara(0)} title={t.inicioBtn} aria-label={t.inicioBtn} className={botaoIcone}><ChevronsLeft size={17} /></button>
+            <button type="button" onClick={() => tocar(!tocando)} title={tocando ? t.pausar : t.tocar} aria-label={tocando ? t.pausar : t.tocar} className="grid h-10 w-10 place-items-center rounded-full bg-primary text-white hover:opacity-90">{tocando ? <Pause size={17} /> : <Play size={17} className="ml-0.5" />}</button>
+            <span className="w-24 text-center tabular-nums text-muted sm:w-28">{fmt(tempo)} / {fmt(total)}</span>
+            <button type="button" onClick={dividirAqui} title={t.dividir} aria-label={t.dividir} className={botaoIcone}><Scissors size={16} /></button>
+            <button type="button" onClick={() => palco.current?.requestFullscreen?.().catch(() => {})} title={t.telaCheia} aria-label={t.telaCheia} className={botaoIcone}><Maximize2 size={16} /></button>
           </div>
         </section>
 
-        {/* Ajustes */}
-        <aside className="hidden overflow-y-auto border-l border-line p-3 md:block" aria-label={t.props}>
-          <Propriedades t={t} e={e} sel={sel} marcas={info?.marcas ?? []} mudar={mudar} comecarMudanca={comecarMudanca} onDividir={dividirAqui} onDuplicar={duplicarSel} onApagar={apagarSel} />
-        </aside>
+        {/* Ajustes (computador e tablet) */}
+        <aside className="hidden overflow-y-auto border-l border-line p-3 md:block" aria-label={t.props}>{!celular && propriedades}</aside>
       </div>
 
       {/* Linha do tempo */}
-      <div className="flex h-[38%] min-h-[190px] shrink-0 flex-col border-t border-line">
+      <div className="flex h-[34%] min-h-[150px] shrink-0 flex-col border-t border-line md:h-[38%] md:min-h-[190px]">
         <div className="flex shrink-0 items-center gap-2 bg-[#0b1020] px-3 py-1 text-white/70">
-          <span className="text-[10px] uppercase tracking-wider">{t.zoom}</span>
-          <button type="button" onClick={() => setPxs((p) => Math.max(6, p / 1.25))} aria-label="-" className="rounded p-1 hover:bg-white/10"><ZoomOut size={13} /></button>
-          <input type="range" min={6} max={240} value={pxs} onChange={(ev) => setPxs(Number(ev.target.value))} className="w-28 accent-blue-500" aria-label={t.zoom} />
-          <button type="button" onClick={() => setPxs((p) => Math.min(240, p * 1.25))} aria-label="+" className="rounded p-1 hover:bg-white/10"><ZoomIn size={13} /></button>
+          <span className="hidden text-[10px] uppercase tracking-wider sm:inline">{t.zoom}</span>
+          <button type="button" onClick={() => setPxs((p) => Math.max(6, p / 1.25))} aria-label={`${t.zoom} -`} className="grid h-7 w-7 place-items-center rounded hover:bg-white/10"><ZoomOut size={14} /></button>
+          <input type="range" min={6} max={240} value={pxs} onChange={(ev) => setPxs(Number(ev.target.value))} className="w-24 accent-blue-500 sm:w-28" aria-label={t.zoom} />
+          <button type="button" onClick={() => setPxs((p) => Math.min(240, p * 1.25))} aria-label={`${t.zoom} +`} className="grid h-7 w-7 place-items-center rounded hover:bg-white/10"><ZoomIn size={14} /></button>
           <span className="ml-auto hidden text-[10px] text-white/40 lg:inline">{t.atalhos}</span>
         </div>
         <div className="min-h-0 flex-1">
-          <LinhaDoTempo e={e} t={t} tempo={tempo} pxs={pxs} sel={sel} onSel={setSel} onTempo={(s) => { if (tocandoRef.current) tocar(false); irPara(s); }} mudar={mudar} comecarMudanca={comecarMudanca} />
+          <LinhaDoTempo e={e} t={t} tempo={tempo} pxs={pxs} sel={sel} compacto={celular} onSel={setSel} onTempo={(s) => { if (tocandoRef.current) tocar(false); irPara(s); }} mudar={mudar} comecarMudanca={comecarMudanca} />
         </div>
       </div>
+
+      {/* Celular: ações do item escolhido + barra de ferramentas */}
+      {celular && sel && (
+        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-t border-line bg-surface px-2 py-1.5">
+          <button type="button" onClick={() => setFolha("ajustes")} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-white"><SlidersHorizontal size={14} /> {t.props}</button>
+          {<button type="button" onClick={dividirAqui} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-xs"><Scissors size={14} /> {t.dividir.replace(/ \(.*\)/, "")}</button>}
+          <button type="button" onClick={duplicarSel} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-xs"><Copy size={14} /> {t.duplicar.replace(/ \(.*\)/, "")}</button>
+          <button type="button" onClick={apagarSel} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-red-500"><Trash2 size={14} /> {t.apagarSel.replace(/ \(.*\)/, "")}</button>
+          <button type="button" onClick={() => setSel(null)} aria-label={t.fechar} className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted"><X size={16} /></button>
+        </div>
+      )}
+      <nav className="flex shrink-0 justify-around border-t border-line bg-surface px-1 pb-[max(env(safe-area-inset-bottom),4px)] pt-1 md:hidden" aria-label={t.titulo}>
+        {abas.map(({ id, Icone }) => (
+          <button key={id} type="button" aria-pressed={folha === id} onClick={() => { setAba(id); setFolha(folha === id ? null : id); }} className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] ${folha === id ? "text-primary" : "text-muted"}`}>
+            <Icone size={19} /><span className="truncate">{t.abas[id]}</span>
+          </button>
+        ))}
+      </nav>
+
+      {/* Celular: gaveta que sobe de baixo com o painel ou os ajustes */}
+      {celular && folha && (
+        <div className="fixed inset-0 z-40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label={folha === "ajustes" ? t.props : t.abas[folha]}>
+          <button type="button" aria-label={t.fechar} onClick={() => setFolha(null)} className="absolute inset-0 bg-black/40" />
+          <div className="relative flex max-h-[62dvh] flex-col rounded-t-3xl border-t border-line bg-bg shadow-elev">
+            <div className="flex shrink-0 items-center justify-between px-4 pb-1 pt-2">
+              <span className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/20" aria-hidden="true" />
+              <p className="pt-2 text-sm font-semibold">{folha === "ajustes" ? t.props : t.abas[folha]}</p>
+              <button type="button" onClick={() => setFolha(null)} aria-label={t.fechar} className="mt-1 grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-ink/5"><X size={18} /></button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom),12px)]">
+              {folha === "ajustes" ? <div className="p-4 pt-1">{propriedades}</div> : paineis}
+            </div>
+          </div>
+        </div>
+      )}
 
       {exportando && (
         <Exportar t={t} e={e} marcas={info?.marcas ?? []} marcaDagua={info?.marcaDagua ?? true} podeGuardar={real} lang={lang} onClose={() => setExportando(false)} enviarArquivo={(f, tipo, d) => enviarArquivo(f, tipo, d)} />
