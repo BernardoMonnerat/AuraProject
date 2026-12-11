@@ -321,6 +321,7 @@ export default function Editor() {
           imagem: (u) => { const i = imagens.current.get(u); return i?.complete && i.naturalWidth ? i : null; },
           marca: (id) => marcasRef.current.find((m) => m.id === id) ?? null,
           marcaDagua: false,
+          semAnimacao: !tocandoRef.current,
         });
         // Contorno do item escolhido (só na prévia)
         const s = selRef.current;

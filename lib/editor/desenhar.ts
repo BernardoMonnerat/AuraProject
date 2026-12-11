@@ -13,6 +13,8 @@ export type Recursos = {
   imagem: (url: string) => Fonte | null;
   marca: (id: string) => Marca | null;
   marcaDagua: boolean;
+  /** Prévia parada: textos e imagens aparecem inteiros, sem a animação de entrada e saída. */
+  semAnimacao?: boolean;
 };
 
 const DUR_TRANS = 0.4;
@@ -217,7 +219,7 @@ export function desenhar(ctx: Ctx, e: Edicao, t: number, W: number, H: number, r
     const f = r.imagem(im.midia.url);
     if (!f) continue;
     const { w, h } = tamanhoDe(f);
-    const { alfa, esc, dy } = animar(im.animacao, t - im.inicio, im.inicio + im.duracao - t);
+    const { alfa, esc, dy } = animar(r.semAnimacao ? "nenhuma" : im.animacao, t - im.inicio, im.inicio + im.duracao - t);
     const dw = im.largura * W * esc;
     const dh = dw * (h / w);
     ctx.globalAlpha = im.opacidade * alfa;
@@ -226,7 +228,7 @@ export function desenhar(ctx: Ctx, e: Edicao, t: number, W: number, H: number, r
   }
   for (const tx of e.textos) {
     if (t < tx.inicio || t >= tx.inicio + tx.duracao) continue;
-    desenharTexto(ctx, W, H, tx.texto, tx.estilo, tx.x, tx.y, tx.animacao, t - tx.inicio, tx.inicio + tx.duracao - t);
+    desenharTexto(ctx, W, H, tx.texto, tx.estilo, tx.x, tx.y, r.semAnimacao ? "nenhuma" : tx.animacao, t - tx.inicio, tx.inicio + tx.duracao - t);
   }
   if (e.legendas) {
     const f = e.legendas.frases.find((x) => t >= x.inicio && t < x.fim);
