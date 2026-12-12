@@ -7,13 +7,16 @@
  * Custo controlado:
  * - perguntas sobre a Aura (preço, Pix, planos…) são respondidas pelo FAQ do site, sem IA;
  * - as outras usam a versão ECONÔMICA da IA escolhida (ex.: Claude → Claude Haiku), resposta curta;
- * - limite por visitante (IP) e um teto diário por servidor; sem OPENROUTER_API_KEY vira demonstração.
+ * - limite por visitante (IP; IPv6 por rede /64): por hora na memória e por dia no banco;
+ * - teto diário de respostas de IA no banco (uso_visitantes, chave '__demo__'), igual para todos os servidores;
+ *   sem a chave de serviço, os dois limites diários ficam na memória. Sem OPENROUTER_API_KEY vira demonstração.
  */
 import { routeTask, type TaskCategory } from "@/lib/router";
 import { MODELS, modelForTier, type AuraModel } from "@/lib/models";
 import { streamCompletion, type ORMessage } from "@/lib/openrouter";
 import { hit } from "@/lib/ratelimit";
-import { bodyTooLarge, clientIp, isJson, sameOrigin } from "@/lib/security";
+import { clientIp, isJson, lerJson, sameOrigin } from "@/lib/security";
+import { chaveDemo, consumirCota } from "@/lib/visitante";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
 import { SEGMENTOS } from "@/lib/rotas";
@@ -22,10 +25,11 @@ import { PRECOS, reais } from "@/lib/precos";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Perguntas grátis por visitante por hora e por dia; teto diário de respostas de IA por servidor. */
+/** Perguntas grátis por visitante por hora e por dia; teto diário de respostas de IA (todos os servidores juntos). */
 const LIMITE_HORA = 5;
 const LIMITE_DIA = 12;
-const TETO_SERVIDOR_DIA = 800; // ~R$ 0,03 cada no pior caso ≈ R$ 24/dia por servidor
+const TETO_SERVIDOR_DIA = 800; // ~R$ 0,03 cada no pior caso ≈ R$ 24/dia no total
+const CHAVE_TETO = "__demo__";
 const MAX_MSG = 1200;
 
 const MOTIVO: Record<Lang, Record<TaskCategory, string>> = {
@@ -98,15 +102,10 @@ function erro(status: number, mensagem: string) {
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return erro(403, "forbidden");
-  if (!isJson(req) || bodyTooLarge(req, 16_000)) return erro(400, "invalid");
-
-  let corpo: unknown;
-  try {
-    corpo = await req.json();
-  } catch {
-    return erro(400, "invalid");
-  }
-  const c = corpo as { lang?: unknown; mensagens?: unknown };
+  if (!isJson(req)) return erro(400, "invalid");
+  const leitura = await lerJson(req, 16_000);
+  if (!leitura.ok) return erro(400, "invalid");
+  const c = (leitura.dados ?? {}) as { lang?: unknown; mensagens?: unknown };
   const lang: Lang = c.lang === "en" ? "en" : "pt";
   if (!Array.isArray(c.mensagens) || c.mensagens.length === 0 || c.mensagens.length > 8) return erro(400, "invalid");
   const historico: ORMessage[] = [];
@@ -119,8 +118,10 @@ export async function POST(req: Request) {
 
   const ip = clientIp(req);
   const hora = hit(`demo-h:${ip}`, LIMITE_HORA, 3_600_000);
+  if (!hora.ok) return erro(429, "limite");
+  // Por dia: no banco (vale entre servidores e reinícios). A memória segue como segunda trava e dá o "restantes".
   const dia = hit(`demo-d:${ip}`, LIMITE_DIA, 86_400_000);
-  if (!hora.ok || !dia.ok) return erro(429, "limite");
+  if (!dia.ok || !(await consumirCota(chaveDemo(ip), LIMITE_DIA))) return erro(429, "limite");
   const restantes = Math.min(hora.remaining, dia.remaining);
 
   const decisao = routeTask({ prompt: ultima.content, conversation: historico.slice(0, -1), requestedMode: "auto" });
@@ -128,7 +129,7 @@ export async function POST(req: Request) {
   const usado = economica(ideal);
   const faq = respostaDoFaq(ultima.content, lang);
   const temChave = Boolean(process.env.OPENROUTER_API_KEY?.trim());
-  const servidorOk = faq || !temChave ? true : hit("demo-servidor", TETO_SERVIDOR_DIA, 86_400_000).ok;
+  const servidorOk = faq || !temChave ? true : await consumirCota(CHAVE_TETO, TETO_SERVIDOR_DIA);
   const fonte: "faq" | "ia" | "demo" = faq ? "faq" : temChave && servidorOk ? "ia" : "demo";
 
   const enc = new TextEncoder();

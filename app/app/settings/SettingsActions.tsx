@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Trash2, LogOut, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { limparDadosLocais } from "@/lib/limpar-local";
 import { useT, useIdioma } from "@/components/app/Idioma";
 
 export default function SettingsActions() {
@@ -21,6 +22,7 @@ export default function SettingsActions() {
     } catch (err) {
       console.error("[aura] sign out failed", err);
     }
+    limparDadosLocais();
     router.push("/");
     router.refresh();
   }
@@ -33,13 +35,14 @@ export default function SettingsActions() {
       const res = await fetch("/api/account/delete", { method: "POST" });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) {
-        // A mensagem do servidor vem em inglês: só aparece quando a tela está em inglês.
-        setMsg(idioma === "en" && typeof j?.error === "string" ? j.error : t.config.erroApagar);
+        // A mensagem do servidor vem em inglês (error); algumas também vêm em português (erro), como a da assinatura no cartão.
+        setMsg(idioma === "en" && typeof j?.error === "string" ? j.error : idioma !== "en" && typeof j?.erro === "string" ? j.erro : t.config.erroApagar);
         setBusy(null);
         return;
       }
       const supabase = createClient();
       await supabase.auth.signOut().catch(() => undefined); // the user no longer exists; just clear local state
+      limparDadosLocais();
       router.push("/");
       router.refresh();
     } catch (err) {

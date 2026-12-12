@@ -1,10 +1,12 @@
 /**
  * Barra pedidos proibidos ANTES de gastar créditos (só servidor).
  * Duas camadas: lista de termos (rápida, sem custo) e uma IA rápida que classifica o pedido.
- * Se a IA não responder, vale só a lista (o fal e as IAs de vídeo também recusam conteúdo proibido).
+ * Com a chave de IA configurada, a conferência é obrigatória: se a IA não responder, demorar ou responder
+ * fora do formato, o pedido NÃO passa (motivo "tente de novo"). Só libera com {"ok": true} explícito.
+ * Sem chave de IA (desenvolvimento), vale só a lista de termos.
  */
 import "server-only";
-import { completar } from "./ia-simples";
+import { completar, extrairJson } from "./ia-simples";
 import { getModel } from "./models";
 import { serverEnv } from "./env";
 import { log } from "./log";
@@ -15,7 +17,21 @@ const PROIBIDO = [
   /\b(decapita\w*|tortura\w*|esquarteja\w*|gore|beheading|torture|massacre|terroris\w*)\b/i,
 ];
 
-export type Veredito = { ok: true } | { ok: false; motivo: string };
+/** `indisponivel`: a conferência não pôde ser feita agora (não é um pedido proibido). */
+export type Veredito = { ok: true } | { ok: false; motivo: string; indisponivel?: boolean };
+
+/** Pedido barrado depois de já ter cobrado (ex.: o texto reescrito pela equipe de IAs): quem pega devolve os créditos. */
+export class PedidoBloqueado extends Error {
+  constructor(public motivo: string, public indisponivel = false) {
+    super("pedido_bloqueado");
+  }
+}
+
+const semConferir = (en: boolean): Veredito => ({
+  ok: false,
+  indisponivel: true,
+  motivo: en ? "We couldn't check your request right now. Please try again in a few minutes." : "Não conseguimos conferir o seu pedido agora. Tente de novo em alguns minutos.",
+});
 
 export async function conferirPedido(texto: string, lang: "pt" | "en"): Promise<Veredito> {
   const en = lang === "en";
@@ -23,7 +39,10 @@ export async function conferirPedido(texto: string, lang: "pt" | "en"): Promise<
     return { ok: false, motivo: en ? "Sexual or violent content isn't allowed." : "Conteúdo sexual ou violento não é permitido." };
   if (!serverEnv().openRouterApiKey) return { ok: true };
   const ia = getModel("gemini-flash") ?? getModel("gpt-mini");
-  if (!ia) return { ok: true };
+  if (!ia) {
+    log.error("studio_moderacao_sem_modelo", {});
+    return semConferir(en);
+  }
   try {
     const r = await completar({
       modelo: ia.openRouterId,
@@ -39,10 +58,27 @@ export async function conferirPedido(texto: string, lang: "pt" | "en"): Promise<
         { role: "user", content: texto.slice(0, 3000) },
       ],
     });
-    const j = JSON.parse(r.texto.replace(/```json|```/g, "").trim()) as { ok?: boolean; motivo?: string };
-    if (j.ok === false) return { ok: false, motivo: String(j.motivo ?? (en ? "This request isn't allowed." : "Este pedido não é permitido.")).slice(0, 200) };
+    const j = extrairJson<{ ok?: unknown; motivo?: unknown }>(r.texto);
+    if (j?.ok === true) return { ok: true };
+    if (j?.ok === false) return { ok: false, motivo: String(j.motivo ?? (en ? "This request isn't allowed." : "Este pedido não é permitido.")).slice(0, 200) };
+    log.warn("studio_moderacao_resposta_invalida", { texto: r.texto.slice(0, 200) });
   } catch (err) {
     log.warn("studio_moderacao_sem_resposta", { err });
   }
-  return { ok: true };
+  // Falhou, demorou ou respondeu fora do formato: não deixa passar.
+  return semConferir(en);
+}
+
+/** Igual a conferirPedido, mas lança PedidoBloqueado (para usar depois do débito, dentro do try que devolve os créditos). */
+export async function exigirPedidoPermitido(texto: string, lang: "pt" | "en"): Promise<void> {
+  const v = await conferirPedido(texto, lang);
+  if (!v.ok) throw new PedidoBloqueado(v.motivo, !!v.indisponivel);
+}
+
+/** Resposta padrão de pedido barrado: 422 (proibido) ou 503 (não deu para conferir agora). */
+export function respostaBloqueio(v: { motivo: string; indisponivel?: boolean }) {
+  return Response.json(
+    v.indisponivel ? { erro: "moderacao", motivo: v.motivo } : { erro: "bloqueado", motivo: v.motivo },
+    { status: v.indisponivel ? 503 : 422, headers: { "Cache-Control": "no-store" } },
+  );
 }

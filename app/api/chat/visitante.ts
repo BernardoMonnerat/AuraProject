@@ -4,9 +4,9 @@
  * e limite diário por visitante + teto diário do servidor (lib/visitante.ts).
  */
 import "server-only";
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { routeTask } from "@/lib/router";
-import { streamCompletion, OpenRouterError, type ORMessage, type ORUsage } from "@/lib/openrouter";
+import { streamCompletion, OpenRouterError, estimarCusto, caracteresDe, type ORMessage, type ORUsage } from "@/lib/openrouter";
 import { MODELS, getModel, modelForTier, type AuraModel } from "@/lib/models";
 import { PLANS } from "@/lib/plans";
 import { ERROR_INFO, type StreamEvent } from "@/lib/stream";
@@ -97,7 +97,7 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
   const inicio = Date.now();
   const encoder = new TextEncoder();
 
-  const stream = new ReadableStream<Uint8Array>({
+  const fonte: UnderlyingDefaultSource<Uint8Array> = {
     async start(controller) {
       let fechado = false;
       const send = (e: StreamEvent) => {
@@ -139,7 +139,9 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
         if (!req.signal.aborted && e.code !== "stopped")
           send({ type: "error", code: e.code, message: IS_PROD ? info.title : e.message, suggestion: info.suggestion, retryable: info.retryable });
       }
-      const custo = typeof usage?.cost === "number" && usage.cost > 0 ? usage.cost : 0;
+      // Parou no meio (o custo real só vem no último pedaço): estima pelo texto já gerado, para o teto dos visitantes.
+      const informado = typeof usage?.cost === "number" && usage.cost > 0 ? usage.cost : null;
+      const custo = informado ?? (text ? estimarCusto(model, caracteresDe(messages), text.length) : 0);
       await somarCustoVisitante(ip, custo).catch((e) => log.error("uso_visitante_custo_falhou", { err: e }));
       if (!ok && !text) await devolverPedidoVisitante(ip).catch(() => undefined);
       if (ok) {
@@ -161,7 +163,12 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
         }
       }
     },
-  });
+  };
+  // Mesmo cuidado do chat com conta (route.ts): after() segura a função até o custo do visitante ser somado,
+  // mesmo que a pessoa feche a aba e a plataforma queira congelar a função.
+  let fimDoStream: Promise<unknown> = Promise.resolve();
+  const stream = new ReadableStream<Uint8Array>({ ...fonte, start: (controller) => (fimDoStream = Promise.resolve(fonte.start!(controller))) });
+  after(fimDoStream.catch((err) => log.error("chat_visitante_stream_falhou", { err })));
   return new Response(stream, {
     headers: {
       "Content-Type": "application/x-ndjson; charset=utf-8",

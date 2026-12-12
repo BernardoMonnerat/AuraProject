@@ -14,6 +14,65 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.6.1] - 2026-12-12
+### Segurança (revisão completa em `docs/AUDITORIA-SEGURANCA-2026-12.md`)
+**Antes de subir este código, rode no Supabase as migrações `2026-12-15_seguranca_banco.sql`, `2026-12-16_seguranca_studio.sql`, `2026-12-17_seguranca_pagamentos.sql` e `2026-12-18_seguranca_chat.sql`, nessa ordem.** Projeto novo: só o `supabase/schema.sql`, que agora inclui todas as migrações.
+
+Planos e pagamentos
+- Plano pago do chat agora vence. Antes, um Pix de um mês dava Pro ou Business para sempre (e a equipe do Business herdava). Vale com status ativo até o vencimento, com tolerância de 3 dias (10 dias na assinatura no cartão, que o Mercado Pago pode cobrar de novo por alguns dias).
+- Pagar o mesmo plano antes do vencimento soma ao que falta, em vez de recomeçar a contagem. Com um plano valendo, o checkout recusa a compra de **outro** plano (ou de outro número de lugares no Business) com a mensagem "Você já tem o Aura … valendo até …; para trocar de plano antes do fim, fale com a gente": ainda não há cálculo proporcional, e antes o pagamento novo apagava o tempo já pago. Quem tem assinatura no cartão ativa também não paga o mesmo plano de novo. Se mesmo assim chegar um pagamento de outro plano, o plano atual é mantido e o log registra `plano_mantido` para o suporte devolver.
+- Assinatura no cartão vale até a próxima cobrança e é renovada a cada cobrança (aviso `subscription_authorized_payment`). **Ative no painel do Mercado Pago os eventos "Pagamentos" e "Planos e assinaturas".**
+- Cobranças da assinatura no cartão não somam meses; aviso da assinatura sem data da próxima cobrança mantém o vencimento que já existia.
+- Estorno, chargeback ou cancelamento depois de aprovado desfazem o que o pagamento deu: créditos do Studio, bônus de indicação, plano, combo, assinatura do Studio e pacote extra. No chargeback, a assinatura no cartão também é cancelada.
+- Aviso de pagamento repetido não refaz nada (registro em `pagamentos_mp`); o vencimento conta da data de aprovação. Assinatura pendente não mexe no plano, e uma assinatura antiga não derruba outro pagamento válido. Falha ao processar (e pagamento que ainda não aparece na API, 404) responde 500 para o Mercado Pago tentar de novo.
+- Indicação de si mesmo (mesmo e-mail, mesmo pagador) não ganha bônus.
+- Excluir a conta cancela antes todas as assinaturas no cartão; se não conseguir, a conta não é apagada (a pessoa seria cobrada sem conta). Também apaga todos os arquivos da pessoa no Studio (antes ficavam fotos, vídeos do editor e exportados).
+- A exportação de dados inclui os pagamentos e as assinaturas do Mercado Pago.
+
+Chat e limites
+- Parar a resposta no meio conta como pedido, com custo estimado (antes não contava e dava uso ilimitado das IAs top). Erro antes de vir qualquer texto continua sem contar. O registro fecha mesmo se a aba for fechada (`after()`).
+- As perguntas da Equipe de IAs contam como pedido; a divergência entra no limite do plano.
+- Os limites são reservados antes de chamar a IA (pedidos simultâneos não passam juntos do teto).
+- Limites por IP não zeram mais quando enchem, e IPv6 conta por rede /64. O limite diário do demo do site fica no banco.
+- O IP do visitante é guardado como HMAC com sal secreto (antes, sal fixo "aura" quando faltava a variável).
+- Corpo das requisições lido com limite real em todas as rotas (antes só o cabeçalho Content-Length era conferido).
+- .docx e .xlsx que passem de 50 MB descompactados são recusados (arquivo "bomba").
+- Imagens dentro das respostas da IA não carregam mais (mostram só o texto): uma instrução escondida num PDF não consegue mais vazar a conversa por uma imagem.
+
+Login, conta e equipe
+- O link de acesso por e-mail pede um clique de confirmação ("Confirmar entrada na Aura") e avisa se vai trocar de conta. Antes, abrir o link de outra pessoa entrava na conta dela sem perguntar. Leitores de e-mail que abrem links sozinhos deixam de queimar o acesso.
+- Convite de equipe vence em 7 dias (convites antigos: 7 dias contados da criação; **convites com mais de 7 dias vencem na hora da migração**, avise os gestores); convite sem data conta como vencido. O painel mostra "Convite vencido" e o mesmo e-mail pode ser convidado de novo. Lugares contados de forma atômica.
+- Código do WhatsApp com 8 caracteres (aceita `K7PX-3QMA` e minúsculas) e limite de 5 tentativas erradas por número a cada 15 min, no banco (muitos erros no total só geram alerta no log); o histórico usado pela IA no WhatsApp é sempre o da própria conta.
+- Sair da conta apaga do navegador o rascunho do editor e os dados da compra do Studio.
+
+Studio
+- Uma edição guardada só renova links de arquivos da própria conta (antes dava para ver vídeos de outra pessoa).
+- A duração do vídeo exportado é medida no arquivo, não informada pelo navegador (antes dava para converter um vídeo de 10 min pelo preço de 1 s). O acabamento vale para vídeos de até 3 min.
+- Moderação: o título do vídeo exportado e o texto que vai à IA de vídeo em "versão" e "continuar" passam pela moderação; o texto reescrito pela Equipe de IAs também. Se a moderação falhar, o pedido é bloqueado ("tente de novo"); antes, passava.
+- Cada etapa do vídeo é enviada ao fal uma vez só e o aviso de "pronto" sai uma vez só (antes, consultas simultâneas geravam vários vídeos pagos com uma cobrança). Consultas de andamento com limite por minuto.
+- Envio do editor: cota de 2 GB e 500 arquivos por conta; o armazenamento aceita só os tipos de mídia do Studio, até 100 MB.
+- Novo: botão "Apagar" no vídeo pronto (ou com erro) do Studio (`DELETE /api/studio/[id]`). Libera a cota, não devolve créditos; não apaga vídeo em andamento nem clipe de um vídeo completo.
+- `mediabunny` (medição da duração) fica fora do bundle do servidor (`serverExternalPackages`).
+- O vencimento de créditos do plano roda no banco, com a mesma trava do gasto.
+- A conta não lê mais as colunas internas dos vídeos (custo, prompt final, endereços da fila do fal).
+- Sem `FAL_KEY`, o cartão da tela final e o aviso do fal não respondem.
+
+Banco
+- Lista de espera: só o servidor grava (a chave pública gravava direto, sem limite, e revelava quem já estava na lista).
+- Mensagens não podem mais ser alteradas pelo navegador (dava para mover uma mensagem para a conversa de outra pessoa); o feedback só aponta para mensagem da própria conta.
+- `supabase/schema.sql` agora inclui todas as migrações (antes faltavam 12 tabelas, 3 funções e 4 limites de tamanho).
+
+### Corrigido
+- Barra lateral da área logada ilegível no tema claro.
+- Aviso do painel de custos do Studio seguia em português com a interface em inglês.
+- `postcss` vulnerável dentro do Next forçado para 8.5.35 (`overrides` no `package.json`); `npm audit` sem vulnerabilidades.
+- `.env.example`: padrão do teto dos visitantes (US$ 1) e variáveis novas.
+
+### Configuração
+- `SUPABASE_SERVICE_ROLE_KEY` passa a ser obrigatória em produção (lista de espera, exclusão de conta, limites, Studio, pagamentos).
+- `NEXT_PUBLIC_SUPABASE_URL` precisa existir no `next build`: a CSP só libera esse projeto Supabase.
+- Novas: `AURA_SAL_VISITANTE` (recomendada) e `AURA_CONFIAR_PROXY=1` (só fora da Vercel, com proxy confiável).
+
 ## [1.6.0] - 2026-12-11
 ### Lucro protegido
 - Limites do Pro e do Business recalculados (scripts/precificacao.mjs): todo plano dá lucro mesmo no pior caso (assinante do anual que usa tudo). Pro: ~400 mensagens com as IAs top e ~600 no total; Business: ~650 e ~1.000. Textos do site atualizados.

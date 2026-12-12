@@ -54,12 +54,17 @@ export function lerReferencia(ref: unknown): Referencia | null {
   return { userId, produto: "plano", plano, ciclo, assentos };
 }
 
-type PagamentoMp = {
+export type PagamentoMp = {
   id: number;
+  /** approved, pending, rejected, cancelled, refunded (estornado), charged_back (contestado no cartão), in_mediation... */
   status: string;
   transaction_amount: number;
   external_reference?: string;
-  payer?: { id?: string | number };
+  /** Quando foi aprovado: o vencimento do plano conta daqui (não da hora em que o aviso chegou). */
+  date_approved?: string | null;
+  payer?: { id?: string | number | null; email?: string | null };
+  /** "recurring_payment" nas cobranças de uma assinatura no cartão (preapproval); o vencimento delas segue a próxima cobrança. */
+  operation_type?: string;
   point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } };
 };
 
@@ -114,8 +119,40 @@ export async function criarPreferenciaCartao(p: { valorCentavos: number; titulo:
 export function buscarPagamento(id: string) {
   return mp<PagamentoMp>(`/v1/payments/${encodeURIComponent(id)}`);
 }
+/** Assinatura no cartão (preapproval). status: pending (sem cartão ainda), authorized, paused ou cancelled (definitivo). */
+export type AssinaturaMp = {
+  id: string;
+  status: string;
+  external_reference?: string;
+  /** Data da próxima cobrança: enquanto autorizada, a assinatura vale até aqui (mais a tolerância de lib/plans.ts). */
+  next_payment_date?: string | null;
+  auto_recurring?: { transaction_amount?: number };
+};
 export function buscarAssinatura(id: string) {
-  return mp<{ id: string; status: string; external_reference?: string; auto_recurring?: { transaction_amount?: number } }>(`/preapproval/${encodeURIComponent(id)}`);
+  return mp<AssinaturaMp>(`/preapproval/${encodeURIComponent(id)}`);
+}
+
+/** Cobrança de uma assinatura (aviso "subscription_authorized_payment"): aponta a assinatura e o pagamento gerado. */
+export function buscarCobrancaAssinatura(id: string) {
+  return mp<{ id: number | string; preapproval_id?: string; status?: string; external_reference?: string; payment?: { id?: number | string; status?: string } }>(
+    `/authorized_payments/${encodeURIComponent(id)}`,
+  );
+}
+
+/**
+ * Cancela uma assinatura no cartão (PUT /preapproval/{id} com status "cancelled"; não tem volta).
+ * Já cancelada ou inexistente no MP: não faz nada. Qualquer outra falha lança erro (quem chama decide o que fazer).
+ */
+export async function cancelarAssinatura(id: string): Promise<void> {
+  let atual: AssinaturaMp;
+  try {
+    atual = await buscarAssinatura(id);
+  } catch (err) {
+    if ((err as Error)?.message === "mercadopago_404") return;
+    throw err;
+  }
+  if (atual.status === "cancelled") return;
+  await mp<AssinaturaMp>(`/preapproval/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
 }
 
 /**

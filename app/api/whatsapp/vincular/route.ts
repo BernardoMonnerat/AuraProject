@@ -1,7 +1,6 @@
-import { randomInt } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { numeroAura, whatsappConfigurado } from "@/lib/whatsapp";
+import { CODIGO_VALIDADE_MS, gerarCodigoVinculo, numeroAura, whatsappConfigurado } from "@/lib/whatsapp";
 import { sameOrigin, clientIp } from "@/lib/security";
 import { hit } from "@/lib/ratelimit";
 
@@ -9,8 +8,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * GET: situação (ligado? com qual final de número). POST: gera código de 6 dígitos (vale 15 min) e o link
- * wa.me com a mensagem pronta "AURA 123456". DELETE: desliga o WhatsApp da conta.
+ * GET: situação (ligado? com qual final de número). POST: gera código de 8 caracteres, letras e números sem 0/O/1/I
+ * (vale 15 min; um código novo substitui o anterior), e o link wa.me com a mensagem pronta "AURA K7PX3QMA".
+ * DELETE: desliga o WhatsApp da conta.
  */
 const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -35,9 +35,10 @@ export async function POST(req: Request) {
   if (!hit(`wa-cod:${clientIp(req)}`, 5, 10 * 60_000).ok) return resp({ erro: "devagar" }, 429);
   const { user, admin } = await quem();
   if (!user) return resp({ erro: "conta" }, 401);
+  if (!hit(`wa-cod-conta:${user.id}`, 5, 10 * 60_000).ok) return resp({ erro: "devagar" }, 429);
   if (!whatsappConfigurado() || !admin || !numeroAura()) return resp({ erro: "indisponivel" }, 503);
-  const codigo = String(randomInt(100000, 1000000));
-  const expira = new Date(Date.now() + 15 * 60_000).toISOString();
+  const codigo = gerarCodigoVinculo();
+  const expira = new Date(Date.now() + CODIGO_VALIDADE_MS).toISOString();
   const { error } = await admin.from("whatsapp_vinculos").upsert({ user_id: user.id, codigo, codigo_expira: expira }, { onConflict: "user_id" });
   if (error) return resp({ erro: "falhou" }, 500);
   return resp({ codigo, link: `https://wa.me/${numeroAura()}?text=${encodeURIComponent(`AURA ${codigo}`)}`, expira });

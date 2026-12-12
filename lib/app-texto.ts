@@ -363,6 +363,13 @@ const pt = {
       rede: "Não foi possível falar com o serviço de acesso. Confira sua conexão e tente de novo.",
       outro: "Não foi possível enviar o link de acesso. Confira o e-mail e tente de novo.",
     },
+    confirmar: {
+      titulo: "Confirmar entrada na Aura",
+      texto: "Você abriu um link de acesso. Toque no botão para entrar. Só continue se foi você quem pediu este link.",
+      trocar: (email: string) => `Você está conectado como ${email}. Continuar vai sair dessa conta e entrar com a conta do link.`,
+      botao: "Entrar na Aura",
+      cancelar: "Não fui eu, cancelar",
+    },
   },
 };
 
@@ -692,6 +699,13 @@ const en: TextoApp = {
       emailInvalido: "That email address doesn't look right.",
       rede: "Could not reach the sign-in service. Check your connection and try again.",
       outro: "Could not send the sign-in link. Check the email address and try again.",
+    },
+    confirmar: {
+      titulo: "Confirm sign-in to Aura",
+      texto: "You opened a sign-in link. Tap the button to sign in. Only continue if you asked for this link.",
+      trocar: (email: string) => `You are signed in as ${email}. Continuing will sign you out of that account and into the account in the link.`,
+      botao: "Sign in to Aura",
+      cancelar: "It wasn't me, cancel",
     },
   },
 };

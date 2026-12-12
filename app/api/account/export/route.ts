@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
@@ -25,7 +26,7 @@ export async function GET() {
       ["profiles", "id"], ["subscriptions"], ["chats"], ["messages"], ["model_requests"], ["feedback"], ["usage"],
       ["pacotes_extras"], ["whatsapp_vinculos"], ["equipe_membros"],
       ["studio_assinaturas"], ["studio_creditos"], ["studio_perfil"], ["studio_marcas"],
-      ["studio_projetos"], ["studio_videos"], ["studio_edicoes"],
+      ["studio_projetos"], ["studio_edicoes"],
     ];
     const dados = await Promise.all(tabelas.map(([t, c]) => doUsuario(t, c)));
 
@@ -34,6 +35,23 @@ export async function GET() {
       user: { id: user.id, email: user.email, created_at: user.created_at, last_sign_in_at: user.last_sign_in_at },
     };
     tabelas.forEach(([t], i) => (payload[t] = dados[i]));
+    // Registros de pagamento e assinaturas do Mercado Pago: só o servidor lê (sem RLS de leitura), sempre filtrando pela conta da sessão.
+    const admin = createAdminClient();
+    if (admin) {
+      const [pg, as] = await Promise.all([
+        admin.from("pagamentos_mp").select("payment_id, status, produto, created_at").eq("user_id", user.id),
+        admin.from("assinaturas_mp").select("preapproval_id, produto, status, created_at, updated_at").eq("user_id", user.id),
+      ]);
+      payload.pagamentos_mp = pg.data ?? [];
+      // Vídeos do Studio: a conta não lê mais as colunas internas (custo, prompt da fila, endereços do fal),
+      // então vêm pelo servidor, com as colunas que são da pessoa.
+      const { data: videos } = await admin
+        .from("studio_videos")
+        .select("id,tipo,modelo,pedido,com_imagem,duracao,formato,som,creditos,status,video_url,erro,projeto_id,passo,grupo,origem_id,imagem_path,arquivo_path,marca_aura,marca_id,lang,created_at,updated_at")
+        .eq("user_id", user.id);
+      payload.studio_videos = videos ?? [];
+      payload.assinaturas_mp = as.data ?? [];
+    }
 
     const date = String(payload.exported_at).slice(0, 10);
     return new Response(JSON.stringify(payload, null, 2), {

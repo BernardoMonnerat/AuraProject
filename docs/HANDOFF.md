@@ -35,7 +35,7 @@ O que foi verificado sem compilar:
 
 1. `npm install` → commit do `package-lock.json`.
 2. `npm run typecheck` e `npm run build` → corrigir o que aparecer.
-3. Criar um projeto Supabase de desenvolvimento e rodar `supabase/schema.sql` no SQL Editor (já inclui tudo das migrações).
+3. Criar um projeto Supabase de desenvolvimento e rodar `supabase/schema.sql` no SQL Editor. Ele inclui todas as migrações de `supabase/migrations/` (conferido em 2026-12-12: um banco novo só com ele sai idêntico a schema antigo + todas as migrações). Banco que já existe: rode só as migrações que faltam, em ordem de nome.
 4. Copiar `.env.example` para `.env.local` e preencher (seção 6).
 5. Criar uma chave OpenRouter **nova** com limite de crédito (seção 9, item 1) → `npm run models:check` → atualizar `lib/models.catalog.json` se algum ID tiver mudado.
 6. `npm run dev` → percorrer o roteiro de teste de `README.md` ("Checklist de teste") e a seção "Falhas simuladas" de `docs/REVISAO-BETA.md`.
@@ -74,8 +74,8 @@ Princípio que atravessa o código: **o servidor não confia em nada que o naveg
 | `lib/env.ts`, `log.ts`, `ratelimit.ts`, `security.ts`, `validate.ts` | Validação de env, log com redação de segredos, limitador em memória, checagem de origem, validação de payload |
 | `lib/providers.ts` + `components/ui/ProviderMark.tsx` | Registro das "mentes" (monogramas neutros; logo oficial entra por drop-in em `public/providers/`) |
 | `components/ui/Markdown.tsx` | Renderização segura da resposta do modelo (sem HTML cru, links filtrados) |
-| `supabase/schema.sql` | Schema completo, triggers, RLS, privilégios — para projeto novo |
-| `supabase/migrations/*` | Só para quem aplicou um schema antigo; idempotentes e não destrutivas |
+| `supabase/schema.sql` | Schema completo, triggers, RLS, privilégios — para projeto novo (inclui todas as migrações) |
+| `supabase/migrations/*` | Para banco que já existe: aplicar as que faltam, em ordem de nome; idempotentes e não destrutivas. Toda migração nova também entra no fim do `schema.sql` |
 | `scripts/check-models.mjs` | Confere os IDs do catálogo contra a lista pública do OpenRouter |
 
 ### Ciclo de uma mensagem (`POST /api/chat`)
@@ -101,11 +101,13 @@ Princípio que atravessa o código: **o servidor não confia em nada que o naveg
 | `profiles` | e-mail, nome, avatar | trigger `handle_new_user` |
 | `subscriptions` | plano (`free`/`pro`/`business`), campos prontos para Stripe | trigger no cadastro; **cliente não escreve** |
 | `chats` | conversas | usuário (RLS) |
-| `messages` | mensagens; insert só em chat do próprio usuário | usuário (RLS) |
-| `model_requests` | ledger: 1 linha por chamada ao OpenRouter (`pending`/`ok`/`error`, tokens, custo, latência) | servidor (service role); cliente só insere com valores ≥ 0 |
+| `messages` | mensagens; insert só em chat do próprio usuário; ninguém altera pelo navegador | usuário (RLS, só insert/delete) |
+| `model_requests` | ledger: 1 linha por chamada ao OpenRouter (`pending`/`ok`/`parado`/`error`, tokens, custo, latência); `ok` e `parado` (resposta interrompida depois de já ter vindo texto) contam na cota | servidor (service role); cliente só insere com valores ≥ 0 |
 | `usage` | rollup diário por usuário | só trigger `bump_usage` |
 | `feedback` | like/dislike, só em mensagem própria | usuário (RLS) |
-| `waitlist` | formulário público | anon: **insert apenas**, nunca leitura |
+| `waitlist` | formulário público | só o servidor (`/api/waitlist` com service role); anon não lê nem grava |
+
+Tabelas de recursos novos (equipes, WhatsApp, visitantes, Studio, registros de acesso, pagamentos do Mercado Pago) ficam no fim do `schema.sql`, cada uma com a migração de origem. Todas têm RLS; as internas (`pagamentos_mp`, `assinaturas_mp`, `whatsapp_tentativas`, `uso_visitantes`, `registros_acesso`) não têm acesso nenhum pelo navegador. Em `studio_videos` a conta só lê as colunas que a interface usa (sem custo, prompt final nem endereços da fila do fal).
 
 Todas as tabelas com RLS por `auth.uid()`. Tudo cascateia ao apagar o usuário (LGPD).
 
@@ -119,7 +121,11 @@ Todas as tabelas com RLS por `auth.uid()`. Tudo cascateia ao apagar o usuário (
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | público (por design) | sim |
 | `NEXT_PUBLIC_SITE_URL` | público; com `https://` em produção | sim |
 | `OPENROUTER_API_KEY` | **só servidor** | sim para o chat (sem ela o resto do app funciona e o chat avisa) |
-| `SUPABASE_SERVICE_ROLE_KEY` | **só servidor** | recomendada em produção: liga o limite de requests simultâneas e a exclusão de conta |
+| `SUPABASE_SERVICE_ROLE_KEY` | **só servidor** | obrigatória em produção: lista de espera, exclusão de conta, limites, Studio, pagamentos |
+| `AURA_SAL_VISITANTE` | **só servidor** | recomendada: sal do resumo do IP dos visitantes (sem ela, derivado da service role) |
+| `AURA_CONFIAR_PROXY` | **só servidor** | só fora da Vercel, com proxy confiável na frente: `1` |
+
+A lista completa (Mercado Pago, WhatsApp, fal.ai, cron) está no `.env.example`. `NEXT_PUBLIC_SUPABASE_URL` também precisa existir no `next build`: a CSP só libera esse projeto Supabase.
 
 Nunca prefixar as duas últimas com `NEXT_PUBLIC_`. `.gitignore` já ignora `.env` e `.env.*` (menos `.env.example`).
 
@@ -192,7 +198,8 @@ Na análise estratégica do início (briefing 01 e 02), a recomendação foi que
 | `docs/CHANGES.diff` | diffs da revisão de estabilidade |
 | `docs/REDESIGN.md` | auditoria e entrega do redesign visual |
 | `docs/THREAT-MODEL.md` | ativos, atacantes, superfícies, fronteiras de confiança |
-| `docs/SECURITY-AUDIT.md` | 20 achados com severidade, exploração, correção, risco residual + testes de abuso |
+| `docs/SECURITY-AUDIT.md` | 20 achados com severidade, exploração, correção, risco residual + testes de abuso (auditoria de 2026-09, da versão sem Studio) |
+| `docs/AUDITORIA-SEGURANCA-2026-12.md` | revisão da 1.6.0 (Studio, pagamentos, WhatsApp, equipes): achados, correções da 1.6.1, o que configurar e riscos que ficaram |
 | `docs/SECURITY-CHECKLIST.md` | configuração manual Supabase/Vercel/OpenRouter/GitHub, requisitos futuros (uploads, web, tools, Stripe), checklist de lançamento |
 | `SECURITY.md` | política de divulgação responsável (preencher o e-mail) |
 | `docs/briefings/01…06` | os pedidos originais do fundador, na ordem em que foram feitos |

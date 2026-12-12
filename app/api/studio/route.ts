@@ -1,11 +1,12 @@
 import { creditosNoDolar, fatorDolar } from "@/lib/cambio";
+import { assinaturaVale } from "@/lib/plans";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord, str, oneOf, bool, rejectUnknownKeys, ValidationError } from "@/lib/validate";
 import { chaveFal, entradaFal, entradaQuadro, entradaReformatar } from "@/lib/fal";
 import {
@@ -13,12 +14,12 @@ import {
   MODELOS_STUDIO, VERSAO_FINAL, COMBO_STUDIO, type Formato, type ModeloStudio,
 } from "@/lib/studio";
 import {
-  CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, darCreditosTeste, gastarCreditos, guardarImagem, linksAssinados, saldoStudio,
+  CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, darCreditosTeste, duracaoConfiavel, gastarCreditos, guardarImagem, linksAssinados, saldoStudio,
   urlAssinada, videosPublicos, type VideoLinha,
 } from "@/lib/studio-servidor";
 import { CAMPOS_PROJETO, projetoPublico, type Projeto } from "@/lib/studio-fluxo";
-import { melhorarPedido, duracaoValida } from "@/lib/studio-ia";
-import { conferirPedido } from "@/lib/studio-moderacao";
+import { melhorarEConferir, duracaoValida } from "@/lib/studio-ia";
+import { conferirPedido, PedidoBloqueado, respostaBloqueio } from "@/lib/studio-moderacao";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,13 +65,13 @@ export async function GET() {
     const [saldo, gratis, { data: assin }, { data: videos }, { data: projetos }, { data: marcas }] = await Promise.all([
       saldoStudio(admin, user.id),
       contaGratis(admin, user.id),
-      admin.from("studio_assinaturas").select("plano,status,current_period_end,ciclo,combo").eq("user_id", user.id).maybeSingle(),
+      admin.from("studio_assinaturas").select("plano,status,current_period_end,ciclo,combo,provider_subscription_id").eq("user_id", user.id).maybeSingle(),
       admin.from("studio_videos").select(CAMPOS_VIDEO).eq("user_id", user.id).in("tipo", ["clipe", "reformatar", "edicao"]).is("projeto_id", null).order("created_at", { ascending: false }).limit(60),
       admin.from("studio_projetos").select(CAMPOS_PROJETO).eq("user_id", user.id).order("created_at", { ascending: false }).limit(30),
       admin.from("studio_marcas").select("id,nome,contato,cor,cor2,logo_path").eq("user_id", user.id).order("created_at"),
     ]);
-    const ativo = assin && assin.status === "active" && (!assin.current_period_end || new Date(assin.current_period_end) > new Date());
-    const plano = ativo ? planoStudio(assin.plano) : null;
+    const ativo = assinaturaVale(assin);
+    const plano = ativo && assin ? planoStudio(assin.plano) : null;
     const links = await linksAssinados(admin, [...((projetos ?? []) as Projeto[]).map((p) => p.arquivo_path), ...(marcas ?? []).map((m) => m.logo_path)]);
     return resp({
       logado: true,
@@ -107,7 +108,9 @@ export async function POST(req: Request) {
   const ip = clientIp(req);
   if (!hit(`studio:${ip}`, 15, 10 * 60_000).ok) return resp({ erro: "devagar" }, 429);
 
-  const raw: unknown = await req.json().catch(() => null);
+  const lido = await jsonComLimite(req, LIMITE_IMAGEM_BYTES * 1.4 + 20_000);
+  if (lido.grande) return resp({ erro: "imagem_grande" }, 413);
+  const raw: unknown = lido.dados;
   if (!isRecord(raw)) return resp({ erro: "pedido" }, 400);
   try {
     rejectUnknownKeys(raw, CHAVES);
@@ -142,7 +145,9 @@ export async function POST(req: Request) {
       const { data } = await admin!.from("studio_videos").select(CAMPOS_VIDEO).eq("id", origem).eq("user_id", user.id).maybeSingle();
       const v = data as VideoLinha | null;
       if (!v || v.status !== "pronto") return resp({ erro: "nao_encontrado" }, 404);
-      fonte = { url: (await urlAssinada(admin!, v.arquivo_path)) ?? v.video_url, duracao: v.duracao, formato: v.formato, pedido: v.pedido, prompt: v.prompt_final, modelo: v.modelo, imagemPath: v.imagem_path };
+      const duracao = await duracaoConfiavel(admin!, v); // vídeo do editor: duração medida no arquivo, nunca a do navegador
+      if (duracao === null) return resp({ erro: "nao_encontrado" }, 404);
+      fonte = { url: (await urlAssinada(admin!, v.arquivo_path)) ?? v.video_url, duracao, formato: v.formato, pedido: v.pedido, prompt: v.prompt_final, modelo: v.modelo, imagemPath: v.imagem_path };
     }
     if (!fonte.url) return resp({ erro: "nao_encontrado" }, 404);
 
@@ -160,12 +165,11 @@ export async function POST(req: Request) {
     }
 
     const pedidoNovo = typeof raw.pedido === "string" ? raw.pedido.trim().slice(0, LIMITE_PEDIDO) : "";
-    if (pedidoNovo) {
-      const vered = await conferirPedido(pedidoNovo, lang);
-      if (!vered.ok) return resp({ erro: "bloqueado", motivo: vered.motivo }, 422);
-    }
 
     if (acao === "versao") {
+      // O texto da fonte vai direto à IA de vídeo: confere sempre (a fonte pode ser um vídeo do editor, com título livre).
+      const vered = await conferirPedido(fonte.prompt ?? fonte.pedido, lang);
+      if (!vered.ok) return respostaBloqueio(vered);
       const escolhido = modeloStudio(String(raw.modelo ?? "")) ?? modeloStudio(VERSAO_FINAL.find((id) => id !== fonte.modelo) ?? "seedance-pro")!;
       const duracao = duracaoValida(escolhido.id, fonte.duracao);
       const formato = (escolhido.formatos.includes(fonte.formato as Formato) ? fonte.formato : escolhido.formatos[0]) as Formato;
@@ -190,6 +194,9 @@ export async function POST(req: Request) {
     const creditos = creditosNoDolar(creditosDoVideo(m, duracao, som), fDolar);
     const base = pedidoNovo || (lang === "en" ? "Continue the scene naturally, same style, characters and lighting." : "Continue a cena naturalmente, com o mesmo estilo, personagens e luz.");
     const prompt = `${base}\nPrevious scene: ${fonte.prompt ?? fonte.pedido}`.slice(0, 2000);
+    // Confere o texto inteiro que vai à IA de vídeo (pedido novo + cena anterior), não só o pedido novo.
+    const vered = await conferirPedido(prompt, lang);
+    if (!vered.ok) return respostaBloqueio(vered);
     const gratis = await contaGratis(admin!, user.id);
     return cobrarEEnviar(admin!, user.id, creditos, `continuar:${randomUUID()}`, async () => [
       await criarTrabalho(admin!, {
@@ -235,15 +242,16 @@ export async function POST(req: Request) {
   }
 
   const vered = await conferirPedido(pedido, lang);
-  if (!vered.ok) return resp({ erro: "bloqueado", motivo: vered.motivo }, 422);
+  if (!vered.ok) return respostaBloqueio(vered);
 
   const grupo = planos.length > 1 ? randomUUID() : null;
   const ref = grupo ? `comparar:${grupo}` : `video:${randomUUID()}`;
   return cobrarEEnviar(admin!, user.id, total, ref, async () => {
     const id0 = randomUUID();
+    // O texto reescrito pela equipe de IAs também é conferido (lança PedidoBloqueado: os créditos voltam).
+    const prompt = bool(raw.melhorar, true) ? await melhorarEConferir(pedido, !!imagem, planos.length === 1 ? planos[0].m.id : undefined, lang) : pedido;
     const imagemPath = imagem ? await guardarImagem(admin!, user.id, imagem, `fotos/${id0}`) : null;
     const imagemUrl = imagemPath ? ((await urlAssinada(admin!, imagemPath, 6 * 3600)) ?? imagem) : imagem;
-    const prompt = bool(raw.melhorar, true) ? await melhorarPedido(pedido, !!imagem, planos.length === 1 ? planos[0].m.id : undefined) : pedido;
     const gratis = await contaGratis(admin!, user.id);
     return Promise.all(
       planos.map((p, i) =>
@@ -271,8 +279,9 @@ async function cobrarEEnviar(admin: NonNullable<ReturnType<typeof createAdminCli
     const publicos = await videosPublicos(admin, vs);
     return resp({ video: publicos[0], videos: publicos, saldo: await saldoStudio(admin, userId), erro: vs.some((v) => v.status === "erro") ? "envio" : undefined });
   } catch (err) {
-    log.error("studio_criar_falhou", { err });
     await concederCreditos(admin, userId, creditos, "devolucao", `devolucao:${ref}`);
+    if (err instanceof PedidoBloqueado) return respostaBloqueio(err);
+    log.error("studio_criar_falhou", { err });
     return resp({ erro: "envio", saldo: await saldoStudio(admin, userId) }, 502);
   }
 }

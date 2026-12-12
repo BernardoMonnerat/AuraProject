@@ -119,7 +119,9 @@ export const entradaReformatar = (url: string, formato: "9:16" | "16:9" | "1:1")
 export function assinarAviso(videoId: string) {
   return createHmac("sha256", chaveFal() ?? "sem-chave").update(`studio:${videoId}`).digest("hex").slice(0, 32);
 }
+/** Sem FAL_KEY a assinatura seria de uma chave conhecida ("sem-chave"): nada é válido (aviso e tela final respondem 404). */
 export function avisoValido(videoId: string, k: string) {
+  if (!chaveFal()) return false;
   const a = Buffer.from(assinarAviso(videoId));
   const b = Buffer.from(k);
   return a.length === b.length && timingSafeEqual(a, b);

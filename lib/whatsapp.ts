@@ -4,7 +4,7 @@
  * NEXT_PUBLIC_WHATSAPP_NUMERO (número da Aura só com dígitos, ex.: 5521999998888).
  */
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 
@@ -20,6 +20,36 @@ export function assinaturaValida(corpo: string, cabecalho: string | null): boole
   const esperado = Buffer.from("sha256=" + createHmac("sha256", segredo).update(corpo).digest("hex"));
   const veio = Buffer.from(cabecalho);
   return esperado.length === veio.length && timingSafeEqual(esperado, veio);
+}
+
+/**
+ * Código para ligar o número à conta ("AURA XXXXXXXX"): 8 caracteres de um alfabeto sem os parecidos (sem 0/O/1/I),
+ * cerca de 1 trilhão de combinações. Vale 15 minutos. Tentativas erradas são contadas no banco (app/api/whatsapp).
+ */
+export const CODIGO_ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const CODIGO_TAMANHO = 8;
+export const CODIGO_VALIDADE_MS = 15 * 60_000;
+
+/** Sempre com pelo menos um número e uma letra: assim "AURA obrigado" nunca é confundido com um código. */
+export function gerarCodigoVinculo(): string {
+  for (;;) {
+    let c = "";
+    for (let i = 0; i < CODIGO_TAMANHO; i++) c += CODIGO_ALFABETO[randomInt(CODIGO_ALFABETO.length)];
+    if (/\d/.test(c) && /[A-Z]/.test(c)) return c;
+  }
+}
+
+/** Normaliza o que a pessoa digitou (minúsculas, hífen ou espaço no meio). Devolve null se não tem o formato do código. */
+export function lerCodigoVinculo(texto: string): string | null {
+  const c = texto.toUpperCase().replace(/[\s-]/g, "");
+  if (c.length !== CODIGO_TAMANHO) return null;
+  for (const ch of c) if (!CODIGO_ALFABETO.includes(ch)) return null;
+  return c;
+}
+
+/** Chave das tentativas erradas por número: HMAC do número com o segredo do app (o número não fica gravado). */
+export function chaveTentativa(numero: string): string {
+  return createHmac("sha256", process.env.WHATSAPP_APP_SECRET ?? "").update(`wa-tentativa:${numero}`).digest("hex").slice(0, 40);
 }
 
 /** Envia texto. O WhatsApp aceita até 4096 caracteres por mensagem: textos maiores vão em partes. */

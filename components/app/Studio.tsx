@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle, Bell, BellOff, Camera, Captions, Clapperboard, Coins, Columns2, Crown, Dog, Download, Dumbbell, FastForward, Film, Gift, GraduationCap, Home, ImagePlus,
-  Layers, Loader2, MessageCircle, Palette, Ratio, RotateCcw, Scissors, Shirt, Smartphone, Sparkles, Stethoscope, Sun, UtensilsCrossed, Volume2, VolumeX, Wand2, X, Zap,
+  Layers, Loader2, MessageCircle, Palette, Ratio, RotateCcw, Scissors, Shirt, Smartphone, Sparkles, Stethoscope, Sun, Trash2, UtensilsCrossed, Volume2, VolumeX, Wand2, X, Zap,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useIdioma } from "@/components/app/Idioma";
@@ -256,6 +256,22 @@ export default function Studio() {
     }
   }
 
+  /** Apaga um vídeo pronto (ou que deu erro) da galeria; libera o espaço dele no editor. Os créditos não voltam. */
+  async function apagarVideo(v: Video) {
+    if (!window.confirm(t.apagarConfirma)) return;
+    setErro(null);
+    try {
+      const r = await fetch(`/api/studio/${v.id}`, { method: "DELETE" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return setErro(t.erros[j.erro] ?? t.erros.generico);
+      setVideos((vs) => vs.filter((x) => x.id !== v.id));
+      setSelecionado((s) => (s === v.id ? null : s));
+      if (typeof j.saldo === "number") setEstado((e) => (e ? { ...e, saldo: j.saldo } : e));
+    } catch {
+      setErro(t.erros.generico);
+    }
+  }
+
   async function outroFormatoProjeto(p: ProjetoP, f: Formato) {
     const r = await fetch("/api/studio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "formato", origem: p.id, origemTipo: "projeto", formato: f, lang }) });
     const j = await r.json().catch(() => ({}));
@@ -462,6 +478,11 @@ export default function Studio() {
                       <a href={(atualProjeto?.video ?? atualClipe?.video)!} download target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-xs text-white backdrop-blur hover:bg-white/20">
                         <Download size={13} /> {t.baixar}
                       </a>
+                    )}
+                    {real && atualClipe && (atualClipe.status === "pronto" || atualClipe.status === "erro") && (
+                      <button type="button" onClick={() => apagarVideo(atualClipe)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-xs text-white backdrop-blur hover:bg-red-500/70">
+                        <Trash2 size={13} /> {t.apagar}
+                      </button>
                     )}
                     <button type="button" onClick={() => setSelecionado(null)} aria-label={t.fechar} className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-white backdrop-blur hover:bg-white/20"><X size={14} /></button>
                   </div>

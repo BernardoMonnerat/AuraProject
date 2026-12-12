@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, Lock } from "lucide-react";
+import { useIdioma } from "@/components/app/Idioma";
+import { STUDIO_TEXTO } from "@/lib/studio-texto";
 
 type Mes = { mes: string; receitaCentavos: number; custoCentavos: number; taxasCentavos: number; lucroCentavos: number; vendidos: number; usados: number; vencidos: number; videos: number; falhas: number };
 type Dados = { dolar: number; meses: Mes[]; assinantes: { plano: string; mensal: number; anual: number; combo: number }[]; porModelo: { modelo: string; videos: number }[] };
@@ -10,6 +12,7 @@ const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency"
 
 /** Painel do dono do Studio: quanto entrou, quanto a IA custou e o lucro, mês a mês. */
 export default function PainelStudio() {
+  const t = STUDIO_TEXTO[useIdioma()].app;
   const [dados, setDados] = useState<Dados | null>(null);
   const [negado, setNegado] = useState(false);
   useEffect(() => {
@@ -21,7 +24,7 @@ export default function PainelStudio() {
   if (negado)
     return (
       <div className="grid h-full place-items-center p-6 text-center text-sm text-muted">
-        <div><Lock size={22} className="mx-auto" /><p className="mt-2">Este painel é só para o dono do Aura Studio.</p></div>
+        <div><Lock size={22} className="mx-auto" /><p className="mt-2">{t.painelSoDono}</p></div>
       </div>
     );
   if (!dados) return <div className="grid h-full place-items-center"><Loader2 className="animate-spin text-muted" /></div>;

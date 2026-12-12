@@ -244,6 +244,35 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
   }
 }
 
+/**
+ * Estimativa de custo (US$) quando a OpenRouter não mandou o custo real: ele só chega no último pedaço da
+ * resposta, que não vem quando a pessoa para no meio ou a conexão cai. O catálogo (lib/models.catalog.json) não
+ * tem preço por token, só a faixa de custo (traits.cost); por isso a tabela abaixo usa, por faixa, um preço por
+ * milhão de tokens no alto da faixa (errar para mais protege o caixa). Tokens ≈ caracteres / 3,5 (português gasta
+ * mais tokens por palavra que inglês). A busca na web soma ~US$ 0,004 por resultado.
+ */
+const PRECO_POR_MILHAO: Record<string, { entrada: number; saida: number }> = {
+  low: { entrada: 1, saida: 6 },
+  medium: { entrada: 3, saida: 15 },
+  high: { entrada: 5, saida: 30 },
+};
+const CARACTERES_POR_TOKEN = 3.5;
+
+export function tokensEstimados(caracteres: number): number {
+  return Math.ceil(Math.max(0, caracteres) / CARACTERES_POR_TOKEN);
+}
+
+/** Soma dos caracteres de uma conversa (o que foi enviado à IA). */
+export function caracteresDe(mensagens: ORMessage[]): number {
+  return mensagens.reduce((t, m) => t + m.content.length, 0);
+}
+
+export function estimarCusto(modelo: { traits?: { cost?: string } }, caracteresEntrada: number, caracteresSaida: number, resultadosWeb = 0): number {
+  const preco = PRECO_POR_MILHAO[modelo.traits?.cost ?? "medium"] ?? PRECO_POR_MILHAO.high;
+  const usd = (tokensEstimados(caracteresEntrada) * preco.entrada + tokensEstimados(caracteresSaida) * preco.saida) / 1_000_000 + resultadosWeb * 0.004;
+  return Math.round(usd * 1_000_000) / 1_000_000; // a coluna guarda 6 casas
+}
+
 /** Public model list — used to check that catalog ids still exist. Returns null if the check fails. */
 export async function fetchAvailableModelIds(): Promise<Set<string> | null> {
   try {

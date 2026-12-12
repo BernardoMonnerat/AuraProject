@@ -5,6 +5,7 @@ import { getModel } from "./models";
 import { serverEnv } from "./env";
 import { log } from "./log";
 import { CENAS_MAX, CENAS_MIN, EXTRAS_STUDIO, OCASIOES, duracaoProxima, modeloDaOcasiao, type OcasiaoId } from "./studio";
+import { exigirPedidoPermitido } from "./studio-moderacao";
 
 const ia = () => (serverEnv().openRouterApiKey ? (getModel("gemini-flash") ?? getModel("gpt-mini")) : null);
 
@@ -81,6 +82,16 @@ export async function melhorarPedido(pedido: string, temImagem: boolean, modeloI
     log.warn("studio_revisar_pedido_falhou", { err });
     return rascunho;
   }
+}
+
+/**
+ * melhorarPedido + moderação do texto reescrito: a equipe de IAs pode acrescentar coisas que o pedido original
+ * não tinha, então o texto que vai ao fal é conferido de novo. Lança PedidoBloqueado (studio-moderacao) se não passar.
+ */
+export async function melhorarEConferir(pedido: string, temImagem: boolean, modeloId: string | undefined, lang: "pt" | "en"): Promise<string> {
+  const prompt = await melhorarPedido(pedido, temImagem, modeloId);
+  if (prompt !== pedido) await exigirPedidoPermitido(prompt, lang);
+  return prompt;
 }
 
 export type RoteiroIA = {

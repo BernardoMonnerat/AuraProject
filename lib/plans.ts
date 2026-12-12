@@ -105,3 +105,33 @@ export function planFor(id: string | null | undefined): PlanLimits {
   if (id === "pro" || id === "business") return PLANS[id];
   return PLANS.free;
 }
+
+/**
+ * Dias de tolerância depois do vencimento (current_period_end) antes de a conta voltar ao grátis.
+ * Pix/cartão único: cobre o atraso entre o pagamento da renovação e a chegada do aviso do Mercado Pago.
+ */
+export const TOLERANCIA_VENCIMENTO_DIAS = 3;
+
+/**
+ * Assinatura no cartão (preapproval): current_period_end é a data da próxima cobrança, e se ela falha o MP
+ * tenta de novo por vários dias antes de pausar/cancelar. Enquanto isso a conta continua valendo.
+ */
+export const TOLERANCIA_CARTAO_DIAS = 10;
+
+/**
+ * Uma assinatura paga (subscriptions ou studio_assinaturas) vale agora?
+ * Só com status "active" e vencimento vazio (assinatura no cartão autorizada, sem data informada pelo MP)
+ * ou ainda não passado, contando a tolerância acima (a do cartão quando há provider_subscription_id).
+ * Pix/cartão único sempre gravam o vencimento. Quem chama precisa selecionar provider_subscription_id.
+ */
+export function assinaturaVale(
+  a: { status?: string | null; current_period_end?: string | null; provider_subscription_id?: string | null } | null | undefined,
+  agora = new Date(),
+): boolean {
+  if (!a || a.status !== "active") return false;
+  if (!a.current_period_end) return true;
+  const fim = new Date(a.current_period_end).getTime();
+  if (Number.isNaN(fim)) return false;
+  const dias = a.provider_subscription_id ? TOLERANCIA_CARTAO_DIAS : TOLERANCIA_VENCIMENTO_DIAS;
+  return fim + dias * 86_400_000 > agora.getTime();
+}

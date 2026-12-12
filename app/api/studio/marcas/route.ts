@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { assinaturaVale } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sameOrigin, isJson, bodyTooLarge } from "@/lib/security";
+import { sameOrigin, isJson, bodyTooLarge, jsonComLimite } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
 import { planoStudio } from "@/lib/studio";
 import { BUCKET, guardarImagem } from "@/lib/studio-servidor";
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return resp({ erro: "origem" }, 403);
   if (!isJson(req)) return resp({ erro: "formato" }, 415);
   if (bodyTooLarge(req, 1_500_000)) return resp({ erro: "imagem_grande" }, 413);
-  const raw: unknown = await req.json().catch(() => null);
+  const lido = await jsonComLimite(req, 1_500_000);
+  if (lido.grande) return resp({ erro: "imagem_grande" }, 413);
+  const raw: unknown = lido.dados;
   if (!isRecord(raw)) return resp({ erro: "pedido" }, 400);
   const nome = typeof raw.nome === "string" ? raw.nome.trim().slice(0, 60) : "";
   if (!nome) return resp({ erro: "nome" }, 400);
@@ -39,11 +42,11 @@ export async function POST(req: Request) {
   if (!user) return resp({ erro: "conta" }, 401);
   if (!admin) return resp({ erro: "banco" }, 500);
   const [{ data: assin }, { count }] = await Promise.all([
-    admin.from("studio_assinaturas").select("plano,status,current_period_end").eq("user_id", user.id).maybeSingle(),
+    admin.from("studio_assinaturas").select("plano,status,current_period_end,provider_subscription_id").eq("user_id", user.id).maybeSingle(),
     admin.from("studio_marcas").select("id", { count: "exact", head: true }).eq("user_id", user.id),
   ]);
-  const ativo = assin && assin.status === "active" && (!assin.current_period_end || new Date(assin.current_period_end) > new Date());
-  const limite = ativo ? (planoStudio(assin.plano)?.marcas ?? 0) : 0;
+  const ativo = assinaturaVale(assin);
+  const limite = ativo && assin ? (planoStudio(assin.plano)?.marcas ?? 0) : 0;
   if ((count ?? 0) >= limite) return resp({ erro: "limite_marcas", limite }, 403);
 
   const id = randomUUID();

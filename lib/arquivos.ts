@@ -2,15 +2,24 @@
  * Tira o texto de arquivos enviados no chat (só servidor). A IA recebe o texto, não o arquivo.
  * Aceita: PDF, Word (.docx), Excel (.xlsx), CSV, TXT, Markdown, JSON e código-fonte comum.
  * Nada é gravado em disco; o arquivo vive só na memória durante o pedido.
+ *
+ * Bomba de zip: .docx e .xlsx são zips, e 10 MB compactados podem virar gigabytes. Antes de descompactar,
+ * confere o tamanho que cada entrada declara (até 20 MB cada, 50 MB no total, 5 mil entradas); depois descompacta
+ * contando os bytes de verdade e para no limite (o tamanho declarado pode mentir). O .docx só vai ao mammoth
+ * depois dessa conferência.
  */
 import "server-only";
 import JSZip from "jszip";
 
 export const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_CHARS = 120_000; // corta textos enormes (≈ 30 mil palavras)
+/** Limites do conteúdo descompactado de .docx/.xlsx. */
+const MAX_ENTRADA_DESCOMPACTADA = 20 * 1024 * 1024; // 20 MB por arquivo de dentro do zip
+const MAX_TOTAL_DESCOMPACTADO = 50 * 1024 * 1024; // 50 MB somando todos
+const MAX_ENTRADAS = 5_000;
 
 export class ArquivoErro extends Error {
-  constructor(public codigo: "tipo" | "grande" | "vazio" | "ilegivel") {
+  constructor(public codigo: "tipo" | "grande" | "descompactado" | "vazio" | "ilegivel") {
     super(codigo);
   }
 }
@@ -29,18 +38,97 @@ export function tipoDe(nome: string): "pdf" | "docx" | "xlsx" | "texto" | null {
 const xmlTexto = (s: string) =>
   s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 
+/** Pedaço da API interna do JSZip usada aqui (não está nos tipos): tamanho declarado e leitura em pedaços. */
+type EntradaInterna = {
+  _data?: { uncompressedSize?: number };
+  internalStream(tipo: "uint8array"): {
+    on(evento: "data", fn: (pedaco: Uint8Array) => void): unknown;
+    on(evento: "error", fn: (err: unknown) => void): unknown;
+    on(evento: "end", fn: () => void): unknown;
+    resume(): unknown;
+    pause(): unknown;
+  };
+};
+
+/** Abre o zip e recusa ("descompactado") se o conteúdo declarado passar dos limites, antes de descompactar qualquer coisa. */
+async function abrirZip(buf: Buffer): Promise<JSZip> {
+  const zip = await JSZip.loadAsync(buf);
+  const entradas = Object.values(zip.files).filter((f) => !f.dir);
+  if (entradas.length > MAX_ENTRADAS) throw new ArquivoErro("descompactado");
+  let total = 0;
+  for (const f of entradas) {
+    const declarado = Number((f as unknown as EntradaInterna)._data?.uncompressedSize ?? 0);
+    if (!Number.isFinite(declarado) || declarado < 0 || declarado > MAX_ENTRADA_DESCOMPACTADA) throw new ArquivoErro("descompactado");
+    total += declarado;
+    if (total > MAX_TOTAL_DESCOMPACTADO) throw new ArquivoErro("descompactado");
+  }
+  return zip;
+}
+
+/**
+ * Descompacta uma entrada contando os bytes reais e para no limite (não confia no tamanho declarado).
+ * `orcamento.restante` é o que ainda cabe no total do arquivo. Com `guardar` = false só mede (para o .docx).
+ */
+function descompactar(f: JSZip.JSZipObject, orcamento: { restante: number }, guardar: boolean): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const partes: Uint8Array[] = [];
+    let lidos = 0;
+    let fim = false;
+    const stream = (f as unknown as EntradaInterna).internalStream("uint8array");
+    stream.on("data", (pedaco) => {
+      if (fim) return;
+      lidos += pedaco.byteLength;
+      orcamento.restante -= pedaco.byteLength;
+      if (lidos > MAX_ENTRADA_DESCOMPACTADA || orcamento.restante < 0) {
+        fim = true;
+        stream.pause();
+        reject(new ArquivoErro("descompactado"));
+        return;
+      }
+      if (guardar) partes.push(pedaco);
+    });
+    stream.on("error", (err) => {
+      if (fim) return;
+      fim = true;
+      reject(err);
+    });
+    stream.on("end", () => {
+      if (fim) return;
+      fim = true;
+      resolve(Buffer.concat(partes));
+    });
+    stream.resume();
+  });
+}
+
+async function textoDaEntrada(zip: JSZip, nome: string, orcamento: { restante: number }): Promise<string | undefined> {
+  const f = zip.file(nome);
+  if (!f) return undefined;
+  return (await descompactar(f, orcamento, true)).toString("utf8");
+}
+
+/** .docx: confere o zip inteiro (declarado e real) e só então entrega ao mammoth, que descompacta de novo. */
+async function lerDocx(buf: Buffer): Promise<string> {
+  const zip = await abrirZip(buf);
+  const orcamento = { restante: MAX_TOTAL_DESCOMPACTADO };
+  for (const f of Object.values(zip.files)) if (!f.dir) await descompactar(f, orcamento, false);
+  const mammoth = await import("mammoth");
+  return (await mammoth.extractRawText({ buffer: buf })).value;
+}
+
 /** Leitor mínimo de .xlsx: cada aba vira uma tabela CSV (valores, sem fórmulas). */
 async function lerXlsx(buf: Buffer): Promise<string> {
-  const zip = await JSZip.loadAsync(buf);
-  const ss = await zip.file("xl/sharedStrings.xml")?.async("string");
+  const zip = await abrirZip(buf);
+  const orcamento = { restante: MAX_TOTAL_DESCOMPACTADO };
+  const ss = await textoDaEntrada(zip, "xl/sharedStrings.xml", orcamento);
   const compartilhadas: string[] = [];
   if (ss) for (const si of ss.match(/<si>[\s\S]*?<\/si>/g) ?? []) compartilhadas.push(xmlTexto((si.match(/<t[^>]*>([\s\S]*?)<\/t>/g) ?? []).map((t) => t.replace(/<[^>]+>/g, "")).join("")));
-  const wb = (await zip.file("xl/workbook.xml")?.async("string")) ?? "";
+  const wb = (await textoDaEntrada(zip, "xl/workbook.xml", orcamento)) ?? "";
   const nomes = [...wb.matchAll(/<sheet [^>]*name="([^"]*)"/g)].map((m) => xmlTexto(m[1]));
   const abas = Object.keys(zip.files).filter((f) => /^xl\/worksheets\/sheet\d+\.xml$/.test(f)).sort((a, b) => parseInt(a.match(/\d+/)![0]) - parseInt(b.match(/\d+/)![0]));
   const partes: string[] = [];
   for (let i = 0; i < abas.length && i < 20; i++) {
-    const xml = await zip.file(abas[i])!.async("string");
+    const xml = (await textoDaEntrada(zip, abas[i], orcamento)) ?? "";
     const linhas: string[] = [];
     for (const row of xml.match(/<row[^>]*>[\s\S]*?<\/row>/g) ?? []) {
       const celulas: string[] = [];
@@ -74,14 +162,14 @@ export async function extrairTexto(nome: string, buf: Buffer): Promise<{ texto: 
       const r = await extractText(pdf, { mergePages: false });
       texto = (r.text as string[]).map((t, i) => `[Página ${i + 1}]\n${t}`).join("\n\n");
     } else if (tipo === "docx") {
-      const mammoth = await import("mammoth");
-      texto = (await mammoth.extractRawText({ buffer: buf })).value;
+      texto = await lerDocx(buf);
     } else if (tipo === "xlsx") {
       texto = await lerXlsx(buf);
     } else {
       texto = new TextDecoder("utf-8", { fatal: false }).decode(buf);
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof ArquivoErro) throw err; // "descompactado": o conteúdo passa dos limites
     throw new ArquivoErro("ilegivel");
   }
   // eslint-disable-next-line no-control-regex

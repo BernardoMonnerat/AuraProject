@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
 import { chaveFal, entradaFal, entradaMusica, entradaNarracao } from "@/lib/fal";
 import {
@@ -12,11 +12,11 @@ import {
   VOZES_NARRACAO, type ExtrasProjeto, type Formato, type ModeloStudioId, type OcasiaoId, type VozId,
 } from "@/lib/studio";
 import {
-  CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, gastarCreditos, guardarImagem, saldoStudio, urlAssinada, type VideoLinha,
+  CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, duracaoConfiavel, gastarCreditos, guardarImagem, saldoStudio, urlAssinada, type VideoLinha,
 } from "@/lib/studio-servidor";
 import { avancarProjeto, CAMPOS_PROJETO, projetoPublico, type CenaSalva, type Projeto } from "@/lib/studio-fluxo";
-import { duracaoValida, melhorarPedido } from "@/lib/studio-ia";
-import { conferirPedido } from "@/lib/studio-moderacao";
+import { duracaoValida, melhorarEConferir } from "@/lib/studio-ia";
+import { conferirPedido, PedidoBloqueado, respostaBloqueio } from "@/lib/studio-moderacao";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +26,8 @@ const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: {
 const IMAGEM = /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/;
 const FORMATOS: Formato[] = ["9:16", "16:9", "1:1"];
 const OCASIOES_CENA = OCASIOES.filter((o) => o.id !== "auto").map((o) => o.id);
+/** Acabamento só em vídeos de até 3 min: legenda e mistura de som custam no fal pelo tamanho do vídeo, e o preço aqui é fixo. */
+const ACABAMENTO_MAX_S = 180;
 const texto = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
 /**
@@ -39,7 +41,9 @@ export async function POST(req: Request) {
   if (!isJson(req)) return resp({ erro: "formato" }, 415);
   if (bodyTooLarge(req, LIMITE_IMAGEM_BYTES * 1.4 + 40_000)) return resp({ erro: "imagem_grande" }, 413);
   if (!hit(`studio-projeto:${clientIp(req)}`, 8, 10 * 60_000).ok) return resp({ erro: "devagar" }, 429);
-  const raw: unknown = await req.json().catch(() => null);
+  const lido = await jsonComLimite(req, LIMITE_IMAGEM_BYTES * 1.4 + 40_000);
+  if (lido.grande) return resp({ erro: "imagem_grande" }, 413);
+  const raw: unknown = lido.dados;
   if (!isRecord(raw)) return resp({ erro: "pedido" }, 400);
   const lang = raw.lang === "en" ? "en" : "pt";
 
@@ -73,11 +77,17 @@ export async function POST(req: Request) {
     const { data } = await admin!.from("studio_videos").select(CAMPOS_VIDEO).eq("id", raw.acabamento).eq("user_id", user.id).maybeSingle();
     clipePronto = data as VideoLinha | null;
     if (!clipePronto || clipePronto.status !== "pronto") return resp({ erro: "nao_encontrado" }, 404);
+    const duracaoClipe = await duracaoConfiavel(admin!, clipePronto); // vídeo do editor: medida no arquivo
+    if (duracaoClipe === null) return resp({ erro: "nao_encontrado" }, 404);
+    clipePronto = { ...clipePronto, duracao: duracaoClipe };
+    if (clipePronto.duracao > ACABAMENTO_MAX_S) return resp({ erro: "longo_acabamento" }, 400);
     titulo = clipePronto.pedido.slice(0, 60);
     formato = clipePronto.formato as Formato;
   } else {
     const lista = Array.isArray(raw.cenas) ? raw.cenas : [];
     if (lista.length < CENAS_MIN || lista.length > CENAS_MAX) return resp({ erro: "cenas" }, 400);
+    // Mesmo limite da foto do clipe (studio/route.ts): confere o tamanho do texto da imagem, não só o cabeçalho do pedido.
+    if (typeof raw.foto === "string" && raw.foto.length > LIMITE_IMAGEM_BYTES * 1.37) return resp({ erro: "imagem_grande" }, 413);
     const temFoto = typeof raw.foto === "string" && IMAGEM.test(raw.foto);
     for (const c of lista) {
       if (!isRecord(c)) return resp({ erro: "cenas" }, 400);
@@ -116,7 +126,7 @@ export async function POST(req: Request) {
   // Nada de conteúdo proibido, antes de cobrar.
   const tudo = [titulo, ...cenasNovas.map((c) => c.pedido), extras.narracao ?? "", extras.musica ?? ""].join("\n");
   const vered = await conferirPedido(tudo, lang);
-  if (!vered.ok) return resp({ erro: "bloqueado", motivo: vered.motivo }, 422);
+  if (!vered.ok) return respostaBloqueio(vered);
 
   const id = randomUUID();
   const saldo = await gastarCreditos(admin!, user.id, creditos, `projeto:${id}`).catch(() => undefined);
@@ -128,6 +138,10 @@ export async function POST(req: Request) {
     const cenas: CenaSalva[] = clipePronto
       ? [{ ocasiao: "auto", modelo: clipePronto.modelo as CenaSalva["modelo"], pedido: clipePronto.pedido, duracao: clipePronto.duracao, usaFoto: false, videoId: clipePronto.id }]
       : cenasNovas.map((c) => ({ ...c, modelo: c.modelo as CenaSalva["modelo"], videoId: randomUUID() }));
+    const foto = !clipePronto && typeof raw.foto === "string" && IMAGEM.test(raw.foto) && raw.foto.length <= LIMITE_IMAGEM_BYTES * 1.37 ? raw.foto : null;
+    // Equipe de IAs reescreve cada cena; o texto reescrito também passa pela moderação (antes de criar o projeto e enviar ao fal).
+    const melhorar = raw.melhorar !== false;
+    const prompts = clipePronto ? [] : await Promise.all(cenasNovas.map((c) => (melhorar ? melhorarEConferir(c.pedido, c.usaFoto && !!foto, c.modelo, lang) : c.pedido)));
     const { data: novo, error } = await admin!
       .from("studio_projetos")
       .insert({ id, user_id: user.id, titulo, formato, roteiro: { cenas }, extras, marca_id: marcaId, marca_aura: gratis, lang, creditos, status: "gerando", etapa: "cenas" })
@@ -135,10 +149,8 @@ export async function POST(req: Request) {
       .single();
     if (error || !novo) throw error ?? new Error("insert_projeto");
 
-    const foto = !clipePronto && typeof raw.foto === "string" && IMAGEM.test(raw.foto) ? raw.foto : null;
     const fotoPath = foto ? await guardarImagem(admin!, user.id, foto, `fotos/projeto-${id}`) : null;
     const fotoUrl = fotoPath ? ((await urlAssinada(admin!, fotoPath, 6 * 3600)) ?? foto) : foto;
-    const melhorar = raw.melhorar !== false;
     const segundos = cenas.reduce((s, c) => s + c.duracao, 0);
     const base = { userId: user.id, projetoId: id, lang, formato };
 
@@ -147,7 +159,7 @@ export async function POST(req: Request) {
         const m = modeloStudio(c.modelo)!;
         const som = somDaCena(m, extras);
         const imagem = c.usaFoto ? fotoUrl : null;
-        const prompt = melhorar ? await melhorarPedido(c.pedido, !!imagem, m.id) : c.pedido;
+        const prompt = prompts[i];
         return criarTrabalho(admin!, {
           ...base, id: cenas[i].videoId, tipo: "clipe", modelo: m.id, endpoint: imagem ? m.endpoints.imagem : m.endpoints.texto, pedido: c.pedido, promptFinal: prompt,
           duracao: c.duracao, som, creditos: creditosNoDolar(creditosDoVideo(m, c.duracao, som), fDolar), passo: `cena-${i + 1}`, comImagem: !!imagem, imagemPath: imagem ? fotoPath : null,
@@ -166,8 +178,9 @@ export async function POST(req: Request) {
     const p = clipePronto ? await avancarProjeto(admin!, novo as Projeto) : (novo as Projeto);
     return resp({ projeto: projetoPublico(p), saldo: await saldoStudio(admin!, user.id) });
   } catch (err) {
-    log.error("studio_projeto_falhou_ao_criar", { err });
     await concederCreditos(admin!, user.id, creditos, "devolucao", `devolucao:projeto:${id}`);
+    if (err instanceof PedidoBloqueado) return respostaBloqueio(err); // barrado antes de criar o projeto
+    log.error("studio_projeto_falhou_ao_criar", { err });
     await admin!.from("studio_projetos").update({ status: "erro", erro: "criar" }).eq("id", id).eq("user_id", user.id);
     return resp({ erro: "envio", saldo: await saldoStudio(admin!, user.id) }, 502);
   }

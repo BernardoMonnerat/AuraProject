@@ -12,14 +12,19 @@ Everything here is outside the code. Do it in order; §1 and §4 block the beta.
 
 ## §2. Supabase
 **Database**
-- [ ] Fresh project: run `supabase/schema.sql`. Existing project: run `supabase/migrations/2026-09-09_usage_count_ok_only.sql` (if not yet) **and** `supabase/migrations/2026-09-10_security_hardening.sql`. Both are idempotent and non-destructive.
+- [ ] Fresh project: run `supabase/schema.sql` (it includes every migration). Existing project: run the files in `supabase/migrations/` that were not applied yet, in name order — for 1.6.1 that is `2026-12-15_seguranca_banco.sql`, `2026-12-16_seguranca_studio.sql`, `2026-12-17_seguranca_pagamentos.sql` and `2026-12-18_seguranca_chat.sql`. All are idempotent and non-destructive.
+- [ ] Storage → bucket `studio`: private, with allowed MIME types and a 100 MB file limit (set by `2026-12-16_seguranca_studio.sql`; confirm in the dashboard).
+- [ ] Mercado Pago → Webhooks: events "Pagamentos" **and** "Planos e assinaturas" (includes `subscription_authorized_payment`, which renews card subscriptions). Without it, card subscribers fall back to free 3 days after the next billing date.
 - [ ] RLS test (SQL Editor, as postgres): create two test users, then run as each (`set role authenticated; set request.jwt.claims = '{"sub":"<uuid>"}'`) — or simply use two browsers — and confirm:
   - `select * from chats` shows only your own;
   - `insert into messages (chat_id, user_id, role, content) values ('<other user chat>', auth.uid(), 'user', 'x')` fails;
   - `insert into feedback (user_id, message_id, rating) values (auth.uid(), '<other user message>', 'like')` fails;
   - `update subscriptions set plan = 'pro'` fails; `insert into usage …` fails;
+  - `update messages set chat_id = '<other user chat>' …` fails (no update on messages from the client);
+  - `insert into waitlist …` with the anon key fails (only the server writes);
+  - `select custo_usd from studio_videos` fails (internal columns are not readable);
   - `insert into model_requests (…, estimated_cost) values (…, -5)` fails (check constraint).
-- [ ] Confirm `status in ('pending','ok','error')` on `model_requests` (`\d model_requests` or Table Editor).
+- [ ] Confirm `status in ('pending','ok','parado','error')` on `model_requests` (`\d model_requests` or Table Editor).
 
 **Auth**
 - [ ] Email template *Magic Link*: `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email` (cross-device links; see README).

@@ -5,9 +5,11 @@ import { getModel } from "@/lib/models";
 import { OpenRouterError } from "@/lib/openrouter";
 import { completar, extrairJson } from "@/lib/ia-simples";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
-import { situacaoVisitante, somarCustoVisitante } from "@/lib/visitante";
+import { situacaoVisitante, somarCustoVisitante, somarCustoGratis } from "@/lib/visitante";
+import { planoDaConta } from "@/lib/plano-conta";
+import { limitesDaConta, limitesDeRitmo } from "@/app/api/chat/limites";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -17,6 +19,8 @@ export const maxDuration = 60;
 /**
  * Alerta de divergência: depois do Comparar, uma IA rápida e barata lê as 2 ou 3 respostas
  * e aponta onde elas discordam (números, fatos, recomendações). Custa ~US$ 0,001 por checagem.
+ * Com conta: passa pelas mesmas checagens do chat (plano, pedidos e gasto do dia, teto do mês, por minuto,
+ * simultâneos, teto do plano grátis) e conta como um pedido. Sem conta: regras de visitante.
  * Resposta: { nivel: "concordam"|"parcial"|"divergem", resumo, pontos: [{ tema, posicoes: [{ modelo, diz }] }], conferir }
  */
 export type Divergencia = {
@@ -37,10 +41,11 @@ export async function POST(req: NextRequest) {
   const ip = clientIp(req);
   if (!sameOrigin(req)) return erro("forbidden", 403);
   if (!isJson(req)) return erro("invalid", 415);
-  if (bodyTooLarge(req, 64_000)) return erro("invalid", 413);
   if (!hit(`divergencia:${ip}`, 10, 60_000).ok) return erro("slow_down", 429);
 
-  const raw: unknown = await req.json().catch(() => null);
+  const corpo = await lerJson(req, 64_000);
+  if (!corpo.ok) return erro("invalid", corpo.status);
+  const raw = corpo.dados;
   if (!isRecord(raw) || typeof raw.pergunta !== "string" || !Array.isArray(raw.respostas)) return erro("invalid", 400);
   const lang = raw.lang === "en" ? "en" : "pt";
   const respostas = raw.respostas
@@ -53,9 +58,19 @@ export async function POST(req: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+  let gratis = false;
   if (!user) {
     const s = await situacaoVisitante(ip);
     if (s.bloqueio) return erro("guest_limit", 429);
+  } else {
+    // As mesmas regras do chat, lidas do banco (nunca do navegador).
+    const conta = await planoDaConta(supabase, user.id);
+    if (conta.erroTabela) return erro("service_unavailable", 503);
+    gratis = conta.id === "free";
+    const { bloqueio } = await limitesDaConta(supabase, user.id, conta);
+    const ritmo = bloqueio ? null : await limitesDeRitmo(supabase, createAdminClient(), user.id, conta.limites, false);
+    const b = bloqueio ?? ritmo;
+    if (b) return erro(b.code, b.status);
   }
 
   const idioma = lang === "en" ? "English" : "Brazilian Portuguese";
@@ -90,6 +105,7 @@ export async function POST(req: NextRequest) {
       const linha = { user_id: user.id, kind: "divergencia", requested_mode: JUIZ.id, route_category: "synthesis", provider: JUIZ.provider, model: JUIZ.openRouterId, prompt_tokens: r.tokensEntrada, completion_tokens: r.tokensSaida, estimated_cost: r.custo, status: "ok" };
       const { error } = await (admin ?? supabase).from("model_requests").insert(linha);
       if (error) log.warn("divergencia_registro_falhou", { err: error });
+      if (gratis) await somarCustoGratis(r.custo).catch((err) => log.error("teto_gratis_soma_falhou", { err }));
     } else await somarCustoVisitante(ip, r.custo);
 
     return Response.json(limpo, { headers: { "Cache-Control": "no-store" } });

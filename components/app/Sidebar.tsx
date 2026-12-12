@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import { createClient } from "@/lib/supabase/client";
+import { limparDadosLocais } from "@/lib/limpar-local";
 import { cn, groupLabel } from "@/lib/utils";
 import type { AppUser, ChatRow } from "@/lib/types";
 import { useIdioma, useT } from "./Idioma";
@@ -150,6 +151,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
     } catch (err) {
       console.error("[aura] sign out failed", err);
     }
+    limparDadosLocais();
     router.push("/");
     router.refresh();
   }

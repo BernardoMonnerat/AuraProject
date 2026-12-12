@@ -10,16 +10,35 @@ const isProd = process.env.NODE_ENV === "production";
  * - img-src: Google avatars from OAuth.
  * - media-src / connect-src: vídeos e áudios do Studio (fal.ai e armazenamento do Supabase) e arquivos que a pessoa
  *   abre no editor (blob:). O editor lê os vídeos com fetch para montar o MP4, por isso também em connect-src.
+ * - Supabase: SÓ o projeto da Aura (host de NEXT_PUBLIC_SUPABASE_URL, lido no build), nunca *.supabase.co: qualquer
+ *   pessoa cria um projeto Supabase, e um curinga deixaria uma resposta da IA (ou um arquivo) mandar dados da
+ *   conversa para o projeto de um atacante. Sem a variável no build, nenhum Supabase é liberado (falha fechada).
  * Document any new third-party domain here before adding it to the app.
  */
+function supabaseOrigens(): { http: string; ws: string } | null {
+  const raw = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    return { http: u.origin, ws: `${u.protocol === "https:" ? "wss:" : "ws:"}//${u.host}` };
+  } catch {
+    return null;
+  }
+}
+const supa = supabaseOrigens();
+if (isProd && !supa) console.warn("[aura][security] NEXT_PUBLIC_SUPABASE_URL ausente ou inválida no build: a CSP não libera nenhum Supabase.");
+const supaHttp = supa ? ` ${supa.http}` : "";
+const supaWs = supa ? ` ${supa.ws}` : "";
+
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://vercel.live",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co https://*.fal.media https://fal.media",
-  "media-src 'self' data: blob: https://*.supabase.co https://*.fal.media https://fal.media",
+  `img-src 'self' data: blob: https://*.googleusercontent.com${supaHttp} https://*.fal.media https://fal.media`,
+  `media-src 'self' data: blob:${supaHttp} https://*.fal.media https://fal.media`,
   "font-src 'self' data:",
-  "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.fal.media https://fal.media https://vercel.live",
+  `connect-src 'self' data: blob:${supaHttp}${supaWs} https://*.fal.media https://fal.media https://vercel.live`,
   "worker-src 'self' blob:",
   "frame-src https://vercel.live",
   "frame-ancestors 'none'",
@@ -47,6 +66,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  // O Mediabunny roda no servidor (medirDuracao, lib/studio-servidor.ts, com await import): fica fora do bundle e é
+  // carregado do node_modules como está, para o empacotador não quebrar o pacote ESM dele.
+  serverExternalPackages: ["mediabunny"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

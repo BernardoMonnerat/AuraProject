@@ -37,7 +37,7 @@ export default function AppShell({ user, children }: { user: AppUser | null; chi
   return (
     <div className="flex h-dvh overflow-hidden bg-bg">
       {/* Desktop sidebar */}
-      <aside className="hidden w-[276px] shrink-0 flex-col border-r border-line bg-[#090F1D] md:flex">
+      <aside className="hidden w-[276px] shrink-0 flex-col border-r border-line bg-elevated md:flex">
         <Sidebar user={user} />
       </aside>
 
@@ -45,7 +45,7 @@ export default function AppShell({ user, children }: { user: AppUser | null; chi
       <div className={`fixed inset-0 z-40 md:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
         <div className={`absolute inset-0 bg-black/60 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
         <aside
-          className={`absolute inset-y-0 left-0 flex w-[86vw] max-w-[320px] flex-col border-r border-line bg-[#090F1D] shadow-elev transition-transform duration-300 ease-out ${
+          className={`absolute inset-y-0 left-0 flex w-[86vw] max-w-[320px] flex-col border-r border-line bg-elevated shadow-elev transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
           aria-label={t.shell.navegacao}

@@ -7,7 +7,7 @@ import { siteUrl } from "./seo";
 import { log } from "./log";
 import { notificarPronto } from "./studio-aviso";
 
-export type Tipo = "clipe" | "juntar" | "mixar" | "legenda" | "narracao" | "musica" | "cartao" | "reformatar";
+export type Tipo = "clipe" | "juntar" | "mixar" | "legenda" | "narracao" | "musica" | "cartao" | "reformatar" | "edicao";
 export type VideoLinha = {
   id: string;
   user_id: string;
@@ -78,6 +78,46 @@ export async function guardarVideo(admin: SupabaseClient, userId: string, id: st
     log.warn("studio_video_nao_guardado", { id, err });
     return null;
   }
+}
+
+/**
+ * Duração real (segundos) de um vídeo guardado, lida do próprio arquivo com o Mediabunny (só os pedaços necessários,
+ * por link assinado). Nunca confiar na duração que o navegador manda: ela define o preço do "outro formato" e dos extras.
+ * Devolve null se não for vídeo, não abrir ou demorar demais.
+ */
+export async function medirDuracao(admin: SupabaseClient, path: string): Promise<number | null> {
+  const url = await urlAssinada(admin, path, 600);
+  if (!url) return null;
+  const { Input, UrlSource, ALL_FORMATS } = await import("mediabunny");
+  const input = new Input({ source: new UrlSource(url, { getRetryDelay: (n) => (n < 2 ? 1 : null), handleUnhandledError: () => {} }), formats: ALL_FORMATS });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_, rej) => {
+    timer = setTimeout(() => rej(new Error("tempo_esgotado")), 20_000);
+  });
+  try {
+    const medir = async () => {
+      if (!(await input.getPrimaryVideoTrack())) return null;
+      return input.computeDuration();
+    };
+    const d = await Promise.race([medir(), limite]);
+    return typeof d === "number" && Number.isFinite(d) && d > 0 ? d : null;
+  } catch (err) {
+    log.warn("studio_duracao_nao_medida", { path, err });
+    return null;
+  } finally {
+    clearTimeout(timer);
+    input.dispose();
+  }
+}
+
+/**
+ * Duração para cobrar de um vídeo usado como origem de ação paga. Vídeo do editor ("edicao") é medido de novo no arquivo:
+ * registros antigos guardavam a duração que o navegador mandava. null = não deu para medir (não cobra nem envia).
+ */
+export async function duracaoConfiavel(admin: SupabaseClient, v: Pick<VideoLinha, "tipo" | "duracao" | "arquivo_path">): Promise<number | null> {
+  if (v.tipo !== "edicao") return v.duracao;
+  const d = v.arquivo_path ? await medirDuracao(admin, v.arquivo_path) : null;
+  return d === null ? null : Math.max(1, Math.ceil(d));
 }
 
 // ---------------------------------------------------------------- O que vai para o navegador
@@ -200,7 +240,7 @@ export async function atualizarVideo(admin: SupabaseClient, v: VideoLinha): Prom
     const s = await statusFal(v.status_url);
     if (s.status === "IN_QUEUE" || s.status === "IN_PROGRESS") {
       const status = s.status === "IN_PROGRESS" || (v.passo && v.passo !== "video") ? "gerando" : "fila";
-      if (status !== v.status) await admin.from("studio_videos").update({ status, updated_at: agoraIso() }).eq("id", v.id).eq("user_id", v.user_id);
+      if (status !== v.status) await tomarVez(admin, v, { status }); // condicional: não desfaz um "pronto" gravado por outra chamada
       return { ...v, status };
     }
     const r = s.error ? null : await resultadoFal(v.response_url).catch(() => null);
@@ -208,7 +248,7 @@ export async function atualizarVideo(admin: SupabaseClient, v: VideoLinha): Prom
     if (!url) {
       // A tela final de um clipe de teste falhou: entrega o clipe sem ela (o que importa é o vídeo do cliente).
       if (v.tipo === "clipe" && (v.passo === "cartao" || v.passo === "marca") && v.video_url) return await concluir(admin, v, v.video_url);
-      return await falhou(admin, v, s.error_type ?? s.error ?? "sem_saida");
+      return await falhou(admin, v, s.error_type ?? s.error ?? "sem_saida", true);
     }
     return await passoSeguinte(admin, v, url, r?.duration_ms);
   } catch (err) {
@@ -217,36 +257,67 @@ export async function atualizarVideo(admin: SupabaseClient, v: VideoLinha): Prom
   }
 }
 
+/**
+ * Toma a vez numa troca de etapa: só segue quem mudar a linha enquanto ela ainda aponta para o mesmo trabalho do fal
+ * (mesmo status_url). O navegador, o aviso do fal e a rotina podem conferir o mesmo clipe ao mesmo tempo: sem isso,
+ * cada um mandaria um vídeo novo ao fal (pago) ou repetiria o aviso de "pronto". Quem perde não faz nada.
+ * Nas trocas que enviam um trabalho novo, status_url fica vazio até o envio gravar o novo (quem chegar nesse meio espera).
+ */
+async function tomarVez(admin: SupabaseClient, v: VideoLinha, mudar: Record<string, unknown>): Promise<boolean> {
+  if (!v.status_url) return false;
+  const { data, error } = await admin
+    .from("studio_videos")
+    .update({ ...mudar, updated_at: agoraIso() })
+    .eq("id", v.id)
+    .eq("user_id", v.user_id)
+    .in("status", ["fila", "gerando"])
+    .eq("status_url", v.status_url)
+    .select("id");
+  if (error) log.warn("studio_tomar_vez_falhou", { id: v.id, err: error });
+  return !error && !!data?.length;
+}
+
+/** Linha atual do banco (quando outra chamada levou a vez). */
+async function reler(admin: SupabaseClient, v: VideoLinha): Promise<VideoLinha> {
+  const { data } = await admin.from("studio_videos").select(CAMPOS_VIDEO).eq("id", v.id).eq("user_id", v.user_id).maybeSingle();
+  return (data as VideoLinha | null) ?? v;
+}
+
+const NOVO_ENVIO = { status: "gerando", status_url: null, response_url: null } as const;
+
 async function passoSeguinte(admin: SupabaseClient, v: VideoLinha, url: string, duracaoMs?: number): Promise<VideoLinha> {
   if (v.tipo === "clipe" && v.passo === "quadro") {
     // Continuar a cena: com o último quadro do vídeo anterior, gera o próximo trecho.
     const m = modeloStudio(v.modelo);
     if (!m) return falhou(admin, v, "modelo");
+    if (!(await tomarVez(admin, v, { ...NOVO_ENVIO, passo: "video" }))) return reler(admin, v);
     const entrada = entradaFal(m, { prompt: v.prompt_final ?? v.pedido, duracao: v.duracao, formato: v.formato as Formato, som: v.som, imagem: url });
-    return enviarTrabalho(admin, v, m.endpoints.imagem, entrada, { passo: "video", status: "gerando" });
+    return enviarTrabalho(admin, { ...v, ...NOVO_ENVIO, passo: "video" }, m.endpoints.imagem, entrada, { passo: "video", status: "gerando" });
   }
   if (v.tipo === "clipe" && !v.projeto_id && v.marca_aura && v.passo !== "cartao" && v.passo !== "marca") {
     // Vídeo de teste grátis: transforma a tela final "Feito com Aura Studio" em vídeo...
     const tela = urlTelaFinal("aura", v.formato);
     if (!tela) return concluir(admin, v, url);
-    return enviarTrabalho(admin, v, "fal-ai/ffmpeg-api/compose", entradaImagemParaVideo(tela, 2000), { passo: "cartao", video_url: url, status: "gerando" });
+    if (!(await tomarVez(admin, v, { ...NOVO_ENVIO, passo: "cartao", video_url: url }))) return reler(admin, v);
+    return enviarTrabalho(admin, { ...v, ...NOVO_ENVIO, passo: "cartao", video_url: url }, "fal-ai/ffmpeg-api/compose", entradaImagemParaVideo(tela, 2000), { passo: "cartao", video_url: url, status: "gerando" });
   }
   if (v.tipo === "clipe" && v.passo === "cartao" && v.video_url) {
     // ... e junta no fim do clipe.
-    return enviarTrabalho(admin, v, "fal-ai/ffmpeg-api/merge-videos", entradaJuntar([v.video_url, url]), { passo: "marca", status: "gerando" });
+    if (!(await tomarVez(admin, v, { ...NOVO_ENVIO, passo: "marca" }))) return reler(admin, v);
+    return enviarTrabalho(admin, { ...v, ...NOVO_ENVIO, passo: "marca" }, "fal-ai/ffmpeg-api/merge-videos", entradaJuntar([v.video_url, url]), { passo: "marca", status: "gerando" });
   }
   if (v.projeto_id) {
     // Etapa de um vídeo completo: só grava; quem monta é avancarProjeto (studio-fluxo).
     const duracao = duracaoMs ? Math.max(1, Math.round(duracaoMs / 1000)) : v.duracao;
-    await admin.from("studio_videos").update({ status: "pronto", video_url: url, duracao, updated_at: agoraIso() }).eq("id", v.id).eq("user_id", v.user_id);
+    if (!(await tomarVez(admin, v, { status: "pronto", video_url: url, duracao }))) return reler(admin, v);
     return { ...v, status: "pronto", video_url: url, duracao };
   }
   return concluir(admin, v, url);
 }
 
-/** Clipe (ou outro formato) pronto: grava, guarda a cópia e avisa a pessoa. */
+/** Clipe (ou outro formato) pronto: grava, guarda a cópia e avisa a pessoa. Só uma chamada faz isso (tomarVez). */
 async function concluir(admin: SupabaseClient, v: VideoLinha, url: string): Promise<VideoLinha> {
-  await admin.from("studio_videos").update({ status: "pronto", video_url: url, updated_at: agoraIso() }).eq("id", v.id).eq("user_id", v.user_id);
+  if (!(await tomarVez(admin, v, { status: "pronto", video_url: url }))) return reler(admin, v);
   const path = await guardarVideo(admin, v.user_id, v.id, url);
   if (path) await admin.from("studio_videos").update({ arquivo_path: path }).eq("id", v.id).eq("user_id", v.user_id);
   await notificarPronto(admin, v.user_id, v.lang).catch(() => {});
@@ -254,9 +325,12 @@ async function concluir(admin: SupabaseClient, v: VideoLinha, url: string): Prom
 }
 
 /** Marca como erro e devolve os créditos (uma vez só: ref "devolucao:<id>"). No vídeo completo, quem devolve é o projeto. */
-export async function falhou(admin: SupabaseClient, v: VideoLinha, motivo: string): Promise<VideoLinha> {
+export async function falhou(admin: SupabaseClient, v: VideoLinha, motivo: string, conferirVez = false): Promise<VideoLinha> {
   const erro = String(motivo).slice(0, 200);
-  await admin.from("studio_videos").update({ status: "erro", erro, updated_at: agoraIso() }).eq("id", v.id).eq("user_id", v.user_id);
+  // Vindo de uma consulta ao fal: só marca erro se ninguém já tiver levado o trabalho para a etapa seguinte.
+  if (conferirVez) {
+    if (!(await tomarVez(admin, v, { status: "erro", erro }))) return reler(admin, v);
+  } else await admin.from("studio_videos").update({ status: "erro", erro, updated_at: agoraIso() }).eq("id", v.id).eq("user_id", v.user_id);
   if (v.creditos > 0 && !v.projeto_id) await concederCreditos(admin, v.user_id, v.creditos, "devolucao", `devolucao:${v.id}`);
   log.info("studio_trabalho_falhou", { id: v.id, tipo: v.tipo, motivo: erro });
   return { ...v, status: "erro", erro };

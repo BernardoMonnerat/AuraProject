@@ -1,16 +1,57 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
 import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/precos";
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
 import { COMBO_STUDIO, PACOTE_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
+import { assinaturaVale } from "@/lib/plans";
 
 export const runtime = "nodejs";
+
+type Alvo = { chat?: { plano: "pro" | "business"; assentos: number }; studio?: string };
+
+/**
+ * Com um plano pago valendo, só dá para pagar o MESMO plano (a renovação soma ao que falta, no aviso).
+ * Trocar de plano no meio do período não tem cálculo proporcional: o aviso manteria o plano atual e a pessoa pagaria
+ * sem receber. A troca é recusada aqui, antes de cobrar. Assinatura no cartão ativa também recusa um segundo pagamento
+ * do mesmo produto (ela já renova sozinha).
+ */
+async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise<string | null> {
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const ate = (fim: string | null) =>
+    fim ? (en ? ` until ${new Date(fim).toLocaleDateString("en-US")}` : ` até ${new Date(fim).toLocaleDateString("pt-BR")}`) : "";
+  const falar = en ? "To switch plans before it ends, contact us." : "Para trocar de plano antes do fim, fale com a gente.";
+  if (alvo.chat) {
+    const { data: sub } = await admin.from("subscriptions").select("plan,status,current_period_end,provider_subscription_id").eq("user_id", userId).maybeSingle();
+    if (sub && (sub.plan === "pro" || sub.plan === "business") && assinaturaVale(sub)) {
+      const nome = sub.plan === "pro" ? "Pro" : "Business";
+      if (sub.provider_subscription_id && !sub.current_period_end) {
+        return en ? `You already have Aura ${nome} on a card subscription, which renews on its own.` : `Você já tem o Aura ${nome} numa assinatura no cartão, que renova sozinha.`;
+      }
+      let mesmo = sub.plan === alvo.chat.plano;
+      if (mesmo && alvo.chat.plano === "business") {
+        const { data: eq } = await admin.from("equipes").select("assentos").eq("dono", userId).maybeSingle();
+        mesmo = (eq?.assentos ?? 1) === alvo.chat.assentos;
+      }
+      if (!mesmo) return en ? `You already have Aura ${nome}${ate(sub.current_period_end)}. ${falar}` : `Você já tem o Aura ${nome} valendo${ate(sub.current_period_end)}. ${falar}`;
+    }
+  }
+  if (alvo.studio) {
+    const { data: st } = await admin.from("studio_assinaturas").select("plano,status,current_period_end,provider_subscription_id").eq("user_id", userId).maybeSingle();
+    if (st && assinaturaVale(st) && st.plano !== alvo.studio) {
+      const nome = planoStudio(String(st.plano))?.nome ?? "Studio";
+      return en ? `You already have ${nome}${ate(st.current_period_end)}. ${falar}` : `Você já tem o ${nome} valendo${ate(st.current_period_end)}. ${falar}`;
+    }
+  }
+  return null;
+}
 export const dynamic = "force-dynamic";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -18,6 +59,19 @@ const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos",
 
 function resp(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * Guarda a assinatura no cartão assim que ela é criada (ainda "pending"): ao excluir a conta, ela é cancelada no
+ * Mercado Pago mesmo que a pessoa termine o cadastro do cartão depois (app/api/account/delete).
+ */
+async function guardarAssinatura(userId: string, id: string, produto: "plano" | "studio" | "combo") {
+  const admin = createAdminClient();
+  if (!admin) return;
+  const { error } = await admin
+    .from("assinaturas_mp")
+    .upsert({ preapproval_id: id, user_id: userId, produto, status: "pending" }, { onConflict: "preapproval_id", ignoreDuplicates: true });
+  if (error) log.warn("checkout_assinatura_nao_guardada", { user: userId, assinatura: id, code: error.code });
 }
 
 /**
@@ -34,7 +88,9 @@ export async function POST(req: Request) {
     const lim = hit(`checkout:${ip}`, 10, 10 * 60_000);
     if (!lim.ok) return resp({ erro: "Muitas tentativas. Tente daqui a pouco." }, 429);
 
-    const raw: unknown = await req.json().catch(() => null);
+    const lido = await jsonComLimite(req, 4_000);
+    if (lido.grande) return resp({ erro: "Pedido grande demais." }, 413);
+    const raw: unknown = lido.dados;
     if (!isRecord(raw)) return resp({ erro: "Pedido inválido." }, 400);
 
     let nome: string, email: string;
@@ -64,6 +120,10 @@ export async function POST(req: Request) {
         data: { user: u },
       } = await sb.auth.getUser();
       if (!u) return resp({ precisaLogin: true }, 401);
+      if (combo || ps) {
+        const conflito = await conflitoDePlano(u.id, combo ? { chat: { plano: COMBO_STUDIO.chat, assentos: 1 }, studio: COMBO_STUDIO.studio } : { studio: ps!.id }, raw.lang === "en");
+        if (conflito) return resp({ erro: conflito }, 409);
+      }
       const ref = combo ? referencia(u.id, "combo", "mensal") : ps ? referencia(u.id, ps.id, ciclo) : referencia(u.id, PACOTE_STUDIO.id, "unico");
       const base = siteUrl();
       const titulo = combo
@@ -81,6 +141,7 @@ export async function POST(req: Request) {
       // Cartão: mensal (plano ou combinado) vira assinatura que renova sozinha; anual e pacote são pagamento único.
       if ((ps && ciclo === "mensal") || combo) {
         const a = await criarAssinaturaCartao({ valorCentavos: valor, meses: 1, motivo: titulo, email, ref, voltaUrl: `${base}/app/studio?assinatura=ok` });
+        await guardarAssinatura(u.id, a.id, combo ? "combo" : "studio");
         return resp({ modo: "real", tipo: "cartao", url: a.init_point });
       }
       const pref = await criarPreferenciaCartao({ valorCentavos: valor, titulo, email, ref, voltaUrl: `${base}/app/studio?pagamento=ok`, avisoUrl: `${base}/api/pagamentos/aviso` });
@@ -129,6 +190,8 @@ export async function POST(req: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return resp({ precisaLogin: true }, 401);
+    const conflito = await conflitoDePlano(user.id, { chat: { plano, assentos } }, raw.lang === "en");
+    if (conflito) return resp({ erro: conflito }, 409);
 
     const ref = referencia(user.id, plano, ciclo, assentos);
     const base = siteUrl();
@@ -157,6 +220,7 @@ export async function POST(req: Request) {
       ref,
       voltaUrl: `${base}/app/settings?assinatura=ok`,
     });
+    await guardarAssinatura(user.id, a.id, "plano");
     log.info("checkout_cartao_criado", { user: user.id, plano, ciclo, assinatura: a.id });
     return resp({ modo: "real", tipo: "cartao", url: a.init_point });
   } catch (err) {

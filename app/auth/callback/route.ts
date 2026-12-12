@@ -4,16 +4,21 @@ import { createClient } from "@/lib/supabase/server";
 import { NEXT_COOKIE, safeNext } from "@/lib/auth";
 import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { clientIp } from "@/lib/security";
+import { clientIp, lerCorpo, sameOriginStrict } from "@/lib/security";
 
 /**
  * Auth callback for Google OAuth and email magic links.
  *
  * Handles three shapes of URL:
- *  1. ?token_hash=...&type=email   → magic link sent with the recommended email template (works on any device/browser)
- *  2. ?code=...                    → PKCE code (Google OAuth, or the default Supabase email template)
+ *  1. ?token_hash=...&type=email   → magic link sent with the recommended email template (works on any device/browser).
+ *                                    The GET does NOT sign in: it shows /login/confirmar, whose button POSTs here.
+ *                                    (Login CSRF: an attacker could send the victim a link from the attacker's OWN
+ *                                    inbox; a GET that signs in right away would silently swap the victim's session.)
+ *  2. ?code=...                    → PKCE code (Google OAuth, or the default Supabase email template). The PKCE
+ *                                    verifier lives in the browser that started the sign-in, so it can't be forced.
  *  3. ?error=...&error_code=...    → Supabase redirected an expired/invalid link here
  *
+ * POST (form from /login/confirmar, same origin only) → verifies the token_hash and signs in.
  * On failure it redirects to /login?error=<reason> so the form can explain what to do.
  */
 
@@ -81,15 +86,21 @@ export async function GET(request: NextRequest) {
   const type = params.get("type") as EmailOtpType | null;
   const code = params.get("code");
 
+  // Link mágico: só mostra a confirmação. Nada é verificado aqui (nem gasta o link: leitores de e-mail que abrem
+  // links sozinhos para checar vírus também deixam de queimar o acesso).
+  if (tokenHash && type && OTP_TYPES.includes(type)) {
+    const destino = new URL(`${base}/login/confirmar`);
+    destino.searchParams.set("token_hash", tokenHash);
+    destino.searchParams.set("type", type);
+    destino.searchParams.set("next", next);
+    const res = NextResponse.redirect(destino.toString(), 303);
+    res.headers.set("Referrer-Policy", "no-referrer");
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  }
+
   try {
     const supabase = await createClient();
-
-    if (tokenHash && type && OTP_TYPES.includes(type)) {
-      const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-      if (error) return fail(reasonFor(error.message, (error as { code?: string }).code));
-      await registrarAcesso(request, data.user?.id);
-      return ok();
-    }
 
     if (code) {
       const { data, error } = await supabase.auth.exchangeCodeForSession(code);
@@ -103,4 +114,42 @@ export async function GET(request: NextRequest) {
   }
 
   return fail("invalid");
+}
+
+/** Conclui o link mágico depois do clique em /login/confirmar. Só aceita o formulário da própria Aura. */
+export async function POST(request: NextRequest) {
+  const base = baseUrl(request);
+  const redirectAndClear = (to: string) => {
+    const res = NextResponse.redirect(to, 303); // 303: o navegador segue com GET
+    res.cookies.set(NEXT_COOKIE, "", { maxAge: 0, path: "/" });
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  };
+  const fail = (reason: string) => redirectAndClear(`${base}/login?error=${encodeURIComponent(reason)}`);
+
+  // Outro site não pode enviar este formulário pela pessoa (seria o mesmo ataque, só que por POST).
+  if (!sameOriginStrict(request)) {
+    log.security("login_confirm_cross_site", { origin: request.headers.get("origin"), site: request.headers.get("sec-fetch-site") });
+    return fail("invalid");
+  }
+  const ct = (request.headers.get("content-type") ?? "").toLowerCase();
+  if (!ct.startsWith("application/x-www-form-urlencoded")) return fail("invalid");
+  const corpo = await lerCorpo(request, 4_096);
+  if (!corpo) return fail("invalid");
+  const form = new URLSearchParams(new TextDecoder().decode(corpo));
+  const tokenHash = form.get("token_hash") ?? "";
+  const type = form.get("type") as EmailOtpType | null;
+  const next = safeNext(form.get("next"));
+  if (!tokenHash || tokenHash.length > 512 || !type || !OTP_TYPES.includes(type)) return fail("invalid");
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (error) return fail(reasonFor(error.message, (error as { code?: string }).code));
+    await registrarAcesso(request, data.user?.id);
+    return redirectAndClear(`${base}${next}`);
+  } catch (err) {
+    log.error("auth_confirm_failed", { err }); // nunca loga o corpo: tem o token do link
+    return fail("auth");
+  }
 }

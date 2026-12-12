@@ -6,7 +6,7 @@ import { Check, Copy, Loader2, Trash2, UserPlus, Users } from "lucide-react";
 import { useT } from "./Idioma";
 import { cn } from "@/lib/utils";
 
-type Membro = { id: string; email: string; papel: "gestor" | "membro"; status: "convidado" | "ativo"; mensagensMes: number; usoPct: number; link: string | null };
+type Membro = { id: string; email: string; papel: "gestor" | "membro"; status: "convidado" | "ativo"; mensagensMes: number; usoPct: number; link: string | null; vencido?: boolean };
 type Resposta =
   | { papel: "gestor"; equipe: { nome: string; assentos: number; usados: number }; membros: Membro[] }
   | { papel: "membro"; equipe: { nome: string } }
@@ -130,7 +130,7 @@ export default function PainelEquipe() {
                     <p className="truncate text-sm font-medium">{m.email}</p>
                     <p className="mt-0.5 text-xs text-muted">
                       {m.papel === "gestor" ? t.gestor : t.membro} ·{" "}
-                      <span className={m.status === "convidado" ? "text-amber-300" : "text-primary"}>{m.status === "convidado" ? t.convidado : t.ativo}</span>
+                      <span className={m.status === "convidado" ? "text-amber-300" : "text-primary"}>{m.status === "convidado" ? (m.vencido ? t.conviteVencido : t.convidado) : t.ativo}</span>
                       {m.status === "ativo" && ` · ${t.mensagensMes(m.mensagensMes)}`}
                     </p>
                   </div>

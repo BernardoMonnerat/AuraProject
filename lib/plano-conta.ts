@@ -1,20 +1,21 @@
 /**
  * Plano real de uma conta, usado pelo chat e pela consulta de uso:
- *  - assinatura própria (subscriptions);
- *  - ou o Business da equipe da qual a pessoa é membro ativo (equipes/equipe_membros);
+ *  - assinatura própria (subscriptions), só se estiver ativa e dentro do vencimento (assinaturaVale, lib/plans.ts);
+ *  - ou o Business da equipe da qual a pessoa é membro ativo (equipes/equipe_membros), com a mesma regra para o dono;
  *  - mais os pacotes de mensagens extras comprados neste mês (somam ao teto e à cota das IAs top).
  */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { planFor, type PlanId, type PlanLimits } from "@/lib/plans";
+import { assinaturaVale, planFor, type PlanId, type PlanLimits } from "@/lib/plans";
 import { fatorDolar } from "@/lib/cambio";
 
 export type PlanoConta = { id: PlanId; limites: PlanLimits; extrasUsd: number; viaEquipe: boolean; erroTabela?: boolean };
 
 export async function planoDaConta(supabase: SupabaseClient, userId: string): Promise<PlanoConta> {
-  const { data: sub, error } = await supabase.from("subscriptions").select("plan").eq("user_id", userId).maybeSingle();
-  let id: PlanId = sub?.plan === "pro" || sub?.plan === "business" ? sub.plan : "free";
+  const { data: sub, error } = await supabase.from("subscriptions").select("plan, status, current_period_end, provider_subscription_id").eq("user_id", userId).maybeSingle();
+  // Plano pago vencido (Pix/cartão único que não foi renovado) ou cancelado volta a valer como grátis.
+  let id: PlanId = (sub?.plan === "pro" || sub?.plan === "business") && assinaturaVale(sub) ? sub.plan : "free";
   let viaEquipe = false;
 
   // Membro de equipe Business herda o Business (se a própria assinatura for menor).
@@ -25,8 +26,8 @@ export async function planoDaConta(supabase: SupabaseClient, userId: string): Pr
       if (m?.equipe_id) {
         const { data: eq } = await admin.from("equipes").select("dono").eq("id", m.equipe_id).maybeSingle();
         if (eq?.dono) {
-          const { data: subDono } = await admin.from("subscriptions").select("plan, status").eq("user_id", eq.dono).maybeSingle();
-          if (subDono?.plan === "business" && subDono.status === "active") {
+          const { data: subDono } = await admin.from("subscriptions").select("plan, status, current_period_end, provider_subscription_id").eq("user_id", eq.dono).maybeSingle();
+          if (subDono?.plan === "business" && assinaturaVale(subDono)) {
             id = "business";
             viaEquipe = true;
           }

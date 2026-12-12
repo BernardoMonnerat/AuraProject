@@ -1,9 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord, str, ValidationError } from "@/lib/validate";
 import { montarRoteiro, type RoteiroIA } from "@/lib/studio-ia";
-import { conferirPedido } from "@/lib/studio-moderacao";
+import { conferirPedido, respostaBloqueio } from "@/lib/studio-moderacao";
 import { modeloDaOcasiao } from "@/lib/studio";
 
 export const runtime = "nodejs";
@@ -17,7 +17,9 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return resp({ erro: "origem" }, 403);
   if (!isJson(req)) return resp({ erro: "formato" }, 415);
   if (!hit(`studio-roteiro:${clientIp(req)}`, 12, 10 * 60_000).ok) return resp({ erro: "devagar" }, 429);
-  const raw: unknown = await req.json().catch(() => null);
+  const lido = await jsonComLimite(req, 50_000);
+  if (lido.grande) return resp({ erro: "pedido" }, 413);
+  const raw: unknown = lido.dados;
   if (!isRecord(raw)) return resp({ erro: "pedido" }, 400);
   let objetivo: string;
   try {
@@ -37,7 +39,7 @@ export async function POST(req: Request) {
   if (!user) return resp({ erro: "conta" }, 401);
 
   const vered = await conferirPedido(objetivo, lang);
-  if (!vered.ok) return resp({ erro: "bloqueado", motivo: vered.motivo }, 422);
+  if (!vered.ok) return respostaBloqueio(vered);
 
   const r = (await montarRoteiro({ objetivo, temFoto, lang, segundos })) ?? roteiroSimples(objetivo, temFoto, lang);
   return resp({ roteiro: r });

@@ -54,7 +54,7 @@ docs/PROMPT-MELHORADO.md  o prompt revisado (decisões, escopo, critérios de ac
 ### 1. Supabase (Auth + banco)
 
 1. Crie um projeto em https://supabase.com/dashboard.
-2. **SQL Editor → New query** → cole o conteúdo de `supabase/schema.sql` → Run. Isso cria as tabelas, o trigger que gera `profiles` + `subscriptions` a cada novo usuário, e as políticas RLS.
+2. **SQL Editor → New query** → cole o conteúdo de `supabase/schema.sql` → Run. Isso cria as tabelas, o trigger que gera `profiles` + `subscriptions` a cada novo usuário, e as políticas RLS. O arquivo já inclui todas as migrações; num banco que já existe, rode só as de `supabase/migrations/` que faltam, em ordem de nome.
 3. **Authentication → Providers → Email**: deixe habilitado (magic link).
 4. **Authentication → Providers → Google**: habilite. Você precisa de um *OAuth Client ID* do Google Cloud (https://console.cloud.google.com/apis/credentials → Create credentials → OAuth client ID → Web application). No Google, adicione como *Authorized redirect URI*:
    `https://<project-ref>.supabase.co/auth/v1/callback`
@@ -138,7 +138,7 @@ npm run dev
 
 ## Segurança
 
-Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Migração obrigatória: `supabase/migrations/2026-09-10_security_hardening.sql`. Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor) para o controle de requests simultâneos e a exclusão de conta.
+Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Revisão mais recente: `docs/AUDITORIA-SEGURANCA-2026-12.md` (versão 1.6.1). Banco que já existe precisa das migrações `2026-12-15` a `2026-12-18` (`supabase/migrations/`). Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor): a lista de espera, a exclusão de conta, os limites, o Studio e os pagamentos dependem dela.
 
 ## Logos dos provedores (opcional)
 

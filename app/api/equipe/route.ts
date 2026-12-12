@@ -5,7 +5,7 @@ import { planoDaConta } from "@/lib/plano-conta";
 import { PLANS } from "@/lib/plans";
 import { siteUrl } from "@/lib/seo";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, clientIp, lerJson } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
 import { log } from "@/lib/log";
 
@@ -16,7 +16,12 @@ export const dynamic = "force-dynamic";
  * Painel do Business. GET: equipe, lugares e uso de cada pessoa no mês (só o gestor vê).
  * POST { acao: "convidar", email } → link de convite | { acao: "remover", id } | { acao: "nome", nome }.
  * Toda escrita passa por aqui (com a chave de serviço), nunca direto do navegador.
+ * Convite vale 7 dias (coluna convite_expira); convite vencido não ocupa lugar. A conta de lugares é feita no banco,
+ * com a equipe travada (função convidar_membro), para dois convites ao mesmo tempo não passarem do total.
  */
+const DIAS_CONVITE = 7;
+/** Convite sem data conta como vencido (mesma regra da aceitação e da função convidar_membro no banco). */
+const vencido = (expira: string | null | undefined) => !expira || new Date(expira).getTime() <= Date.now();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -52,7 +57,12 @@ export async function GET() {
     await admin.from("equipe_membros").insert({ equipe_id: eq.id, user_id: user.id, email: (user.email ?? "").toLowerCase(), papel: "gestor", status: "ativo" });
   }
 
-  const { data: membros } = await admin.from("equipe_membros").select("id, user_id, email, papel, status, convite_token, created_at").eq("equipe_id", eq.id).order("created_at");
+  let { data: membros, error: errMembros } = await admin.from("equipe_membros").select("id, user_id, email, papel, status, convite_token, convite_expira, created_at").eq("equipe_id", eq.id).order("created_at");
+  if (errMembros?.code === "42703") {
+    // Banco sem a migração 2026-12-18 (sem convite_expira): lista sem o vencimento (os convites aparecem vencidos:
+    // sem a coluna, a aceitação também recusa).
+    ({ data: membros } = await admin.from("equipe_membros").select("id, user_id, email, papel, status, convite_token, created_at").eq("equipe_id", eq.id).order("created_at") as unknown as { data: typeof membros });
+  }
   const ids = (membros ?? []).map((m) => m.user_id).filter(Boolean) as string[];
   const mes = `${new Date().toISOString().slice(0, 7)}-01`;
   const { data: usos } = ids.length ? await admin.from("usage").select("user_id, requests, estimated_cost").in("user_id", ids).gte("day", mes) : { data: [] };
@@ -65,9 +75,11 @@ export async function GET() {
   const base = siteUrl();
   return resp({
     papel: "gestor",
-    equipe: { nome: eq.nome, assentos: eq.assentos, usados: (membros ?? []).length },
+    // Convite vencido não ocupa lugar (o gestor pode convidar de novo o mesmo e-mail).
+    equipe: { nome: eq.nome, assentos: eq.assentos, usados: (membros ?? []).filter((m) => m.status === "ativo" || !vencido(m.convite_expira)).length },
     membros: (membros ?? []).map((m) => {
       const u = m.user_id ? porPessoa.get(m.user_id) : undefined;
+      const venceu = m.status === "convidado" && vencido(m.convite_expira);
       return {
         id: m.id,
         email: m.email,
@@ -75,7 +87,9 @@ export async function GET() {
         status: m.status,
         mensagensMes: u?.pedidos ?? 0,
         usoPct: Math.min(100, Math.round(((u?.custo ?? 0) / teto) * 100)),
-        link: m.status === "convidado" && m.convite_token ? `${base}/convite/${m.convite_token}` : null,
+        link: m.status === "convidado" && m.convite_token && !venceu ? `${base}/convite/${m.convite_token}` : null,
+        vencido: venceu,
+        expira: m.status === "convidado" ? (m.convite_expira ?? null) : null,
       };
     }),
   });
@@ -88,8 +102,9 @@ export async function POST(req: Request) {
   const { user, admin } = await contexto();
   if (!user) return resp({ erro: "conta" }, 401);
   if (!admin) return resp({ erro: "servico" }, 503);
-  const raw: unknown = await req.json().catch(() => null);
-  if (!isRecord(raw)) return resp({ erro: "pedido" }, 400);
+  const corpo = await lerJson(req, 8_000);
+  const raw = corpo.ok ? corpo.dados : null;
+  if (!isRecord(raw)) return resp({ erro: "pedido" }, corpo.ok ? 400 : corpo.status);
 
   const { data: eq } = await admin.from("equipes").select("id, assentos").eq("dono", user.id).maybeSingle();
   if (!eq) return resp({ erro: "sem_equipe" }, 403); // só o gestor muda a equipe
@@ -97,13 +112,18 @@ export async function POST(req: Request) {
   if (raw.acao === "convidar") {
     const email = String(raw.email ?? "").trim().toLowerCase().slice(0, 200);
     if (!EMAIL.test(email)) return resp({ erro: "email" }, 400);
-    const { count } = await admin.from("equipe_membros").select("id", { count: "exact", head: true }).eq("equipe_id", eq.id);
-    if ((count ?? 0) >= eq.assentos) return resp({ erro: "lugares" }, 409);
     const token = randomBytes(24).toString("base64url");
-    const { error } = await admin.from("equipe_membros").insert({ equipe_id: eq.id, email, convite_token: token });
-    if (error) return resp({ erro: error.code === "23505" ? "ja_convidado" : "falhou" }, 409);
+    // Checa os lugares e grava o convite numa só operação, com a equipe travada (supabase/migrations/2026-12-18).
+    const { data: r, error } = await admin.rpc("convidar_membro", { p_equipe: eq.id, p_email: email, p_token: token, p_dias: DIAS_CONVITE });
+    if (error) {
+      log.alert("equipe_convite_rpc_falhou", { code: error.code, dica: "rode supabase/migrations/2026-12-18_seguranca_chat.sql" });
+      return resp({ erro: "falhou" }, 503);
+    }
+    if (r === "lugares") return resp({ erro: "lugares" }, 409);
+    if (r === "ja_convidado") return resp({ erro: "ja_convidado" }, 409);
+    if (r !== "ok") return resp({ erro: "falhou" }, 409);
     log.info("equipe_convite", { dono: user.id });
-    return resp({ ok: true, link: `${siteUrl()}/convite/${token}` });
+    return resp({ ok: true, link: `${siteUrl()}/convite/${token}`, diasValidade: DIAS_CONVITE });
   }
   if (raw.acao === "remover") {
     const id = String(raw.id ?? "");

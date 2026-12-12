@@ -4,27 +4,80 @@ import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, clientIp } from "@/lib/security";
+import { cancelarAssinatura } from "@/lib/mercadopago";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
-/** Remove tudo em studio/<id>/ e studio/<id>/videos/ (o armazenamento não apaga em cascata com a conta). */
+/** Lista todos os arquivos sob `pasta` no armazenamento "studio", descendo nas subpastas (páginas de 1000). */
+async function listarTudo(admin: Admin, pasta: string, saida: string[], profundidade = 0): Promise<void> {
+  if (profundidade > 8 || saida.length >= 50_000) return; // trava contra árvore anormal
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await admin.storage.from("studio").list(pasta, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
+    if (error) throw error;
+    for (const f of data ?? []) {
+      // Subpasta vem sem id (editor/, exportados/, videos/, ...): desce nela.
+      if (f.id) saida.push(`${pasta}/${f.name}`);
+      else await listarTudo(admin, `${pasta}/${f.name}`, saida, profundidade + 1);
+    }
+    if (!data || data.length < 1000) return;
+  }
+}
+
+/**
+ * Remove tudo em studio/<id>/, em qualquer subpasta (fotos e logos na raiz, videos/, editor/, exportados/ e o que vier
+ * depois): o armazenamento não apaga em cascata com a conta. Lista tudo antes e apaga em lotes, para a paginação não
+ * pular arquivos enquanto a pasta encolhe.
+ */
 async function apagarArquivosStudio(admin: Admin, userId: string) {
   try {
-    for (const pasta of [userId, `${userId}/videos`]) {
-      for (let i = 0; i < 50; i++) {
-        const { data, error } = await admin.storage.from("studio").list(pasta, { limit: 100 });
-        if (error || !data) break;
-        const arquivos = data.filter((f) => f.id).map((f) => `${pasta}/${f.name}`);
-        if (!arquivos.length) break;
-        await admin.storage.from("studio").remove(arquivos);
-      }
+    const arquivos: string[] = [];
+    await listarTudo(admin, userId, arquivos);
+    for (let i = 0; i < arquivos.length; i += 1000) {
+      const { error } = await admin.storage.from("studio").remove(arquivos.slice(i, i + 1000));
+      if (error) throw error;
     }
+    if (arquivos.length) log.info("account_delete_storage", { userId, total: arquivos.length });
   } catch (err) {
     log.error("account_delete_storage_failed", { userId, err });
   }
+}
+
+/**
+ * Cancela no Mercado Pago toda assinatura no cartão da conta (chat, Studio e as ainda pendentes), para ninguém
+ * continuar sendo cobrado sem conta. Devolve false se alguma não pôde ser cancelada.
+ */
+async function cancelarAssinaturas(admin: Admin, userId: string): Promise<boolean> {
+  const [chat, studio, todas] = await Promise.all([
+    admin.from("subscriptions").select("provider_subscription_id").eq("user_id", userId).maybeSingle(),
+    admin.from("studio_assinaturas").select("provider_subscription_id").eq("user_id", userId).maybeSingle(),
+    admin.from("assinaturas_mp").select("preapproval_id").eq("user_id", userId).neq("status", "cancelled"),
+  ]);
+  // Sem conseguir ler as tabelas não dá para saber se há assinatura: melhor não apagar.
+  // assinaturas_mp ausente (migração 2026-12-17 ainda não aplicada) não trava: seguem as duas colunas acima.
+  const semTabela = todas.error && ["42P01", "PGRST205"].includes(todas.error.code);
+  if (chat.error || studio.error || (todas.error && !semTabela)) {
+    log.error("account_delete_subscriptions_read_failed", { userId, err: chat.error ?? studio.error ?? todas.error });
+    return false;
+  }
+  const ids = new Set(
+    [chat.data?.provider_subscription_id, studio.data?.provider_subscription_id, ...(todas.data ?? []).map((r) => r.preapproval_id)].filter(
+      (x): x is string => typeof x === "string" && x.length > 0,
+    ),
+  );
+  for (const id of ids) {
+    try {
+      await cancelarAssinatura(id);
+      await admin.from("assinaturas_mp").update({ status: "cancelled", updated_at: new Date().toISOString() }).eq("preapproval_id", id);
+    } catch (err) {
+      log.error("account_delete_cancel_subscription_failed", { userId, assinatura: id, err });
+      return false;
+    }
+  }
+  if (ids.size) log.info("account_delete_subscriptions_cancelled", { userId, total: ids.size });
+  return true;
 }
 
 function reply(body: Record<string, unknown>, status = 200) {
@@ -56,6 +109,18 @@ export async function POST(req: Request) {
     if (!admin) {
       log.alert("account_delete_unavailable", { reason: "SUPABASE_SERVICE_ROLE_KEY not set" });
       return reply({ error: "Account deletion is not enabled on this deployment yet. Ask support to delete your account." }, 501);
+    }
+
+    // Assinatura no cartão (Mercado Pago) é cancelada antes: sem isso a pessoa seguiria sendo cobrada sem ter conta.
+    // Se o cancelamento falhar, a conta NÃO é apagada.
+    if (!(await cancelarAssinaturas(admin, user.id))) {
+      return reply(
+        {
+          error: "We could not cancel your card subscription with Mercado Pago, so your account was not deleted (you would keep being charged). Try again in a few minutes or contact support.",
+          erro: "Não conseguimos cancelar sua assinatura no cartão no Mercado Pago, então a conta não foi apagada (você continuaria sendo cobrado). Tente de novo em alguns minutos ou fale com o suporte.",
+        },
+        502,
+      );
     }
 
     // Arquivos do Studio (fotos enviadas, logos e vídeos gerados) ficam no armazenamento, fora das tabelas:

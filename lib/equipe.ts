@@ -26,6 +26,10 @@ export type Entendimento = {
   criterios: string[];
   perguntas: Pergunta[];
   custo: number;
+  /** Quem fez a interpretação e quanto gastou: vai para o registro de uso (model_requests) quando a rota devolve só as perguntas. */
+  modelo: AuraModel;
+  tokensEntrada: number;
+  tokensSaida: number;
 };
 export type Revisao = { nota: number; ajustes: string[]; revisor: AuraModel; custo: number };
 
@@ -97,6 +101,9 @@ export async function entenderPedido(p: {
       criterios: Array.isArray(j.criterios) ? j.criterios.filter((c) => typeof c === "string").slice(0, 6).map((c) => String(c).slice(0, 200)) : [],
       perguntas,
       custo: r.custo,
+      modelo: m,
+      tokensEntrada: r.tokensEntrada,
+      tokensSaida: r.tokensSaida,
     };
   } catch (err) {
     if (!p.signal?.aborted) log.warn("equipe_interprete_falhou", { err });

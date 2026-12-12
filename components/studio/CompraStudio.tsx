@@ -89,6 +89,8 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) return setLogin(true);
+      // 409: já tem outro plano valendo; o servidor explica o que fazer.
+      if (r.status === 409 && typeof j.erro === "string") return setErro(j.erro);
       if (!r.ok) throw new Error();
       if (j.modo === "demo") {
         setDemo(true);

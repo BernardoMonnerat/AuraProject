@@ -36,6 +36,7 @@ export const NOVO_PT = {
     erroArquivo: {
       tipo: "Esse tipo de arquivo ainda não é aceito. Use PDF, Word, Excel, CSV ou texto.",
       grande: "Arquivo grande demais (máximo 10 MB).",
+      descompactado: "Arquivo grande demais por dentro: descompactado, passa de 50 MB. Divida em arquivos menores.",
       vazio: "Não achei texto nesse arquivo. Se for um PDF escaneado (foto), ainda não consigo ler.",
       ilegivel: "Não consegui ler esse arquivo.",
       conta: "Para enviar arquivos, crie uma conta grátis.",
@@ -74,6 +75,7 @@ export const NOVO_PT = {
     gestor: "Gestor",
     membro: "Membro",
     convidado: "Convite pendente",
+    conviteVencido: "Convite vencido: convide de novo",
     ativo: "Ativo",
     mensagensMes: (n: number) => `${plural(n, "mensagem", "mensagens")} no mês`,
     usoMes: (p: number) => `${p}% do limite do mês`,
@@ -97,6 +99,7 @@ export const NOVO_PT = {
     abrir: "Abrir a Aura",
     erros: {
       convite: "Convite inválido ou já usado.",
+      vencido: "Este convite venceu (vale 7 dias). Peça um novo ao gestor da equipe.",
       outro_email: "Este convite é para outro e-mail. Entre com a conta do e-mail convidado.",
       ja_membro: "Você já faz parte de uma equipe.",
       conta: "Entre na sua conta para aceitar o convite.",
@@ -161,6 +164,7 @@ export const NOVO_EN: TextoNovo = {
     erroArquivo: {
       tipo: "This file type isn't supported yet. Use PDF, Word, Excel, CSV or text.",
       grande: "File too large (10 MB max).",
+      descompactado: "File too large inside: uncompressed, it goes over 50 MB. Split it into smaller files.",
       vazio: "No text found in this file. Scanned PDFs (photos) can't be read yet.",
       ilegivel: "Couldn't read this file.",
       conta: "Create a free account to send files.",
@@ -195,6 +199,7 @@ export const NOVO_EN: TextoNovo = {
     gestor: "Manager",
     membro: "Member",
     convidado: "Invite pending",
+    conviteVencido: "Invite expired: invite again",
     ativo: "Active",
     mensagensMes: (n) => `${n} message${n === 1 ? "" : "s"} this month`,
     usoMes: (p) => `${p}% of the monthly limit`,
@@ -218,6 +223,7 @@ export const NOVO_EN: TextoNovo = {
     abrir: "Open Aura",
     erros: {
       convite: "Invalid or already used invite.",
+      vencido: "This invite has expired (it lasts 7 days). Ask the team manager for a new one.",
       outro_email: "This invite is for another email. Sign in with the invited email's account.",
       ja_membro: "You're already part of a team.",
       conta: "Sign in to accept the invite.",

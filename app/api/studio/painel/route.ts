@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { assinaturaVale } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLANOS_STUDIO } from "@/lib/studio";
 
@@ -34,7 +35,7 @@ export async function GET() {
   const [{ data: creditos }, { data: trabalhos }, { data: assinaturas }] = await Promise.all([
     admin.from("studio_creditos").select("delta,motivo,valor_centavos,created_at").gte("created_at", desde).limit(50_000),
     admin.from("studio_videos").select("tipo,modelo,status,custo_usd,created_at").gte("created_at", desde).limit(50_000),
-    admin.from("studio_assinaturas").select("plano,status,ciclo,combo,current_period_end"),
+    admin.from("studio_assinaturas").select("plano,status,ciclo,combo,current_period_end,provider_subscription_id"),
   ]);
 
   type Mes = { mes: string; receitaCentavos: number; custoUsd: number; vendidos: number; usados: number; vencidos: number; videos: number; falhas: number };
@@ -68,7 +69,7 @@ export async function GET() {
     return { ...m, custoCentavos: custoReais, taxasCentavos: taxas, lucroCentavos: m.receitaCentavos - taxas - custoReais };
   });
   const agora = new Date();
-  const ativas = (assinaturas ?? []).filter((a) => a.status === "active" && (!a.current_period_end || new Date(a.current_period_end) > agora));
+  const ativas = (assinaturas ?? []).filter((a) => assinaturaVale(a, agora));
   return Response.json({
     dolar,
     meses: lista,

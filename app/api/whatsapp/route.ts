@@ -4,7 +4,7 @@ import { planoDaConta } from "@/lib/plano-conta";
 import { routeTask } from "@/lib/router";
 import { MODELS, modelForTier, type AuraModel } from "@/lib/models";
 import { completar } from "@/lib/ia-simples";
-import { assinaturaValida, enviarTexto, paraWhatsapp, whatsappConfigurado } from "@/lib/whatsapp";
+import { assinaturaValida, chaveTentativa, CODIGO_VALIDADE_MS, enviarTexto, lerCodigoVinculo, paraWhatsapp, whatsappConfigurado } from "@/lib/whatsapp";
 import { siteUrl } from "@/lib/seo";
 import { hit } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
@@ -25,6 +25,16 @@ export async function GET(req: Request) {
 }
 
 type MsgWa = { from: string; id: string; type: string; text?: { body?: string } };
+type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
+
+/**
+ * Tentativas erradas de código, contadas no banco (whatsapp_tentativas) na janela de validade do código.
+ * Por número de origem: passou do limite, aquele número espera. O código tem 8 caracteres (~8e11 combinações), então o
+ * limite por número basta; o total só gera alerta no log (pausar ou invalidar para todos deixaria qualquer um derrubar
+ * a ligação dos outros mandando códigos errados).
+ */
+const MAX_ERROS_NUMERO = 5;
+const MAX_ERROS_TOTAL = 100;
 const vistos = new Set<string>(); // a Meta pode repetir o mesmo aviso
 
 export async function POST(req: Request) {
@@ -62,17 +72,11 @@ async function atender(m: MsgWa) {
   }
   const texto = m.text.body.trim().slice(0, 4_000);
 
-  // 1) Vincular: "AURA 123456"
-  const cod = texto.match(/^aura\s*[:\-]?\s*(\d{6})$/i)?.[1];
-  if (cod) {
-    const { data: v } = await admin.from("whatsapp_vinculos").select("user_id, codigo_expira").eq("codigo", cod).maybeSingle();
-    if (!v || !v.codigo_expira || new Date(v.codigo_expira) < new Date()) {
-      await enviarTexto(de, "Código inválido ou vencido. Gere um novo em Configurações → WhatsApp no app da Aura.");
-      return;
-    }
-    await admin.from("whatsapp_vinculos").update({ telefone: null }).eq("telefone", de).neq("user_id", v.user_id); // número trocou de dono
-    await admin.from("whatsapp_vinculos").update({ telefone: de, codigo: null, codigo_expira: null, verificado_em: new Date().toISOString() }).eq("user_id", v.user_id);
-    await enviarTexto(de, "Pronto! Seu WhatsApp está ligado à sua conta da Aura. Pode perguntar o que quiser: eu escolho a melhor IA para cada pedido. ✨");
+  // 1) Vincular: "AURA K7PX3QMA" (aceita "K7PX-3QMA"; o formato antigo, de 6 dígitos, também cai aqui e conta como erro).
+  //    O código sempre tem número, então "Aura obrigado" segue para a conversa normal.
+  const pedido = texto.match(/^aura\s*[:\-]?\s*([a-z0-9]{4}-?[a-z0-9]{4}|\d{6})$/i)?.[1];
+  if (pedido && /\d/.test(pedido)) {
+    await vincular(admin, de, pedido);
     return;
   }
 
@@ -107,8 +111,18 @@ async function atender(m: MsgWa) {
     chatId = c?.id ?? null;
     if (chatId) await admin.from("whatsapp_vinculos").update({ chat_id: chatId }).eq("user_id", userId);
   }
+  // A conversa guardada no vínculo precisa ser desta conta (a chave de serviço passa por cima do RLS).
+  if (chatId) {
+    const { data: dono } = await admin.from("chats").select("id").eq("id", chatId).eq("user_id", userId).maybeSingle();
+    if (!dono) {
+      log.security("whatsapp_chat_de_outra_conta", { userId });
+      const { data: c } = await admin.from("chats").insert({ user_id: userId, title: "WhatsApp", mode: "auto" }).select("id").single();
+      chatId = c?.id ?? null;
+      await admin.from("whatsapp_vinculos").update({ chat_id: chatId }).eq("user_id", userId);
+    }
+  }
   const { data: rows } = chatId
-    ? await admin.from("messages").select("role, content").eq("chat_id", chatId).order("created_at", { ascending: false }).limit(10)
+    ? await admin.from("messages").select("role, content").eq("chat_id", chatId).eq("user_id", userId).order("created_at", { ascending: false }).limit(10)
     : { data: [] };
   const historico = (rows ?? []).reverse().map((r) => ({ role: r.role as "user" | "assistant", content: String(r.content).slice(0, 6_000) }));
 
@@ -137,4 +151,37 @@ async function atender(m: MsgWa) {
     log.warn("whatsapp_ia_falhou", { err: (err as Error)?.message });
     await enviarTexto(de, "Tive um problema para responder agora. Tente de novo em alguns minutos.").catch(() => undefined);
   }
+}
+
+/** Liga o número à conta dona do código. Erros contam no banco; muitos erros bloqueiam o número (o total só alerta). */
+async function vincular(admin: Admin, de: string, digitado: string) {
+  const chave = chaveTentativa(de);
+  const desde = new Date(Date.now() - CODIGO_VALIDADE_MS).toISOString();
+  const [meus, todos] = await Promise.all([
+    admin.from("whatsapp_tentativas").select("id", { count: "exact", head: true }).eq("chave", chave).gte("created_at", desde),
+    admin.from("whatsapp_tentativas").select("id", { count: "exact", head: true }).gte("created_at", desde),
+  ]);
+  if (meus.error || todos.error) throw meus.error ?? todos.error;
+  if ((meus.count ?? 0) >= MAX_ERROS_NUMERO) {
+    await enviarTexto(de, "Muitas tentativas com código errado. Espere 15 minutos, gere um código novo em Configurações → WhatsApp no app da Aura e mande de novo.");
+    return;
+  }
+  const codigo = lerCodigoVinculo(digitado);
+  const { data: v } = codigo
+    ? await admin.from("whatsapp_vinculos").select("user_id, codigo_expira").eq("codigo", codigo).gt("codigo_expira", new Date().toISOString()).maybeSingle()
+    : { data: null };
+  if (!v) {
+    await admin.from("whatsapp_tentativas").insert({ chave });
+    await admin.from("whatsapp_tentativas").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString()); // faxina: mais de 1 dia
+    const erros = (todos.count ?? 0) + 1;
+    if (erros >= MAX_ERROS_TOTAL && erros % MAX_ERROS_TOTAL === 0) {
+      // Chuva de códigos errados (vários números tentando adivinhar): só alerta (a cada 100 erros na janela).
+      log.security("whatsapp_muitos_codigos_errados", { erros });
+    }
+    await enviarTexto(de, "Código inválido ou vencido. Gere um novo em Configurações → WhatsApp no app da Aura.");
+    return;
+  }
+  await admin.from("whatsapp_vinculos").update({ telefone: null }).eq("telefone", de).neq("user_id", v.user_id); // número trocou de dono
+  await admin.from("whatsapp_vinculos").update({ telefone: de, codigo: null, codigo_expira: null, verificado_em: new Date().toISOString() }).eq("user_id", v.user_id);
+  await enviarTexto(de, "Pronto! Seu WhatsApp está ligado à sua conta da Aura. Pode perguntar o que quiser: eu escolho a melhor IA para cada pedido. ✨");
 }

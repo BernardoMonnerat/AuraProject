@@ -103,6 +103,8 @@ export default function Checkout({
         setPrecisaLogin(true);
         return;
       }
+      // 409: já tem outro plano valendo; o servidor explica o que fazer.
+      if (r.status === 409 && typeof j.erro === "string") return setErro(j.erro);
       if (!r.ok) throw new Error(j.erro || "erro");
       if (j.modo === "demo") {
         setDemo(true);

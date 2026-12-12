@@ -127,6 +127,8 @@ const PT = {
     envio: "O serviço não respondeu. O crédito foi devolvido.",
     generico: "Algo deu errado. Tente de novo.",
     longo: "Vídeo longo demais para a legenda automática (máximo de 3 minutos).",
+    cota: "Seu espaço do editor está cheio (2 GB ou 500 arquivos). Apague edições antigas para liberar espaço.",
+    devagar: "Muitos envios seguidos. Espere alguns minutos.",
   } as Record<string, string>,
   atalhos: "Atalhos: espaço toca, S divide, Delete apaga, Ctrl+Z desfaz, setas andam um quadro.",
 };
@@ -260,6 +262,8 @@ const EN: typeof PT = {
     envio: "The service didn't respond. The credit was refunded.",
     generico: "Something went wrong. Try again.",
     longo: "Too long for automatic captions (3 minutes max).",
+    cota: "Your editor storage is full (2 GB or 500 files). Delete old edits to free up space.",
+    devagar: "Too many uploads in a row. Wait a few minutes.",
   },
   atalhos: "Shortcuts: space plays, S splits, Delete removes, Ctrl+Z undoes, arrows step one frame.",
 };

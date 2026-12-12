@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server";
-import { planFor } from "@/lib/plans";
 import SettingsActions from "./SettingsActions";
 import ConfigExtras from "@/components/app/ConfigExtras";
 import { Suspense } from "react";
@@ -15,13 +14,7 @@ export default async function SettingsPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const uid = user!.id;
-  const today = new Date().toISOString().slice(0, 10);
-  const [{ data: sub }, { data: usage }] = await Promise.all([
-    supabase.from("subscriptions").select("plan").eq("user_id", uid).maybeSingle(),
-    supabase.from("usage").select("requests, prompt_tokens, completion_tokens").eq("user_id", uid).eq("day", today).maybeSingle(),
-  ]);
-  const plan = planFor(sub?.plan);
+  // O plano e o uso aparecem em ConfigExtras (via /api/uso → planoDaConta, que confere status e vencimento).
   const t = TEXTO_APP[await idiomaServidor()];
 
   return (

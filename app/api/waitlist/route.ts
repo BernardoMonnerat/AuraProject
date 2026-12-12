@@ -1,8 +1,8 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
-import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
+import { sameOrigin, isJson, bodyTooLarge, clientIp, lerJson } from "@/lib/security";
 import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -39,12 +39,9 @@ export async function POST(req: Request) {
       return fail("Too many attempts. Please try again later.", 429, { "Retry-After": String(limit.retryAfterSec) });
     }
 
-    let raw: unknown;
-    try {
-      raw = await req.json();
-    } catch {
-      return fail("Invalid request.", 400);
-    }
+    const lido = await lerJson(req, MAX_BODY_BYTES);
+    if (!lido.ok) return lido.status === 413 ? fail("Request too large.", 413) : fail("Invalid request.", 400);
+    const raw: unknown = lido.dados;
     if (!isRecord(raw)) return fail("Invalid request.", 400);
 
     let name: string, email: string, whatsapp: string, mainUse: string;
@@ -66,8 +63,13 @@ export async function POST(req: Request) {
     if (!EMAIL.test(email)) return fail("Please enter a valid email.", 400);
     if (whatsapp && !/^[+\d\s().-]{6,40}$/.test(whatsapp)) return fail("Please enter a valid WhatsApp number.", 400);
 
-    const supabase = await createClient();
-    const { error } = await supabase.from("waitlist").insert({ name, email, whatsapp: whatsapp || null, main_use: mainUse || null, source: "landing" });
+    // Só o servidor grava na lista (a chave pública não tem acesso à tabela: migração 2026-12-15_seguranca_banco.sql).
+    const admin = createAdminClient();
+    if (!admin) {
+      log.alert("waitlist_sem_service_role", {});
+      return fail("Service unavailable. Try again later.", 503);
+    }
+    const { error } = await admin.from("waitlist").insert({ name, email, whatsapp: whatsapp || null, main_use: mainUse || null, source: "landing" });
 
     if (error) {
       if (error.code === "23505") return ok(); // already on the list: same answer, no enumeration
