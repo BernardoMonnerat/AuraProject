@@ -37,7 +37,7 @@ export function GET() {
     "",
     "## Planos (em reais)",
     `- Grátis: R$ 0, 30 mensagens por dia com as IAs rápidas.`,
-    `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 500 mensagens por mês com as IAs top e 800 no total.`,
+    `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 400 mensagens por mês com as IAs top e 800 no total.`,
     `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês, ou ${reais(PRECOS.business.anualPorMes)} no anual. O dobro do uso do Pro.`,
     "- Pagamento com Pix ou cartão, dentro do site. Garantia de 7 dias.",
     "",

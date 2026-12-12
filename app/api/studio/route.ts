@@ -1,3 +1,4 @@
+import { creditosNoDolar, fatorDolar } from "@/lib/cambio";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -99,6 +100,7 @@ export async function GET() {
  * - "formato": o mesmo vídeo em outro formato (`origem` + `origemTipo` clipe|projeto + `formato`).
  */
 export async function POST(req: Request) {
+  const fDolar = await fatorDolar(); // dólar acima da conta: vídeos gastam mais créditos (lib/cambio.ts)
   if (!sameOrigin(req)) return resp({ erro: "origem" }, 403);
   if (!isJson(req)) return resp({ erro: "formato" }, 415);
   if (bodyTooLarge(req, LIMITE_IMAGEM_BYTES * 1.4 + 20_000)) return resp({ erro: "imagem_grande" }, 413);
@@ -169,13 +171,13 @@ export async function POST(req: Request) {
       const formato = (escolhido.formatos.includes(fonte.formato as Formato) ? fonte.formato : escolhido.formatos[0]) as Formato;
       const som = escolhido.som && bool(raw.som, true);
       const imagem = await urlAssinada(admin!, fonte.imagemPath, 6 * 3600);
-      const creditos = creditosDoVideo(escolhido, duracao, som);
+      const creditos = creditosNoDolar(creditosDoVideo(escolhido, duracao, som), fDolar);
       const gratis = await contaGratis(admin!, user.id);
       return cobrarEEnviar(admin!, user.id, creditos, `versao:${randomUUID()}`, async () => [
         await criarTrabalho(admin!, {
           userId: user.id, tipo: "clipe", modelo: escolhido.id, endpoint: imagem ? escolhido.endpoints.imagem : escolhido.endpoints.texto, pedido: fonte.pedido,
           promptFinal: fonte.prompt, duracao, formato, som, creditos, origemId: origem, comImagem: !!imagem, imagemPath: fonte.imagemPath, marcaAura: gratis, lang,
-          entrada: entradaFal(escolhido, { prompt: fonte.prompt ?? fonte.pedido, duracao, formato, som, imagem }), custoUsd: creditos * 0.1,
+          entrada: entradaFal(escolhido, { prompt: fonte.prompt ?? fonte.pedido, duracao, formato, som, imagem }), custoUsd: (creditos * 0.1) / fDolar,
         }),
       ]);
     }
@@ -185,14 +187,14 @@ export async function POST(req: Request) {
     const duracao = duracaoValida(m.id, Number(raw.duracao) || 5);
     const formato = (m.formatos.includes(fonte.formato as Formato) ? fonte.formato : m.formatos[0]) as Formato;
     const som = m.som && bool(raw.som, true);
-    const creditos = creditosDoVideo(m, duracao, som);
+    const creditos = creditosNoDolar(creditosDoVideo(m, duracao, som), fDolar);
     const base = pedidoNovo || (lang === "en" ? "Continue the scene naturally, same style, characters and lighting." : "Continue a cena naturalmente, com o mesmo estilo, personagens e luz.");
     const prompt = `${base}\nPrevious scene: ${fonte.prompt ?? fonte.pedido}`.slice(0, 2000);
     const gratis = await contaGratis(admin!, user.id);
     return cobrarEEnviar(admin!, user.id, creditos, `continuar:${randomUUID()}`, async () => [
       await criarTrabalho(admin!, {
         userId: user.id, tipo: "clipe", modelo: m.id, endpoint: ENDPOINTS_FERRAMENTAS.quadro, pedido: pedidoNovo || base, promptFinal: prompt, duracao, formato,
-        som, creditos, origemId: origem, passo: "quadro", comImagem: true, marcaAura: gratis, lang, entrada: entradaQuadro(fonte.url!), custoUsd: creditos * 0.1,
+        som, creditos, origemId: origem, passo: "quadro", comImagem: true, marcaAura: gratis, lang, entrada: entradaQuadro(fonte.url!), custoUsd: (creditos * 0.1) / fDolar,
       }),
     ]);
   }
@@ -222,7 +224,7 @@ export async function POST(req: Request) {
     const duracao = duracaoValida(m.id, Number(raw.duracao) || m.duracoes[0]);
     const formato = (m.formatos.includes(formatoPedido) ? formatoPedido : m.formatos[0]) as Formato;
     const som = m.som && bool(raw.som, true);
-    return { m, duracao, formato, som, creditos: creditosDoVideo(m, duracao, som) };
+    return { m, duracao, formato, som, creditos: creditosNoDolar(creditosDoVideo(m, duracao, som), fDolar) };
   });
   const total = planos.reduce((s, p) => s + p.creditos, 0);
 

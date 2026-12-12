@@ -1,3 +1,4 @@
+import { creditosNoDolar, fatorDolar } from "@/lib/cambio";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -33,6 +34,7 @@ const texto = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? 
  * - acabamento de um clipe pronto: { acabamento: <id do clipe>, extras, marcaId?, lang }
  */
 export async function POST(req: Request) {
+  const fDolar = await fatorDolar(); // dólar acima da conta: vídeos gastam mais créditos (lib/cambio.ts)
   if (!sameOrigin(req)) return resp({ erro: "origem" }, 403);
   if (!isJson(req)) return resp({ erro: "formato" }, 415);
   if (bodyTooLarge(req, LIMITE_IMAGEM_BYTES * 1.4 + 40_000)) return resp({ erro: "imagem_grande" }, 413);
@@ -94,7 +96,7 @@ export async function POST(req: Request) {
     extras.narracao = null;
     extras.musica = null;
   }
-  const creditos = creditosProjeto(cenasNovas, extras, clipePronto ? 1 : 0);
+  const creditos = creditosNoDolar(creditosProjeto(cenasNovas, extras, clipePronto ? 1 : 0), fDolar);
 
   if (demo) {
     return resp({
@@ -148,7 +150,7 @@ export async function POST(req: Request) {
         const prompt = melhorar ? await melhorarPedido(c.pedido, !!imagem, m.id) : c.pedido;
         return criarTrabalho(admin!, {
           ...base, id: cenas[i].videoId, tipo: "clipe", modelo: m.id, endpoint: imagem ? m.endpoints.imagem : m.endpoints.texto, pedido: c.pedido, promptFinal: prompt,
-          duracao: c.duracao, som, creditos: creditosDoVideo(m, c.duracao, som), passo: `cena-${i + 1}`, comImagem: !!imagem, imagemPath: imagem ? fotoPath : null,
+          duracao: c.duracao, som, creditos: creditosNoDolar(creditosDoVideo(m, c.duracao, som), fDolar), passo: `cena-${i + 1}`, comImagem: !!imagem, imagemPath: imagem ? fotoPath : null,
           entrada: entradaFal(m, { prompt, duracao: c.duracao, formato, som, imagem }), custoUsd: creditosDoVideo(m, c.duracao, som) * 0.1,
         });
       })),

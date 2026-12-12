@@ -31,8 +31,8 @@ const SUPOSICOES = {
 // Preços de venda propostos (reais por mês; Business é por pessoa). Os mesmos de lib/precos.ts.
 // cotaUsd = monthlyPremiumUsd e tetoUsd = monthlyMaxUsd de lib/plans.ts (o teto é o pior caso possível).
 const PLANOS = {
-  pro: { mensal: 79.9, anualPorMes: 69.9, cotaUsd: 8, tetoUsd: 9.5 },
-  business: { mensal: 129.9, anualPorMes: 109.9, cotaUsd: 12, tetoUsd: 14.5 },
+  pro: { mensal: 79.9, anualPorMes: 69.9, cotaUsd: 6.5, tetoUsd: 7.5 },
+  business: { mensal: 129.9, anualPorMes: 109.9, cotaUsd: 10, tetoUsd: 12 },
 };
 // Depois da cota, o app troca cada IA cara pela econômica da mesma empresa (enforcePlan em app/api/chat/route.ts).
 const ECONOMICA = { gpt: "gpt-mini", "claude-sonnet": "claude-haiku", "gemini-pro": "gemini-flash", "gpt-mini": "gpt-mini" };

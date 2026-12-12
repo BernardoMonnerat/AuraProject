@@ -11,8 +11,11 @@ import { PLANS } from "@/lib/plans";
 import { log } from "@/lib/log";
 
 /** Teto de gasto de TODOS os visitantes juntos por dia (US$). Passou disso, o chat pede para criar conta. */
-export const TETO_VISITANTES_DIA_USD = Number(process.env.AURA_TETO_VISITANTES_USD ?? 3) || 3;
+export const TETO_VISITANTES_DIA_USD = Number(process.env.AURA_TETO_VISITANTES_USD ?? 1) || 1;
+/** Teto de gasto de TODAS as contas do plano grátis juntas por dia (US$). Passou disso, o grátis pausa até amanhã. */
+export const TETO_GRATIS_DIA_USD = Number(process.env.AURA_TETO_GRATIS_USD ?? 3) || 3;
 const TOTAL = "__total__";
+const TOTAL_GRATIS = "__gratis__";
 
 const hoje = () => new Date().toISOString().slice(0, 10);
 export function chaveVisitante(ip: string): string {
@@ -66,4 +69,12 @@ export const devolverPedidoVisitante = (ip: string) => somar(chaveVisitante(ip),
 export async function somarCustoVisitante(ip: string, custoUsd: number) {
   if (!(custoUsd > 0)) return;
   await Promise.all([somar(chaveVisitante(ip), 0, custoUsd), somar(TOTAL, 0, custoUsd)]);
+}
+
+/** O plano grátis inteiro já gastou o teto de hoje? (Protege o caixa quando muita gente entra de uma vez.) */
+export async function gratisNoTeto(): Promise<boolean> {
+  return (await ler(TOTAL_GRATIS)).custo >= TETO_GRATIS_DIA_USD;
+}
+export async function somarCustoGratis(custoUsd: number) {
+  if (custoUsd > 0) await somar(TOTAL_GRATIS, 0, custoUsd);
 }

@@ -8,6 +8,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { planFor, type PlanId, type PlanLimits } from "@/lib/plans";
+import { fatorDolar } from "@/lib/cambio";
 
 export type PlanoConta = { id: PlanId; limites: PlanLimits; extrasUsd: number; viaEquipe: boolean; erroTabela?: boolean };
 
@@ -39,11 +40,14 @@ export async function planoDaConta(supabase: SupabaseClient, userId: string): Pr
   const { data: pacotes } = await supabase.from("pacotes_extras").select("usd").eq("user_id", userId).eq("mes", mes);
   const extrasUsd = (pacotes ?? []).reduce((t, p) => t + Number(p.usd ?? 0), 0);
 
+  // Dólar acima do usado na conta de preços: os limites em US$ encolhem na mesma proporção (lib/cambio.ts).
+  const f = await fatorDolar();
   const base = planFor(id);
   const limites: PlanLimits = {
     ...base,
-    monthlyMaxUsd: base.monthlyMaxUsd + extrasUsd,
-    monthlyPremiumUsd: base.premiumModels ? base.monthlyPremiumUsd + extrasUsd : 0,
+    dailyCostUsd: base.dailyCostUsd / f,
+    monthlyMaxUsd: (base.monthlyMaxUsd + extrasUsd) / f,
+    monthlyPremiumUsd: base.premiumModels ? (base.monthlyPremiumUsd + extrasUsd) / f : 0,
   };
   return { id, limites, extrasUsd, viaEquipe, erroTabela: error?.code === "42P01" };
 }

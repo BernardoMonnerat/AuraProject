@@ -63,7 +63,7 @@ const pt: Record<SegmentoId, Segmento> = {
     faq: [
       { q: "Posso usar a Aura para escrever peças?", a: "Sim, para rascunhar, revisar e organizar argumentos. A revisão final e a responsabilidade são sempre do advogado. Confira toda citação de lei ou jurisprudência." },
       { q: "A Aura lê PDFs de processos?", a: "Você pode colar o texto do documento na conversa. Para textos muito longos, a Aura escolhe uma IA com memória grande, como o Gemini." },
-      { q: "Quanto custa?", a: "O plano Pro custa R$ 79,90 por mês (R$ 69,90 no anual) e inclui cerca de 500 mensagens por mês com as IAs top. Dá para começar grátis." },
+      { q: "Quanto custa?", a: "O plano Pro custa R$ 79,90 por mês (R$ 69,90 no anual) e inclui cerca de 400 mensagens por mês com as IAs top. Dá para começar grátis." },
       { q: "Meus documentos ficam guardados?", a: "As conversas ficam na sua conta, e você pode apagar quando quiser. Evite colar dados pessoais sensíveis de clientes que não sejam necessários para o pedido." },
     ],
     final: { titulo: "Teste no próximo contrato que chegar.", texto: "Comece grátis. Assine quando sentir a diferença." },
@@ -107,7 +107,7 @@ const pt: Record<SegmentoId, Segmento> = {
       { valor: "R$ 79,90", rotulo: "por mês, menos que uma assinatura gringa" },
     ],
     faq: [
-      { q: "Serve para agência com várias pessoas?", a: "Sim. No plano Business cada pessoa tem o próprio acesso e o dobro de uso do Pro." },
+      { q: "Serve para agência com várias pessoas?", a: "Sim. No plano Business cada pessoa tem o próprio acesso e mais uso que o Pro." },
       { q: "A Aura gera imagens?", a: "Hoje a Aura é focada em texto: ideias, legendas, roteiros, anúncios, análises e e-mails." },
       { q: "Como evito texto com cara de IA?", a: "Use o modo Comparar: três IAs diferentes escrevem o mesmo pedido, e você escolhe ou mistura o melhor de cada uma." },
       { q: "Quanto custa?", a: "O plano Pro custa R$ 79,90 por mês (R$ 69,90 no anual). O Business custa R$ 129,90 por pessoa. Dá para começar grátis." },
@@ -155,7 +155,7 @@ const pt: Record<SegmentoId, Segmento> = {
     faq: [
       { q: "Posso escolher o modelo na mão?", a: "Sim. O Aura Auto escolhe por você, mas você pode fixar um modelo específico quando quiser." },
       { q: "Tem integração com o editor de código?", a: "Ainda não. Hoje a Aura funciona no navegador e no WhatsApp, com conversa, envio de arquivos (inclusive código e logs), comparação e síntese." },
-      { q: "Quantas mensagens tenho?", a: "No Pro, cerca de 500 por mês com as IAs top e 800 no total. No Business, o dobro." },
+      { q: "Quantas mensagens tenho?", a: "No Pro, cerca de 400 por mês com as IAs top e 600 no total. No Business, cerca de 650 e 1.000." },
       { q: "Quanto custa?", a: "O plano Pro custa R$ 79,90 por mês (R$ 69,90 no anual). Dá para começar grátis." },
     ],
     final: { titulo: "Pare de copiar a mesma pergunta em três abas.", texto: "Comece grátis. Sem cartão." },
@@ -245,7 +245,7 @@ const pt: Record<SegmentoId, Segmento> = {
       { valor: "Raio-X", rotulo: "IA e custo visíveis em cada resposta" },
     ],
     faq: [
-      { q: "Como funciona a cobrança por pessoa?", a: "Cada pessoa da equipe tem o próprio acesso no plano Business, por R$ 129,90 por mês (R$ 109,90 no anual), com o dobro do uso do Pro. O gestor escolhe quantos lugares quer, convida a equipe por link e acompanha o uso de cada pessoa no painel." },
+      { q: "Como funciona a cobrança por pessoa?", a: "Cada pessoa da equipe tem o próprio acesso no plano Business, por R$ 129,90 por mês (R$ 109,90 no anual), com mais uso que o Pro (cerca de 650 mensagens com as IAs top por mês). O gestor escolhe quantos lugares quer, convida a equipe por link e acompanha o uso de cada pessoa no painel." },
       { q: "O uso de uma pessoa afeta a outra?", a: "Não. Cada pessoa tem a própria cota mensal." },
       { q: "Equipes grandes têm condição especial?", a: "Para mais de 10 pessoas, fale com a gente pelo e-mail do rodapé." },
       { q: "Que tarefas a equipe pode fazer?", a: "Atendimento, e-mails, propostas, análise de documentos e planilhas enviados (PDF, Word, Excel), resumos, código e pesquisa. A Aura escolhe a IA certa para cada uma." },
@@ -297,7 +297,7 @@ const en: Record<SegmentoId, Segmento> = {
     faq: [
       { q: "Can I use Aura to draft briefs?", a: "Yes, to draft, review and organize arguments. Final review and responsibility always stay with the lawyer. Check every citation." },
       { q: "Can Aura read case files?", a: "Paste the document text into the chat. For very long texts Aura picks a model with a large memory, such as Gemini." },
-      { q: "How much is it?", a: "Pro is R$ 79.90 a month (R$ 69.90 billed yearly) with about 500 top-model messages a month. You can start free." },
+      { q: "How much is it?", a: "Pro is R$ 79.90 a month (R$ 69.90 billed yearly) with about 400 top-model messages a month. You can start free." },
       { q: "Are my documents stored?", a: "Conversations stay in your account and you can delete them anytime. Avoid pasting sensitive client data the request doesn't need." },
     ],
     final: { titulo: "Try it on the next contract that lands on your desk.", texto: "Start free. Upgrade when you feel the difference." },
@@ -340,7 +340,7 @@ const en: Record<SegmentoId, Segmento> = {
       { valor: "R$ 79.90", rotulo: "a month, less than one foreign subscription" },
     ],
     faq: [
-      { q: "Does it work for agencies?", a: "Yes. On Business each person gets their own access and double the Pro usage." },
+      { q: "Does it work for agencies?", a: "Yes. On Business each person gets their own access and more usage than Pro." },
       { q: "Does Aura create images?", a: "Today Aura focuses on text: ideas, captions, scripts, ads, analysis and emails." },
       { q: "How do I avoid AI-sounding copy?", a: "Use Compare: three different AIs write the same request and you pick or mix the best of each." },
       { q: "How much is it?", a: "Pro is R$ 79.90 a month (R$ 69.90 billed yearly). Business is R$ 129.90 per person. You can start free." },
@@ -387,7 +387,7 @@ const en: Record<SegmentoId, Segmento> = {
     faq: [
       { q: "Can I pick the model myself?", a: "Yes. Aura Auto picks for you, but you can pin a specific model whenever you want." },
       { q: "Is there an editor integration?", a: "Not yet. Today Aura runs in the browser and on WhatsApp, with chat, file uploads (code and logs included), comparison and synthesis." },
-      { q: "How many messages do I get?", a: "On Pro, about 500 top-model messages a month and 800 in total. Business doubles that." },
+      { q: "How many messages do I get?", a: "On Pro, about 400 top-model messages a month and 600 in total. Business gives about 650 and 1,000." },
       { q: "How much is it?", a: "Pro is R$ 79.90 a month (R$ 69.90 billed yearly). You can start free." },
     ],
     final: { titulo: "Stop pasting the same question into three tabs.", texto: "Start free. No card." },
@@ -475,7 +475,7 @@ const en: Record<SegmentoId, Segmento> = {
       { valor: "X-ray", rotulo: "model and cost visible on every answer" },
     ],
     faq: [
-      { q: "How does per-person billing work?", a: "Each team member gets their own Business access for R$ 129.90 a month (R$ 109.90 billed yearly), with double the Pro usage. The manager picks how many seats, invites the team by link and follows each person's usage on the dashboard." },
+      { q: "How does per-person billing work?", a: "Each team member gets their own Business access for R$ 129.90 a month (R$ 109.90 billed yearly), with more usage than Pro (about 650 top-model messages a month). The manager picks how many seats, invites the team by link and follows each person's usage on the dashboard." },
       { q: "Does one person's usage affect another's?", a: "No. Each person has their own monthly allowance." },
       { q: "Are there terms for large teams?", a: "For more than 10 people, contact us at the email in the footer." },
       { q: "What can the team do with it?", a: "Customer replies, emails, proposals, document and pasted spreadsheet analysis, summaries, code and research. Aura picks the right AI for each." },

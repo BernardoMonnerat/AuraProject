@@ -14,6 +14,13 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.6.0] - 2026-12-11
+### Lucro protegido
+- Limites do Pro e do Business recalculados (scripts/precificacao.mjs): todo plano dá lucro mesmo no pior caso (assinante do anual que usa tudo). Pro: ~400 mensagens com as IAs top e ~600 no total; Business: ~650 e ~1.000. Textos do site atualizados.
+- Proteção do dólar (`lib/cambio.ts`): se o dólar passar do usado na conta (R$ 6,30), os limites do chat encolhem e os vídeos do Studio gastam mais créditos na mesma proporção.
+- Teto diário de gasto somando todas as contas grátis (`AURA_TETO_GRATIS_USD`, padrão US$ 3) e teto dos visitantes reduzido para US$ 1 por dia.
+- Equipe de IAs no grátis só entende e completa o pedido; revisão e reescrita ficam para os planos pagos.
+
 ## [1.5.0] - 2026-12-11
 ### Novo
 - **Equipe de IAs** (diferencial): a pessoa escreve um pedido simples e as IAs trabalham juntas.

@@ -74,8 +74,9 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     perMinute: 30,
     maxConcurrent: 6,
     dailyCostUsd: 1,
-    monthlyPremiumUsd: 8,
-    monthlyMaxUsd: 9.5,
+    // Pior caso (assinante do anual que gasta tudo) ainda deixa ~17% de lucro; usuário médio ~40% (scripts/precificacao.mjs).
+    monthlyPremiumUsd: 6.5,
+    monthlyMaxUsd: 7.5,
     maxOutputTokens: 8192,
     maxContextChars: 96_000,
     maxCompareModels: 3,
@@ -88,8 +89,9 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     perMinute: 60,
     maxConcurrent: 10,
     dailyCostUsd: 2,
-    monthlyPremiumUsd: 12,
-    monthlyMaxUsd: 14.5,
+    // Pior caso no anual ~16% de lucro; usuário médio ~50%.
+    monthlyPremiumUsd: 10,
+    monthlyMaxUsd: 12,
     maxOutputTokens: 8192,
     maxContextChars: 120_000,
     maxCompareModels: 3,

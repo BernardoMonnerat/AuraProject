@@ -14,6 +14,7 @@ import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp } from "@/lib/security";
 import { isRecord, str, oneOf, bool, uuidOrNull, rejectUnknownKeys, cleanText, ValidationError } from "@/lib/validate";
 import { chatVisitante } from "./visitante";
+import { gratisNoTeto, somarCustoGratis } from "@/lib/visitante";
 import { entenderPedido, escolherRevisor, instrucaoDoBriefing, pedidoDeReescrita, precisaDeEquipe, revisarResposta, type Entendimento } from "@/lib/equipe";
 
 export const runtime = "nodejs";
@@ -228,6 +229,10 @@ async function handle(req: NextRequest) {
     return jsonError("service_unavailable", IS_PROD ? "Database is not ready." : "Database not set up: run supabase/schema.sql in the Supabase SQL Editor.", 503);
   }
   const plan = conta.limites; // assinatura própria ou da equipe + pacotes extras do mês
+  if (conta.id === "free" && (await gratisNoTeto())) {
+    log.alert("teto_gratis_do_dia", {});
+    return jsonError("daily_limit", "The free plan reached today's limit. It resets tomorrow.", 429);
+  }
 
   const since = new Date(Date.now() - 60_000).toISOString();
   const { count: lastMinute } = await supabase.from("model_requests").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since);
@@ -461,7 +466,7 @@ async function handle(req: NextRequest) {
       }
 
       // ---- Equipe de IAs: revisão por uma IA de outra empresa e reescrita com os ajustes (só em pedido grande) ----
-      const revisor = entendimento?.grande && status === "ok" && text && !req.signal.aborted && Date.now() - startedAt < REVISAO_ATE_MS ? escolherRevisor(model) : null;
+      const revisor = entendimento?.grande && conta.id !== "free" && status === "ok" && text && !req.signal.aborted && Date.now() - startedAt < REVISAO_ATE_MS ? escolherRevisor(model) : null;
       if (revisor && entendimento && equipeFinal) {
         send({ type: "etapa", etapa: "revisando", revisor: revisor.label });
         const rev = await revisarResposta({ prompt, entendimento, resposta: text, revisor, signal: req.signal });
@@ -507,6 +512,7 @@ async function handle(req: NextRequest) {
             .single();
           messageId = m?.id ?? null;
         }
+        if (conta.id === "free") await somarCustoGratis((typeof u?.cost === "number" && u.cost >= 0 ? u.cost : 0) + custoExtra);
         await closeLedger(admin, supabase, ledger, {
           userId,
           chatId: persist ? chatId : null,
