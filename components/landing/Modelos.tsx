@@ -27,7 +27,7 @@ export default function Modelos({ t }: { t: Copy["models"] }) {
                   className="flex shrink-0 items-center gap-3 pr-10 text-lg font-medium text-text/80"
                   aria-hidden={(b === 0 && i >= LISTA.length) || undefined}
                 >
-                  <ProviderMark provider={p} size={28} />
+                  <ProviderMark provider={p} size={34} logo />
                   <span className="whitespace-nowrap">
                     {PROVIDERS[p].family} <span className="text-sm font-normal text-muted">· {PROVIDERS[p].label}</span>
                   </span>

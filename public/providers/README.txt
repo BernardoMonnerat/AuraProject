@@ -1,8 +1,10 @@
-Official provider logos (optional)
+Símbolos das IAs
 
-Aura ships with neutral monograms. To show an official logo:
-1. Download the SVG from the provider's own brand/press page (respect their guidelines).
-2. Save it here as <provider-id>.svg  ->  openai.svg, anthropic.svg, google.svg, xai.svg, meta.svg, mistral.svg
-3. In lib/providers.ts set officialLogo: true for that provider.
+Cada <provider-id>.svg é o símbolo do produto que o site mostra:
+openai.svg = GPT, anthropic.svg = Claude, google.svg = Gemini, xai.svg = Grok, meta.svg = Meta (Llama), mistral.svg = Mistral.
 
-Names and logos are used descriptively; Aura is not affiliated with or endorsed by these providers.
+Origem: pacote @lobehub/icons-static-svg 1.107.0 (MIT), sem width/height de 1em; o GPT e o Grok com fill #000.
+As marcas são das próprias empresas; o uso é só para identificar cada IA. A Aura não é afiliada a elas.
+
+Onde aparecem: na faixa "As mentes que trabalham para você" (<ProviderMark logo />), numa bolinha branca.
+Para usar em todo o app: officialLogo: true em lib/providers.ts.

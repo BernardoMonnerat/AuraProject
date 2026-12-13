@@ -3,9 +3,9 @@ import type { Provider } from "./models";
 /**
  * The "minds" behind Aura, as shown in the UI.
  *
- * Marks are neutral monograms by default. To show an official logo, download the SVG from the
- * provider's own brand page, save it as /public/providers/<id>.svg and set `officialLogo: true`.
- * Nothing else changes. Names are used descriptively only (see DISCLAIMER in lib/models.ts).
+ * Marks are neutral monograms by default. The AI symbols live in /public/providers/<id>.svg (see the
+ * README.txt there) and show on the landing marquee via `<ProviderMark logo />`; set `officialLogo: true`
+ * to use them everywhere. Names are used descriptively only (see DISCLAIMER in lib/models.ts).
  */
 export interface ProviderInfo {
   id: Provider;

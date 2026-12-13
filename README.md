@@ -153,9 +153,11 @@ Detalhes, portas e limitações (o que a imitação não prova sobre os serviço
 
 Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Revisão mais recente: `docs/AUDITORIA-SEGURANCA-2026-12.md` (versões 1.6.1 e 1.6.2, esta com os defeitos achados pela simulação local). Banco que já existe precisa das migrações `2026-12-15` a `2026-12-18` (`supabase/migrations/`). Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor): a lista de espera, a exclusão de conta, os limites, o Studio e os pagamentos dependem dela.
 
-## Logos dos provedores (opcional)
+## Logos dos provedores
 
-Aura usa monogramas neutros por padrão. Para mostrar o logo oficial de um provedor: baixe o SVG na página de marca do próprio provedor, salve como `public/providers/<id>.svg` (`openai`, `anthropic`, `google`, `xai`, `meta`, `mistral`) e mude `officialLogo: true` em `lib/providers.ts`. Respeite as diretrizes de uso de cada marca. Nada mais muda.
+Os símbolos das IAs ficam em `public/providers/<id>.svg` (`openai`, `anthropic`, `google`, `xai`, `meta`, `mistral`). Cada arquivo é o símbolo do **produto** que aparece no site: GPT, Claude, Gemini, Grok, Meta (Llama) e Mistral. Os SVGs vieram do pacote `@lobehub/icons-static-svg` 1.107.0 (MIT), sem o `width`/`height` de 1em; as marcas são das próprias empresas.
+
+Hoje os símbolos aparecem só na faixa "As mentes que trabalham para você" da página inicial (`<ProviderMark logo />`), numa bolinha branca (GPT e Grok são pretos e sumiriam no tema escuro). No resto do app continuam os monogramas neutros. Para usar o símbolo em todo lugar, mude `officialLogo: true` em `lib/providers.ts`. Respeite as diretrizes de uso de cada marca.
 
 ## Texto da landing em português
 
@@ -164,7 +166,7 @@ Todo o texto da landing está em `lib/landing-copy.ts`. Traduza esse arquivo e a
 ## Notas importantes
 
 - **Segurança:** a chave do OpenRouter só existe no servidor (`lib/openrouter.ts` é `server-only`). Todo acesso ao banco passa por RLS: cada usuário só enxerga as próprias linhas.
-- **Honestidade:** a UI não usa logos de terceiros nem afirma parceria. Os "traits" dos modelos são descrições editoriais, não benchmarks. O disclaimer está no footer e na página de modelos.
+- **Honestidade:** a UI não afirma parceria. Os símbolos das IAs aparecem só para identificar cada uma, na faixa da página inicial. Os "traits" dos modelos são descrições editoriais, não benchmarks. O disclaimer está no footer e na página de modelos.
 - **Versão do Next:** fixada em `^15`. O Next 16 renomeou `middleware.ts` → `proxy.ts`; se atualizar, renomeie o arquivo.
 - **Planos:** Pro e Business aparecem como *Coming soon*. Os limites ficam em `lib/plans.ts`; o `EARLY_ACCESS = true` libera modelos premium no Free enquanto você aprende o que as pessoas usam. Cobrança (Stripe) ainda não está conectada.
 - **Council / anexos / web search / imagens:** aparecem como *Coming soon*. A arquitetura já recebe `kind` e `attachments` no router para quando você ligar.

@@ -72,7 +72,7 @@ Princípio que atravessa o código: **o servidor não confia em nada que o naveg
 | `lib/stream.ts` | Contrato NDJSON (`meta`/`delta`/`done`/`error`) + vocabulário de erros mostrado ao usuário |
 | `lib/plans.ts` | **Todos os limites financeiros** por plano (Free/Pro/Business) |
 | `lib/env.ts`, `log.ts`, `ratelimit.ts`, `security.ts`, `validate.ts` | Validação de env, log com redação de segredos, limitador em memória, checagem de origem, validação de payload |
-| `lib/providers.ts` + `components/ui/ProviderMark.tsx` | Registro das "mentes" (monogramas neutros; logo oficial entra por drop-in em `public/providers/`) |
+| `lib/providers.ts` + `components/ui/ProviderMark.tsx` | Registro das "mentes" (monogramas neutros no app; os símbolos das IAs em `public/providers/` aparecem na faixa da página inicial com `<ProviderMark logo />`) |
 | `components/ui/Markdown.tsx` | Renderização segura da resposta do modelo (sem HTML cru, links filtrados) |
 | `supabase/schema.sql` | Schema completo, triggers, RLS, privilégios — para projeto novo (inclui todas as migrações) |
 | `supabase/migrations/*` | Para banco que já existe: aplicar as que faltam, em ordem de nome; idempotentes e não destrutivas. Toda migração nova também entra no fim do `schema.sql` |

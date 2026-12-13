@@ -14,6 +14,11 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.7.3] - 2026-12-13
+
+### Alterado
+- Na faixa "As mentes que trabalham para você", a bolinha antes de cada nome mostra o símbolo da IA (GPT, Claude, Gemini, Grok, Meta e Mistral) em vez das letras. Os símbolos ficam numa bolinha branca, para o GPT e o Grok (pretos) aparecerem no tema escuro. Arquivos em `public/providers/` (origem no `README.txt` de lá). O resto do app continua com os monogramas; `officialLogo: true` em `lib/providers.ts` liga os símbolos em todo lugar.
+
 ## [1.7.2] - 2026-12-13
 
 ### Corrigido
