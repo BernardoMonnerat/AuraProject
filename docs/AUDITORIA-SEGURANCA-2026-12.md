@@ -58,6 +58,21 @@ Outros defeitos achados na mesma revisão: `supabase/schema.sql` não tinha as m
 
 RLS ligado em todas as tabelas; funções `SECURITY DEFINER` com `search_path` fixo e sem execução para `anon`/`authenticated`; créditos e plano sem escrita pelo navegador; assinatura do aviso do Mercado Pago (HMAC em tempo constante, falha fechada sem segredo) e releitura do pagamento na API; aviso do WhatsApp com `X-Hub-Signature-256`; cron com `CRON_SECRET`; sem open redirect no login; segredos fora de `NEXT_PUBLIC_`; histórico do git sem chaves; markdown sem HTML cru; sem SSRF (nenhuma URL do usuário é buscada pelo servidor).
 
+## Testes de ponta a ponta na simulação local (1.6.2)
+
+Depois da 1.6.1, o app rodou de ponta a ponta numa simulação local (`simulacao/`, PostgREST de verdade sobre o schema, imitações dos serviços externos), com 59 cenários que cobrem os 35 achados acima, mais todas as páginas no Chrome. Ela achou mais seis defeitos, corrigidos na 1.6.2 (detalhes no CHANGELOG):
+
+| # | Grav. | Onde | Problema | Correção |
+|---|---|---|---|---|
+| 36 | A | `lib/security.ts` (`sameOriginStrict`) | Login por link mágico não terminava no Chrome (`Origin: null` com `referrer: no-referrer`) | `Origin` ausente ou `null` aceito só com `Sec-Fetch-Site: same-origin` |
+| 37 | M | `app/api/chat/limites.ts` | Rajada passava do limite de pedidos do dia (o `usage` só conta pedido fechado) | Conta os pedidos ainda rodando, na ordem em que foram abertos |
+| 38 | M | `app/api/chat/visitante.ts`, `lib/visitante.ts` | Rajada do visitante passava da cota | Cota gasta de forma atômica (`consumir_uso_visitante`) |
+| 39 | M | `app/api/checkout/route.ts`, `aviso` | Segunda assinatura no cartão do mesmo plano: cobrança em dobro | 409 no checkout com cartão ativo (`assinaturas_mp`); o aviso cancela a antiga se duas forem autorizadas |
+| 40 | B | `app/api/whatsapp/route.ts` | WhatsApp ignorava o teto do plano grátis do servidor | Mesma regra do chat (confere e soma o gasto) |
+| 41 | B | `app/api/equipe/route.ts` | Gestor com Business vencido convidava | Convite pede o Business valendo |
+
+Também na 1.6.2: `/api/arquivo` fora do middleware (corpo cortado em 10 MB) e uma fronteira `<Suspense>` no `AppShell` contra um erro raro de hidratação do React que trocava o tema claro pelo escuro.
+
 ## Ordem para subir
 
 1. No Supabase, rodar as migrações `2026-12-15` → `2026-12-16` → `2026-12-17` → `2026-12-18` (banco que já existe). Projeto novo: só `schema.sql`.
@@ -68,7 +83,7 @@ RLS ligado em todas as tabelas; funções `SECURITY DEFINER` com `search_path` f
 
 ## Riscos que ficaram
 
-- **Fluxos externos não testados de ponta a ponta** (pagamento real, renovação no cartão, estorno, geração no fal, WhatsApp, medição de duração com vídeo real na Vercel). Fazer em homologação.
+- **Os serviços reais não foram testados de ponta a ponta.** Os fluxos do nosso código passam na simulação local (Pix, cartão, estorno, chargeback, fal, WhatsApp, link mágico, armazenamento), mas a imitação segue o formato documentado, não o serviço de verdade. Repetir os fluxos principais em homologação com as chaves de teste: pagamento e assinatura no Mercado Pago, geração no fal, WhatsApp da Meta, e-mail de login do Supabase, medição de duração com vídeo real na Vercel.
 - Pagamentos aprovados **antes** da 1.6.1 não têm `ultimo_pagamento_id`: um estorno deles devolve créditos e pacote, mas não derruba o plano.
 - Estorno de um pagamento antigo depois de uma renovação debita os créditos daquele pagamento, mas mantém o plano (o plano segue o último pagamento).
 - No Studio anual, o estorno debita só os créditos daquele pagamento, não as recargas mensais já entregues.

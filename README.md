@@ -106,6 +106,19 @@ npm run dev
 # http://localhost:3000
 ```
 
+### Testes de ponta a ponta sem chaves (simulação local)
+
+A pasta `simulacao/` sobe o app de produção com imitações locais do Supabase, da OpenRouter, do Mercado Pago, do fal, do WhatsApp e do Resend (sem Docker e sem nenhuma chave real) e roda 59 cenários de ponta a ponta:
+
+```bash
+node simulacao/subir.mjs --zerar          # terminal 1 (fica rodando)
+node simulacao/app.mjs build && node simulacao/app.mjs start   # terminal 2 (porta 3200)
+node simulacao/testes/rodar.mjs           # terminal 3
+node simulacao/descer.mjs                 # desliga tudo
+```
+
+Detalhes, portas e limitações (o que a imitação não prova sobre os serviços reais) em `simulacao/README.md`.
+
 ### 5. Checklist de teste (10 minutos)
 
 1. `/` carrega; a animação de convergência aparece; o formulário de waitlist grava em `waitlist` (2ª tentativa com o mesmo e-mail → "already on the list").
@@ -138,7 +151,7 @@ npm run dev
 
 ## Segurança
 
-Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Revisão mais recente: `docs/AUDITORIA-SEGURANCA-2026-12.md` (versão 1.6.1). Banco que já existe precisa das migrações `2026-12-15` a `2026-12-18` (`supabase/migrations/`). Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor): a lista de espera, a exclusão de conta, os limites, o Studio e os pagamentos dependem dela.
+Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Revisão mais recente: `docs/AUDITORIA-SEGURANCA-2026-12.md` (versões 1.6.1 e 1.6.2, esta com os defeitos achados pela simulação local). Banco que já existe precisa das migrações `2026-12-15` a `2026-12-18` (`supabase/migrations/`). Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor): a lista de espera, a exclusão de conta, os limites, o Studio e os pagamentos dependem dela.
 
 ## Logos dos provedores (opcional)
 

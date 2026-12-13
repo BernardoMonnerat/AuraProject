@@ -20,8 +20,16 @@ type Alvo = { chat?: { plano: "pro" | "business"; assentos: number }; studio?: s
  * Com um plano pago valendo, só dá para pagar o MESMO plano (a renovação soma ao que falta, no aviso).
  * Trocar de plano no meio do período não tem cálculo proporcional: o aviso manteria o plano atual e a pessoa pagaria
  * sem receber. A troca é recusada aqui, antes de cobrar. Assinatura no cartão ativa também recusa um segundo pagamento
- * do mesmo produto (ela já renova sozinha).
+ * do mesmo produto (ela já renova sozinha; antes um segundo checkout no cartão criava outra assinatura e o cartão era
+ * cobrado duas vezes por mês). "Ativa" vem de assinaturas_mp, que o aviso mantém: o provider_subscription_id da linha
+ * do plano fica gravado mesmo depois de cancelada.
  */
+async function cartaoAtivo(admin: NonNullable<ReturnType<typeof createAdminClient>>, id: string | null | undefined): Promise<boolean> {
+  if (!id) return false;
+  const { data } = await admin.from("assinaturas_mp").select("status").eq("preapproval_id", id).maybeSingle();
+  return data?.status === "authorized";
+}
+
 async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise<string | null> {
   const admin = createAdminClient();
   if (!admin) return null;
@@ -32,7 +40,7 @@ async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise
     const { data: sub } = await admin.from("subscriptions").select("plan,status,current_period_end,provider_subscription_id").eq("user_id", userId).maybeSingle();
     if (sub && (sub.plan === "pro" || sub.plan === "business") && assinaturaVale(sub)) {
       const nome = sub.plan === "pro" ? "Pro" : "Business";
-      if (sub.provider_subscription_id && !sub.current_period_end) {
+      if (await cartaoAtivo(admin, sub.provider_subscription_id)) {
         return en ? `You already have Aura ${nome} on a card subscription, which renews on its own.` : `Você já tem o Aura ${nome} numa assinatura no cartão, que renova sozinha.`;
       }
       let mesmo = sub.plan === alvo.chat.plano;
@@ -45,6 +53,11 @@ async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise
   }
   if (alvo.studio) {
     const { data: st } = await admin.from("studio_assinaturas").select("plano,status,current_period_end,provider_subscription_id").eq("user_id", userId).maybeSingle();
+    if (st && assinaturaVale(st)) {
+      const nome = planoStudio(String(st.plano))?.nome ?? "Studio";
+      if (await cartaoAtivo(admin, st.provider_subscription_id))
+        return en ? `You already have ${nome} on a card subscription, which renews on its own.` : `Você já tem o ${nome} numa assinatura no cartão, que renova sozinha.`;
+    }
     if (st && assinaturaVale(st) && st.plano !== alvo.studio) {
       const nome = planoStudio(String(st.plano))?.nome ?? "Studio";
       return en ? `You already have ${nome}${ate(st.current_period_end)}. ${falar}` : `Você já tem o ${nome} valendo${ate(st.current_period_end)}. ${falar}`;

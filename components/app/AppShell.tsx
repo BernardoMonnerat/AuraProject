@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Plus, X } from "lucide-react";
@@ -69,7 +69,15 @@ export default function AppShell({ user, children }: { user: AppUser | null; chi
             <Plus size={20} />
           </Link>
         </header>
-        <main className="min-h-0 flex-1">{children}</main>
+        {/*
+          Fronteira própria em volta da página: o conteúdo chega em streaming e, raramente (~0,5% das aberturas na
+          simulação), o React do Next 15.5 desiste de hidratá-lo (erro #418) e redesenha a partir da fronteira mais
+          próxima. Sem esta, era a do Next acima do <html>, que voltava à classe "dark" do servidor (perdia o tema
+          claro). Com ela, só a página é redesenhada, igual, e o tema fica.
+        */}
+        <main className="min-h-0 flex-1">
+          <Suspense>{children}</Suspense>
+        </main>
       </div>
     </div>
   );

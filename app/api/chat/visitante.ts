@@ -91,7 +91,7 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
   const model = semPremium(decision.model, decision.mode === "manual");
   if (!model) return erro("plan_required", "This AI is available with an account on the Pro plan.", 403);
 
-  await contarPedidoVisitante(ip);
+  if (!(await contarPedidoVisitante(ip))) return erro("guest_limit", "You used today's free questions without an account.", 429);
   const restantes = Math.max(0, sit.restantes - 1);
   const requestId = crypto.randomUUID();
   const inicio = Date.now();

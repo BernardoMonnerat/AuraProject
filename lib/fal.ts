@@ -5,8 +5,11 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Formato, ModeloStudio } from "./studio";
+import { enderecoServico, origemSimulada } from "./simulacao";
 
-const FILA = "https://queue.fal.run";
+// Na simulação local (lib/simulacao.ts), AURA_SIM_FAL_QUEUE_URL e AURA_SIM_FAL_RUN_URL trocam as bases pela imitação.
+const FILA = () => enderecoServico("AURA_SIM_FAL_QUEUE_URL", "https://queue.fal.run");
+const DIRETO = () => enderecoServico("AURA_SIM_FAL_RUN_URL", "https://fal.run");
 
 export function chaveFal(): string | null {
   const k = (process.env.FAL_KEY ?? "").trim();
@@ -31,7 +34,7 @@ async function fal<T>(url: string, init: RequestInit = {}): Promise<T> {
 export async function rodarFal<T>(endpoint: string, entrada: Record<string, unknown>, segundos = 55): Promise<T> {
   const k = chaveFal();
   if (!k) throw new Error("fal_nao_configurado");
-  const r = await fetch(`https://fal.run/${endpoint}`, {
+  const r = await fetch(`${DIRETO()}/${endpoint}`, {
     method: "POST",
     headers: { Authorization: `Key ${k}`, "Content-Type": "application/json" },
     body: JSON.stringify(entrada),
@@ -64,13 +67,17 @@ export type EnvioFal = { request_id: string; status_url: string; response_url: s
 /** Põe o pedido na fila. `aviso` = endereço que o fal chama quando terminar (opcional). */
 export function enviarFal(endpoint: string, entrada: unknown, aviso?: string) {
   const q = aviso ? `?fal_webhook=${encodeURIComponent(aviso)}` : "";
-  return fal<EnvioFal>(`${FILA}/${endpoint}${q}`, { method: "POST", body: JSON.stringify(entrada) });
+  return fal<EnvioFal>(`${FILA()}/${endpoint}${q}`, { method: "POST", body: JSON.stringify(entrada) });
 }
 
-/** As URLs de status e resultado vêm do envio; só aceitamos as do próprio fal (nada de seguir endereço de fora). */
+/**
+ * As URLs de status e resultado vêm do envio; só aceitamos as do próprio fal (nada de seguir endereço de fora).
+ * Na simulação local, também as da fila falsa (mesma origem de AURA_SIM_FAL_QUEUE_URL, em http).
+ */
 function urlFal(u: string) {
   const x = new URL(u);
-  if (x.protocol !== "https:" || x.hostname !== "queue.fal.run") throw new Error("url_fal_invalida");
+  const real = x.protocol === "https:" && x.hostname === "queue.fal.run";
+  if (!real && !origemSimulada(x, "AURA_SIM_FAL_QUEUE_URL")) throw new Error("url_fal_invalida");
   return x.toString();
 }
 
@@ -78,10 +85,13 @@ export type StatusFal = { status: "IN_QUEUE" | "IN_PROGRESS" | "COMPLETED"; queu
 export const statusFal = (statusUrl: string) => fal<StatusFal>(urlFal(statusUrl));
 export type SaidaFal = { video?: { url?: string }; video_url?: string; audio?: { url?: string }; images?: { url?: string }[]; duration_ms?: number };
 export const resultadoFal = (responseUrl: string) => fal<SaidaFal>(urlFal(responseUrl));
-/** O arquivo de saída, seja vídeo, áudio ou imagem (cada ferramenta devolve num campo). Só aceita https. */
+/**
+ * O arquivo de saída, seja vídeo, áudio ou imagem (cada ferramenta devolve num campo). Só aceita https
+ * (na simulação local, também os arquivos servidos pelo fal falso, na mesma origem da fila ou da chamada direta).
+ */
 export function urlSaida(r: SaidaFal | null | undefined): string | null {
   const u = r?.video?.url ?? r?.video_url ?? r?.audio?.url ?? r?.images?.[0]?.url;
-  return u && /^https:\/\//.test(u) ? u : null;
+  return u && (/^https:\/\//.test(u) || origemSimulada(u, "AURA_SIM_FAL_QUEUE_URL", "AURA_SIM_FAL_RUN_URL")) ? u : null;
 }
 
 // ---------------------------------------------------------------- Ferramentas (campos conferidos nos llms.txt do fal, 10/12/2026)

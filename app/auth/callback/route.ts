@@ -5,6 +5,7 @@ import { NEXT_COOKIE, safeNext } from "@/lib/auth";
 import { log } from "@/lib/log";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, lerCorpo, sameOriginStrict } from "@/lib/security";
+import { simulacaoLocal } from "@/lib/simulacao";
 
 /**
  * Auth callback for Google OAuth and email magic links.
@@ -30,7 +31,8 @@ const OTP_TYPES: EmailOtpType[] = ["email", "magiclink", "signup", "invite", "re
 const HOSTNAME = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
 function baseUrl(request: NextRequest): string {
   const { origin } = new URL(request.url);
-  if (process.env.NODE_ENV === "development") return origin;
+  // Simulação local (next start em http, fora da Vercel): a origem real, sem forçar https (lib/simulacao.ts).
+  if (process.env.NODE_ENV === "development" || simulacaoLocal()) return origin;
   const forwardedHost = request.headers.get("x-forwarded-host")?.trim() ?? "";
   if (forwardedHost && HOSTNAME.test(forwardedHost)) return `https://${forwardedHost}`;
   return origin;

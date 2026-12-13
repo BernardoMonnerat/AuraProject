@@ -334,6 +334,7 @@ async function tratarAssinatura(admin: Admin, a: AssinaturaMp) {
     const plano = combo ? COMBO_STUDIO.studio : ref.plano;
     const { data: atual } = ok(await admin.from("studio_assinaturas").select("provider_subscription_id, current_period_end").eq("user_id", ref.userId).maybeSingle());
     if (ativa) {
+      await cancelarAntiga(ref.userId, atual?.provider_subscription_id, a.id);
       ok(
         await admin
           .from("studio_assinaturas")
@@ -357,11 +358,27 @@ async function tratarAssinatura(admin: Admin, a: AssinaturaMp) {
   log.info("assinatura_atualizada", { user: ref.userId, status: a.status });
 }
 
+/**
+ * Uma assinatura nova do mesmo produto foi autorizada (ex.: duas abas de checkout, autorizadas uma depois da outra):
+ * a antiga é cancelada no Mercado Pago, senão o cartão seria cobrado duas vezes por mês. Falha aqui não derruba o
+ * aviso (a nova já vale); fica o alerta no log para o suporte cancelar à mão.
+ */
+async function cancelarAntiga(userId: string, antiga: string | null | undefined, nova: string) {
+  if (!antiga || antiga === nova) return;
+  try {
+    await cancelarAssinatura(antiga);
+    log.info("assinatura_antiga_cancelada", { user: userId, antiga, nova });
+  } catch (err) {
+    log.alert("assinatura_antiga_nao_cancelada", { user: userId, antiga, nova, err });
+  }
+}
+
 /** Plano do chat a partir de uma assinatura no cartão (mesma regra do Studio acima). */
 async function atualizarChat(admin: Admin, userId: string, plano: PlanoPago, a: AssinaturaMp, ativa: boolean, proxima: Date | null) {
   const agora = new Date().toISOString();
   const { data: sub } = ok(await admin.from("subscriptions").select("provider_subscription_id, current_period_end").eq("user_id", userId).maybeSingle());
   if (ativa) {
+    await cancelarAntiga(userId, sub?.provider_subscription_id, a.id);
     ok(
       await admin
         .from("subscriptions")

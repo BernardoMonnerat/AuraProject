@@ -14,6 +14,24 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.6.2] - 2026-12-12
+Sem migração nova: só código. (Se a 1.6.1 ainda não subiu, as migrações dela continuam valendo antes do código.)
+
+### Simulação local (testes de ponta a ponta)
+- Nova pasta `simulacao/`: sobe o app de produção (`next build` + `next start -p 3200`) com imitações locais de Supabase (Postgres próprio na porta 55433, PostgREST 12 de verdade, Auth, Storage e caixa de e-mail falsa), OpenRouter, Mercado Pago, fal, WhatsApp e Resend. Sem chaves reais e sem Docker. Comandos, portas, variáveis e endereços de controle em `simulacao/README.md`.
+- Bateria de 59 cenários em `simulacao/testes/` (`node simulacao/testes/rodar.mjs`): conta, chat e limites, pagamentos, Studio, equipe, WhatsApp, RLS direto no PostgREST e todas as páginas no Chrome (claro/escuro, pt/en). Mais a prova de vida (`node simulacao/prova-de-vida.mjs`). Tudo passa.
+- Ganchos no app (`lib/simulacao.ts`): com `AURA_SIMULACAO=1` e fora da Vercel (nem prévia), os endereços dos serviços vêm das variáveis `AURA_SIM_*`, o aviso do fal e a tela final aceitam site em http e o `/auth/callback` usa a origem real do pedido. Sem essa variável, nada muda.
+
+### Corrigido (achado pela simulação)
+- Login por link mágico não terminava no Chrome: a página `/login/confirmar` usa `referrer: "no-referrer"`, o Chrome manda `Origin: null` no POST e o `/auth/callback` recusava (`/login?error=invalid`). Agora `Origin` ausente ou `null` passa quando o navegador marca o pedido como `Sec-Fetch-Site: same-origin`; formulário de outro site continua recusado.
+- Pedidos simultâneos passavam do limite de pedidos do dia (com 29 de 30, quatro perguntas ao mesmo tempo respondiam todas): o `usage` só conta pedido fechado. Agora a conferência soma os pedidos ainda rodando, na ordem em que foram abertos; numa rajada só o primeiro fica com a última vaga.
+- Visitante: perguntas simultâneas na última da cota passavam juntas (com 14 de 15, até 5 respondiam). A cota agora é gasta de forma atômica no banco (`consumir_uso_visitante`).
+- Assinatura no cartão em dobro: com uma assinatura ativa, um segundo checkout no cartão do mesmo plano (chat ou Studio) criava outra assinatura e o cartão era cobrado duas vezes por mês. O checkout recusa (409, "Você já tem … numa assinatura no cartão, que renova sozinha") olhando o estado real em `assinaturas_mp`. Se mesmo assim duas forem autorizadas (duas abas), o aviso cancela a antiga no Mercado Pago (`assinatura_antiga_cancelada` no log; se falhar, `assinatura_antiga_nao_cancelada` para o suporte).
+- WhatsApp ignorava o teto diário do plano grátis inteiro (`AURA_TETO_GRATIS_USD`) e não somava o gasto nele. Agora segue a mesma regra do chat do app. O aviso de limite em português chama o plano de "Grátis" (antes "Free").
+- Gestor com o Business vencido conseguia convidar pessoas (que entravam sem ganhar nada). Agora o convite pede o Business valendo; o painel mostra "O plano Business da equipe não está valendo…".
+- Envio de arquivo no chat perto de 10 MB chegava cortado e dava "não consegui ler": o middleware do Next corta o corpo em 10 MB. `/api/arquivo` saiu do `matcher` (a rota confere a conta sozinha). Arquivo grande demais volta a dar 413.
+- Tema claro virava escuro, às vezes, ao abrir uma página do app (cerca de 0,5% das aberturas na simulação, com erro #418 do React no console). O conteúdo da página chega em streaming e, de vez em quando, o React do Next 15.5 desiste de hidratá-lo e redesenha a partir da fronteira mais próxima, que era a do Next acima do `<html>`: o `<html>` voltava à classe `dark` do servidor. Não vem do código da Aura (acontece mesmo sem nenhuma atualização de estado). Agora o `AppShell` tem uma fronteira `<Suspense>` própria em volta da página: em 624 aberturas depois, nenhum erro e nenhum tema perdido.
+
 ## [1.6.1] - 2026-12-12
 ### Segurança (revisão completa em `docs/AUDITORIA-SEGURANCA-2026-12.md`)
 **Antes de subir este código, rode no Supabase as migrações `2026-12-15_seguranca_banco.sql`, `2026-12-16_seguranca_studio.sql`, `2026-12-17_seguranca_pagamentos.sql` e `2026-12-18_seguranca_chat.sql`, nessa ordem.** Projeto novo: só o `supabase/schema.sql`, que agora inclui todas as migrações.

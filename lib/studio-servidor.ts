@@ -6,6 +6,7 @@ import { assinarAviso, chaveFal, enviarFal, entradaFal, entradaImagemParaVideo, 
 import { siteUrl } from "./seo";
 import { log } from "./log";
 import { notificarPronto } from "./studio-aviso";
+import { simulacaoAtiva } from "./simulacao";
 
 export type Tipo = "clipe" | "juntar" | "mixar" | "legenda" | "narracao" | "musica" | "cartao" | "reformatar" | "edicao";
 export type VideoLinha = {
@@ -182,11 +183,14 @@ export async function contaGratis(admin: SupabaseClient, userId: string): Promis
 
 // ---------------------------------------------------------------- Fila do fal
 
-export const urlAviso = (id: string) => (siteUrl().startsWith("https://") ? `${siteUrl()}/api/studio/aviso?v=${id}&k=${assinarAviso(id)}` : undefined);
+/** O fal só alcança o site no ar (https). Na simulação local, o fal falso alcança o app em http (lib/simulacao.ts). */
+const siteAlcancavel = () => siteUrl().startsWith("https://") || simulacaoAtiva();
+
+export const urlAviso = (id: string) => (siteAlcancavel() ? `${siteUrl()}/api/studio/aviso?v=${id}&k=${assinarAviso(id)}` : undefined);
 
 /** Endereço público (assinado) da imagem da tela final. Só funciona com o site no ar (https): o fal precisa baixar a imagem. */
 export function urlTelaFinal(marca: string, formato: string): string | null {
-  if (!siteUrl().startsWith("https://")) return null;
+  if (!siteAlcancavel()) return null;
   const f = formato.replace(":", "x");
   return `${siteUrl()}/api/studio/cartao?m=${encodeURIComponent(marca)}&f=${f}&k=${assinarAviso(`cartao:${marca}:${f}`)}`;
 }

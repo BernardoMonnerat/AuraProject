@@ -51,7 +51,7 @@ export default function PainelEquipe() {
       setLink(j.link);
       setEmail("");
       ler();
-    } else setAviso(j.erro === "lugares" ? t.semLugar : j.erro === "ja_convidado" ? t.jaConvidado : j.erro === "email" ? t.emailInvalido : t.indisponivel);
+    } else setAviso(j.erro === "lugares" ? t.semLugar : j.erro === "plano" ? t.businessVencido : j.erro === "ja_convidado" ? t.jaConvidado : j.erro === "email" ? t.emailInvalido : t.indisponivel);
   }
   const copiar = (l: string) => navigator.clipboard.writeText(l).then(() => {
     setCopiado(l);

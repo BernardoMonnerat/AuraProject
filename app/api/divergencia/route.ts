@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     if (conta.erroTabela) return erro("service_unavailable", 503);
     gratis = conta.id === "free";
     const { bloqueio } = await limitesDaConta(supabase, user.id, conta);
-    const ritmo = bloqueio ? null : await limitesDeRitmo(supabase, createAdminClient(), user.id, conta.limites, false);
+    const ritmo = bloqueio ? null : await limitesDeRitmo(supabase, createAdminClient(), user.id, conta.limites, null);
     const b = bloqueio ?? ritmo;
     if (b) return erro(b.code, b.status);
   }

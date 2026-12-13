@@ -1,0 +1,4 @@
+# Simulação local: dados (cluster Postgres, armazenamento, logs) e binários baixados não vão para o git.
+.dados/
+.bin/
+.env.simulacao

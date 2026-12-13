@@ -88,12 +88,14 @@ export function sameOrigin(req: Request): boolean {
 /**
  * Versão estrita para formulários que trocam a sessão (login): exige prova de que o pedido saiu desta origem.
  * Navegadores atuais mandam Origin em todo POST e Sec-Fetch-Site em todo pedido; sem nenhum dos dois, recusa.
+ * Página com `referrer: no-referrer` (a de confirmar o link mágico) faz o Chrome mandar `Origin: null`: aí vale o
+ * Sec-Fetch-Site, que nenhuma página consegue forjar (um formulário de outro site chega como `cross-site`).
  */
 export function sameOriginStrict(req: Request): boolean {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return false;
   const origin = req.headers.get("origin");
-  if (!origin) return site === "same-origin";
+  if (!origin || origin === "null") return site === "same-origin";
   return sameOrigin(req);
 }
 

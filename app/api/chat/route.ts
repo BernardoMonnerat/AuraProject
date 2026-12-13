@@ -237,7 +237,7 @@ async function handle(req: NextRequest) {
   const admin = createAdminClient();
   const startedAt = Date.now();
   const ledger = await openLedger(admin, { userId, kind, requestedMode });
-  const ritmo = await limitesDeRitmo(supabase, admin, userId, plan, Boolean(ledger));
+  const ritmo = await limitesDeRitmo(supabase, admin, userId, plan, ledger);
   if (ritmo) {
     await descartarLedger(admin, ledger, userId);
     return jsonError(ritmo.code, ritmo.message, ritmo.status, ritmo.headers);

@@ -8,6 +8,7 @@ import { assinaturaValida, chaveTentativa, CODIGO_VALIDADE_MS, enviarTexto, lerC
 import { siteUrl } from "@/lib/seo";
 import { hit } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
+import { gratisNoTeto, somarCustoGratis } from "@/lib/visitante";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,16 +92,23 @@ async function atender(m: MsgWa) {
   // 3) Limites do plano (os mesmos do app)
   const conta = await planoDaConta(admin, userId);
   const plan = conta.limites;
+  const nomePlano = conta.id === "free" ? "Grátis" : plan.label; // a resposta sai em português
+  // Teto do plano grátis inteiro (o mesmo do chat do app, app/api/chat/limites.ts): protege o caixa num pico.
+  if (conta.id === "free" && (await gratisNoTeto())) {
+    log.alert("teto_gratis_do_dia", { canal: "whatsapp" });
+    await enviarTexto(de, `O plano Grátis chegou ao limite de hoje. Amanhã libera de novo, ou veja os planos: ${siteUrl()}/precos`);
+    return;
+  }
   const hoje = new Date().toISOString().slice(0, 10);
   const { data: linhas } = await admin.from("usage").select("day, requests, estimated_cost").eq("user_id", userId).gte("day", `${hoje.slice(0, 7)}-01`);
   const dia = (linhas ?? []).find((l) => l.day === hoje);
   const mes = (linhas ?? []).reduce((t, l) => t + Number(l.estimated_cost ?? 0), 0);
   if (Number(dia?.requests ?? 0) >= plan.dailyRequests || Number(dia?.estimated_cost ?? 0) >= plan.dailyCostUsd) {
-    await enviarTexto(de, `Você chegou ao limite de hoje do plano ${plan.label}. Amanhã libera de novo, ou veja os planos: ${siteUrl()}/precos`);
+    await enviarTexto(de, `Você chegou ao limite de hoje do plano ${nomePlano}. Amanhã libera de novo, ou veja os planos: ${siteUrl()}/precos`);
     return;
   }
   if (mes >= plan.monthlyMaxUsd) {
-    await enviarTexto(de, `Você chegou ao limite deste mês do plano ${plan.label}. Dá para comprar um pacote extra em ${siteUrl()}/app/settings`);
+    await enviarTexto(de, `Você chegou ao limite deste mês do plano ${nomePlano}. Dá para comprar um pacote extra em ${siteUrl()}/app/settings`);
     return;
   }
 
@@ -147,6 +155,7 @@ async function atender(m: MsgWa) {
       messageId = mm?.id ?? null;
     }
     await admin.from("model_requests").insert({ user_id: userId, chat_id: chatId, message_id: messageId, kind: "whatsapp", requested_mode: "auto", route_category: decision.category, provider: model.provider, model: model.openRouterId, prompt_tokens: r.tokensEntrada, completion_tokens: r.tokensSaida, estimated_cost: r.custo, latency_ms: Date.now() - inicio, status: "ok" });
+    if (conta.id === "free") await somarCustoGratis(r.custo ?? 0).catch((err) => log.error("teto_gratis_soma_falhou", { err }));
   } catch (err) {
     log.warn("whatsapp_ia_falhou", { err: (err as Error)?.message });
     await enviarTexto(de, "Tive um problema para responder agora. Tente de novo em alguns minutos.").catch(() => undefined);

@@ -194,6 +194,7 @@ Na análise estratégica do início (briefing 01 e 02), a recomendação foi que
 | `docs/HANDOFF.md` | este documento |
 | `README.md` | setup passo a passo (Supabase, OpenRouter, `.env.local`, testes, deploy) |
 | `docs/PROMPT-MELHORADO.md` | especificação consolidada do MVP: escopo, regras do router, contrato de streaming, critérios de aceite |
+| `simulacao/README.md` | simulação local sem chaves reais (Supabase, OpenRouter, Mercado Pago, fal, WhatsApp, Resend falsos), ajudantes de teste e prova de vida de ponta a ponta |
 | `docs/REVISAO-BETA.md` | revisão de estabilidade (auth, erros, estados de UI) + checklist com falhas simuladas |
 | `docs/CHANGES.diff` | diffs da revisão de estabilidade |
 | `docs/REDESIGN.md` | auditoria e entrega do redesign visual |

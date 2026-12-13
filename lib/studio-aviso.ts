@@ -10,6 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { enviarTexto, whatsappConfigurado } from "./whatsapp";
 import { siteUrl } from "./seo";
 import { log } from "./log";
+import { enderecoServico } from "./simulacao";
 
 export async function notificarPronto(admin: SupabaseClient, userId: string, lang: string) {
   const { data: perfil } = await admin.from("studio_perfil").select("avisar").eq("user_id", userId).maybeSingle();
@@ -28,7 +29,8 @@ export async function notificarPronto(admin: SupabaseClient, userId: string, lan
     const { data: u } = await admin.auth.admin.getUserById(userId);
     const email = u?.user?.email;
     if (email) {
-      await fetch("https://api.resend.com/emails", {
+      // Na simulação local (lib/simulacao.ts), AURA_SIM_RESEND_URL troca a base pela imitação.
+      await fetch(`${enderecoServico("AURA_SIM_RESEND_URL", "https://api.resend.com")}/emails`, {
         method: "POST",
         headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
         body: JSON.stringify({

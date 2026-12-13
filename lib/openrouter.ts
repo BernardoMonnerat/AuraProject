@@ -4,6 +4,7 @@
  */
 import "server-only";
 import { serverEnv, EnvError } from "./env";
+import { enderecoServico } from "./simulacao";
 
 export interface ORMessage {
   role: "system" | "user" | "assistant";
@@ -44,8 +45,10 @@ export class OpenRouterError extends Error {
   }
 }
 
-const COMPLETIONS = "https://openrouter.ai/api/v1/chat/completions";
-const MODELS_LIST = "https://openrouter.ai/api/v1/models";
+// Na simulação local (lib/simulacao.ts), AURA_SIM_OPENROUTER_URL troca a base pela imitação.
+const API = () => enderecoServico("AURA_SIM_OPENROUTER_URL", "https://openrouter.ai/api/v1");
+const COMPLETIONS = () => `${API()}/chat/completions`;
+const MODELS_LIST = () => `${API()}/models`;
 
 /** Time allowed until the first token arrives (network + provider queue). */
 const FIRST_TOKEN_TIMEOUT_MS = 45_000;
@@ -127,7 +130,7 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
   let res: Response;
   try {
     arm(FIRST_TOKEN_TIMEOUT_MS);
-    res = await fetch(COMPLETIONS, {
+    res = await fetch(COMPLETIONS(), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${key}`,
@@ -276,7 +279,7 @@ export function estimarCusto(modelo: { traits?: { cost?: string } }, caracteresE
 /** Public model list — used to check that catalog ids still exist. Returns null if the check fails. */
 export async function fetchAvailableModelIds(): Promise<Set<string> | null> {
   try {
-    const res = await fetch(MODELS_LIST, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8_000) });
+    const res = await fetch(MODELS_LIST(), { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8_000) });
     if (!res.ok) return null;
     const j = (await res.json()) as { data?: { id: string }[] };
     if (!Array.isArray(j?.data)) return null;

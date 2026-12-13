@@ -6,8 +6,10 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Ciclo, PlanoPago } from "./precos";
 import { isPlanoStudio, type PlanoStudioId } from "./studio";
+import { enderecoServico } from "./simulacao";
 
-const API = "https://api.mercadopago.com";
+// Na simulação local (lib/simulacao.ts), AURA_SIM_MERCADOPAGO_URL troca a base pela imitação.
+const API = () => enderecoServico("AURA_SIM_MERCADOPAGO_URL", "https://api.mercadopago.com");
 
 export function tokenMp(): string | null {
   const t = (process.env.MERCADOPAGO_ACCESS_TOKEN ?? "").trim();
@@ -19,7 +21,7 @@ async function mp<T>(path: string, init: RequestInit & { idempotencia?: string }
   if (!token) throw new Error("mercadopago_nao_configurado");
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   if (init.idempotencia) headers["X-Idempotency-Key"] = init.idempotencia;
-  const r = await fetch(`${API}${path}`, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  const r = await fetch(`${API()}${path}`, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error(`mercadopago_${r.status}`);
   return (await r.json()) as T;
 }

@@ -123,8 +123,11 @@ export async function situacaoVisitante(ip: string): Promise<SituacaoVisitante> 
   return { usadas: eu.pedidos, limite: plano.dailyRequests, restantes: bloqueio === "daily_limit" ? 0 : restantes, bloqueio };
 }
 
-/** Registra um pedido de visitante (conta o pedido já no início; o custo chega no fim). */
-export const contarPedidoVisitante = (ip: string) => somar(chaveVisitante(ip), 1, 0);
+/**
+ * Gasta um pedido da cota do visitante no início (o custo chega no fim). Atômico no banco: numa rajada, só passam
+ * os que ainda cabem no limite do dia. Devolve false quando a cota acabou.
+ */
+export const contarPedidoVisitante = (ip: string) => consumirCota(chaveVisitante(ip), PLANS.visitante.dailyRequests);
 /** Devolve a pergunta quando a resposta falhou (não foi culpa do visitante). */
 export const devolverPedidoVisitante = (ip: string) => somar(chaveVisitante(ip), -1, 0);
 export async function somarCustoVisitante(ip: string, custoUsd: number) {

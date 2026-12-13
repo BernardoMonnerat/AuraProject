@@ -2,7 +2,8 @@
  * Checagens de uso de quem tem conta, as mesmas para todas as rotas que chamam IA (chat, divergência).
  * Tudo vem do banco, nunca do navegador:
  *  - limitesDaConta: teto do plano grátis inteiro, pedidos e gasto do dia, teto de uso justo do mês;
- *  - limitesDeRitmo: pedidos no último minuto e pedidos ainda rodando (linhas 'pending' do registro).
+ *  - limitesDeRitmo: pedidos no último minuto, pedidos ainda rodando (linhas 'pending' do registro) e, de novo, os
+ *    pedidos do dia somando os que ainda rodam (o `usage` só conta pedido fechado; sem isso uma rajada passava do teto).
  * Devolvem o bloqueio (código + texto + status HTTP) ou null quando pode seguir.
  */
 import "server-only";
@@ -44,11 +45,11 @@ export async function limitesDaConta(supabase: SupabaseClient, userId: string, c
 }
 
 /**
- * Pedidos por minuto e simultâneos. `jaAberto` = a linha 'pending' deste pedido já está no registro (o chat abre
- * antes de contar, para que dois pedidos ao mesmo tempo se vejam); aí o próprio pedido entra na conta.
+ * Pedidos por minuto, simultâneos e do dia. `proprioId` = a linha 'pending' deste pedido, já aberta no registro (o
+ * chat abre antes de contar, para que dois pedidos ao mesmo tempo se vejam); aí o próprio pedido entra na conta.
  */
-export async function limitesDeRitmo(supabase: SupabaseClient, admin: SupabaseClient | null, userId: string, plan: PlanLimits, jaAberto: boolean): Promise<Bloqueio | null> {
-  const proprio = jaAberto ? 1 : 0;
+export async function limitesDeRitmo(supabase: SupabaseClient, admin: SupabaseClient | null, userId: string, plan: PlanLimits, proprioId: string | null): Promise<Bloqueio | null> {
+  const proprio = proprioId ? 1 : 0;
   const since = new Date(Date.now() - 60_000).toISOString();
   const { count: lastMinute } = await (admin ?? supabase).from("model_requests").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since);
   if ((lastMinute ?? 0) - proprio >= plan.perMinute) {
@@ -68,6 +69,31 @@ export async function limitesDeRitmo(supabase: SupabaseClient, admin: SupabaseCl
     if ((inFlight ?? 0) - proprio >= plan.maxConcurrent) {
       log.security("in_flight_limit", { userId, inFlight });
       return { code: "slow_down", message: "Too many requests at once. Wait for the current answers to finish.", status: 429, headers: { "Retry-After": "10" } };
+    }
+
+    // Pedidos do dia: os fechados (usage) mais os que ainda rodam e foram abertos ANTES deste. A ordem (hora, id)
+    // decide quem fica com a última vaga, igual em todos os servidores: com 29 de 30, só o primeiro de uma rajada passa.
+    if (proprioId) {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const [{ data: usage }, { data: abertos }] = await Promise.all([
+        supabase.from("usage").select("requests").eq("user_id", userId).eq("day", hoje).maybeSingle(),
+        admin
+          .from("model_requests")
+          .select("id, created_at")
+          .eq("user_id", userId)
+          .eq("status", "pending")
+          .gte("created_at", new Date(Math.max(Date.parse(`${hoje}T00:00:00Z`), Date.now() - IN_FLIGHT_WINDOW_MS)).toISOString())
+          .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
+          .limit(100),
+      ]);
+      const fila = (abertos ?? []).map((r) => r.id as string);
+      const antes = fila.indexOf(proprioId);
+      const naFrente = antes >= 0 ? antes : fila.length;
+      if ((usage?.requests ?? 0) + naFrente >= plan.dailyRequests) {
+        log.security("daily_limit_burst", { userId, naFrente });
+        return { code: "daily_limit", message: `You reached today's limit of ${plan.dailyRequests} requests on the ${plan.label} plan.`, status: 429 };
+      }
     }
   }
   return null;

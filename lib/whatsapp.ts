@@ -5,8 +5,10 @@
  */
 import "server-only";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { enderecoServico } from "./simulacao";
 
-const GRAPH = "https://graph.facebook.com/v21.0";
+// Na simulação local (lib/simulacao.ts), AURA_SIM_WHATSAPP_URL troca a base pela imitação.
+const GRAPH = () => enderecoServico("AURA_SIM_WHATSAPP_URL", "https://graph.facebook.com/v21.0");
 
 export const whatsappConfigurado = () =>
   Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_APP_SECRET && process.env.WHATSAPP_VERIFY_TOKEN);
@@ -63,7 +65,7 @@ export async function enviarTexto(para: string, texto: string) {
     resto = resto.slice(corte).trim();
   }
   for (const body of partes) {
-    const r = await fetch(`${GRAPH}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    const r = await fetch(`${GRAPH()}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", to: para, type: "text", text: { body, preview_url: false } }),

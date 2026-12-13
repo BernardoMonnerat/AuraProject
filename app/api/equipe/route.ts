@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { planoDaConta } from "@/lib/plano-conta";
-import { PLANS } from "@/lib/plans";
+import { PLANS, assinaturaVale } from "@/lib/plans";
 import { siteUrl } from "@/lib/seo";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, clientIp, lerJson } from "@/lib/security";
@@ -112,6 +112,9 @@ export async function POST(req: Request) {
   if (raw.acao === "convidar") {
     const email = String(raw.email ?? "").trim().toLowerCase().slice(0, 200);
     if (!EMAIL.test(email)) return resp({ erro: "email" }, 400);
+    // Só convida com o Business do gestor valendo (vencido, o convidado entraria sem ganhar nada).
+    const { data: sub } = await admin.from("subscriptions").select("plan, status, current_period_end, provider_subscription_id").eq("user_id", user.id).maybeSingle();
+    if (sub?.plan !== "business" || !assinaturaVale(sub)) return resp({ erro: "plano" }, 402);
     const token = randomBytes(24).toString("base64url");
     // Checa os lugares e grava o convite numa só operação, com a equipe travada (supabase/migrations/2026-12-18).
     const { data: r, error } = await admin.rpc("convidar_membro", { p_equipe: eq.id, p_email: email, p_token: token, p_dias: DIAS_CONVITE });
