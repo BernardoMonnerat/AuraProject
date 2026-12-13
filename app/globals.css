@@ -383,9 +383,14 @@ body {
     #07071a;
   color: #f4f3ff;
 }
-.trilho {
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+/* Barrinha de progresso dos stories (seção "Por dentro da Aura"). */
+@keyframes barra-story {
+  from { width: 0%; }
+  to { width: 100%; }
 }
-.trilho::-webkit-scrollbar { display: none; }
-.trilho > * { scroll-snap-align: start; }
+.barra-story {
+  width: 0%;
+  animation-name: barra-story;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

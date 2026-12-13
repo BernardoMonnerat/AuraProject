@@ -14,6 +14,13 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.7.1] - 2026-12-13
+
+### Seção "Por dentro da Aura" refeita
+- As artes agora contam uma história: passo a passo em formato de stories (a arte troca sozinha, com barrinhas de progresso e um texto curto do que a Aura faz em cada passo; clicar no passo troca a arte; para quando o mouse está em cima).
+- Bloco "Sem a Aura" x "Com a Aura", com as artes GPT/Claude/Gemini em leque e a arte "Uma IA. Múltiplas mentes." com o botão "Pergunte uma vez".
+- Artes com texto em inglês (2327 e 2328) só aparecem na versão em inglês.
+
 ## [1.7.0] - 2026-12-13
 
 ### Identidade visual nova (artes do designer do Guilherme)
