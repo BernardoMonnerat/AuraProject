@@ -324,7 +324,7 @@ body {
   to { transform: translateX(-50%); }
 }
 .marquee {
-  animation: marquee 30s linear infinite;
+  animation: marquee 120s linear infinite; /* mesma velocidade de antes (30s por lista): cada bloco tem a lista 4 vezes */
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee { animation: none !important; }

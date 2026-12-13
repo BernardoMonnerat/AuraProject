@@ -14,6 +14,11 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.7.2] - 2026-12-13
+
+### Corrigido
+- Faixa "As mentes que trabalham para você" agora corre sem fim. Antes, ao terminar a lista de IAs ela dava um pulo e voltava do início: o espaço entre as duas cópias da lista ficava fora da conta da volta, e em telas largas sobrava um vazio antes de recomeçar. Agora são dois blocos idênticos, com o espaçamento dentro de cada item, e cada bloco repete a lista 4 vezes para cobrir telas até 4K. A velocidade é a mesma de antes.
+
 ## [1.7.1] - 2026-12-13
 
 ### Seção "Por dentro da Aura" refeita
