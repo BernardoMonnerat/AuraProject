@@ -319,16 +319,16 @@ export function ChatFlutuante({ lang, depoisDe = 0 }: { lang: Lang; depoisDe?: n
               </span>
               <div>
                 <p className="text-sm font-semibold">Aura</p>
-                <p className="text-xs text-blue-100">{t.sub}</p>
+                <p className="text-xs text-indigo-100">{t.sub}</p>
               </div>
             </div>
             <div className="flex items-center">
               {chat.msgs.length > 0 && (
-                <button type="button" onClick={chat.limpar} aria-label={t.nova} title={t.nova} className="rounded-lg p-2 text-blue-100 hover:bg-white/10 hover:text-white">
+                <button type="button" onClick={chat.limpar} aria-label={t.nova} title={t.nova} className="rounded-lg p-2 text-indigo-100 hover:bg-white/10 hover:text-white">
                   <RotateCcw size={16} aria-hidden="true" />
                 </button>
               )}
-              <button type="button" onClick={() => setAberto(false)} aria-label={t.fechar} className="rounded-lg p-2 text-blue-100 hover:bg-white/10 hover:text-white">
+              <button type="button" onClick={() => setAberto(false)} aria-label={t.fechar} className="rounded-lg p-2 text-indigo-100 hover:bg-white/10 hover:text-white">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>

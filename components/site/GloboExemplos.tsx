@@ -23,11 +23,11 @@ const CIDADES = [
   { city: "Manaus", lat: -3.12, lng: -60.02 },
 ];
 
-const CORES = ["#1D4ED8", "#2563EB", "#0284C7", "#0EA5E9", "#3B82F6"];
+const CORES = ["#3B5BFF", "#4F46E5", "#6D28D9", "#7C3AED", "#2563EB"];
 
 /** Selo redondo com a sigla da IA (no lugar de foto de pessoa). */
 function selo(sigla: string, i: number) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CORES[i % 5]}"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><text x="32" y="40" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">${sigla}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CORES[i % 5]}"/><stop offset="1" stop-color="#C026D3"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><text x="32" y="40" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">${sigla}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 const sigla = (ia: string) => (ia.startsWith("GPT mini") ? "GM" : ia.slice(0, 2).toUpperCase());

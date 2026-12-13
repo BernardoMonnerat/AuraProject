@@ -4,24 +4,36 @@ import type { Copy } from "@/lib/landing-copy";
 import type { LinkNav } from "./Nav";
 import { EMPRESA, emailContato, ou } from "@/lib/empresa";
 
-/** Faixa final azul com chamada para começar. `planos` = página de preços. */
+/** Faixa final noturna, no estilo das artes do designer: símbolo da Aura, chamada e o notebook com a marca. */
 export function Final({ t, planos, titulo, texto }: { t: Copy["final"]; planos: string; titulo?: string; texto?: string }) {
   return (
     <section className="px-5 pb-20" aria-labelledby="final-titulo">
-      <div className="relative mx-auto max-w-content overflow-hidden rounded-4xl bg-aura-gradient px-6 py-16 text-center text-white sm:py-20">
-        <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
-        <h2 id="final-titulo" className="relative mx-auto max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">
-          {titulo ?? t.title}
-        </h2>
-        <p className="relative mt-4 text-lg text-blue-100">{texto ?? t.body}</p>
-        <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href="/app" className="inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-medium text-[#1E3A8A] transition-colors hover:bg-blue-50">
+      <div className="noite-aura relative mx-auto grid max-w-content items-center gap-10 overflow-hidden rounded-4xl border border-white/10 px-6 py-14 text-center sm:px-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:text-left">
+        <div className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/aura-a-192.png" alt="" width={72} height={72} className="aura-a-brilho mx-auto mb-6 h-16 w-16 lg:mx-0" />
+          <h2 id="final-titulo" className="mx-auto max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl lg:mx-0">
+            {titulo ?? t.title}
+          </h2>
+          <p className="mt-4 text-lg text-indigo-100/80">{texto ?? t.body}</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+          <Link href="/app" className="inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-medium text-[#1E1B4B] shadow-[0_0_40px_-8px_rgba(139,92,246,0.8)] transition-colors hover:bg-indigo-50">
             {t.cta}
           </Link>
           <Link href={planos} className="inline-flex h-12 items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 font-medium text-white transition-colors hover:bg-white/20">
             {t.secondary}
           </Link>
+          </div>
         </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/marca/vitrine-notebook.webp"
+          alt=""
+          width={900}
+          height={1097}
+          loading="lazy"
+          className="relative mx-auto hidden w-full max-w-sm rounded-3xl lg:block [mask-image:radial-gradient(ellipse_75%_70%_at_50%_45%,#000_55%,transparent_100%)]"
+        />
       </div>
     </section>
   );

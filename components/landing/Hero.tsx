@@ -8,10 +8,21 @@ export default function Hero({ t, lang, planos }: { t: Copy["hero"]; lang: Lang;
   return (
     <section className="mesh relative overflow-hidden" aria-labelledby="titulo-principal">
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
+      {/* Símbolo da marca (designer do Guilherme), grande e desfocado atrás do chat. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/marca/aura-a-512.png"
+        alt=""
+        aria-hidden="true"
+        width={512}
+        height={512}
+        className="aura-flutua pointer-events-none absolute -right-24 top-6 hidden w-[620px] opacity-[0.22] blur-[2px] lg:block"
+      />
       <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-24 lg:pt-24">
         <div className="max-w-xl">
           <span className="fade-up inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 py-1 pl-1.5 pr-3 text-xs font-medium text-text">
-            <span className="h-1.5 w-1.5 rounded-full bg-sky" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marca/aura-a-64.png" alt="" width={16} height={16} className="h-4 w-4" />
             {t.badge}
           </span>
           <h1 id="titulo-principal" className="fade-up fade-up-1 mt-6 text-[2.75rem] font-semibold leading-[0.98] tracking-tightest sm:text-6xl lg:text-[4.4rem]">
@@ -38,7 +49,7 @@ export default function Hero({ t, lang, planos }: { t: Copy["hero"]; lang: Lang;
           </ul>
         </div>
 
-        <div className="fade-in">
+        <div className="fade-in relative">
           <ChatTopo lang={lang} />
         </div>
       </div>

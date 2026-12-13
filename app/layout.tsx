@@ -9,15 +9,15 @@ export const metadata: Metadata = {
   title: { default: "Aura", template: "%s · Aura" },
   applicationName: "Aura",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: [{ url: "/marca/aura-a-64.png", type: "image/png" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/marca/icone-180.png" },
   appleWebApp: { capable: true, title: "Aura", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#040A18" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F9FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#060716" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F7FF" },
   ],
   width: "device-width",
   initialScale: 1,

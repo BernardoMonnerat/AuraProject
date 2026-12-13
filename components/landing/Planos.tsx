@@ -29,7 +29,7 @@ export default function Planos({ t, tc, lang }: { t: Copy["pricing"]; tc: Copy["
         particleCount: 50,
         spread: 60,
         origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
-        colors: ["#1E40AF", "#2563EB", "#3B82F6", "#38BDF8", "#93C5FD"],
+        colors: ["#3B5BFF", "#6D5BFF", "#A855F7", "#D946EF", "#38BDF8"],
         ticks: 200,
         gravity: 1.2,
         decay: 0.94,
@@ -63,7 +63,7 @@ export default function Planos({ t, tc, lang }: { t: Copy["pricing"]; tc: Copy["
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${ciclo === c ? "bg-primary text-white" : "text-muted hover:text-text"}`}
               >
                 {c === "mensal" ? t.monthly : t.yearly}
-                {c === "anual" && <span className={`ml-2 text-xs ${ciclo === c ? "text-blue-100" : "text-sky"}`}>{t.save}</span>}
+                {c === "anual" && <span className={`ml-2 text-xs ${ciclo === c ? "text-indigo-100" : "text-sky"}`}>{t.save}</span>}
               </button>
             ))}
           </div>

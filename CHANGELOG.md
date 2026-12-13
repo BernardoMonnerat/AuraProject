@@ -14,6 +14,14 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.7.0] - 2026-12-13
+
+### Identidade visual nova (artes do designer do Guilherme)
+- Logo novo: o símbolo "A" com brilho e o nome AURA (public/marca) no menu, rodapé, chat, ícone do navegador, ícone do app no celular e imagem de compartilhamento.
+- Cores do site trocadas para o azul, roxo e magenta das artes (tema escuro e claro).
+- Nova seção "A Aura por dentro" na página inicial, com as artes dos posts (public/posts) em duas trilhas que correm para o lado: "Como a Aura escolhe" e "Uma IA. Múltiplas mentes.".
+- Primeira dobra com o símbolo grande atrás do chat; faixa final noturna com o notebook com a marca.
+
 ## [1.6.2] - 2026-12-12
 Sem migração nova: só código. (Se a 1.6.1 ainda não subiu, as migrações dela continuam valendo antes do código.)
 

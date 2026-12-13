@@ -7,9 +7,12 @@ interface Props {
   className?: string;
 }
 
-/** The Aura symbol: a gradient ring — the layer around every model. */
+/**
+ * Símbolo da Aura: o "A" com brilho criado pelo designer do Guilherme (public/marca).
+ * "spinning" virou um pulso suave, para indicar que a Aura está pensando.
+ */
 export default function AuraMark({ size = 32, glow = false, spinning = false, className }: Props) {
-  const thickness = Math.max(2, Math.round(size * 0.16));
+  const arquivo = size > 96 ? "/marca/aura-a-512.png" : size > 32 ? "/marca/aura-a-192.png" : "/marca/aura-a-64.png";
   return (
     <span
       className={cn("relative inline-flex shrink-0 items-center justify-center", className)}
@@ -17,8 +20,15 @@ export default function AuraMark({ size = 32, glow = false, spinning = false, cl
       aria-hidden="true"
     >
       {glow && <span className="aura-glow aura-breathe absolute rounded-full" style={{ inset: -size * 0.35 }} />}
-      <span className={cn("aura-ring absolute inset-0 rounded-full", spinning && "aura-spin")} />
-      <span className="absolute rounded-full bg-bg" style={{ inset: thickness }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={arquivo}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        className={cn("relative h-full w-full select-none object-contain", spinning && "aura-pulso")}
+      />
     </span>
   );
 }
@@ -40,11 +50,10 @@ export function AuraCore({ size = 96, className, active = false }: { size?: numb
 
 export function AuraWordmark({ size = 16, className }: { size?: number; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <AuraMark size={size + 6} />
-      <span className="font-semibold tracking-[0.2em]" style={{ fontSize: size }}>
-        AURA
-      </span>
+    <span className={cn("inline-flex items-center gap-2.5", className)} aria-label="Aura">
+      <AuraMark size={Math.round(size * 1.75)} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca/aura-nome.png" alt="" className="aura-nome select-none" style={{ height: Math.round(size * 0.78), width: "auto" }} draggable={false} />
     </span>
   );
 }
