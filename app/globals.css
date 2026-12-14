@@ -480,3 +480,8 @@ body {
 
 /* Seção "Aura no WhatsApp": barra que enche enquanto o pedido escolhido está na tela. */
 @keyframes whats-progresso { from { width: 0%; } to { width: 100%; } }
+
+/* Magic UI: faixa rolando (marquee) e borda brilhante (shine-border), usadas nas páginas de segmento. */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap))); } }
+@keyframes marquee-vertical { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--gap))); } }
+@keyframes shine { 0% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } to { background-position: 0% 0%; } }

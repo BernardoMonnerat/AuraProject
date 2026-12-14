@@ -14,6 +14,17 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.26.0] - 2026-12-14
+
+### Novo
+- Página de Advogados com desenho próprio (tema escritório: azul-marinho e dourado):
+  - topo com um contrato sendo revisado: as cláusulas de risco vão sendo marcadas uma a uma e aparece o aviso de divergência entre as IAs;
+  - foto do escritório (gerada no Canva, com selo "Imagem ilustrativa") ao lado das três travas, em formato de folhas dos autos;
+  - os exemplos viram a agenda de um dia de escritório (09h, 11h30, 16h);
+  - números com contador animado.
+- Componentes da Magic UI (os mesmos do 21st.dev, licença MIT) em components/ui/magicui, cada um usado em uma só página. Nesta: marca-texto (Highlighter), feixe na borda (BorderBeam) e contador (NumberTicker).
+- Base para as outras páginas de segmento terem desenho próprio (components/site/segmentos).
+
 ## [1.25.0] - 2026-12-14
 
 ### Novo

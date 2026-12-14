@@ -16,6 +16,12 @@ import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import ParaQuem from "./ParaQuem";
 import { ICONE_SEGMENTO } from "./icones";
+import Advogados from "./segmentos/Advogados";
+import type { ComponentType } from "react";
+import type { PropsSegmento } from "./segmentos/comum";
+
+/** Páginas com desenho próprio: trocam a promessa, a dor, os exemplos e as provas; o resto da página é igual. */
+const ESPECIAIS: Partial<Record<SegmentoId, ComponentType<PropsSegmento>>> = { advogados: Advogados };
 
 /**
  * Landing page de um perfil de cliente. Estrutura de venda: promessa → dor → como resolve (exemplos reais)
@@ -30,6 +36,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
   const home = caminho({ pagina: "home" }, lang);
   const Icone = ICONE_SEGMENTO[segmento];
   const exemplo = s.casos.itens[0];
+  const Especial = ESPECIAIS[segmento];
 
   return (
     <Casca lang={lang} onde={{ segmento }}>
@@ -46,6 +53,10 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         faq={s.faq}
       />
 
+      {Especial ? (
+        <Especial lang={lang} segmento={segmento} />
+      ) : (
+        <>
       {/* Promessa */}
       <section className="mesh relative overflow-hidden" aria-labelledby="titulo-segmento">
         <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -159,6 +170,9 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         </div>
       </section>
 
+        </>
+      )}
+
       {/* Tudo no mesmo plano */}
       <section className="border-t border-line" aria-labelledby="incluso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
@@ -187,6 +201,8 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         </div>
       </section>
 
+      {!Especial && (
+        <>
       {/* Provas */}
       <section className="border-t border-line" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
         <dl className="mx-auto grid max-w-content gap-px overflow-hidden px-5 py-14 sm:grid-cols-3">
@@ -200,6 +216,8 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         </dl>
       </section>
 
+        </>
+      )}
       <div className="border-t border-line">
         <Tabela t={t.table} />
       </div>

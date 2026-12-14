@@ -29,6 +29,7 @@
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "rough-notation": "^0.5.1",
     "server-only": "^0.0.1",
     "three": "^0.187.0",
     "unpdf": "^3.0.0"

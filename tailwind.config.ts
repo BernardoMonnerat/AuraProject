@@ -12,6 +12,12 @@ export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Magic UI (páginas de segmento): os @keyframes ficam em app/globals.css.
+      animation: {
+        marquee: "marquee var(--duration) infinite linear",
+        "marquee-vertical": "marquee-vertical var(--duration) linear infinite",
+        shine: "shine var(--duration) infinite linear",
+      },
       colors: {
         bg: v("bg"),
         surface: v("surface"),
