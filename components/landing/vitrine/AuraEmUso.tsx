@@ -6,6 +6,7 @@ import {
   Loader2, Mic, MoreHorizontal, Paperclip, Pause, Pin, Play, Plus, Search, Share, SquarePen, SprayCan, MessageCircle,
 } from "lucide-react";
 import type { Demo } from "@/lib/demo-copy";
+import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 
 type Cena = "chat" | "imagem" | "code";
 const CENAS: Cena[] = ["chat", "imagem", "code"];
@@ -240,6 +241,10 @@ export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | nul
 
   return (
     <section className="relative overflow-hidden px-4 py-20 sm:px-5 sm:py-28" aria-labelledby="em-uso-titulo">
+      {/* A janela do app "levanta" conforme a pessoa rola (components/ui/container-scroll-animation.tsx) */}
+      <ContainerScroll
+        titleComponent={
+          <>
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-sky">{t.rotulo}</p>
         <h2 id="em-uso-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
@@ -282,10 +287,12 @@ export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | nul
         )}
       </div>
 
-      <div ref={caixa} className="relative mx-auto mt-8 max-w-6xl">
-        <div className="pointer-events-none absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.35),transparent)] blur-3xl" aria-hidden="true" />
+          </>
+        }
+      >
+      <div ref={caixa} className="relative">
         {/* A janela do app (decorativa: o texto da cena também é lido pelos leitores de tela) */}
-        <div className="relative overflow-hidden rounded-[22px] border border-line-strong bg-surface shadow-elev ring-1 ring-white/5 sm:rounded-[28px]">
+        <div className="relative overflow-hidden bg-surface">
           <div className="grid h-[640px] grid-cols-1 grid-rows-[minmax(0,1fr)] md:grid-cols-[64px_220px_1fr] lg:grid-cols-[68px_250px_1fr]">
             {/* Trilho de ícones */}
             <nav className="hidden flex-col items-center gap-1 border-r border-line bg-ink/[0.02] py-4 md:flex" aria-hidden="true">
@@ -406,6 +413,7 @@ export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | nul
           </div>
         </div>
       </div>
+      </ContainerScroll>
     </section>
   );
 }

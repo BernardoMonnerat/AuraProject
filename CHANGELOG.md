@@ -14,6 +14,18 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.14.0] - 2026-12-14
+
+### Novo
+- Página do Studio (/studio) com abertura nova: um chaveiro em 3D, com física de verdade, cujas plaquinhas trazem os símbolos das IAs que trabalham no Studio (Seedance, Kling, Veo, Hailuo e Nano Banana). Mexe com o mouse. Logo abaixo, uma faixa com essas IAs e uma linha do tempo cujos clipes "voam" para dentro da frase que explica o Studio quando a pessoa rola a página (components/ui/glaze-motion-landing.tsx, base do 21st.dev adaptada).
+- Página inicial: a janela do app em "A Aura em uso" chega inclinada e se endireita ao rolar (components/ui/container-scroll-animation.tsx).
+
+### Detalhes
+- Novas bibliotecas: three, gsap e @dimforge/rapier3d-compat, baixadas só no navegador e só na página do Studio.
+- CSP: script-src ganhou 'wasm-unsafe-eval' (a física roda em WebAssembly).
+- Símbolos das IAs do Studio em public/providers/studio (ícones MIT do @lobehub/icons). Sem marcas inventadas e sem vídeo ou fonte de outros sites.
+- Com "reduzir movimento" ligado, nada gira nem voa.
+
 ## [1.13.2] - 2026-12-14
 
 ### Mudado

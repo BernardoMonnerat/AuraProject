@@ -223,6 +223,14 @@ const PT = {
     sub: "Seedance, Kling, Veo e Hailuo numa assinatura só, em reais. Descreva a cena e a Aura escolhe a melhor IA de vídeo para ela.",
     cta: "Abrir o Studio",
     ctaPlanos: "Ver planos",
+    vitrine: {
+      faixa: "As IAs de vídeo e imagem que trabalham no Studio",
+      chaveiro: "Chaveiro em 3D com os símbolos das IAs do Studio: Seedance, Kling, Veo, Hailuo e Nano Banana. Passe o mouse para mexer.",
+      frase: ["No Studio,", "você descreve a ideia,", "a Aura escolhe a IA de vídeo,", "gera as cenas", "e você ajusta tudo", "na linha do tempo."],
+      pausar: "Pausar a linha do tempo",
+      continuar: "Continuar a linha do tempo",
+      ilustrativa: "Imagens ilustrativas",
+    },
     comoTitulo: "Como funciona",
     passos: [
       ["Descreva ou envie uma foto", "Escreva a cena como falaria para um diretor, ou envie a foto do produto para a Aura animar."],
@@ -479,6 +487,14 @@ const EN: typeof PT = {
     sub: "Seedance, Kling, Veo and Hailuo in one subscription. Describe the scene and Aura picks the best video AI for it.",
     cta: "Open Studio",
     ctaPlanos: "See plans",
+    vitrine: {
+      faixa: "The video and image AIs working inside Studio",
+      chaveiro: "3D keychain with the symbols of the Studio AIs: Seedance, Kling, Veo, Hailuo and Nano Banana. Move your mouse to swing it.",
+      frase: ["In Studio,", "you describe the idea,", "Aura picks the video AI,", "generates the scenes", "and you fine-tune it all", "on the timeline."],
+      pausar: "Pause the timeline",
+      continuar: "Play the timeline",
+      ilustrativa: "Illustrative images",
+    },
     comoTitulo: "How it works",
     passos: [
       ["Describe it or upload a photo", "Write the scene as you'd tell a director, or upload a product photo for Aura to animate."],

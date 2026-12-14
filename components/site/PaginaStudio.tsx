@@ -10,6 +10,18 @@ import { caminho } from "@/lib/rotas";
 import { creditosDoVideo, MODELOS_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { base, type Lang } from "@/lib/idiomas";
+import { GlazeLanding, type ChaveiroIa } from "@/components/ui/glaze-motion-landing";
+
+/** IAs dos pingentes do chaveiro e da faixa (símbolos em public/providers/studio). */
+const IAS_DO_STUDIO: ChaveiroIa[] = [
+  { nome: "Seedance", logo: "/providers/studio/bytedance-color.svg" },
+  { nome: "Kling", logo: "/providers/studio/kling-color.svg" },
+  { nome: "Veo", logo: "/providers/studio/google-color.svg" },
+  { nome: "Hailuo", logo: "/providers/studio/hailuo-color.svg" },
+  { nome: "Nano Banana", logo: "/providers/studio/nanobanana-color.svg" },
+];
+/** Clipes da linha do tempo: as fotos de exemplo (ilustrativas) e o símbolo da Aura. */
+const CLIPES = ["/exemplos/imagem-1.webp", "/exemplos/imagem-2.webp", "/exemplos/imagem-3.webp", "/exemplos/imagem-4.webp", "/marca/aura-a-512.png"];
 
 const ICONES = [Sparkles, Clapperboard, Coins, Download];
 
@@ -30,27 +42,42 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
       <GuardarIndicacao />
       <JsonLdPagina lang={lang} caminho={aqui} nome={s.meta.title} descricao={s.meta.description} migalhas={migalhas} faq={s.faq.map(([q, a]) => ({ q, a }))} />
 
-      <section className="mesh relative overflow-hidden" aria-labelledby="titulo-pagina">
-        <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-content px-5 pb-16 pt-10 sm:pb-24 sm:pt-16">
-          <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="text-sm text-muted">
-            <Link href={migalhas[0].caminho} className="hover:text-text">{migalhas[0].nome}</Link>
-            <span aria-hidden="true"> / </span>
-            <span aria-current="page">{s.nome}</span>
-          </nav>
-          <p className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-sky">
-            <Clapperboard size={15} /> {s.kicker}
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">{T.selo}</span>
-          </p>
-          <h1 id="titulo-pagina" className="mt-3 max-w-3xl text-4xl font-semibold tracking-tightest sm:text-6xl">{s.titulo}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{s.sub}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" href="/app/studio">{s.cta}</Button>
-            <Button size="lg" variant="secondary" href="#planos-studio">{s.ctaPlanos}</Button>
+      <GlazeLanding
+        ias={IAS_DO_STUDIO}
+        clipes={CLIPES}
+        faixa={s.vitrine.faixa}
+        chaveiro={s.vitrine.chaveiro}
+        frase={s.vitrine.frase}
+        pausar={s.vitrine.pausar}
+        continuar={s.vitrine.continuar}
+        ilustrativa={s.vitrine.ilustrativa}
+        topo={
+          <div className="mx-auto grid max-w-content items-end gap-8 px-5 pb-12 sm:pb-16 lg:grid-cols-[1.35fr_1fr]">
+            <div>
+              <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="glaze-entra text-sm text-muted">
+                <Link href={migalhas[0].caminho} className="hover:text-text">{migalhas[0].nome}</Link>
+                <span aria-hidden="true"> / </span>
+                <span aria-current="page">{s.nome}</span>
+              </nav>
+              <p className="glaze-entra mt-5 inline-flex items-center gap-2 text-sm font-medium text-sky">
+                <Clapperboard size={15} /> {s.kicker}
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">{T.selo}</span>
+              </p>
+              <h1 id="titulo-pagina" className="glaze-entra glaze-entra-2 mt-3 text-5xl font-semibold leading-[0.98] tracking-tightest sm:text-7xl">
+                {s.titulo}
+              </h1>
+            </div>
+            <div className="glaze-entra glaze-entra-3">
+              <p className="text-lg leading-relaxed text-muted">{s.sub}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button size="lg" href="/app/studio">{s.cta}</Button>
+                <Button size="lg" variant="secondary" href="#planos-studio">{s.ctaPlanos}</Button>
+              </div>
+              <p className="mt-4 text-sm text-muted">{T.planos.teste}</p>
+            </div>
           </div>
-          <p className="mt-4 text-sm text-muted">{T.planos.teste}</p>
-        </div>
-      </section>
+        }
+      />
 
       <section className="border-t border-line" aria-labelledby="como-studio">
         <div className="mx-auto max-w-content px-5 py-20">

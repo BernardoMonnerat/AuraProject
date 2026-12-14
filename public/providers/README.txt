@@ -8,3 +8,7 @@ As marcas são das próprias empresas; o uso é só para identificar cada IA. A 
 
 Onde aparecem: na faixa "As mentes que trabalham para você" (<ProviderMark logo />), numa bolinha branca.
 Para usar em todo o app: officialLogo: true em lib/providers.ts.
+
+
+Logos das IAs do Studio (charms do chaveiro em /studio): kling-color = Kling, bytedance-color = Seedance (ByteDance), google-color = Veo (Google), hailuo-color = Hailuo (MiniMax), nanobanana-color = Nano Banana.
+Origem: @lobehub/icons-static-svg 1.107.0 (MIT). As marcas são das empresas; uso só para identificar cada IA.

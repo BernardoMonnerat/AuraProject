@@ -33,7 +33,7 @@ const supaWs = supa ? ` ${supa.ws}` : "";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://vercel.live",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://vercel.live", // wasm: a física do chaveiro do Studio (Rapier)
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://*.googleusercontent.com${supaHttp} https://*.fal.media https://fal.media`,
   `media-src 'self' data: blob:${supaHttp} https://*.fal.media https://fal.media`,
