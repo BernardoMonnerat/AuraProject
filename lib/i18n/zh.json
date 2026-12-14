@@ -1445,43 +1445,24 @@
     "raioX": "Nano Banana Pro · 4 张图片 · 8 点数"
    },
    "code": {
-    "historico": "披萨店网站",
-    "pedido": "为我的披萨店做一个网站，包含菜单、营业时间和 WhatsApp 按钮",
-    "intro": "我会做一个单页网站，包含菜单、营业时间，以及一个打开你 WhatsApp 的按钮。",
+    "historico": "度假屋网站",
+    "pedido": "为我的度假屋做一个网站：访客滚动页面时，无人机视频随之向前播放",
+    "intro": "我会做一个视频随滚动前进的页面，文字放在画面的留白处，房子的各个空间紧接在下方。",
     "passos": [
-     "规划板块：首页、菜单和联系方式",
-     "编写代码",
-     "接入 WhatsApp 按钮",
+     "把视频分段：抵达、台阶、客厅和泳池",
+     "编写滚动代码",
+     "把文字放进每一段",
      "打开预览"
     ],
     "arquivos": [
      "index.html",
      "style.css",
-     "menu.js"
+     "scroll.js"
     ],
-    "pronto": "你的网站做好了。看看预览：要发布成一个链接吗？",
-    "raioX": "Claude Sonnet 4.6 · 因代码而选 · 3 个文件",
-    "site": {
-     "nome": "Bella Massa",
-     "slogan": "柴火披萨，家的味道",
-     "botao": "WhatsApp 点餐",
-     "cardapio": "菜单",
-     "itens": [
-      [
-       "Margherita",
-       "R$ 49"
-      ],
-      [
-       "Pepperoni",
-       "R$ 52"
-      ],
-      [
-       "四种芝士",
-       "R$ 58"
-      ]
-     ],
-     "horario": "周二至周日 · 18:00 至 23:00"
-    }
+    "pronto": "网站做好了：页面滚动时，影片随之前进。要用链接发布吗？",
+    "raioX": "Claude Sonnet 4.6 · 因代码任务而选 · 3 个文件",
+    "endereco": "stone-house.aura.site",
+    "ilustrativo": "示意示例"
    }
   },
   "imagens": {

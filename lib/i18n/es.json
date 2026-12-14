@@ -1445,43 +1445,24 @@
     "raioX": "Nano Banana Pro · 4 imágenes · 8 créditos"
    },
    "code": {
-    "historico": "Sitio de la pizzería",
-    "pedido": "Crea un sitio web para mi pizzería con el menú, el horario de atención y un botón de WhatsApp",
-    "intro": "Crearé un sitio de una página con el menú, el horario de atención y un botón que abre tu WhatsApp.",
+    "historico": "Web de la casa de vacaciones",
+    "pedido": "Crea la web de mi casa de vacaciones: el video del dron avanza a medida que la persona se desplaza por la página",
+    "intro": "Voy a montar una página en la que el video avanza con el desplazamiento, con los textos en las zonas vacías de la imagen y los ambientes de la casa justo debajo.",
     "passos": [
-     "Planificando las secciones: inicio, menú y contacto",
-     "Escribiendo el código",
-     "Conectando el botón de WhatsApp",
+     "Dividiendo el video en tramos: llegada, escalera, sala y piscina",
+     "Escribiendo el código del desplazamiento",
+     "Encajando los textos en cada tramo",
      "Abriendo la vista previa"
     ],
     "arquivos": [
      "index.html",
-     "style.css",
-     "menu.js"
+     "estilo.css",
+     "desplazamiento.js"
     ],
-    "pronto": "Tu sitio está listo. Revisa la vista previa: ¿quieres publicarlo con un enlace?",
-    "raioX": "Claude Sonnet 4.6 · elegido por el código · 3 archivos",
-    "site": {
-     "nome": "Bella Massa",
-     "slogan": "Pizza al horno de leña, como en casa",
-     "botao": "Pide por WhatsApp",
-     "cardapio": "Menú",
-     "itens": [
-      [
-       "Margarita",
-       "R$ 49"
-      ],
-      [
-       "Pepperoni",
-       "R$ 52"
-      ],
-      [
-       "Cuatro quesos",
-       "R$ 58"
-      ]
-     ],
-     "horario": "De martes a domingo · de 18 a 23 h"
-    }
+    "pronto": "Tu web está lista: a medida que la página se desplaza, la película avanza. ¿La publico con un enlace?",
+    "raioX": "Claude Sonnet 4.6 · elegida para código · 3 archivos",
+    "endereco": "stone-house.aura.site",
+    "ilustrativo": "Ejemplo ilustrativo"
    }
   },
   "imagens": {

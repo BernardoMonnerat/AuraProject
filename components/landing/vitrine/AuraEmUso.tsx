@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowUp, CheckCircle2, Circle, Clapperboard, Code2, Coffee, Columns3, Droplets, FileCode2, FileText, Headphones, Home, ImageIcon, Layers,
-  Loader2, Mic, MoreHorizontal, Paperclip, Pause, Pin, Play, Plus, Search, Share, SquarePen, SprayCan, MessageCircle,
+  Loader2, Mic, MoreHorizontal, Paperclip, Pause, Pin, Play, Plus, Search, Share, SquarePen, SprayCan,
 } from "lucide-react";
 import type { Demo } from "@/lib/demo-copy";
 import { ContainerScroll } from "@/components/ui/container-scroll-animation";
@@ -14,13 +14,16 @@ const CENAS: Cena[] = ["chat", "imagem", "code"];
 /** Tempo de cada parte da cena, em milissegundos. */
 const T = { letra: 26, maxDigitar: 2400, passo: 1250, resultado: 2200, pausa: 5200 };
 
-function linhaDoTempo(pedido: string, passos: number) {
+/** Tempo a mais no resultado do Code: a prévia do site rola sozinha e o filme anda junto. */
+const ROLAGEM_CODE = { espera: 500, duracao: 13000, extra: 12000 };
+
+function linhaDoTempo(pedido: string, passos: number, extra = 0) {
   const digitar = Math.min(T.maxDigitar, pedido.length * T.letra);
   const enviar = digitar + 350;
   const intro = enviar + 700;
   const passo0 = intro + 900;
   const resultado = passo0 + passos * T.passo;
-  const fim = resultado + T.resultado;
+  const fim = resultado + T.resultado + extra;
   return { digitar, enviar, intro, passo0, resultado, fim, total: fim + T.pausa };
 }
 
@@ -113,8 +116,51 @@ function ResultadoImagem({ t, itens, selo, fotos, ms, inicio }: { t: Demo["cenas
   );
 }
 
-function ResultadoCode({ t, ms, inicio }: { t: Demo["cenas"]["code"]; ms: number; inicio: number }) {
-  const s = t.site;
+/**
+ * Prévia do site que o Code "montou": a página /exemplos/casa-de-pedra (components/ui/stone-house-scroll-hero.tsx)
+ * num iframe de 1280×720 reduzido para caber, rolado por aqui conforme a cena anda. O filme do site avança com essa
+ * rolagem. A pessoa não mexe na prévia (é parte do "vídeo"); o selo avisa que é um exemplo.
+ */
+function PreviaRolando({ lang, progresso }: { lang: "pt" | "en"; progresso: number }) {
+  const caixa = useRef<HTMLDivElement>(null);
+  const quadro = useRef<HTMLIFrameElement>(null);
+  const [escala, setEscala] = useState(0.4);
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    const medir = () => setEscala(el.clientWidth / 1280);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  useEffect(() => {
+    try {
+      const w = quadro.current?.contentWindow;
+      const trecho = w?.document.querySelector<HTMLElement>(".sh-segment");
+      if (!w || !trecho) return;
+      w.scrollTo(0, Math.max(0, trecho.offsetHeight - w.innerHeight) * progresso);
+    } catch {
+      // A prévia ainda está carregando.
+    }
+  }, [progresso]);
+  return (
+    <div ref={caixa} className="relative aspect-video w-full overflow-hidden bg-[#11100d]">
+      <iframe
+        ref={quadro}
+        src={`/exemplos/casa-de-pedra?embed=1&lang=${lang}`}
+        title="Casa de Pedra"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 origin-top-left border-0"
+        style={{ width: 1280, height: 720, transform: `scale(${escala})` }}
+      />
+    </div>
+  );
+}
+
+function ResultadoCode({ t, ms, inicio, lang }: { t: Demo["cenas"]["code"]; ms: number; inicio: number; lang: "pt" | "en" }) {
+  const progresso = Math.min(1, Math.max(0, (ms - inicio - ROLAGEM_CODE.espera) / ROLAGEM_CODE.duracao));
   return (
     <div className="mt-4 grid gap-3 lg:grid-cols-[150px_1fr]">
       <ul className="hidden space-y-1 rounded-xl border border-line bg-ink/[0.03] p-2 text-[12px] lg:block">
@@ -125,32 +171,15 @@ function ResultadoCode({ t, ms, inicio }: { t: Demo["cenas"]["code"]; ms: number
         ))}
       </ul>
       {/* Prévia do site que o Code montou */}
-      <div className={aparece(ms, inicio, "overflow-hidden rounded-xl border border-line bg-white text-[#2b1a10] shadow-elev")}>
+      <div className={aparece(ms, inicio, "relative overflow-hidden rounded-xl border border-line bg-white shadow-elev")}>
         <div className="flex items-center gap-1.5 border-b border-black/10 bg-[#f4f1ec] px-3 py-1.5">
           <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
           <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
           <span className="h-2 w-2 rounded-full bg-[#28c840]" />
-          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[10px] text-black/50">bella-massa.aura.site</span>
+          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[10px] text-black/50">{t.endereco}</span>
         </div>
-        <div className="bg-[linear-gradient(135deg,#7a1d12,#c2410c)] px-4 py-4 text-white">
-          <p className="text-lg font-bold leading-tight">{s.nome}</p>
-          <p className="text-[11px] text-white/80">{s.slogan}</p>
-          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#25d366] px-2.5 py-1 text-[10px] font-semibold text-white">
-            <MessageCircle size={11} aria-hidden="true" /> {s.botao}
-          </span>
-        </div>
-        <div className="px-4 py-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9a3412]">{s.cardapio}</p>
-          <ul className="mt-1.5 space-y-1 text-[12px]">
-            {s.itens.map(([n, p]) => (
-              <li key={n} className="flex justify-between border-b border-dashed border-black/10 pb-1">
-                <span>{n}</span>
-                <span className="font-semibold">{p}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[10px] text-black/50">{s.horario}</p>
-        </div>
+        <PreviaRolando lang={lang} progresso={progresso} />
+        <span className="absolute bottom-1.5 right-1.5 rounded bg-black/45 px-1.5 py-0.5 text-[9px] font-medium text-white/85 backdrop-blur-sm">{t.ilustrativo}</span>
       </div>
       <p className={aparece(ms, inicio + 900, "text-[13px] text-muted lg:col-span-2")}>{t.pronto}</p>
     </div>
@@ -164,7 +193,7 @@ function ResultadoCode({ t, ms, inicio }: { t: Demo["cenas"]["code"]; ms: number
  * imagens com Nano Banana e site com o Aura Code). Tudo em HTML: fica nítido, leve, no idioma da página e no tema.
  * Só anda quando aparece na tela; com "reduzir movimento" no aparelho, mostra direto o fim de cada cena.
  */
-export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | null }) {
+export default function AuraEmUso({ t, fotos, lang = "pt" }: { t: Demo; fotos: string[] | null; lang?: string }) {
   const [cena, setCena] = useState<Cena>("chat");
   const [ms, setMs] = useState(0);
   const [tocando, setTocando] = useState(true);
@@ -174,7 +203,7 @@ export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | nul
   const rolagem = useRef<HTMLDivElement>(null);
 
   const c = t.cenas[cena];
-  const tempo = linhaDoTempo(c.pedido, c.passos.length);
+  const tempo = linhaDoTempo(c.pedido, c.passos.length, cena === "code" ? ROLAGEM_CODE.extra : 0);
 
   useEffect(() => {
     setParado(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -237,7 +266,7 @@ export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | nul
   let resultado: ReactNode = null;
   if (cena === "chat") resultado = <ResultadoChat t={t.cenas.chat} ms={agora} inicio={tempo.resultado} />;
   if (cena === "imagem") resultado = <ResultadoImagem t={t.cenas.imagem} itens={t.imagens.itens} selo={t.imagens.ilustrativa} fotos={fotos} ms={agora} inicio={tempo.resultado} />;
-  if (cena === "code") resultado = <ResultadoCode t={t.cenas.code} ms={agora} inicio={tempo.resultado} />;
+  if (cena === "code") resultado = <ResultadoCode t={t.cenas.code} ms={agora} inicio={tempo.resultado} lang={lang === "pt" ? "pt" : "en"} />;
 
   return (
     <section className="relative overflow-hidden px-4 py-20 sm:px-5 sm:py-28" aria-labelledby="em-uso-titulo">

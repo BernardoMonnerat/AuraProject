@@ -42,7 +42,7 @@ export default function Landing({ lang }: { lang: Lang }) {
     <Casca lang={lang} onde={{ pagina: "home" }}>
       <JsonLd lang={lang} />
       <Topo lang={lang} planos="#planos" />
-      <AuraEmUso t={DEMO[lang]} fotos={fotos} />
+      <AuraEmUso t={DEMO[lang]} fotos={fotos} lang={lang} />
       <Economize lang={lang} />
       <ModelosCarrossel t={VITRINE[lang].modelos} />
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />

@@ -31,22 +31,25 @@ if (isProd && !supa) console.warn("[aura][security] NEXT_PUBLIC_SUPABASE_URL aus
 const supaHttp = supa ? ` ${supa.http}` : "";
 const supaWs = supa ? ` ${supa.ws}` : "";
 
-const csp = [
+/** CSP do site. `exemplo` = /exemplos/ (sites de exemplo do Aura Code): abre num iframe da própria Aura e usa o filme e
+ * as fotos do CDN do 21st.dev, de onde o componente veio. */
+const montarCsp = (exemplo = false) => [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://vercel.live", // wasm: a física do chaveiro do Studio (Rapier)
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://*.googleusercontent.com${supaHttp} https://*.fal.media https://fal.media`,
-  `media-src 'self' data: blob:${supaHttp} https://*.fal.media https://fal.media`,
+  `img-src 'self' data: blob: https://*.googleusercontent.com${supaHttp} https://*.fal.media https://fal.media${exemplo ? " https://cdn.21st.dev" : ""}`,
+  `media-src 'self' data: blob:${supaHttp} https://*.fal.media https://fal.media${exemplo ? " https://cdn.21st.dev" : ""}`,
   "font-src 'self' data:",
   `connect-src 'self' data: blob:${supaHttp}${supaWs} https://*.fal.media https://fal.media https://vercel.live`,
   "worker-src 'self' blob:",
   "frame-src 'self' https://vercel.live", // 'self': a prévia do Aura Code (/s/r_<chave>/)
-  "frame-ancestors 'none'",
+  exemplo ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
+const csp = montarCsp();
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -71,7 +74,14 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["mediabunny"],
   async headers() {
     // /s/ (sites do Aura Code) fica de fora: a rota manda a própria CSP com "sandbox" e precisa aparecer na prévia.
-    return [{ source: "/((?!s/).*)", headers: securityHeaders }];
+    // /exemplos/ (site de exemplo da demonstração) também: pode abrir num iframe da própria Aura.
+    const exemplo = securityHeaders.map((h) =>
+      h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" } : h.key === "Content-Security-Policy" ? { ...h, value: montarCsp(true) } : h,
+    );
+    return [
+      { source: "/((?!s/|exemplos/).*)", headers: securityHeaders },
+      { source: "/exemplos/:path*", headers: exemplo },
+    ];
   },
 };
 

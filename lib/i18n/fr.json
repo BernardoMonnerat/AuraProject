@@ -1445,43 +1445,24 @@
     "raioX": "Nano Banana Pro · 4 images · 8 crédits"
    },
    "code": {
-    "historico": "Site de la pizzeria",
-    "pedido": "Crée un site web pour ma pizzeria avec le menu, les horaires d'ouverture et un bouton WhatsApp",
-    "intro": "Je vais créer un site d'une page avec le menu, les horaires d'ouverture et un bouton qui ouvre votre WhatsApp.",
+    "historico": "Site de la maison de vacances",
+    "pedido": "Crée le site de ma maison de vacances : la vidéo du drone avance au fil du défilement de la page",
+    "intro": "Je vais créer une page où la vidéo avance avec le défilement, avec les textes dans les zones vides de l'image et les pièces de la maison juste en dessous.",
     "passos": [
-     "Planification des sections : accueil, menu et contact",
-     "Écriture du code",
-     "Branchement du bouton WhatsApp",
+     "Découpage de la vidéo : arrivée, escalier, salon et piscine",
+     "Écriture du code du défilement",
+     "Placement des textes dans chaque passage",
      "Ouverture de l'aperçu"
     ],
     "arquivos": [
      "index.html",
      "style.css",
-     "menu.js"
+     "defilement.js"
     ],
-    "pronto": "Votre site est prêt. Regardez l'aperçu : voulez-vous le publier avec un lien ?",
+    "pronto": "Votre site est prêt : quand la page défile, le film avance avec elle. Je le publie avec un lien ?",
     "raioX": "Claude Sonnet 4.6 · choisi pour le code · 3 fichiers",
-    "site": {
-     "nome": "Bella Massa",
-     "slogan": "Pizza au feu de bois, comme à la maison",
-     "botao": "Commander sur WhatsApp",
-     "cardapio": "Menu",
-     "itens": [
-      [
-       "Margherita",
-       "R$ 49"
-      ],
-      [
-       "Pepperoni",
-       "R$ 52"
-      ],
-      [
-       "Quatre fromages",
-       "R$ 58"
-      ]
-     ],
-     "horario": "Du mardi au dimanche · de 18 h à 23 h"
-    }
+    "endereco": "stone-house.aura.site",
+    "ilustrativo": "Exemple illustratif"
    }
   },
   "imagens": {

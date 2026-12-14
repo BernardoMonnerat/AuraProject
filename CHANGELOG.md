@@ -14,6 +14,15 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.15.0] - 2026-12-14
+
+### Mudou
+- "A Aura em uso" (página inicial), cena Code: no lugar do site da pizzaria, a pessoa pede o site de uma casa de temporada em que o vídeo do drone avança com a rolagem. A prévia mostra esse site de verdade (/exemplos/casa-de-pedra, components/ui/stone-house-scroll-hero.tsx, base do 21st.dev adaptada) e a demonstração rola a página sozinha, então o filme anda junto. Selo "Exemplo ilustrativo". Textos da cena nos 10 idiomas; o site de exemplo em português ou inglês.
+
+### Detalhes
+- O filme e as fotos do exemplo vêm do CDN do 21st.dev: liberado na CSP só em /exemplos/, que também pode abrir num iframe da própria Aura (frame-ancestors 'self'). O resto do site continua sem poder ser emoldurado.
+- Sem som e sem Google Fonts no navegador (Albert Sans e Instrument Serif pelo next/font). Página fora do Google (noindex).
+
 ## [1.14.0] - 2026-12-14
 
 ### Novo

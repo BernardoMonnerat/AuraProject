@@ -1445,43 +1445,24 @@
     "raioX": "Nano Banana Pro · 4 Bilder · 8 Credits"
    },
    "code": {
-    "historico": "Website der Pizzeria",
-    "pedido": "Baue eine Website für meine Pizzeria mit Speisekarte, Öffnungszeiten und einem WhatsApp-Button",
-    "intro": "Ich baue eine einseitige Website mit Speisekarte, Öffnungszeiten und einem Button, der dein WhatsApp öffnet.",
+    "historico": "Website für das Ferienhaus",
+    "pedido": "Erstelle die Website für mein Ferienhaus: Das Drohnenvideo läuft weiter, während man die Seite scrollt",
+    "intro": "Ich baue eine Seite, auf der das Video mit dem Scrollen mitläuft, mit den Texten in den freien Bildbereichen und den Räumen des Hauses direkt darunter.",
     "passos": [
-     "Abschnitte werden geplant: Start, Speisekarte und Kontakt",
-     "Code wird geschrieben",
-     "WhatsApp-Button wird verbunden",
-     "Vorschau wird geöffnet"
+     "Video in Abschnitte teilen: Ankunft, Treppe, Wohnraum und Pool",
+     "Scroll-Code schreiben",
+     "Texte in jeden Abschnitt einpassen",
+     "Vorschau öffnen"
     ],
     "arquivos": [
      "index.html",
-     "style.css",
-     "menu.js"
+     "stil.css",
+     "scrollen.js"
     ],
-    "pronto": "Deine Website ist fertig. Sieh dir die Vorschau an: Möchtest du sie mit einem Link veröffentlichen?",
-    "raioX": "Claude Sonnet 4.6 · gewählt für Code · 3 Dateien",
-    "site": {
-     "nome": "Bella Massa",
-     "slogan": "Pizza aus dem Holzofen, wie zu Hause",
-     "botao": "Per WhatsApp bestellen",
-     "cardapio": "Speisekarte",
-     "itens": [
-      [
-       "Margherita",
-       "R$ 49"
-      ],
-      [
-       "Pepperoni",
-       "R$ 52"
-      ],
-      [
-       "Vier Käse",
-       "R$ 58"
-      ]
-     ],
-     "horario": "Dienstag bis Sonntag · 18 bis 23 Uhr"
-    }
+    "pronto": "Deine Website ist fertig: Beim Scrollen läuft der Film mit. Soll ich sie mit einem Link veröffentlichen?",
+    "raioX": "Claude Sonnet 4.6 · für Code gewählt · 3 Dateien",
+    "endereco": "stone-house.aura.site",
+    "ilustrativo": "Anschauungsbeispiel"
    }
   },
   "imagens": {
