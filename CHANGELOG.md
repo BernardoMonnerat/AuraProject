@@ -14,6 +14,11 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.17.0] - 2026-12-14
+
+### Mudou
+- Página inicial: a seção "As mentes que trabalham para você" virou uma prateleira de moedas 3D (componente coin-rack-selector do 21st.dev, em components/ui/coin-rack-selector.tsx), com o símbolo de cada IA (GPT, Claude, Gemini, Grok, Llama, Mistral) na moeda. A moeda em destaque sobe sozinha a cada 3 s; arrastar, clicar ou usar as setas troca; embaixo aparece o que aquela IA faz de melhor. O three.js só carrega depois que a página abre. Substitui o carrossel de cartões (ModelosCarrossel, removido). Logos em branco em public/providers/moeda/.
+
 ## [1.16.0] - 2026-12-14
 
 ### Novo

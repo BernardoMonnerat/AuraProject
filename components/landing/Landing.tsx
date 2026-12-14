@@ -18,7 +18,7 @@ import { Final } from "./Footer";
 import JsonLd from "./JsonLd";
 import Topo from "./vitrine/Topo";
 import Economize from "./vitrine/Economize";
-import ModelosCarrossel from "./vitrine/ModelosCarrossel";
+import MoedasIA from "./vitrine/MoedasIA";
 import AuraEmUso from "./vitrine/AuraEmUso";
 import Imagens from "./vitrine/Imagens";
 import { StudioChamada, Garantia, PorQueAura, Seguranca } from "./vitrine/Blocos";
@@ -44,7 +44,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <Topo lang={lang} planos="#planos" />
       <AuraEmUso t={DEMO[lang]} fotos={fotos} lang={lang} />
       <Economize lang={lang} />
-      <ModelosCarrossel t={VITRINE[lang].modelos} />
+      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />
       <Conexoes t={DEMO[lang].conexoes} href="#planos" />
       <ComoFunciona t={t.what} />
