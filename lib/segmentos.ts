@@ -109,7 +109,7 @@ const pt: Record<SegmentoId, Segmento> = {
     ],
     faq: [
       { q: "Serve para agência com várias pessoas?", a: "Sim. No plano Business cada pessoa tem o próprio acesso e mais uso que o Pro." },
-      { q: "A Aura gera imagens?", a: "Hoje a Aura é focada em texto: ideias, legendas, roteiros, anúncios, análises e e-mails." },
+      { q: "A Aura gera imagens e vídeos?", a: "Sim. No Studio, com os créditos que vêm todo mês no plano, você cria imagens e vídeos curtos para as redes. No chat, a Aura cuida dos textos: ideias, legendas, roteiros, anúncios, análises e e-mails." },
       { q: "Como evito texto com cara de IA?", a: "Use o modo Comparar: três IAs diferentes escrevem o mesmo pedido, e você escolhe ou mistura o melhor de cada uma." },
       { q: "Quanto custa?", a: "O plano Pro custa R$ 99,90 por mês (R$ 89,90 no anual). O Business custa R$ 159,90 por pessoa. Dá para começar grátis." },
     ],
@@ -342,7 +342,7 @@ const en: Record<SegmentoId, Segmento> = {
     ],
     faq: [
       { q: "Does it work for agencies?", a: "Yes. On Business each person gets their own access and more usage than Pro." },
-      { q: "Does Aura create images?", a: "Today Aura focuses on text: ideas, captions, scripts, ads, analysis and emails." },
+      { q: "Does Aura create images and videos?", a: "Yes. In the Studio, with the credits that come with your plan every month, you create images and short videos for social media. In the chat, Aura handles the copy: ideas, captions, scripts, ads, analysis and emails." },
       { q: "How do I avoid AI-sounding copy?", a: "Use Compare: three different AIs write the same request and you pick or mix the best of each." },
       { q: "How much is it?", a: "Pro is R$ 99.90 a month (R$ 89.90 billed yearly). Business is R$ 159.90 per person. You can start free." },
     ],

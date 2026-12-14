@@ -17,11 +17,12 @@ import JsonLdPagina from "./JsonLdPagina";
 import ParaQuem from "./ParaQuem";
 import { ICONE_SEGMENTO } from "./icones";
 import Advogados from "./segmentos/Advogados";
+import Marketing from "./segmentos/Marketing";
 import type { ComponentType } from "react";
 import type { PropsSegmento } from "./segmentos/comum";
 
 /** Páginas com desenho próprio: trocam a promessa, a dor, os exemplos e as provas; o resto da página é igual. */
-const ESPECIAIS: Partial<Record<SegmentoId, ComponentType<PropsSegmento>>> = { advogados: Advogados };
+const ESPECIAIS: Partial<Record<SegmentoId, ComponentType<PropsSegmento>>> = { advogados: Advogados, marketing: Marketing };
 
 /**
  * Landing page de um perfil de cliente. Estrutura de venda: promessa → dor → como resolve (exemplos reais)

@@ -14,6 +14,20 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.27.0] - 2026-12-14
+
+### Novo
+- Página de Marketing e agências com desenho próprio (tema estúdio de criação: roxo escuro, rosa, coral e azul elétrico):
+  - topo com três versões do mesmo post em leque, uma de cada IA, e a palavra que gira ("Para legendas, roteiros de Reels, anúncios…");
+  - faixa rolando com uma parede de ideias de IAs diferentes;
+  - dores em cartões com luz que segue o mouse;
+  - foto da mesa de criação (Canva, "Imagem ilustrativa") e os exemplos como esteira briefing → IA → entrega;
+  - números em formato de adesivo.
+- Componentes da Magic UI só desta página: WordRotate, Marquee e MagicCard.
+
+### Corrigido
+- FAQ de Marketing dizia que a Aura "é focada em texto"; agora explica que o Studio cria imagens e vídeos com os créditos do plano.
+
 ## [1.26.0] - 2026-12-14
 
 ### Novo
