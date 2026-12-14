@@ -1,3 +1,4 @@
+import EfeitosSite from "./EfeitosSite";
 import type { ReactNode } from "react";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
@@ -44,6 +45,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
         perfis={perfis}
       />
       <main id="conteudo" className="site-ceu">{children}</main>
+      <EfeitosSite />
       {/* Na página inicial o chat já está no topo: o botão só aparece depois de rolar a primeira dobra */}
       <GravarIdioma lang={base(lang)} />
       <ChatFlutuante lang={lang} t={tp.chat} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />

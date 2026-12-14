@@ -4,6 +4,8 @@ import Button from "@/components/ui/Button";
 import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import PlanosEmpresas from "./PlanosEmpresas";
+import PainelEmpresaVivo from "./PainelEmpresaVivo";
+import { base } from "@/lib/idiomas";
 import { Garantia, Seguranca } from "@/components/landing/vitrine/Blocos";
 import { Final } from "@/components/landing/Footer";
 import { COPY } from "@/lib/landing-copy";
@@ -39,7 +41,8 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
 
       <section className="mesh relative overflow-hidden" aria-labelledby="titulo-pagina">
         <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-content px-5 pb-16 pt-10 sm:pb-24 sm:pt-16">
+        <div className="relative mx-auto grid max-w-content items-center gap-10 px-5 pb-16 pt-10 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
           <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="fade-up text-sm text-muted">
             <Link href={migalhas[0].caminho} className="hover:text-text">{migalhas[0].nome}</Link>
             <span aria-hidden="true"> / </span>
@@ -62,6 +65,8 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
             ))}
           </ul>
         </div>
+          <div className="fade-in"><PainelEmpresaVivo lang={base(lang)} /></div>
+          </div>
       </section>
 
       <section className="border-t border-line" aria-labelledby="dores-emp">

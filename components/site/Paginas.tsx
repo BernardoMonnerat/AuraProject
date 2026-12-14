@@ -15,14 +15,21 @@ import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import ParaQuem from "./ParaQuem";
 import PainelRaioX from "./PainelRaioX";
+import RoteadorAoVivo from "./RoteadorAoVivo";
+import ArenaAoVivo from "./ArenaAoVivo";
+import MoedasIA from "@/components/landing/vitrine/MoedasIA";
+import Economize from "@/components/landing/vitrine/Economize";
+import { VITRINE } from "@/lib/vitrine-copy";
+import type { ReactNode } from "react";
 
 /** Cabeçalho das páginas internas: trilha + título (o único h1 da página) + resumo. */
-function Cabecalho({ lang, nome, kicker, titulo, sub }: { lang: Lang; nome: string; kicker: string; titulo: string; sub: string }) {
+function Cabecalho({ lang, nome, kicker, titulo, sub, visual }: { lang: Lang; nome: string; kicker: string; titulo: string; sub: string; visual?: ReactNode }) {
   const tp = PAGINAS_COPY[lang];
   return (
     <section className="mesh relative overflow-hidden" aria-labelledby="titulo-pagina">
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative mx-auto max-w-content px-5 pb-14 pt-10 sm:pb-20 sm:pt-16">
+      <div className={`relative mx-auto grid max-w-content items-center gap-10 px-5 pb-14 pt-10 sm:pb-20 sm:pt-16 ${visual ? "lg:grid-cols-[1fr_1fr]" : ""}`}>
+        <div>
         <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="text-sm text-muted">
           <Link href={caminho({ pagina: "home" }, lang)} className="hover:text-text">{tp.migalha.inicio}</Link>
           <span aria-hidden="true"> / </span>
@@ -31,6 +38,8 @@ function Cabecalho({ lang, nome, kicker, titulo, sub }: { lang: Lang; nome: stri
         <p className="mt-8 text-sm font-medium text-sky">{kicker}</p>
         <h1 id="titulo-pagina" className="mt-3 max-w-3xl text-4xl font-semibold tracking-tightest sm:text-6xl">{titulo}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{sub}</p>
+        </div>
+        {visual && <div className="fade-in">{visual}</div>}
       </div>
     </section>
   );
@@ -48,7 +57,7 @@ export function PaginaComo({ lang }: { lang: Lang }) {
   return (
     <Casca lang={lang} onde={{ pagina: "como" }}>
       <JsonLdPagina lang={lang} caminho={aqui} nome={tp.como.meta.title} descricao={tp.como.meta.description} migalhas={migalhas(lang, tp.nav.produto, aqui)} />
-      <Cabecalho lang={lang} nome={tp.nav.produto} kicker={tp.como.kicker} titulo={tp.como.titulo} sub={tp.como.sub} />
+      <Cabecalho lang={lang} nome={tp.nav.produto} kicker={tp.como.kicker} titulo={tp.como.titulo} sub={tp.como.sub} visual={<RoteadorAoVivo lang={base(lang)} />} />
       <ComoFunciona t={t.what} />
       <PainelRaioX t={tp.como.painel} lang={base(lang)} />
       <Diferenciais t={t.diff} />
@@ -68,7 +77,9 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
     <Casca lang={lang} onde={{ pagina: "precos" }}>
       <JsonLdPagina lang={lang} caminho={aqui} nome={u.meta.title} descricao={u.meta.description} migalhas={migalhas(lang, tp.nav.precos, aqui)} faq={t.faq.items} />
       <h1 className="sr-only">{u.meta.title}</h1>
+      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
       <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
+      <Economize lang={lang} />
       <section className="border-t border-line" aria-labelledby="uso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <h2 id="uso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{u.usoTitulo}</h2>
@@ -128,7 +139,7 @@ export function PaginaComparar({ lang }: { lang: Lang }) {
   return (
     <Casca lang={lang} onde={{ pagina: "comparar" }}>
       <JsonLdPagina lang={lang} caminho={aqui} nome={c.meta.title} descricao={c.meta.description} migalhas={migalhas(lang, tp.nav.comparar, aqui)} />
-      <Cabecalho lang={lang} nome={tp.nav.comparar} kicker={c.kicker} titulo={c.titulo} sub={c.sub} />
+      <Cabecalho lang={lang} nome={tp.nav.comparar} kicker={c.kicker} titulo={c.titulo} sub={c.sub} visual={<ArenaAoVivo t={t.compare} lang={base(lang)} />} />
       <Tabela t={t.table} />
       <Calculadora t={t.calc} lang={lang} />
       <Comparar t={t.compare} />

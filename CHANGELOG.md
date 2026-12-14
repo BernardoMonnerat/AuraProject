@@ -14,6 +14,15 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.20.0] - 2026-12-14
+
+### Novo
+- Como funciona: topo com o roteador ao vivo. A pessoa escreve um pedido e vê qual IA a Aura escolheria e por quê (mesmas regras de lib/router.ts, rodando no navegador).
+- Comparar: topo com a mesma pergunta indo para três IAs, as respostas chegando, a divergência e a síntese (exemplo ilustrativo, com botão "Ver de novo").
+- Empresas: topo com quadro de tarefas animado e campanha analisada pela Aura (exemplo ilustrativo).
+- Preços: abre com as moedas 3D das IAs e ganhou o bloco "quanto você economiza" logo depois dos planos.
+- Todas as páginas do site: seções e cartões surgem ao rolar, cartões com brilho azul que segue o mouse, fundo do topo com manchas azuis em movimento e títulos em degradê com brilho. Quem pediu menos movimento no sistema não vê as animações.
+
 ## [1.19.0] - 2026-12-14
 
 ### Novo
