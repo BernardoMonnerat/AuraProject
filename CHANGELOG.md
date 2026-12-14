@@ -14,6 +14,21 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.0.0] - 2026-12-14
+
+### Mudado
+- As IAs passaram para os modelos mais novos de cada empresa:
+  - IAs top: GPT-6.3 Astra (OpenAI), Claude Fable 5.2 (Anthropic) e Gemini 4 Argon (Google);
+  - Grok 4.7 e Mistral Large 4 no lugar das versões anteriores;
+  - as rápidas ficaram melhores e mais baratas: Claude Haiku 5.5, GPT-6 Luna e Gemini 3.5 Flash Lite.
+- Novos preços, ainda abaixo do ChatGPT Plus sozinho:
+  - Pro: R$ 109,90 por mês ou R$ 99,90 por mês no anual (antes R$ 99,90 e R$ 89,90), com cerca de 240 mensagens por mês com as IAs top;
+  - Business: R$ 169,90 por pessoa ou R$ 149,90 no anual (antes R$ 159,90 e R$ 139,90), com cerca de 380 mensagens top;
+  - Empresa (10 lugares ou mais): R$ 159,90 ou R$ 139,90 no anual (antes R$ 149,90 e R$ 129,90).
+- As IAs top custam cerca de 2,7 vezes mais por mensagem, por isso a cota de mensagens top caiu (antes cerca de 400 no Pro e 650 no Business). Depois da cota, a Aura segue com as IAs rápidas.
+- Pacote de mensagens extras (R$ 29,90): cerca de 75 mensagens com as IAs top ou 2.000 com as rápidas.
+- Textos de preço e de modelos atualizados em todos os idiomas.
+
 ## [1.32.0] - 2026-12-14
 
 ### Novo

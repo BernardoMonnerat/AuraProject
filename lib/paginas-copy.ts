@@ -43,7 +43,7 @@ const pt = {
     faqTitulo: "Perguntas de quem é como você",
     outros: "Outros perfis",
     heliceLegenda: "Seis famílias de IA trabalhando em volta do seu pedido",
-    precoNota: "a partir de R$ 89,90/mês · 7 dias de garantia",
+    precoNota: "a partir de R$ 99,90/mês · 7 dias de garantia",
     inclusoTitulo: "E tudo isso vem no mesmo plano",
     inclusoSub: "Você não paga uma ferramenta para cada coisa. A assinatura da Aura já traz:",
     incluso: [
@@ -111,13 +111,13 @@ const pt = {
     meta: {
       title: "Preços da Aura: planos em reais com Pix, a partir de R$ 0 | Aura",
       description:
-        "Planos da Aura: grátis para começar, Pro por R$ 99,90 por mês e Business por R$ 159,90 por pessoa. Todas as IAs em uma assinatura, em reais, no Pix ou cartão, com 7 dias de garantia.",
+        "Planos da Aura: grátis para começar, Pro por R$ 109,90 por mês e Business por R$ 169,90 por pessoa. Todas as IAs em uma assinatura, em reais, no Pix ou cartão, com 7 dias de garantia.",
     },
     usoTitulo: "Quanto dá para usar",
     usoSub: "Cada plano tem uma cota de mensagens com as IAs top (GPT, Claude, Gemini Pro). Depois dela, a Aura continua respondendo com IAs rápidas até o limite do mês. Tudo renova no dia 1º.",
     usoColunas: ["", "Grátis", "Pro", "Business"],
     usoLinhas: [
-      ["Mensagens com as IAs top", "—", "≈ 400 por mês", "≈ 650 por mês"],
+      ["Mensagens com as IAs top", "—", "≈ 240 por mês", "≈ 380 por mês"],
       ["Mensagens no total", "30 por dia", "≈ 600 por mês", "≈ 1.000 por mês"],
       ["IAs rápidas (GPT mini, Haiku, Gemini Flash, Llama, Grok, Mistral)", "Sim", "Sim", "Sim"],
       ["Comparar até 3 IAs e síntese", "Sim", "Sim", "Sim"],
@@ -177,7 +177,7 @@ const en: PaginasCopy = {
     faqTitulo: "Questions from people like you",
     outros: "Other profiles",
     heliceLegenda: "Six AI families working around your request",
-    precoNota: "from R$ 89.90/mo · 7-day guarantee",
+    precoNota: "from R$ 99.90/mo · 7-day guarantee",
     inclusoTitulo: "And it all comes in the same plan",
     inclusoSub: "No paying for a separate tool for each job. Your Aura subscription already includes:",
     incluso: [
@@ -245,13 +245,13 @@ const en: PaginasCopy = {
     meta: {
       title: "Aura pricing: plans in reais with Pix, from R$ 0 | Aura",
       description:
-        "Aura plans: free to start, Pro at R$ 99.90 a month and Business at R$ 159.90 per person. Every AI in one subscription, in reais, by Pix or card, with a 7-day guarantee.",
+        "Aura plans: free to start, Pro at R$ 109.90 a month and Business at R$ 169.90 per person. Every AI in one subscription, in reais, by Pix or card, with a 7-day guarantee.",
     },
     usoTitulo: "How much you can use",
     usoSub: "Each plan includes an allowance of top-model messages (GPT, Claude, Gemini Pro). After it, Aura keeps answering with fast models up to the monthly limit. Everything renews on the 1st.",
     usoColunas: ["", "Free", "Pro", "Business"],
     usoLinhas: [
-      ["Top-model messages", "—", "≈ 400 a month", "≈ 650 a month"],
+      ["Top-model messages", "—", "≈ 240 a month", "≈ 380 a month"],
       ["Total messages", "30 a day", "≈ 600 a month", "≈ 1,000 a month"],
       ["Fast models (GPT mini, Haiku, Gemini Flash, Llama, Grok, Mistral)", "Yes", "Yes", "Yes"],
       ["Compare up to 3 AIs and synthesis", "Yes", "Yes", "Yes"],

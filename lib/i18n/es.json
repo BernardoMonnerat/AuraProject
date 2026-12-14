@@ -329,7 +329,7 @@
      "name": "Pro",
      "desc": "Para quienes usan IA todos los días.",
      "items": [
-      "Unos 400 mensajes al mes con las mejores IA (GPT, Claude, Gemini Pro)",
+      "Unos 240 mensajes al mes con las mejores IA (GPT, Claude, Gemini Pro)",
       "Después sigue con las IA rápidas, hasta unos 600 al mes",
       "30 créditos de Studio al mes: imágenes y videos con Nano Banana",
       "Aura Code: crea sitios y sistemas conversando con la IA",
@@ -345,7 +345,7 @@
      "name": "Business",
      "desc": "Para equipos y empresas.",
      "items": [
-      "Todo lo de Pro con más uso: unos 650 mensajes con las mejores IA y 1000 en total, por persona",
+      "Todo lo de Pro con más uso: unos 380 mensajes con las mejores IA y 1000 en total, por persona",
       "40 créditos de Studio por persona al mes",
       "Aura Code con servidores: sistemas con base de datos e inicio de sesión",
       "Panel del equipo: invita a personas y ve el consumo de cada una",
@@ -431,7 +431,7 @@
     },
     {
      "q": "¿Cuánto cuesta Aura?",
-     "a": "Aura tiene un plan gratuito para empezar. Pro cuesta R$ 99,90 al mes, o R$ 89,90 al mes facturado anualmente, e incluye unos 400 mensajes con los mejores modelos y 600 en total cada mes. Business cuesta R$ 159,90 por persona al mes, o R$ 139,90 facturado anualmente, con unos 650 mensajes con los mejores modelos y 1000 en total. Ambos planes incluyen créditos de Studio cada mes (30 en Pro, 40 por persona en Business) para imágenes y videos, además de Aura Code. Como referencia, ChatGPT Plus por sí solo cuesta unos R$ 110 al mes."
+     "a": "Aura tiene un plan gratuito para empezar. Pro cuesta R$ 109,90 al mes, o R$ 99,90 al mes facturado anualmente, e incluye unos 240 mensajes con los mejores modelos y 600 en total cada mes. Business cuesta R$ 169,90 por persona al mes, o R$ 149,90 facturado anualmente, con unos 380 mensajes con los mejores modelos y 1000 en total. Ambos planes incluyen créditos de Studio cada mes (30 en Pro, 40 por persona en Business) para imágenes y videos, además de Aura Code. Como referencia, ChatGPT Plus por sí solo cuesta unos R$ 110 al mes."
     },
     {
      "q": "¿Puedo pagar con Pix?",
@@ -522,7 +522,7 @@
    ],
    "sub": "GPT, Claude, Gemini, Grok, Llama y Mistral en una sola conversación, por menos de lo que cuesta ChatGPT solo. Aura elige la IA adecuada para cada pedido, compara respuestas, te avisa cuando no coinciden y además crea imágenes, videos y sitios web.",
    "precoAntes": "desde",
-   "preco": "R$ 89,90/mes",
+   "preco": "R$ 99,90/mes",
    "cta": "Empieza gratis",
    "abaixo": "Gratis para empezar, sin tarjeta · Garantía de 7 días en planes de pago",
    "janela": "Aura · nuevo chat",
@@ -530,7 +530,7 @@
   },
   "barra": {
    "antes": "Desde",
-   "preco": "R$ 89,90",
+   "preco": "R$ 99,90",
    "depois": "/mes facturado anualmente",
    "cta": "Ver planes",
    "ancora": "R$ 631/mes por separado"
@@ -543,9 +543,9 @@
    "sub": "Deja de pagar cada IA por separado. Con Aura Pro usas todas por el precio de una.",
    "total": "Total al mes",
    "aura": "Aura Pro",
-   "precoAura": "R$ 99,90",
+   "precoAura": "R$ 109,90",
    "porMes": "/mes",
-   "ouAnual": "o R$ 89,90/mes facturado anualmente",
+   "ouAnual": "o R$ 99,90/mes facturado anualmente",
    "nota": "Precio mensual aproximado de cada suscripción en Brasil, con tipo de cambio e impuesto IOF. Los precios pueden cambiar; consulta los sitios oficiales. Los límites de uso varían entre planes."
   },
   "modelos": {
@@ -560,22 +560,22 @@
    "lista": [
     {
      "id": "openai",
-     "modelo": "GPT 5.4",
+     "modelo": "GPT-6.3",
      "texto": "Muy bueno en casi todo: razonamiento, redacción y código. El más versátil del grupo."
     },
     {
      "id": "anthropic",
-     "modelo": "Claude Sonnet 4.6",
+     "modelo": "Claude Fable 5.2",
      "texto": "Análisis cuidadoso, redacción natural y código. Excelente para contratos y documentos largos."
     },
     {
      "id": "google",
-     "modelo": "Gemini 3.1 Pro",
+     "modelo": "Gemini 4",
      "texto": "Lee documentos enormes de una vez y entiende imágenes. Ideal para informes e investigación."
     },
     {
      "id": "xai",
-     "modelo": "Grok 4.3",
+     "modelo": "Grok 4.7",
      "texto": "Rápido y directo, bueno para conversar y generar ideas."
     },
     {
@@ -585,7 +585,7 @@
     },
     {
      "id": "mistral",
-     "modelo": "Mistral Large",
+     "modelo": "Mistral Large 4",
      "texto": "Ligero y eficiente, con buenas respuestas en muchos idiomas."
     }
    ]
@@ -698,7 +698,7 @@
    "faqTitulo": "Preguntas de personas como tú",
    "outros": "Otros perfiles",
    "heliceLegenda": "Seis familias de IA trabajando en torno a tu petición",
-   "precoNota": "desde R$ 89,90/mes · 7 días de garantía",
+   "precoNota": "desde R$ 99,90/mes · 7 días de garantía",
    "inclusoTitulo": "Y todo eso viene en el mismo plan",
    "inclusoSub": "No pagas una herramienta para cada cosa. La suscripción de Aura ya incluye:",
    "incluso": [
@@ -780,7 +780,7 @@
   "precos": {
    "meta": {
     "title": "Precios de Aura: planes en reales con Pix, desde R$ 0 | Aura",
-    "description": "Planes de Aura: gratis para empezar, Pro a R$ 99,90 al mes y Business a R$ 159,90 por persona. Todas las IA en una suscripción, en reales, con Pix o tarjeta y garantía de 7 días."
+    "description": "Planes de Aura: gratis para empezar, Pro a R$ 109,90 al mes y Business a R$ 169,90 por persona. Todas las IA en una suscripción, en reales, con Pix o tarjeta y garantía de 7 días."
    },
    "usoTitulo": "Cuánto puedes usar",
    "usoSub": "Cada plan incluye un cupo de mensajes con los mejores modelos (GPT, Claude, Gemini Pro). Después, Aura sigue respondiendo con modelos rápidos hasta el límite mensual. Todo se renueva el día 1.",
@@ -794,8 +794,8 @@
     [
      "Mensajes con modelos top",
      "—",
-     "≈ 400 al mes",
-     "≈ 650 al mes"
+     "≈ 240 al mes",
+     "≈ 380 al mes"
     ],
     [
      "Mensajes en total",
@@ -925,7 +925,7 @@
     },
     {
      "q": "¿Cuánto cuesta?",
-     "a": "Pro cuesta R$ 99,90 al mes (R$ 89,90 facturado anualmente) con unos 400 mensajes al mes con los mejores modelos. Puedes empezar gratis."
+     "a": "Pro cuesta R$ 109,90 al mes (R$ 99,90 facturado anualmente) con unos 240 mensajes al mes con los mejores modelos. Puedes empezar gratis."
     },
     {
      "q": "¿Se guardan mis documentos?",
@@ -1011,7 +1011,7 @@
      "rotulo": "versiones lado a lado en el modo Comparar"
     },
     {
-     "valor": "R$ 99,90",
+     "valor": "R$ 109,90",
      "rotulo": "al mes, menos que una suscripción extranjera"
     }
    ],
@@ -1030,7 +1030,7 @@
     },
     {
      "q": "¿Cuánto cuesta?",
-     "a": "Pro cuesta R$ 99,90 al mes (R$ 89,90 facturado anualmente). Business cuesta R$ 159,90 por persona. Puedes empezar gratis."
+     "a": "Pro cuesta R$ 109,90 al mes (R$ 99,90 facturado anualmente). Business cuesta R$ 169,90 por persona. Puedes empezar gratis."
     }
    ],
    "final": {
@@ -1127,11 +1127,11 @@
     },
     {
      "q": "¿Cuántos mensajes recibo?",
-     "a": "En Pro, unos 400 mensajes con los mejores modelos al mes y 600 en total. Business da unos 650 y 1000."
+     "a": "En Pro, unos 240 mensajes con los mejores modelos al mes y 600 en total. Business da unos 380 y 1000."
     },
     {
      "q": "¿Cuánto cuesta?",
-     "a": "Pro cuesta R$ 99,90 al mes (R$ 89,90 facturado anualmente). Puedes empezar gratis."
+     "a": "Pro cuesta R$ 109,90 al mes (R$ 99,90 facturado anualmente). Puedes empezar gratis."
     }
    ],
    "final": {
@@ -1205,7 +1205,7 @@
    },
    "provas": [
     {
-     "valor": "R$ 3.00",
+     "valor": "R$ 3.33",
      "rotulo": "al día con Pro anual"
     },
     {
@@ -1232,7 +1232,7 @@
     },
     {
      "q": "¿Cuánto cuesta?",
-     "a": "Gratis para empezar. Pro cuesta R$ 99,90 al mes, o R$ 89,90 al mes facturado anualmente (R$ 3,00 al día)."
+     "a": "Gratis para empezar. Pro cuesta R$ 109,90 al mes, o R$ 99,90 al mes facturado anualmente (R$ 3,33 al día)."
     }
    ],
    "final": {
@@ -1321,7 +1321,7 @@
    "faq": [
     {
      "q": "¿Cómo funciona la facturación por persona?",
-     "a": "Cada integrante del equipo recibe su propio acceso Business por R$ 159,90 al mes (R$ 139,90 facturado anualmente), con más uso que Pro (unos 650 mensajes al mes con los mejores modelos). El responsable elige cuántos puestos, invita al equipo con un enlace y sigue el consumo de cada persona en el panel."
+     "a": "Cada integrante del equipo recibe su propio acceso Business por R$ 169,90 al mes (R$ 149,90 facturado anualmente), con más uso que Pro (unos 380 mensajes al mes con los mejores modelos). El responsable elige cuántos puestos, invita al equipo con un enlace y sigue el consumo de cada persona en el panel."
     },
     {
      "q": "¿El uso de una persona afecta al de otra?",
@@ -1449,7 +1449,7 @@
     "passos": [
      "Leyendo el contrato (14 páginas)",
      "Extrayendo plazos, penalizaciones y condiciones de pago",
-     "Eligiendo la IA: Claude Sonnet, la mejor con documentos largos",
+     "Eligiendo la IA: Claude Fable, la mejor con documentos largos",
      "Redactando las sugerencias"
     ],
     "resposta": [
@@ -1466,7 +1466,7 @@
       "negocia 30 días desde la factura."
      ]
     ],
-    "raioX": "Claude Sonnet 4.6 · elegido por el documento largo · 6,2 s"
+    "raioX": "Claude Fable 5.2 · elegido por el documento largo · 6,2 s"
    },
    "imagem": {
     "historico": "Fotos de producto para la campaña",
@@ -1495,7 +1495,7 @@
      "desplazamiento.js"
     ],
     "pronto": "Tu web está lista: a medida que la página se desplaza, la película avanza. ¿La publico con un enlace?",
-    "raioX": "Claude Sonnet 4.6 · elegida para código · 3 archivos",
+    "raioX": "Claude Fable 5.2 · elegida para código · 3 archivos",
     "endereco": "stone-house.aura.site",
     "ilustrativo": "Ejemplo ilustrativo"
    }
@@ -1693,7 +1693,7 @@
     "nome": "Equipo",
     "desc": "De 2 a 9 personas.",
     "itens": [
-     "Cerca de 650 mensajes de las mejores IA y 1.000 en total, por persona",
+     "Cerca de 380 mensajes de las mejores IA y 1.000 en total, por persona",
      "40 créditos de Studio por persona, cada mes",
      "Panel del gestor e instrucciones de la empresa",
      "Central de marketing y tráfico pago",

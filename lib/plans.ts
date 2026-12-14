@@ -74,9 +74,10 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     perMinute: 30,
     maxConcurrent: 6,
     dailyCostUsd: 1,
-    // Pior caso (assinante do anual que gasta tudo) ainda deixa ~17% de lucro; usuário médio ~40% (scripts/precificacao.mjs).
-    monthlyPremiumUsd: 6.5,
-    monthlyMaxUsd: 7.5,
+    // Dez/2026: IAs top passaram a ser GPT-6.3, Claude Fable 5.2 e Gemini 4 (~2,7× mais caras); ≈ 240 mensagens top.
+    // Pior caso (anual, gasta tudo) ainda dá lucro: scripts/precificacao.mjs e precificacao-planos.mjs.
+    monthlyPremiumUsd: 7.5,
+    monthlyMaxUsd: 8.5,
     maxOutputTokens: 8192,
     maxContextChars: 96_000,
     maxCompareModels: 3,
@@ -89,9 +90,9 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     perMinute: 60,
     maxConcurrent: 10,
     dailyCostUsd: 2,
-    // Pior caso no anual ~16% de lucro; usuário médio ~50%.
-    monthlyPremiumUsd: 10,
-    monthlyMaxUsd: 12,
+    // ≈ 380 mensagens top. Pior caso no anual ainda dá lucro (scripts/precificacao-planos.mjs).
+    monthlyPremiumUsd: 12,
+    monthlyMaxUsd: 13.5,
     maxOutputTokens: 8192,
     maxContextChars: 120_000,
     maxCompareModels: 3,

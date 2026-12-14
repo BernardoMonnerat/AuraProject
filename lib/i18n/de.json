@@ -329,7 +329,7 @@
      "name": "Pro",
      "desc": "Für alle, die täglich KI nutzen.",
      "items": [
-      "Etwa 400 Nachrichten pro Monat mit den Top-KIs (GPT, Claude, Gemini Pro)",
+      "Etwa 240 Nachrichten pro Monat mit den Top-KIs (GPT, Claude, Gemini Pro)",
       "Danach geht es mit den schnellen KIs weiter, bis zu etwa 600 pro Monat",
       "30 Studio-Credits pro Monat: Bilder und Videos mit Nano Banana",
       "Aura Code: Websites und Systeme im Gespräch mit der KI bauen",
@@ -345,7 +345,7 @@
      "name": "Business",
      "desc": "Für Teams und Unternehmen.",
      "items": [
-      "Alles aus Pro mit mehr Nutzung: etwa 650 Top-KI-Nachrichten und insgesamt 1.000, pro Person",
+      "Alles aus Pro mit mehr Nutzung: etwa 380 Top-KI-Nachrichten und insgesamt 1.000, pro Person",
       "40 Studio-Credits pro Person und Monat",
       "Aura Code mit Servern: Systeme mit Datenbank und Login",
       "Team-Dashboard: Personen einladen und die Nutzung jeder Person sehen",
@@ -431,7 +431,7 @@
     },
     {
      "q": "Was kostet Aura?",
-     "a": "Aura hat einen kostenlosen Tarif zum Einstieg. Pro kostet R$ 99,90 pro Monat oder R$ 89,90 pro Monat bei jährlicher Abrechnung und enthält etwa 400 Nachrichten mit Top-Modellen und insgesamt 600 pro Monat. Business kostet R$ 159,90 pro Person und Monat oder R$ 139,90 bei jährlicher Abrechnung, mit etwa 650 Nachrichten mit Top-Modellen und insgesamt 1.000. Beide Tarife enthalten jeden Monat Studio-Credits (30 bei Pro, 40 pro Person bei Business) für Bilder und Videos sowie Aura Code. Zum Vergleich: ChatGPT Plus allein kostet etwa R$ 110 pro Monat."
+     "a": "Aura hat einen kostenlosen Tarif zum Einstieg. Pro kostet R$ 109,90 pro Monat oder R$ 99,90 pro Monat bei jährlicher Abrechnung und enthält etwa 240 Nachrichten mit Top-Modellen und insgesamt 600 pro Monat. Business kostet R$ 169,90 pro Person und Monat oder R$ 149,90 bei jährlicher Abrechnung, mit etwa 380 Nachrichten mit Top-Modellen und insgesamt 1.000. Beide Tarife enthalten jeden Monat Studio-Credits (30 bei Pro, 40 pro Person bei Business) für Bilder und Videos sowie Aura Code. Zum Vergleich: ChatGPT Plus allein kostet etwa R$ 110 pro Monat."
     },
     {
      "q": "Kann ich mit Pix bezahlen?",
@@ -522,7 +522,7 @@
    ],
    "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einem Chat, günstiger als ChatGPT allein. Aura wählt für jede Anfrage die passende KI, vergleicht Antworten, warnt dich bei Widersprüchen und erstellt auch Bilder, Videos und Websites.",
    "precoAntes": "ab",
-   "preco": "R$ 89,90/Monat",
+   "preco": "R$ 99,90/Monat",
    "cta": "Kostenlos starten",
    "abaixo": "Kostenlos starten, ohne Karte · 7 Tage Garantie bei bezahlten Tarifen",
    "janela": "Aura · neuer Chat",
@@ -530,7 +530,7 @@
   },
   "barra": {
    "antes": "Ab",
-   "preco": "R$ 89,90",
+   "preco": "R$ 99,90",
    "depois": "/Monat bei jährlicher Abrechnung",
    "cta": "Tarife ansehen",
    "ancora": "R$ 631/Monat einzeln"
@@ -543,9 +543,9 @@
    "sub": "Hör auf, jede KI einzeln zu bezahlen. Mit Aura Pro nutzt du alle zum Preis von einer.",
    "total": "Gesamt pro Monat",
    "aura": "Aura Pro",
-   "precoAura": "R$ 99,90",
+   "precoAura": "R$ 109,90",
    "porMes": "/Monat",
-   "ouAnual": "oder R$ 89,90/Monat bei jährlicher Abrechnung",
+   "ouAnual": "oder R$ 99,90/Monat bei jährlicher Abrechnung",
    "nota": "Ungefährer Monatspreis jedes Abos in Brasilien, mit Wechselkurs und IOF-Steuer. Preise können sich ändern; schau auf den offiziellen Websites nach. Die Nutzungslimits unterscheiden sich je nach Tarif."
   },
   "modelos": {
@@ -560,22 +560,22 @@
    "lista": [
     {
      "id": "openai",
-     "modelo": "GPT 5.4",
+     "modelo": "GPT-6.3",
      "texto": "Gut in fast allem: Reasoning, Schreiben und Code. Der Vielseitigste der Gruppe."
     },
     {
      "id": "anthropic",
-     "modelo": "Claude Sonnet 4.6",
+     "modelo": "Claude Fable 5.2",
      "texto": "Sorgfältige Analyse, natürliches Schreiben und Code. Hervorragend für Verträge und lange Dokumente."
     },
     {
      "id": "google",
-     "modelo": "Gemini 3.1 Pro",
+     "modelo": "Gemini 4",
      "texto": "Liest riesige Dokumente auf einmal und versteht Bilder. Ideal für Berichte und Recherche."
     },
     {
      "id": "xai",
-     "modelo": "Grok 4.3",
+     "modelo": "Grok 4.7",
      "texto": "Schnell und auf den Punkt, gut für Gespräche und Ideen."
     },
     {
@@ -585,7 +585,7 @@
     },
     {
      "id": "mistral",
-     "modelo": "Mistral Large",
+     "modelo": "Mistral Large 4",
      "texto": "Leicht und effizient, mit guten Antworten in vielen Sprachen."
     }
    ]
@@ -698,7 +698,7 @@
    "faqTitulo": "Fragen von Menschen wie dir",
    "outros": "Weitere Profile",
    "heliceLegenda": "Sechs KI-Familien arbeiten an deiner Anfrage",
-   "precoNota": "ab R$ 89,90/Monat · 7 Tage Garantie",
+   "precoNota": "ab R$ 99,90/Monat · 7 Tage Garantie",
    "inclusoTitulo": "Und das alles im selben Tarif",
    "inclusoSub": "Kein eigenes Tool für jede Aufgabe. Dein Aura-Abo enthält bereits:",
    "incluso": [
@@ -780,7 +780,7 @@
   "precos": {
    "meta": {
     "title": "Aura-Preise: Tarife in Real mit Pix, ab R$ 0 | Aura",
-    "description": "Aura-Tarife: kostenlos starten, Pro für R$ 99,90 im Monat und Business für R$ 159,90 pro Person. Alle KIs in einem Abo, in Real, per Pix oder Karte, mit 7 Tagen Garantie."
+    "description": "Aura-Tarife: kostenlos starten, Pro für R$ 109,90 im Monat und Business für R$ 169,90 pro Person. Alle KIs in einem Abo, in Real, per Pix oder Karte, mit 7 Tagen Garantie."
    },
    "usoTitulo": "Wie viel du nutzen kannst",
    "usoSub": "Jeder Tarif enthält ein Kontingent an Nachrichten mit Top-Modellen (GPT, Claude, Gemini Pro). Danach antwortet Aura bis zum Monatslimit weiter mit schnellen Modellen. Alles erneuert sich am 1.",
@@ -794,8 +794,8 @@
     [
      "Nachrichten mit Top-Modellen",
      "—",
-     "≈ 400 pro Monat",
-     "≈ 650 pro Monat"
+     "≈ 240 pro Monat",
+     "≈ 380 pro Monat"
     ],
     [
      "Nachrichten insgesamt",
@@ -925,7 +925,7 @@
     },
     {
      "q": "Was kostet es?",
-     "a": "Pro kostet R$ 99,90 im Monat (R$ 89,90 bei jährlicher Abrechnung) mit etwa 400 Nachrichten mit Top-Modellen pro Monat. Du kannst kostenlos starten."
+     "a": "Pro kostet R$ 109,90 im Monat (R$ 99,90 bei jährlicher Abrechnung) mit etwa 240 Nachrichten mit Top-Modellen pro Monat. Du kannst kostenlos starten."
     },
     {
      "q": "Werden meine Dokumente gespeichert?",
@@ -1011,7 +1011,7 @@
      "rotulo": "Versionen nebeneinander im Vergleichsmodus"
     },
     {
-     "valor": "R$ 99,90",
+     "valor": "R$ 109,90",
      "rotulo": "im Monat, weniger als ein ausländisches Abo"
     }
    ],
@@ -1030,7 +1030,7 @@
     },
     {
      "q": "Was kostet es?",
-     "a": "Pro kostet R$ 99,90 im Monat (R$ 89,90 bei jährlicher Abrechnung). Business kostet R$ 159,90 pro Person. Du kannst kostenlos starten."
+     "a": "Pro kostet R$ 109,90 im Monat (R$ 99,90 bei jährlicher Abrechnung). Business kostet R$ 169,90 pro Person. Du kannst kostenlos starten."
     }
    ],
    "final": {
@@ -1127,11 +1127,11 @@
     },
     {
      "q": "Wie viele Nachrichten bekomme ich?",
-     "a": "Mit Pro etwa 400 Nachrichten mit Top-Modellen pro Monat und insgesamt 600. Business bietet etwa 650 und 1.000."
+     "a": "Mit Pro etwa 240 Nachrichten mit Top-Modellen pro Monat und insgesamt 600. Business bietet etwa 380 und 1.000."
     },
     {
      "q": "Was kostet es?",
-     "a": "Pro kostet R$ 99,90 im Monat (R$ 89,90 bei jährlicher Abrechnung). Du kannst kostenlos starten."
+     "a": "Pro kostet R$ 109,90 im Monat (R$ 99,90 bei jährlicher Abrechnung). Du kannst kostenlos starten."
     }
    ],
    "final": {
@@ -1205,7 +1205,7 @@
    },
    "provas": [
     {
-     "valor": "R$ 3.00",
+     "valor": "R$ 3.33",
      "rotulo": "pro Tag bei Pro jährlich"
     },
     {
@@ -1232,7 +1232,7 @@
     },
     {
      "q": "Was kostet es?",
-     "a": "Kostenlos starten. Pro kostet R$ 99,90 im Monat oder R$ 89,90 im Monat bei jährlicher Abrechnung (R$ 3,00 pro Tag)."
+     "a": "Kostenlos starten. Pro kostet R$ 109,90 im Monat oder R$ 99,90 im Monat bei jährlicher Abrechnung (R$ 3,33 pro Tag)."
     }
    ],
    "final": {
@@ -1321,7 +1321,7 @@
    "faq": [
     {
      "q": "Wie funktioniert die Abrechnung pro Person?",
-     "a": "Jedes Teammitglied erhält einen eigenen Business-Zugang für R$ 159,90 im Monat (R$ 139,90 bei jährlicher Abrechnung), mit mehr Nutzung als Pro (etwa 650 Nachrichten mit Top-Modellen pro Monat). Die verantwortliche Person wählt die Anzahl der Plätze, lädt das Team per Link ein und verfolgt die Nutzung jeder Person im Dashboard."
+     "a": "Jedes Teammitglied erhält einen eigenen Business-Zugang für R$ 169,90 im Monat (R$ 149,90 bei jährlicher Abrechnung), mit mehr Nutzung als Pro (etwa 380 Nachrichten mit Top-Modellen pro Monat). Die verantwortliche Person wählt die Anzahl der Plätze, lädt das Team per Link ein und verfolgt die Nutzung jeder Person im Dashboard."
     },
     {
      "q": "Beeinflusst die Nutzung einer Person die einer anderen?",
@@ -1449,7 +1449,7 @@
     "passos": [
      "Vertrag wird gelesen (14 Seiten)",
      "Fristen, Vertragsstrafen und Zahlungsbedingungen werden herausgezogen",
-     "KI wird gewählt: Claude Sonnet, am besten bei langen Dokumenten",
+     "KI wird gewählt: Claude Fable, am besten bei langen Dokumenten",
      "Vorschläge werden formuliert"
     ],
     "resposta": [
@@ -1466,7 +1466,7 @@
       "verhandle 30 Tage nach Rechnungsdatum."
      ]
     ],
-    "raioX": "Claude Sonnet 4.6 · gewählt für ein langes Dokument · 6,2 s"
+    "raioX": "Claude Fable 5.2 · gewählt für ein langes Dokument · 6,2 s"
    },
    "imagem": {
     "historico": "Produktfotos für die Kampagne",
@@ -1495,7 +1495,7 @@
      "scrollen.js"
     ],
     "pronto": "Deine Website ist fertig: Beim Scrollen läuft der Film mit. Soll ich sie mit einem Link veröffentlichen?",
-    "raioX": "Claude Sonnet 4.6 · für Code gewählt · 3 Dateien",
+    "raioX": "Claude Fable 5.2 · für Code gewählt · 3 Dateien",
     "endereco": "stone-house.aura.site",
     "ilustrativo": "Anschauungsbeispiel"
    }
@@ -1693,7 +1693,7 @@
     "nome": "Team",
     "desc": "2 bis 9 Personen.",
     "itens": [
-     "Rund 650 Nachrichten mit Top-KIs und insgesamt 1.000, pro Person",
+     "Rund 380 Nachrichten mit Top-KIs und insgesamt 1.000, pro Person",
      "40 Studio-Credits pro Person, jeden Monat",
      "Dashboard für Verantwortliche und Unternehmensanweisungen",
      "Zentrale für Marketing und bezahlte Werbung",

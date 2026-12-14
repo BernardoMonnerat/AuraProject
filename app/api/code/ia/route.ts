@@ -42,7 +42,7 @@ function projetoEmTexto(a: Arquivos) {
  * Pedido ao Aura Code: { pedido, arquivos, conversa: [{ papel, texto }], lang, aberto? }.
  * Responde em linhas JSON: { t: "texto", d } enquanto a IA escreve e { t: "fim", modelo } no final, ou { t: "erro", code }.
  * Mesmas regras do chat (plano, cotas do dia e do mês, ritmo); o custo entra no registro com kind "code".
- * IA: Claude Sonnet nos planos pagos (cai para o Claude Haiku quando a cota das IAs top do mês acaba) e Claude Haiku no grátis.
+ * IA: Claude Fable (id "claude-sonnet") nos planos pagos (cai para o Claude Haiku quando a cota das IAs top do mês acaba) e Claude Haiku no grátis.
  */
 export async function POST(req: Request) {
   const ip = clientIp(req);

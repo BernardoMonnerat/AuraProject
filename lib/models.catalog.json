@@ -1,6 +1,6 @@
 {
   "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing.",
-  "lastVerified": "2026-12-10",
+  "lastVerified": "2026-12-14",
   "fallbackAuto": "openrouter/auto",
   "tiers": {
     "fast": "gpt-mini",
@@ -15,29 +15,29 @@
   "models": [
     {
       "id": "gpt",
-      "label": "GPT",
+      "label": "GPT-6.3",
       "family": "GPT",
       "provider": "openai",
       "providerLabel": "OpenAI",
-      "openRouterId": "openai/gpt-5.4",
+      "openRouterId": "openai/gpt-6.3-astra",
       "premium": true,
       "traits": {
         "speed": "medium",
         "reasoning": "high",
         "coding": "high",
         "cost": "high",
-        "context": "long"
+        "context": "very long"
       },
-      "description": "General-purpose flagship for reasoning, analysis and writing.",
-      "strength": "Strong general reasoning and analysis"
+      "description": "OpenAI's newest flagship (GPT-6.3 Astra) for the hardest reasoning, analysis and writing.",
+      "strength": "Top-tier reasoning and analysis"
     },
     {
       "id": "gpt-mini",
-      "label": "GPT mini",
+      "label": "GPT Luna",
       "family": "GPT",
       "provider": "openai",
       "providerLabel": "OpenAI",
-      "openRouterId": "openai/gpt-5.4-mini",
+      "openRouterId": "openai/gpt-6-luna",
       "premium": false,
       "traits": {
         "speed": "high",
@@ -46,26 +46,26 @@
         "cost": "low",
         "context": "long"
       },
-      "description": "Fast and inexpensive for everyday questions.",
+      "description": "Fast and inexpensive GPT-6 model for everyday questions.",
       "strength": "Quick answers at low cost"
     },
     {
       "id": "claude-sonnet",
-      "label": "Claude",
+      "label": "Claude Fable",
       "family": "Claude",
       "provider": "anthropic",
       "providerLabel": "Anthropic",
-      "openRouterId": "anthropic/claude-sonnet-4.6",
+      "openRouterId": "anthropic/claude-fable-5.2",
       "premium": true,
       "traits": {
         "speed": "medium",
         "reasoning": "high",
         "coding": "high",
-        "cost": "medium",
-        "context": "long"
+        "cost": "high",
+        "context": "very long"
       },
-      "description": "Strong at coding, careful reasoning and natural writing.",
-      "strength": "Careful reasoning, coding and writing"
+      "description": "Anthropic's most capable model (Claude Fable 5.2) for coding, careful reasoning and natural writing.",
+      "strength": "Most capable for coding, reasoning and writing"
     },
     {
       "id": "claude-haiku",
@@ -73,34 +73,34 @@
       "family": "Claude",
       "provider": "anthropic",
       "providerLabel": "Anthropic",
-      "openRouterId": "anthropic/claude-haiku-4.5",
+      "openRouterId": "anthropic/claude-haiku-5.5",
       "premium": false,
       "traits": {
         "speed": "high",
         "reasoning": "medium",
         "coding": "medium",
         "cost": "low",
-        "context": "long"
+        "context": "very long"
       },
       "description": "Quick, light and good at short tasks.",
       "strength": "Fast for short, light tasks"
     },
     {
       "id": "gemini-pro",
-      "label": "Gemini",
+      "label": "Gemini 4",
       "family": "Gemini",
       "provider": "google",
       "providerLabel": "Google",
-      "openRouterId": "google/gemini-3.1-pro-preview",
+      "openRouterId": "google/gemini-4-argon",
       "premium": true,
       "traits": {
         "speed": "medium",
         "reasoning": "high",
         "coding": "high",
-        "cost": "medium",
+        "cost": "high",
         "context": "very long"
       },
-      "description": "Very large context window; strong at long documents and multimodal input.",
+      "description": "Google's flagship reasoning model (Gemini 4 Argon); very large context, strong at long documents and multimodal input.",
       "strength": "Long documents and multimodal input"
     },
     {
@@ -109,7 +109,7 @@
       "family": "Gemini",
       "provider": "google",
       "providerLabel": "Google",
-      "openRouterId": "google/gemini-3.1-flash-lite-preview",
+      "openRouterId": "google/gemini-3.5-flash-lite",
       "premium": false,
       "traits": {
         "speed": "high",
@@ -127,17 +127,17 @@
       "family": "Grok",
       "provider": "xai",
       "providerLabel": "xAI",
-      "openRouterId": "x-ai/grok-4.3",
+      "openRouterId": "x-ai/grok-4.7",
       "premium": false,
       "traits": {
-        "speed": "high",
-        "reasoning": "medium",
-        "coding": "medium",
-        "cost": "low",
+        "speed": "medium",
+        "reasoning": "high",
+        "coding": "high",
+        "cost": "medium",
         "context": "long"
       },
-      "description": "Fast, conversational, opinionated style.",
-      "strength": "Conversational, direct style"
+      "description": "xAI's flagship (Grok 4.7): direct, conversational, strong at coding and knowledge work.",
+      "strength": "Direct style, strong at coding"
     },
     {
       "id": "llama",
@@ -163,16 +163,16 @@
       "family": "Mistral",
       "provider": "mistral",
       "providerLabel": "Mistral AI",
-      "openRouterId": "mistralai/mistral-large-2512",
+      "openRouterId": "mistralai/mistral-large-4-0",
       "premium": false,
       "traits": {
         "speed": "high",
-        "reasoning": "medium",
+        "reasoning": "high",
         "coding": "medium",
         "cost": "low",
-        "context": "long"
+        "context": "very long"
       },
-      "description": "European model, efficient for general and multilingual tasks.",
+      "description": "Mistral Large 4: European frontier model, efficient and multilingual.",
       "strength": "Efficient and multilingual"
     }
   ]

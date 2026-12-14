@@ -9,8 +9,8 @@ export type Ciclo = "mensal" | "anual";
 export const PRECOS: Record<PlanoPago, { mensal: number; anualPorMes: number }> = {
   // Calculados em scripts/precificacao-planos.mjs: chat + Aura Code (mesma cota de IA) + créditos do Studio,
   // com lucro mesmo no pior caso (assinante do anual que gasta toda a cota e todos os créditos).
-  pro: { mensal: 9990, anualPorMes: 8990 },
-  business: { mensal: 15990, anualPorMes: 13990 },
+  pro: { mensal: 10990, anualPorMes: 9990 },
+  business: { mensal: 16990, anualPorMes: 14990 },
 };
 
 /**
@@ -24,17 +24,17 @@ export const MARCAS_PLANO: Record<PlanoPago, number> = { pro: 3, business: 20 };
 
 /**
  * Pacote de mensagens extras (compra avulsa, vale no mês da compra). Só para quem já é Pro ou Business.
- * US$ 2,40 de orçamento ≈ 150 mensagens com as IAs top ou 450 com as rápidas (scripts/precificacao.mjs).
+ * US$ 2,40 de orçamento ≈ 75 mensagens com as IAs top (GPT-6.3, Claude Fable, Gemini 4) ou 2.000 com as rápidas (scripts/precificacao.mjs).
  * Lucro mínimo: R$ 29,90 − 11% de taxa/imposto − R$ 15,93 de IA no pior caso = R$ 10,68 (36%).
  */
-export const PACOTE = { centavos: 2990, usd: 2.4, mensagensTop: 150, mensagensRapidas: 450 };
+export const PACOTE = { centavos: 2990, usd: 2.4, mensagensTop: 75, mensagensRapidas: 2000 };
 
 /**
  * Plano Empresa: o mesmo Business, com preço menor por pessoa a partir de EMPRESA_MIN_ASSENTOS lugares.
- * Mesma cota do Business; sobra no pior caso (scripts/precificacao-planos.mjs): mensal R$ 27,13, anual R$ 9,33.
- * Não dá para baixar mais sem cortar cota (R$ 119,90 no anual empataria com o custo máximo).
+ * Mesma cota do Business; a sobra no pior caso está em scripts/precificacao-planos.mjs.
+ * Não dá para baixar mais sem cortar cota.
  */
-export const PRECO_EMPRESA = { mensal: 14990, anualPorMes: 12990 };
+export const PRECO_EMPRESA = { mensal: 15990, anualPorMes: 13990 };
 export const EMPRESA_MIN_ASSENTOS = 10;
 
 /** Preço por pessoa por mês (centavos) do plano e ciclo, já com o desconto Empresa quando há lugares suficientes. */
