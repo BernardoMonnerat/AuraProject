@@ -1,0 +1,149 @@
+import { randomUUID } from "node:crypto";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { hit } from "@/lib/ratelimit";
+import { clientIp, lerJson } from "@/lib/security";
+import { isRecord, uuidOrNull } from "@/lib/validate";
+import { LIMITES_CODE } from "@/lib/code";
+import { projetoPorToken } from "@/lib/code-servidor";
+import { log } from "@/lib/log";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Aura Dados: o "servidor" dos sistemas feitos no Aura Code. /api/code/dados/<token>/<coleção>[/<id>]
+ *  GET lista (mais novos primeiro) · POST adiciona · PUT junta campos · DELETE apaga.
+ * <token> = slug do site publicado ou r_<chave> do rascunho (prévia e aba Dados do editor).
+ * Chamado pelas páginas dos sites (origem opaca, sem cookies): CORS aberto e nenhuma conta envolvida.
+ * Limites: registro de até 8 KB, 2.000 por coleção, 20 coleções por projeto, ritmo por IP.
+ */
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Max-Age": "600",
+  "Cache-Control": "no-store",
+};
+const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: CORS });
+const COLECAO = /^[a-z0-9_-]{1,40}$/;
+
+type Item = { id: string; dados: Record<string, unknown>; created_at: string; updated_at: string };
+const paraSite = (i: Item) => ({ ...i.dados, id: i.id, criado: i.created_at, atualizado: i.updated_at });
+
+// Modo sem banco (só no computador de quem desenvolve): registros na memória.
+const g = globalThis as unknown as { __auraDados?: Map<string, Item[]> };
+const memoria = (g.__auraDados ??= new Map<string, Item[]>());
+
+type Ctx = { params: Promise<{ token: string; resto: string[] }> };
+
+async function abrir(req: Request, ctx: Ctx, escrita: boolean) {
+  const ip = clientIp(req);
+  if (!hit(`code-dados:${ip}`, 240, 60_000).ok || (escrita && !hit(`code-dados-escrita:${ip}`, 40, 60_000).ok)) return { erro: resp({ erro: "Muitos pedidos. Tente em 1 minuto." }, 429) };
+  const { token, resto } = await ctx.params;
+  const [colecao, idBruto, ...sobra] = resto;
+  if (!colecao || !COLECAO.test(colecao) || sobra.length) return { erro: resp({ erro: "Coleção inválida." }, 400) };
+  const id = idBruto === undefined ? null : uuidOrNull(idBruto);
+  if (idBruto !== undefined && !id) return { erro: resp({ erro: "Registro não encontrado." }, 404) };
+  const admin = createAdminClient();
+  const p = await projetoPorToken(admin, token);
+  if (!p) return { erro: resp({ erro: "Projeto não encontrado." }, 404) };
+  return { admin, projeto: p.id, colecao, id };
+}
+
+async function corpoValido(req: Request) {
+  const c = await lerJson(req, LIMITES_CODE.bytesRegistro + 500);
+  if (!c.ok || !isRecord(c.dados)) return null;
+  const { id: _i, criado: _c, atualizado: _a, ...dados } = c.dados;
+  return JSON.stringify(dados).length <= LIMITES_CODE.bytesRegistro ? dados : null;
+}
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS });
+}
+
+export async function GET(req: Request, ctx: Ctx) {
+  const a = await abrir(req, ctx, false);
+  if ("erro" in a) return a.erro;
+  if (!a.admin) {
+    const lista = memoria.get(`${a.projeto}:${a.colecao}`) ?? [];
+    if (a.id) {
+      const i = lista.find((x) => x.id === a.id);
+      return i ? resp({ item: paraSite(i) }) : resp({ erro: "Registro não encontrado." }, 404);
+    }
+    return resp({ itens: [...lista].reverse().map(paraSite) });
+  }
+  let q = a.admin.from("code_dados").select("id, dados, created_at, updated_at").eq("projeto_id", a.projeto).eq("colecao", a.colecao);
+  if (a.id) q = q.eq("id", a.id);
+  const { data, error } = await q.order("created_at", { ascending: false }).limit(LIMITES_CODE.registrosPorColecao);
+  if (error) return resp({ erro: "Não deu para ler os dados agora." }, 500);
+  if (a.id) return data?.[0] ? resp({ item: paraSite(data[0] as Item) }) : resp({ erro: "Registro não encontrado." }, 404);
+  return resp({ itens: (data ?? []).map((i) => paraSite(i as Item)) });
+}
+
+export async function POST(req: Request, ctx: Ctx) {
+  const a = await abrir(req, ctx, true);
+  if ("erro" in a) return a.erro;
+  if (a.id) return resp({ erro: "Para adicionar, não informe o id." }, 400);
+  const dados = await corpoValido(req);
+  if (!dados) return resp({ erro: "Registro inválido ou maior que 8 KB." }, 400);
+  const agora = new Date().toISOString();
+
+  if (!a.admin) {
+    const k = `${a.projeto}:${a.colecao}`;
+    const lista = memoria.get(k) ?? [];
+    if (lista.length >= LIMITES_CODE.registrosPorColecao) return resp({ erro: "Esta coleção está cheia." }, 403);
+    const item: Item = { id: randomUUID(), dados, created_at: agora, updated_at: agora };
+    memoria.set(k, [...lista, item]);
+    return resp({ item: paraSite(item) }, 201);
+  }
+  const [{ count: naColecao }, { data: colecoes }] = await Promise.all([
+    a.admin.from("code_dados").select("id", { count: "exact", head: true }).eq("projeto_id", a.projeto).eq("colecao", a.colecao),
+    a.admin.from("code_dados").select("colecao").eq("projeto_id", a.projeto).neq("colecao", a.colecao).limit(5_000),
+  ]);
+  if ((naColecao ?? 0) >= LIMITES_CODE.registrosPorColecao) return resp({ erro: "Esta coleção está cheia." }, 403);
+  if ((naColecao ?? 0) === 0 && new Set((colecoes ?? []).map((c) => c.colecao)).size >= LIMITES_CODE.colecoes) return resp({ erro: "Limite de coleções do projeto." }, 403);
+  const { data, error } = await a.admin.from("code_dados").insert({ projeto_id: a.projeto, colecao: a.colecao, dados }).select("id, dados, created_at, updated_at").single();
+  if (error || !data) {
+    log.warn("code_dados_falhou", { err: error });
+    return resp({ erro: "Não deu para salvar agora." }, 500);
+  }
+  return resp({ item: paraSite(data as Item) }, 201);
+}
+
+export async function PUT(req: Request, ctx: Ctx) {
+  const a = await abrir(req, ctx, true);
+  if ("erro" in a) return a.erro;
+  if (!a.id) return resp({ erro: "Informe o id do registro." }, 400);
+  const dados = await corpoValido(req);
+  if (!dados) return resp({ erro: "Registro inválido ou maior que 8 KB." }, 400);
+  const agora = new Date().toISOString();
+
+  if (!a.admin) {
+    const i = (memoria.get(`${a.projeto}:${a.colecao}`) ?? []).find((x) => x.id === a.id);
+    if (!i) return resp({ erro: "Registro não encontrado." }, 404);
+    const junto = { ...i.dados, ...dados };
+    if (JSON.stringify(junto).length > LIMITES_CODE.bytesRegistro) return resp({ erro: "Registro maior que 8 KB." }, 400);
+    Object.assign(i, { dados: junto, updated_at: agora });
+    return resp({ item: paraSite(i) });
+  }
+  const { data: atual } = await a.admin.from("code_dados").select("dados").eq("id", a.id).eq("projeto_id", a.projeto).eq("colecao", a.colecao).maybeSingle();
+  if (!atual) return resp({ erro: "Registro não encontrado." }, 404);
+  const junto = { ...(atual.dados as Record<string, unknown>), ...dados };
+  if (JSON.stringify(junto).length > LIMITES_CODE.bytesRegistro) return resp({ erro: "Registro maior que 8 KB." }, 400);
+  const { data, error } = await a.admin.from("code_dados").update({ dados: junto, updated_at: agora }).eq("id", a.id).select("id, dados, created_at, updated_at").single();
+  if (error || !data) return resp({ erro: "Não deu para salvar agora." }, 500);
+  return resp({ item: paraSite(data as Item) });
+}
+
+export async function DELETE(req: Request, ctx: Ctx) {
+  const a = await abrir(req, ctx, true);
+  if ("erro" in a) return a.erro;
+  if (!a.id) return resp({ erro: "Informe o id do registro." }, 400);
+  if (!a.admin) {
+    const k = `${a.projeto}:${a.colecao}`;
+    memoria.set(k, (memoria.get(k) ?? []).filter((x) => x.id !== a.id));
+    return resp({ ok: true });
+  }
+  const { error } = await a.admin.from("code_dados").delete().eq("id", a.id).eq("projeto_id", a.projeto).eq("colecao", a.colecao);
+  return error ? resp({ erro: "Não deu para apagar agora." }, 500) : resp({ ok: true });
+}

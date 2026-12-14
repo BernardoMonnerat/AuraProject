@@ -1,1 +1,1537 @@
-{}
+{
+ "landing": {
+  "meta": {
+   "title": "Aura：全球顶尖 AI 模型，尽在一处",
+   "description": "Aura 把 GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇集在一个订阅里。它为每个问题挑选最合适的 AI，对比答案，并在模型意见不一致时提醒你。",
+   "keywords": [
+    "AI",
+    "人工智能",
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "AI 模型对比",
+    "所有 AI 模型一站式使用",
+    "AI 聚合平台"
+   ],
+   "ogAlt": "Aura：一个 AI，集众家之智",
+   "updated": "2026 年 12 月更新"
+  },
+  "nav": {
+   "how": "工作原理",
+   "diff": "为什么选 Aura",
+   "compare": "对比",
+   "pricing": "价格",
+   "faq": "常见问题",
+   "signIn": "登录",
+   "cta": "免费开始",
+   "theme": {
+    "dark": "深色主题",
+    "light": "浅色主题",
+    "label": "切换主题"
+   },
+   "lang": {
+    "label": "语言",
+    "escolher": "选择你的语言",
+    "busca": "搜索语言或国家",
+    "nada": "未找到语言",
+    "emIngles": "暂时为英文"
+   },
+   "menuOpen": "打开菜单",
+   "menuClose": "关闭菜单"
+  },
+  "hero": {
+   "badge": "巴西制造 · 支付方式由你选",
+   "headline": [
+    "一个 AI。",
+    "集众家之智。"
+   ],
+   "sub": "Aura 把全球顶尖 AI 模型放进同一场对话。它为每个问题挑选合适的模型，对比答案，并在答案不一致时告诉你。问一次，得到最好的答案。",
+   "cta": "免费开始",
+   "secondary": "查看价格",
+   "trust": [
+    "免费开始，无需绑卡",
+    "Pix 或银行卡",
+    "随时取消"
+   ],
+   "caption": "6 大 AI 家族，一场对话。"
+  },
+  "models": {
+   "title": "为你工作的智慧"
+  },
+  "what": {
+   "kicker": "Aura 是什么",
+   "title": "你不需要知道哪个 AI 最好。",
+   "titleAccent": "Aura 知道。",
+   "answer": "Aura 是一款 AI 助手，把多个模型（GPT、Claude、Gemini、Grok、Llama 和 Mistral）整合进一个订阅。每条消息，它都会理解你的需求，挑选最适合该任务的模型，并告诉你是哪个 AI 作答以及原因。",
+   "steps": [
+    {
+     "title": "你提问",
+     "body": "一个入口，一条消息。"
+    },
+    {
+     "title": "Aura 分析",
+     "body": "任务类型、深度、篇幅、代码、检索。"
+    },
+    {
+     "title": "挑选合适的智能",
+     "body": "最有可能答对的模型，成本最低。"
+    },
+    {
+     "title": "你拿到答案",
+     "body": "并标明由哪个 AI 回答，以及选它的原因。"
+    }
+   ],
+   "demoUser": "帮我看看这条合同条款，告诉我我放弃了什么。",
+   "reveal": [
+    "正在分析你的请求",
+    "正在挑选最佳智能",
+    "正在使用 Claude"
+   ],
+   "demoAnswer": "第 4.2 条放弃了你要求间接损失赔偿的权利，第 7 条允许对方未经通知转让合同。其余为常规条款。",
+   "xray": {
+    "label": "透视",
+    "why": "原因：需要长篇、细致的法律分析",
+    "time": "4.1 秒",
+    "cost": "R$ 0.02"
+   },
+   "examples": [
+    {
+     "task": "调试这个函数",
+     "route": "擅长编程的模型"
+    },
+    {
+     "task": "规划一次产品发布",
+     "route": "推理模型"
+    },
+    {
+     "task": "秘鲁的首都是哪里？",
+     "route": "快速模型"
+    },
+    {
+     "task": "总结一份 80 页的报告",
+     "route": "长上下文模型"
+    }
+   ]
+  },
+  "diff": {
+   "kicker": "为什么选 Aura",
+   "title": "只有 Aura 能为你做到的事",
+   "body": "很多工具只是把 AI 模型并排摆放。Aura 为想要最佳答案、清楚答案来源、并享受公平固定价格的人而生。",
+   "cards": [
+    {
+     "key": "equipe",
+     "title": "需求简单，结果出色",
+     "body": "用你自己的话，寥寥几字就行。一个 AI 理解并补全需求，另一个负责执行，第三个在交付前把关。聊天和 Studio 都适用。"
+    },
+    {
+     "key": "xray",
+     "title": "答案透视",
+     "body": "每个答案都会显示由哪个 AI 回答、为何选它、耗时多久、花了多少。没有黑箱。"
+    },
+    {
+     "key": "divergence",
+     "title": "分歧提醒",
+     "body": "当你对比模型、它们在重要问题上意见不一时，Aura 会标出来，让你在决定前先核实。"
+    },
+    {
+     "key": "one",
+     "title": "一个订阅，取代众多订阅",
+     "body": "GPT、Claude、Gemini、Grok、Llama 和 Mistral，只需一个套餐的价格。"
+    },
+    {
+     "key": "pix",
+     "title": "本地支付",
+     "body": "以巴西雷亚尔计价，无汇兑手续费。直接在网站上用 Pix 或银行卡支付。"
+    },
+    {
+     "key": "cap",
+     "title": "没有意外账单",
+     "body": "固定套餐，用量随时可见。月底绝不会冒出意外扣费。"
+    },
+    {
+     "key": "pt",
+     "title": "为葡萄牙语而生",
+     "body": "网站、客服和回答首先为巴西设计，同时完整支持英文。"
+    },
+    {
+     "key": "data",
+     "title": "你的数据归你",
+     "body": "一键导出或删除全部内容。每个人只能看到自己的对话。"
+    }
+   ]
+  },
+  "compare": {
+   "kicker": "对比与整合",
+   "title": "一个问题。三种意见。一个更好的答案。",
+   "body": "把同一个问题发给最多三个模型，并排阅读。Aura 把各家所长整合成一个答案，并标出分歧所在。",
+   "question": "注册个体户在网上卖东西值得吗？",
+   "columns": [
+    {
+     "provider": "openai",
+     "line": "清楚说明好处和营收上限。"
+    },
+    {
+     "provider": "anthropic",
+     "line": "提醒每月的义务和固定税费。"
+    },
+    {
+     "provider": "google",
+     "line": "给出一步步的注册流程。"
+    }
+   ],
+   "divergence": {
+    "label": "发现分歧",
+    "body": "各模型对年营收上限的说法不一致。决定之前请查看官方来源。"
+   },
+   "consensus": "3 个中有 2 个一致",
+   "panelTitle": "Aura 整合",
+   "panelSub": "三者之长",
+   "result": "第一个的好处、第二个的义务、第三个的步骤，汇成一个答案，不重复，分歧已标注。",
+   "cta": "试试对比"
+  },
+  "calc": {
+   "kicker": "算笔账",
+   "title": "你现在每月在 AI 上花多少钱？",
+   "body": "勾选你正在付费（或打算付费）的订阅。Aura Pro 让你使用所有这些 AI 家族。",
+   "items": [
+    {
+     "id": "gpt",
+     "name": "ChatGPT Plus",
+     "price": 110
+    },
+    {
+     "id": "claude",
+     "name": "Claude Pro",
+     "price": 110
+    },
+    {
+     "id": "gemini",
+     "name": "Google AI Pro (Gemini)",
+     "price": 97
+    },
+    {
+     "id": "grok",
+     "name": "SuperGrok",
+     "price": 165
+    },
+    {
+     "id": "bolt",
+     "name": "Bolt Pro（AI 建站工具）",
+     "price": 149
+    }
+   ],
+   "youPay": "你需要支付",
+   "withAura": "使用 Aura Pro",
+   "save": "每年节省",
+   "perMonth": "/月",
+   "note": "以巴西雷亚尔计的大致月价，含汇率换算和税费。各公司价格可能变动，请查看其官网。各套餐的用量限制不同。"
+  },
+  "table": {
+   "title": "Aura 与其他方案对比",
+   "cols": [
+    "",
+    "Aura",
+    "逐个订阅各家 AI",
+    "其他聚合平台"
+   ],
+   "rows": [
+    {
+     "label": "多个 AI 模型，一个地方搞定",
+     "v": [
+      "sim",
+      "nao",
+      "sim"
+     ]
+    },
+    {
+     "label": "为你挑选最佳 AI",
+     "v": [
+      "sim",
+      "nao",
+      "as vezes"
+     ]
+    },
+    {
+     "label": "说明选择原因（透视）",
+     "v": [
+      "sim",
+      "nao",
+      "nao"
+     ]
+    },
+    {
+     "label": "模型意见不一时提醒你",
+     "v": [
+      "sim",
+      "nao",
+      "nao"
+     ]
+    },
+    {
+     "label": "雷亚尔计价，支持 Pix",
+     "v": [
+      "sim",
+      "nao",
+      "raro"
+     ]
+    },
+    {
+     "label": "每月一张账单",
+     "v": [
+      "sim",
+      "nao",
+      "sim"
+     ]
+    }
+   ],
+   "labels": {
+    "sim": "是",
+    "nao": "否",
+    "as vezes": "有时",
+    "raro": "很少"
+   }
+  },
+  "pricing": {
+   "kicker": "价格",
+   "title": "简单的套餐",
+   "body": "免费开始。需要更多时，直接在这里用 Pix 或银行卡订阅，无需离开网站。",
+   "monthly": "按月",
+   "yearly": "按年",
+   "save": "最高省 12%",
+   "perMonth": "/月",
+   "billedMonthly": "按月计费",
+   "billedYearly": "按年一次性计费",
+   "popular": "最受欢迎",
+   "guarantee": "7 天保障：不合适？全额退款。",
+   "tiers": [
+    {
+     "id": "free",
+     "name": "免费",
+     "desc": "先来认识 Aura。",
+     "items": [
+      "每天 30 条消息，使用快速 AI",
+      "Aura Auto 为你选 AI，并附透视",
+      "发送 PDF、Word 和表格",
+      "每天 3 次联网搜索，附来源",
+      "最多对比 3 个 AI，附分歧提醒",
+      "WhatsApp 上的 Aura"
+     ],
+     "cta": "免费开始"
+    },
+    {
+     "id": "pro",
+     "name": "Pro",
+     "desc": "适合每天使用 AI 的人。",
+     "items": [
+      "每月约 400 条顶级 AI 消息（GPT、Claude、Gemini Pro）",
+      "之后继续使用快速 AI，每月最多约 600 条",
+      "每月 30 个 Studio 点数：Nano Banana 图片和视频",
+      "Aura Code：和 AI 聊天就能搭建网站和系统",
+      "每天 40 次联网搜索，附来源",
+      "文件、整合和分歧提醒",
+      "WhatsApp 上的 Aura",
+      "月底前用完了？可一次性加购额外包，R$ 29.90"
+     ],
+     "cta": "选择 Pro"
+    },
+    {
+     "id": "business",
+     "name": "Business",
+     "desc": "适合团队和企业。",
+     "items": [
+      "包含 Pro 的全部内容且用量更大：每人约 650 条顶级 AI 消息，合计 1,000 条",
+      "每人每月 40 个 Studio 点数",
+      "带服务器的 Aura Code：带数据库和登录的系统",
+      "团队后台：邀请成员，查看每个人的用量",
+      "每人独立额度：不会占用同事的额度",
+      "每人每天 80 次联网搜索",
+      "Pix 或银行卡，雷亚尔计价，人数不限"
+     ],
+     "cta": "选择 Business"
+    }
+   ],
+   "perSeat": "每人",
+   "compara": {
+    "titulo": "逐个订阅要花多少钱",
+    "separado": "逐个订阅",
+    "total": "每月合计",
+    "comAura": "使用 Aura，一站搞定",
+    "porMes": "/月",
+    "economia": "每月为你节省 {valor}（便宜 {pct}%）",
+    "inclui": [
+     "GPT、Claude、Gemini、Grok、Llama 和 Mistral",
+     "Aura Code：聊天就能做网站和系统",
+     "每月 Studio 点数：Nano Banana 图片和视频",
+     "Pix 或银行卡，雷亚尔计价，附 7 天保障"
+    ]
+   }
+  },
+  "checkout": {
+   "title": "订阅 Aura",
+   "close": "关闭",
+   "plan": "套餐",
+   "cycle": "计费",
+   "total": "今日应付",
+   "step": [
+    "套餐",
+    "你的信息",
+    "支付"
+   ],
+   "name": "姓名",
+   "email": "邮箱",
+   "next": "继续",
+   "back": "返回",
+   "pix": "Pix",
+   "card": "银行卡",
+   "pixHint": "即时确认。打开你的银行应用扫描二维码。",
+   "cardHint": "每月（或每年）自动扣费。你将跳转到 Mercado Pago 的安全页面，完成后返回这里。",
+   "genPix": "生成 Pix",
+   "payCard": "用银行卡支付",
+   "copy": "复制 Pix 码",
+   "copied": "已复制！",
+   "waiting": "等待付款…",
+   "secure": "付款由 Mercado Pago 处理。Aura 不会看到或保存你的银行卡信息。",
+   "demo": "演示模式：不会扣款。配置好 Mercado Pago 密钥后才会开启真实支付。",
+   "simulate": "模拟付款成功",
+   "successTitle": "完成，你的订阅已生效！",
+   "successBody": "我们已把收据发到你的邮箱。套餐的所有功能都可以使用了。",
+   "goApp": "打开 Aura",
+   "needLogin": "请登录后订阅，只需 10 秒。",
+   "login": "登录并继续",
+   "errors": {
+    "name": "请输入你的姓名。",
+    "email": "请输入有效的邮箱。",
+    "generic": "操作未成功，请稍后再试。"
+   },
+   "terms": "继续即表示你同意《使用条款》和《隐私政策》。"
+  },
+  "faq": {
+   "kicker": "常见问题",
+   "title": "问答",
+   "items": [
+    {
+     "q": "Aura 是什么？",
+     "a": "Aura 是一款 AI 助手，把 GPT、Claude、Gemini、Grok、Llama 和 Mistral 等多个模型整合进一个订阅。它会自动为每个问题挑选最佳 AI，并告诉你是哪一个作答。"
+    },
+    {
+     "q": "Aura 和 ChatGPT 有什么不同？",
+     "a": "ChatGPT 只使用 OpenAI 的模型。Aura 使用六家不同公司的模型，为每个任务挑选最合适的，让你并排对比最多三个答案，并在模型意见不一时提醒你。"
+    },
+    {
+     "q": "Aura 如何选择由哪个 AI 回答？",
+     "a": "Aura 先理解你的请求并判断任务类型（代码、推理、快速提问、长文本），再挑选最有可能做好这类任务的模型。原因会显示在答案的透视里。"
+    },
+    {
+     "q": "Aura 多少钱？",
+     "a": "Aura 有免费套餐可以先体验。Pro 每月 R$ 99.90，按年付费则每月 R$ 89.90，每月包含约 400 条顶级模型消息，合计 600 条。Business 每人每月 R$ 159.90，按年付费为 R$ 139.90，包含约 650 条顶级模型消息，合计 1,000 条。两个套餐每月都含 Studio 点数（Pro 30 个，Business 每人 40 个），可用于图片和视频，另含 Aura Code。作为对比，单是 ChatGPT Plus 每月就约 R$ 110。"
+    },
+    {
+     "q": "可以用 Pix 付款吗？",
+     "a": "可以。你可以直接在网站上用 Pix 或信用卡以巴西雷亚尔付款。Pix 付款即时到账确认。"
+    },
+    {
+     "q": "Aura 有保障吗？",
+     "a": "有：7 天保障。如果前 7 天内你不满意，我们会退还你支付的费用，无需任何理由。"
+    },
+    {
+     "q": "可以随时取消吗？",
+     "a": "可以。没有绑定期。前 7 天内如果不合适，我们也会退款。"
+    },
+    {
+     "q": "我的数据和聊天安全吗？",
+     "a": "每个人只能看到自己的对话。你可以随时在账户设置中导出或删除全部数据。"
+    },
+    {
+     "q": "Aura 与 OpenAI、Google 或 Anthropic 有关联吗？",
+     "a": "没有。Aura 是独立产品，通过这些公司的官方接口调用其模型。名称仅用于标明每个模型。"
+    }
+   ]
+  },
+  "final": {
+   "title": "问一次，得到最好的答案。",
+   "body": "立即免费开始，无需绑卡。",
+   "cta": "免费开始",
+   "secondary": "查看价格"
+  },
+  "footer": {
+   "tagline": "每项任务，都用最合适的 AI。",
+   "product": "产品",
+   "company": "法律信息",
+   "links": [
+    {
+     "label": "工作原理",
+     "href": "#como-funciona"
+    },
+    {
+     "label": "为什么选 Aura",
+     "href": "#diferenciais"
+    },
+    {
+     "label": "价格",
+     "href": "#planos"
+    },
+    {
+     "label": "常见问题",
+     "href": "#duvidas"
+    }
+   ],
+   "legal": [
+    {
+     "label": "使用条款",
+     "href": "/termos"
+    },
+    {
+     "label": "隐私政策",
+     "href": "/privacidade"
+    },
+    {
+     "label": "登录",
+     "href": "/login"
+    }
+   ],
+   "disclaimer": "Aura 是独立产品，与文中提及的 AI 公司没有关联，也未获其认可。模型和公司名称仅作描述之用。"
+  }
+ },
+ "vitrine": {
+  "topo": {
+   "selos": [
+    {
+     "grande": "6",
+     "pequeno": "大 AI 家族"
+    },
+    {
+     "grande": "Pix",
+     "pequeno": "雷亚尔计价"
+    },
+    {
+     "grande": "7 天",
+     "pequeno": "保障"
+    }
+   ],
+   "titulo": [
+    "全球最强的 AI",
+    "尽在一个订阅。"
+   ],
+   "sub": "GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇聚在一场对话中。Aura 为每个问题挑选合适的 AI，对比答案，并在它们意见不一时提醒你。",
+   "precoAntes": "低至",
+   "preco": "R$ 89.90/月",
+   "cta": "免费开始",
+   "abaixo": "免费开始，无需绑卡 · 付费套餐享 7 天保障",
+   "janela": "Aura · 新对话"
+  },
+  "barra": {
+   "antes": "低至",
+   "preco": "R$ 89.90",
+   "depois": "/月，按年付费",
+   "cta": "查看套餐"
+  },
+  "economize": {
+   "titulo": [
+    "每年节省超过",
+    "{valor}"
+   ],
+   "sub": "别再为每个 AI 单独付费。有了 Aura Pro，一个的价格就能用上全部。",
+   "total": "每月合计",
+   "aura": "Aura Pro",
+   "precoAura": "R$ 99.90",
+   "porMes": "/月",
+   "ouAnual": "或 R$ 89.90/月，按年付费",
+   "nota": "巴西各订阅的大致月价，含汇率和 IOF 税。价格可能变动，请查看官网。各套餐的用量限制不同。"
+  },
+  "modelos": {
+   "rotulo": "模型",
+   "titulo": [
+    "为你工作的",
+    "智慧"
+   ],
+   "sub": "六大 AI 家族，始终使用最新版本。Aura 在每个问题上从中挑选。",
+   "antes": "上一个",
+   "depois": "下一个",
+   "lista": [
+    {
+     "id": "openai",
+     "modelo": "GPT 5.4",
+     "texto": "几乎样样精通：推理、写作和代码。是这一组里最全能的。"
+    },
+    {
+     "id": "anthropic",
+     "modelo": "Claude Sonnet 4.6",
+     "texto": "分析细致，文笔自然，擅长代码。非常适合合同和长文档。"
+    },
+    {
+     "id": "google",
+     "modelo": "Gemini 3.1 Pro",
+     "texto": "一次读完超长文档，还能看懂图片。适合报告和研究。"
+    },
+    {
+     "id": "xai",
+     "modelo": "Grok 4.3",
+     "texto": "反应快、说到点上，适合聊天和找灵感。"
+    },
+    {
+     "id": "meta",
+     "modelo": "Llama 4 Maverick",
+     "texto": "快速又实惠，适合日常任务。"
+    },
+    {
+     "id": "mistral",
+     "modelo": "Mistral Large",
+     "texto": "轻巧高效，多种语言都能给出不错的回答。"
+    }
+   ]
+  },
+  "studio": {
+   "rotulo": "Aura Studio",
+   "titulo": [
+    "描述你的想法。",
+    "Aura 来做视频。"
+   ],
+   "sub": "用几个词写下你想要的。Aura 会优化需求、挑选视频模型，并交付可直接用于 Reels、TikTok 和广告的成品。",
+   "pedido": "8 秒视频：倒咖啡，晨光，用于 Instagram",
+   "gerar": "生成视频",
+   "cta": "了解 Studio",
+   "chips": [
+    "Veo 3.1",
+    "Kling 3.0",
+    "Seedance 2.0",
+    "Hailuo 02"
+   ],
+   "usos": [
+    "Reels 和 TikTok",
+    "产品广告",
+    "真人讲话",
+    "电影感场景"
+   ]
+  },
+  "garantia": {
+   "numero": "7",
+   "sobre": "天保障",
+   "titulo": "放心试用 7 天，零风险。",
+   "texto": "如果不合适，我们全额退还你支付的费用，无需任何理由。"
+  },
+  "porque": {
+   "rotulo": "对比",
+   "titulo": [
+    "为什么选 Aura",
+    "而不是只用一个 AI？"
+   ],
+   "sub": "只订阅一个 AI，就只能听一个 AI 的意见。",
+   "colunas": [
+    "",
+    "Aura",
+    "单个 AI"
+   ]
+  },
+  "seguranca": {
+   "rotulo": "安全",
+   "titulo": [
+    "你的数据",
+    "归你所有。"
+   ],
+   "sub": "对话、文件和支付都经过妥善处理，遵循巴西 LGPD。",
+   "cards": [
+    {
+     "titulo": "只有你能看到你的对话",
+     "texto": "每个账户只能看到属于自己的内容。其他用户看不到，隔壁公司也看不到。"
+    },
+    {
+     "titulo": "导出或删除全部内容",
+     "texto": "随时一键下载你的对话，或删除账户和数据。"
+    },
+    {
+     "titulo": "通过 Mercado Pago 支付",
+     "texto": "Pix 或银行卡由 Mercado Pago 处理，以雷亚尔计价。Aura 绝不保存你的卡号。"
+    }
+   ]
+  }
+ },
+ "paginas": {
+  "pular": "跳到正文",
+  "nav": {
+   "produto": "工作原理",
+   "paraQuem": "适合谁",
+   "precos": "价格",
+   "comparar": "对比",
+   "studio": "Studio",
+   "verTodos": "看看各类用户如何使用"
+  },
+  "migalha": {
+   "inicio": "首页"
+  },
+  "paraQuem": {
+   "kicker": "适合谁",
+   "titulo": "为离不开 AI 的人打造",
+   "sub": "每类用户使用 Aura 的方式不同。查看真实的请求示例，以及 Aura 会为每个请求选择的 AI。",
+   "ver": "查看页面"
+  },
+  "globo": {
+   "kicker": "示例",
+   "titulo": "一个问题，对应合适的 AI",
+   "legenda": "示例仅作演示：请求内容以及 Aura 会选择的 AI，来自巴西各地的城市。",
+   "anterior": "上一个示例",
+   "proximo": "下一个示例",
+   "pino": "显示来自以下城市的示例："
+  },
+  "segmento": {
+   "voltar": "适合谁",
+   "cta": "免费开始",
+   "assinar": {
+    "pro": "选择 Pro",
+    "business": "选择 Business"
+   },
+   "escolheu": "Aura 会选择",
+   "porque": "原因",
+   "resultado": "你得到",
+   "planoTitulo": "适合你的套餐",
+   "faqTitulo": "和你一样的人常问的问题",
+   "outros": "其他用户类型",
+   "heliceLegenda": "六大 AI 家族围绕你的请求协同工作"
+  },
+  "chat": {
+   "titulo": "随便问",
+   "sub": "现在就试，无需注册。看看 Aura 会选哪个 AI，以及为什么。",
+   "placeholder": "输入你的问题…",
+   "enviar": "发送问题",
+   "sugestoes": [
+    "帮我写一条咖啡上新的配文",
+    "用例子解释复利",
+    "修复这个函数：const sum = (a, b) => a - b",
+    "Aura 多少钱？"
+   ],
+   "passos": [
+    "正在阅读你的请求",
+    "正在挑选最佳 AI",
+    "正在使用"
+   ],
+   "raioX": "透视",
+   "idealPro": "在 Pro 中，将由以下模型回答",
+   "respondeuAgora": "演示中由快速版本回答",
+   "fonteFaq": "答案来自我们的帮助中心",
+   "restante1": "还剩 1 个免费问题",
+   "restantesN": "还剩 {n} 个免费问题",
+   "limite": "你已用完本次预览的提问次数。请到 Aura 完整聊天中继续：无账户每天 15 个问题，免费账户每天 30 个。",
+   "continuar": "打开完整聊天",
+   "erro": "我暂时无法回答，请稍后再试。",
+   "criarConta": "创建免费账户",
+   "verPlanos": "查看套餐",
+   "abrir": "与 Aura 聊天",
+   "fechar": "关闭聊天",
+   "nova": "新对话",
+   "aviso": "Aura 可能出错。请勿在此演示中分享个人信息。",
+   "voce": "你"
+  },
+  "como": {
+   "meta": {
+    "title": "Aura 如何工作：AI 路由、透视与对比 | Aura",
+    "description": "了解 Aura 如何为每条消息在 GPT、Claude、Gemini、Grok、Llama 和 Mistral 之间挑选，为每个答案提供透视，对比各个 AI，并把成本控制在合理范围。"
+   },
+   "kicker": "工作原理",
+   "titulo": "走进 Aura",
+   "sub": "你照常书写。幕后，Aura 决定由哪个 AI 回答，说明原因，并控制成本。",
+   "painel": {
+    "kicker": "你的后台",
+    "titulo": "完全透明，精确到分",
+    "sub": "Pro 订阅用户月度用量摘要示例：消息数量、哪些 AI 作答，以及剩余额度。",
+    "aviso": "示例数据。",
+    "mensagens": "本月消息",
+    "cota": "已用顶级模型额度",
+    "economia": "相比 3 个订阅节省",
+    "porIa": "谁来回答",
+    "total": "个答案",
+    "tarefas": "请求类型",
+    "detalhe": "本月"
+   }
+  },
+  "precos": {
+   "meta": {
+    "title": "Aura 价格：雷亚尔计价、支持 Pix 的套餐，R$ 0 起 | Aura",
+    "description": "Aura 套餐：免费开始，Pro 每月 R$ 99.90，Business 每人 R$ 159.90。所有 AI 合在一个订阅里，雷亚尔计价，Pix 或银行卡支付，附 7 天保障。"
+   },
+   "usoTitulo": "你能用多少",
+   "usoSub": "每个套餐都含一定额度的顶级模型消息（GPT、Claude、Gemini Pro）。用完后，Aura 继续用快速模型作答，直到月度上限。每月 1 日重置。",
+   "usoColunas": [
+    "",
+    "免费",
+    "Pro",
+    "Business"
+   ],
+   "usoLinhas": [
+    [
+     "顶级模型消息",
+     "—",
+     "约 400 条/月",
+     "约 650 条/月"
+    ],
+    [
+     "消息总数",
+     "每天 30 条",
+     "约 600 条/月",
+     "约 1,000 条/月"
+    ],
+    [
+     "快速模型（GPT mini、Haiku、Gemini Flash、Llama、Grok、Mistral）",
+     "是",
+     "是",
+     "是"
+    ],
+    [
+     "最多对比 3 个 AI 并整合",
+     "是",
+     "是",
+     "是"
+    ],
+    [
+     "每个答案都有透视",
+     "是",
+     "是",
+     "是"
+    ]
+   ],
+   "usoNota": "消息数量为大致数字：很长的请求算得多，短的算得少。"
+  },
+  "comparar": {
+   "meta": {
+    "title": "Aura 与分别付费订阅 ChatGPT、Claude 和 Gemini 的对比 | 对比",
+    "description": "把 Aura 与逐个订阅各 AI、以及其他聚合平台做对比：雷亚尔价格、Pix、自动选模型、透视和分歧提醒。"
+   },
+   "kicker": "对比",
+   "titulo": "一个订阅，还是多个？",
+   "sub": "把几个美元计价的 AI 订阅换成一个雷亚尔计价、能自动选对 AI 的订阅，会有什么变化。"
+  }
+ },
+ "segmentos": {
+  "advogados": {
+   "menu": "律师",
+   "menuDesc": "合同、诉状和长篇案卷",
+   "meta": {
+    "title": "律师专用 AI：用合适的模型处理合同、诉状和案卷 | Aura",
+    "description": "Aura 把 GPT、Claude 和 Gemini 汇集在一个订阅里，服务律师。审阅合同，总结长篇案卷，并在决定前对比不同 AI 的答案。",
+    "keywords": [
+     "律师专用 AI",
+     "法律 AI",
+     "合同审查 AI",
+     "案卷摘要 AI",
+     "律师用 ChatGPT"
+    ]
+   },
+   "hero": {
+    "badge": "服务法律工作",
+    "titulo": [
+     "三个 AI 审阅",
+     "同一份合同。"
+    ],
+    "sub": "法律工作中，答错代价高昂。Aura 为每项法律任务挑选最佳 AI，对比其中最多三个，并在它们意见不一时告诉你，让你知道该重点复核哪里。",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "AI 在律所里的阻碍",
+    "itens": [
+     {
+      "titulo": "该信哪个 AI？",
+      "texto": "各有所长。你没时间每个请求都逐一测试。"
+     },
+     {
+      "titulo": "超长文档",
+      "texto": "长篇案卷和合同超出许多模型的上限，或者只总结了一半。"
+     },
+     {
+      "titulo": "多个订阅",
+      "texto": "ChatGPT、Claude、Gemini：各有各的银行卡，各有各的账单。"
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Aura 如何陪你度过律所的一天",
+    "sub": "请求示例，以及 Aura 会为每个请求选择的 AI。",
+    "itens": [
+     {
+      "pedido": "审阅这份服务合同，指出对我的客户不利的条款。",
+      "ia": "Claude",
+      "motivo": "长篇细读",
+      "resultado": "风险条款，附原文引用和原因。"
+     },
+     {
+      "pedido": "总结这份 180 页的案卷：当事人、诉求、裁判和期限。",
+      "ia": "Gemini",
+      "motivo": "超长文档",
+      "resultado": "一页纸的案件时间线。"
+     },
+     {
+      "pedido": "把这份答辩中的论点按强弱排序。",
+      "ia": "GPT",
+      "motivo": "推理与结构",
+      "resultado": "一份可以直接动笔的提纲。"
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "3",
+     "rotulo": "个 AI 针对同一请求并排对比"
+    },
+    {
+     "valor": "1",
+     "rotulo": "个订阅，Pix 或银行卡支付"
+    },
+    {
+     "valor": "7 天",
+     "rotulo": "退款保障"
+    }
+   ],
+   "cuidado": "Aura 帮你阅读、整理和写作，但不能取代律师。务必核对所引用的法律条文和判例：AI 会出错，所以 Aura 会在它们意见不一时提醒你。",
+   "faq": [
+    {
+     "q": "我可以用 Aura 起草诉状吗？",
+     "a": "可以，用于起草、审阅和梳理论点。最终审核和责任始终在律师。请核对每一处引用。"
+    },
+    {
+     "q": "Aura 能阅读案卷吗？",
+     "a": "把文档文字粘贴到聊天中。对于很长的文本，Aura 会选择记忆容量大的模型，比如 Gemini。"
+    },
+    {
+     "q": "多少钱？",
+     "a": "Pro 每月 R$ 99.90（按年付费 R$ 89.90），每月约 400 条顶级模型消息。你可以免费开始。"
+    },
+    {
+     "q": "我的文档会被保存吗？",
+     "a": "对话保存在你的账户中，你可以随时删除。请避免粘贴请求并不需要的客户敏感信息。"
+    }
+   ],
+   "final": {
+    "titulo": "拿你桌上的下一份合同试试看。",
+    "texto": "免费开始。感受到差别后再升级。"
+   }
+  },
+  "marketing": {
+   "menu": "营销与代理公司",
+   "menuDesc": "文案、脚本和投放活动",
+   "meta": {
+    "title": "营销与代理公司专用 AI：文案、脚本和活动 | Aura",
+    "description": "每条文案由不同 AI 各写一版，三选其优。Aura 把 GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇集在一个订阅里，服务营销人。",
+    "keywords": [
+     "营销 AI",
+     "社交媒体 AI",
+     "代理公司 AI",
+     "AI 配文生成器",
+     "AI 视频脚本"
+    ]
+   },
+   "hero": {
+    "badge": "服务营销、社交媒体和代理公司",
+    "titulo": [
+     "三位文案。",
+     "一键搞定。"
+    ],
+    "sub": "要一条配文、一个脚本或一则广告，就能并排拿到不同 AI 的多个版本。留下最好的，或让 Aura 把各版精华合在一起。",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "为什么总用同一个 AI 会腻",
+    "itens": [
+     {
+      "titulo": "一看就是 AI 写的文案",
+      "texto": "总用同一个模型，写出来的东西千篇一律。大家看得出来。"
+     },
+     {
+      "titulo": "只有一个想法",
+      "texto": "你问一次，得到一个答案，想要更多选择还得再问。"
+     },
+     {
+      "titulo": "一个工具包打天下",
+      "texto": "一个 AI 写作，一个做分析，一个做调研。每个还都要单独付费。"
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "从需求到发布",
+    "sub": "请求示例，以及 Aura 会为每个请求选择的 AI。",
+    "itens": [
+     {
+      "pedido": "为一款精品咖啡上新写 3 条配文，语气轻松。",
+      "ia": "Claude",
+      "motivo": "自然、有创意的文字",
+      "resultado": "三条配文，开头钩子各不相同，方便测试。"
+     },
+     {
+      "pedido": "30 秒 Reels 脚本，前 2 秒要有钩子。",
+      "ia": "GPT",
+      "motivo": "结构与节奏",
+      "resultado": "分镜头脚本，附屏幕文字。"
+     },
+     {
+      "pedido": "分析这些投放结果，告诉我该在哪里削减预算。",
+      "ia": "Gemini",
+      "motivo": "一次处理大量数据",
+      "resultado": "影响最大的 3 项削减，并附解释。"
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "6",
+     "rotulo": "个 AI 家族，让风格更多样"
+    },
+    {
+     "valor": "3",
+     "rotulo": "对比模式下并排显示的版本"
+    },
+    {
+     "valor": "R$ 99.90",
+     "rotulo": "每月，比一个国外订阅还便宜"
+    }
+   ],
+   "faq": [
+    {
+     "q": "适合代理公司吗？",
+     "a": "适合。Business 套餐中每人有独立账号，用量比 Pro 更多。"
+    },
+    {
+     "q": "Aura 能生成图片吗？",
+     "a": "目前 Aura 专注于文字：创意、配文、脚本、广告、分析和邮件。"
+    },
+    {
+     "q": "怎样避免 AI 味的文案？",
+     "a": "用对比功能：三个不同的 AI 针对同一请求写作，你可以挑选或融合各家之长。"
+    },
+    {
+     "q": "多少钱？",
+     "a": "Pro 每月 R$ 99.90（按年付费 R$ 89.90）。Business 每人 R$ 159.90。你可以免费开始。"
+    }
+   ],
+   "final": {
+    "titulo": "你的下一条帖子，值得不止一种意见。",
+    "texto": "免费开始，无需绑卡。"
+   }
+  },
+  "programadores": {
+   "menu": "开发者",
+   "menuDesc": "代码、评审与架构",
+   "meta": {
+    "title": "开发者专用 AI：Claude、GPT 和 Gemini 一站使用 | Aura",
+    "description": "Aura 为每项编程任务挑选最佳 AI：Claude 写代码，Gemini 处理超大文件，快速模型应对简单问题。并排对比各种方案。",
+    "keywords": [
+     "编程 AI",
+     "写代码用 Claude",
+     "对比编程 AI",
+     "开发者专用 AI",
+     "AI 代码评审"
+    ]
+   },
+   "hero": {
+    "badge": "服务开发者",
+    "titulo": [
+     "每次提交，",
+     "都用最合适的模型。"
+    ],
+    "sub": "Claude 写代码，Gemini 读超大文件，GPT 思考架构，快速模型回答简单问题。Aura 来选，并告诉你选了哪个、为什么。",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "只用一个 AI 的日子",
+    "itens": [
+     {
+      "titulo": "每个模型只擅长一件事",
+      "texto": "最擅长写代码的，不一定最擅长讲解，或读 3,000 行的文件。"
+     },
+     {
+      "titulo": "一整天来回切换标签页",
+      "texto": "把同一个问题复制到另一个聊天里再核对。"
+     },
+     {
+      "titulo": "订阅越攒越多",
+      "texto": "为了每项任务都有最好的，要付费用两三个 AI。"
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "一个写代码的下午",
+    "sub": "请求示例，以及 Aura 会为每个请求选择的 AI。",
+    "itens": [
+     {
+      "pedido": "重构这个 React 组件，把数据逻辑和界面分开。",
+      "ia": "Claude",
+      "motivo": "擅长代码",
+      "resultado": "一个新 hook、一个干净的组件，以及每处改动的原因。"
+     },
+     {
+      "pedido": "读一下这份 4,000 行的日志，找出报错原因。",
+      "ia": "Gemini",
+      "motivo": "超长上下文",
+      "resultado": "出错的那一行，以及导致它的原因。"
+     },
+     {
+      "pedido": "useMemo 和 useCallback 有什么区别？",
+      "ia": "GPT mini",
+      "motivo": "简单问题，低成本",
+      "resultado": "几秒钟给出简短回答。"
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "透视",
+     "rotulo": "显示每个答案的模型、原因、耗时和成本"
+    },
+    {
+     "valor": "3",
+     "rotulo": "并排对比的方案"
+    },
+    {
+     "valor": "1",
+     "rotulo": "个订阅，取代好几个"
+    }
+   ],
+   "faq": [
+    {
+     "q": "我可以自己选模型吗？",
+     "a": "可以。Aura Auto 会替你选，但你随时可以指定固定的模型。"
+    },
+    {
+     "q": "有编辑器集成吗？",
+     "a": "暂时没有。目前 Aura 在浏览器和 WhatsApp 上运行，支持聊天、上传文件（包括代码和日志）、对比和整合。"
+    },
+    {
+     "q": "我能用多少条消息？",
+     "a": "Pro 每月约 400 条顶级模型消息，合计 600 条。Business 约 650 条和 1,000 条。"
+    },
+    {
+     "q": "多少钱？",
+     "a": "Pro 每月 R$ 99.90（按年付费 R$ 89.90）。你可以免费开始。"
+    }
+   ],
+   "final": {
+    "titulo": "别再把同一个问题粘贴到三个标签页了。",
+    "texto": "免费开始，无需绑卡。"
+   }
+  },
+  "estudantes": {
+   "menu": "学生",
+   "menuDesc": "摘要、作文和学习计划",
+   "meta": {
+    "title": "学生专用 AI：摘要、作文和学习计划 | Aura",
+    "description": "用一个可以通过 Pix 支付的订阅，借助全球最强的 AI 做摘要、讲解、作文点评和学习计划。Aura 为每个科目挑选合适的 AI。",
+    "keywords": [
+     "学习用 AI",
+     "AI 作文点评",
+     "AI 摘要",
+     "AI 学习计划",
+     "学生用 ChatGPT"
+    ]
+   },
+   "hero": {
+    "badge": "服务学生",
+    "titulo": [
+     "私人家教",
+     "每个科目都有。"
+    ],
+    "sub": "Aura 挑选最佳 AI 来讲解、总结或批改，并在两个 AI 答案不同时提示你，免得你记错内容。Pix 支付，雷亚尔计价。",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "用 AI 学习有个坑",
+    "itens": [
+     {
+      "titulo": "自信地答错",
+      "texto": "AI 有时会非常自信地答错。而你把它带进了考场。"
+     },
+     {
+      "titulo": "国际银行卡",
+      "texto": "最好的 AI 都以美元收费。不是每个学生都有这样的卡。"
+     },
+     {
+      "titulo": "价格不低",
+      "texto": "单个 AI 订阅每月就超过 R$ 100。"
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "一周的学习",
+    "sub": "请求示例，以及 Aura 会为每个请求选择的 AI。",
+    "itens": [
+     {
+      "pedido": "按 ENEM 评分标准批改我的作文，每项能力给出分数。",
+      "ia": "Claude",
+      "motivo": "细致阅读",
+      "resultado": "每项能力的分数，以及每一段该怎么改。"
+     },
+     {
+      "pedido": "像我从没见过一样解释复利，并举个例子。",
+      "ia": "GPT",
+      "motivo": "循序渐进的讲解",
+      "resultado": "简单讲解，附带一个演算例子。"
+     },
+     {
+      "pedido": "为这份考试大纲制定一个 8 周计划。",
+      "ia": "Gemini",
+      "motivo": "很长的大纲",
+      "resultado": "按科目和权重排的每周日程。"
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "R$ 3.00",
+     "rotulo": "每天，按年付费的 Pro"
+    },
+    {
+     "valor": "Pix",
+     "rotulo": "无需国际银行卡，没有手续费"
+    },
+    {
+     "valor": "免费",
+     "rotulo": "先免费开始，无需绑卡"
+    }
+   ],
+   "faq": [
+    {
+     "q": "需要信用卡吗？",
+     "a": "不需要。你可以用 Pix 付款，免费套餐也不要求绑定支付方式。"
+    },
+    {
+     "q": "适合升学考试和公务员考试吗？",
+     "a": "适合：摘要、讲解、习题解析、作文点评和学习计划。"
+    },
+    {
+     "q": "如果 AI 答错了怎么办？",
+     "a": "任何 AI 都可能出错。在 Aura 里你可以对比最多三个 AI，看到它们何时不一致，这就是该核对资料的信号。"
+    },
+    {
+     "q": "多少钱？",
+     "a": "免费开始。Pro 每月 R$ 99.90，按年付费则每月 R$ 89.90（每天 R$ 3.00）。"
+    }
+   ],
+   "final": {
+    "titulo": "用全球最强的 AI 学习。用 Pix 付款。",
+    "texto": "今天就免费开始。"
+   }
+  },
+  "empresas": {
+   "menu": "企业与团队",
+   "menuDesc": "一个订阅，全团队使用",
+   "meta": {
+    "title": "企业用 AI：为整个团队配备最强 AI | Aura Business",
+    "description": "让你的团队用上 GPT、Claude、Gemini、Grok、Llama 和 Mistral，按人头订阅，雷亚尔计价，Pix 或银行卡支付。Aura 为每项任务挑选最佳 AI，并显示每个答案的成本。",
+    "keywords": [
+     "企业用 AI",
+     "团队用 AI",
+     "企业 AI 订阅",
+     "企业用 ChatGPT",
+     "巴西团队 AI"
+    ]
+   },
+   "hero": {
+    "badge": "Aura Business",
+    "titulo": [
+     "你的整个团队",
+     "都用上最强 AI。"
+    ],
+    "sub": "不再是每个人用自己的银行卡为不同的 AI 付费，而是公司统一订阅 Aura：所有 AI，每项任务挑最合适的，雷亚尔计价，每个答案成本透明。",
+    "plano": "business"
+   },
+   "dores": {
+    "titulo": "职场里的 AI 容易变得混乱",
+    "itens": [
+     {
+      "titulo": "每个人用不同的 AI",
+      "texto": "有人用 ChatGPT，有人用 Gemini，有人用免费版。没人知道哪个最好。"
+     },
+     {
+      "titulo": "美元报销",
+      "texto": "订阅挂在个人银行卡上，手续费和收据对不上账。"
+     },
+     {
+      "titulo": "看不见的成本",
+      "texto": "没人知道每个答案花了多少钱，也不知道用了哪个 AI。"
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "公司里的一天",
+    "sub": "请求示例，以及 Aura 会为每个请求选择的 AI。",
+    "itens": [
+     {
+      "pedido": "用同理心回复这位不满的客户，并给出明确的解决办法。",
+      "ia": "Claude",
+      "motivo": "语气与文笔",
+      "resultado": "一份可以直接发送的回复。"
+     },
+     {
+      "pedido": "对比这三份供应商方案并推荐一个。",
+      "ia": "GPT",
+      "motivo": "分析与决策",
+      "resultado": "对比表和有理有据的推荐。"
+     },
+     {
+      "pedido": "把 90 页的年度报告总结成 10 点，供董事会参阅。",
+      "ia": "Gemini",
+      "motivo": "长文档",
+      "resultado": "一页纸的高管摘要。"
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "2×",
+     "rotulo": "的 Pro 用量，每人"
+    },
+    {
+     "valor": "R$",
+     "rotulo": "雷亚尔计价，Pix 或银行卡"
+    },
+    {
+     "valor": "透视",
+     "rotulo": "每个答案都可见模型和成本"
+    }
+   ],
+   "faq": [
+    {
+     "q": "按人计费是怎么运作的？",
+     "a": "每位团队成员都有自己的 Business 账号，每月 R$ 159.90（按年付费 R$ 139.90），用量比 Pro 更多（每月约 650 条顶级模型消息）。管理员选择席位数，通过链接邀请团队，并在后台查看每个人的用量。"
+    },
+    {
+     "q": "一个人的用量会影响另一个人吗？",
+     "a": "不会。每个人有自己的月度额度。"
+    },
+    {
+     "q": "大团队有专门的条款吗？",
+     "a": "超过 10 人的团队，请通过页脚的邮箱联系我们。"
+    },
+    {
+     "q": "团队可以用它做什么？",
+     "a": "回复客户、写邮件、做方案、分析文档和粘贴的表格、写摘要、写代码和做调研。Aura 为每项任务挑选合适的 AI。"
+    }
+   ],
+   "final": {
+    "titulo": "一个订阅。所有 AI。整个团队。",
+    "texto": "选择 Business，或者先免费试用。"
+   }
+  }
+ },
+ "galeria": {
+  "rotulo": "走进 Aura",
+  "titulo": "从你提问到拿到答案，中间发生了什么",
+  "sub": "短短几秒，Aura 替你完成挑选合适 AI 的工作。",
+  "passo": "步骤",
+  "antesRotulo": "没有 Aura",
+  "antesTitulo": "每项任务一个 AI。而你夹在中间。",
+  "antesTexto": "每个都要订阅，开着一堆标签页，最后还不知道该信哪个答案。",
+  "antesArtes": [
+   "post-2342",
+   "post-2343",
+   "post-2344"
+  ],
+  "antesAlt": [
+   "一个 GPT 做一项任务",
+   "一个 Claude 做另一项",
+   "一个 Gemini 做第三项"
+  ],
+  "depoisRotulo": "有了 Aura",
+  "depoisTitulo": "一个 AI。多种智慧。",
+  "depoisTexto": "一场对话，一个订阅。Aura 挑选合适的智慧，你想要时还能并排对比答案。",
+  "depoisArte": "post-2328",
+  "depoisAlt": "合适的智慧，做合适的事",
+  "cta": "问一次",
+  "passos": [
+   {
+    "arte": "post-2322",
+    "titulo": "理解你的任务",
+    "texto": "读懂请求，判断需要什么：写作、代码、数学、检索，还是长文档。"
+   },
+   {
+    "arte": "post-2323",
+    "titulo": "查看可用的 AI",
+    "texto": "GPT、Claude、Gemini、Grok、Llama 和 Mistral。各自擅长不同类型的工作。"
+   },
+   {
+    "arte": "post-2327",
+    "titulo": "挑选最匹配的",
+    "texto": "最有可能答对这个请求的那个，成本最低。"
+   },
+   {
+    "arte": "post-2325",
+    "titulo": "把答案带回给你",
+    "texto": "就在 Aura 里，附透视：哪个 AI 回答、为何选它、用了多久。"
+   },
+   {
+    "arte": "post-2326",
+    "titulo": "你只管问",
+    "texto": "不用知道该用哪个 AI。想自己选的话，随时都可以。"
+   }
+  ]
+ },
+ "demo": {
+  "rotulo": "Aura 实战",
+  "titulo": [
+   "你提出需求。",
+   "Aura 完成，并展示每一步。"
+  ],
+  "sub": "日常工作就是这样：一场对话，每个请求都用合适的 AI，结果直接显示在屏幕上。",
+  "abas": {
+   "chat": "聊天",
+   "imagem": "图片",
+   "code": "代码"
+  },
+  "pausar": "暂停",
+  "continuar": "播放",
+  "barra": {
+   "inicio": "首页",
+   "studio": "Studio",
+   "imagens": "图片",
+   "code": "代码",
+   "comparar": "对比",
+   "ias": "AI"
+  },
+  "lateral": {
+   "titulo": "首页",
+   "novo": "新对话",
+   "fixados": "已置顶",
+   "fixos": [
+    "一月内容计划",
+    "客户方案",
+    "客服回复"
+   ],
+   "historico": "历史记录",
+   "hoje": "今天",
+   "semana": "本周",
+   "itens": [
+    "销售会议摘要",
+    "周五帖子的配文",
+    "月度成本表格",
+    "产品视频脚本",
+    "礼貌的付款提醒"
+   ]
+  },
+  "compartilhar": "分享",
+  "caixa": "告诉 Aura 要做什么",
+  "raioX": "透视",
+  "cenas": {
+   "chat": {
+    "historico": "服务合同审阅",
+    "anexo": "service-agreement.pdf",
+    "paginas": "14 页",
+    "pedido": "审阅这份服务合同，告诉我需要谈判的 3 个要点",
+    "intro": "明白：审阅合同并指出值得谈判的地方。我会通读整份文档，带回 3 个要点，每个都附建议措辞。",
+    "passos": [
+     "阅读合同（14 页）",
+     "提取期限、违约金和付款条款",
+     "选择 AI：Claude Sonnet，最擅长长文档",
+     "撰写建议"
+    ],
+    "resposta": [
+     [
+      "50% 的解约违约金",
+      "争取降到 20%，且仅在 6 个月后适用。"
+     ],
+     [
+      "价格上调由供应商自行决定",
+      "改为每年按通胀调整。"
+     ],
+     [
+      "7 天内付款",
+      "争取在开票后 30 天内付款。"
+     ]
+    ],
+    "raioX": "Claude Sonnet 4.6 · 因长文档而选 · 6.2 秒"
+   },
+   "imagem": {
+    "historico": "营销活动产品照",
+    "pedido": "营销活动产品照：香水、精华液、咖啡和耳机，柔和光线",
+    "intro": "我会以同一风格生成 4 张照片，柔和光线、干净背景，可直接用于广告。",
+    "passos": [
+     "把需求转化为拍摄方案",
+     "用 Nano Banana Pro 生成 4 张图片"
+    ],
+    "pronto": "完成，16:9 比例。想要不同版本、换背景，还是竖屏故事格式？",
+    "raioX": "Nano Banana Pro · 4 张图片 · 8 点数"
+   },
+   "code": {
+    "historico": "披萨店网站",
+    "pedido": "为我的披萨店做一个网站，包含菜单、营业时间和 WhatsApp 按钮",
+    "intro": "我会做一个单页网站，包含菜单、营业时间，以及一个打开你 WhatsApp 的按钮。",
+    "passos": [
+     "规划板块：首页、菜单和联系方式",
+     "编写代码",
+     "接入 WhatsApp 按钮",
+     "打开预览"
+    ],
+    "arquivos": [
+     "index.html",
+     "style.css",
+     "menu.js"
+    ],
+    "pronto": "你的网站做好了。看看预览：要发布成一个链接吗？",
+    "raioX": "Claude Sonnet 4.6 · 因代码而选 · 3 个文件",
+    "site": {
+     "nome": "Bella Massa",
+     "slogan": "柴火披萨，家的味道",
+     "botao": "WhatsApp 点餐",
+     "cardapio": "菜单",
+     "itens": [
+      [
+       "Margherita",
+       "R$ 49"
+      ],
+      [
+       "Pepperoni",
+       "R$ 52"
+      ],
+      [
+       "四种芝士",
+       "R$ 58"
+      ]
+     ],
+     "horario": "周二至周日 · 18:00 至 23:00"
+    }
+   }
+  },
+  "imagens": {
+   "rotulo": "图片",
+   "titulo": [
+    "任何图片。",
+    "描述一下就行。"
+   ],
+   "sub": "从零创作，或编辑已有图片：换背景、修细节、做变体，全部用 Nano Banana，无需离开 Aura。",
+   "pontos": [
+    "几秒钟，文字变图片",
+    "用指令编辑：背景、服装、风格",
+    "一个订阅，含 Nano Banana Pro 和 Nano Banana"
+   ],
+   "pedido": "营销活动产品照：香水、精华液、咖啡和耳机，柔和光线",
+   "modelo": "Nano Banana Pro",
+   "formato": "16:9",
+   "gerar": "生成",
+   "itens": [
+    "香水",
+    "精华液",
+    "咖啡",
+    "耳机"
+   ],
+   "cta": "创建图片"
+  },
+  "conexoes": {
+   "rotulo": "集成",
+   "titulo": [
+    "用你的",
+    "文件",
+    "和 WhatsApp 工作",
+    "无需离开 Aura。"
+   ],
+   "sub": "发送 PDF、Word 文档、表格甚至代码，联网搜索并附来源，还能在 WhatsApp 上继续聊天。Aura 在一处完成阅读、对比和回答。",
+   "pedido": "读一下这份销售表格，告诉我哪些客户买得比上个月少",
+   "anexo": "sales-november.xlsx",
+   "itens": {
+    "whatsapp": "WhatsApp",
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "csv": "CSV",
+    "codigo": "代码",
+    "web": "联网搜索",
+    "foto": "照片"
+   },
+   "enviar": "发送",
+   "internet": "网络",
+   "cta": "选择我的套餐"
+  }
+ }
+}

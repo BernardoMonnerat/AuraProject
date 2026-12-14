@@ -40,7 +40,7 @@ const csp = [
   "font-src 'self' data:",
   `connect-src 'self' data: blob:${supaHttp}${supaWs} https://*.fal.media https://fal.media https://vercel.live`,
   "worker-src 'self' blob:",
-  "frame-src https://vercel.live",
+  "frame-src 'self' https://vercel.live", // 'self': a prévia do Aura Code (/s/r_<chave>/)
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -70,7 +70,8 @@ const nextConfig: NextConfig = {
   // carregado do node_modules como está, para o empacotador não quebrar o pacote ESM dele.
   serverExternalPackages: ["mediabunny"],
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    // /s/ (sites do Aura Code) fica de fora: a rota manda a própria CSP com "sandbox" e precisa aparecer na prévia.
+    return [{ source: "/((?!s/).*)", headers: securityHeaders }];
   },
 };
 

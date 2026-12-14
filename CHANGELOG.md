@@ -14,6 +14,21 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.13.0] - 2026-12-13
+
+### Novo
+- **Aura Code** (/app/code): tela no estilo do VS Code em que, no lugar do editor, fica a conversa com a IA. A pessoa descreve o site ou sistema e a Aura escreve os arquivos (HTML, CSS e JavaScript), mostrando os passos e o arquivo sendo escrito ao vivo.
+  - Explorador de arquivos, prévia ao vivo (computador e celular, várias páginas), visor de código com edição à mão, baixar .zip.
+  - "Voltar para antes desta mudança" em cada resposta, e vários projetos por conta (3 no grátis, 50 nos pagos).
+  - **Aura Dados**: o "servidor" dos sistemas. O código usa `Aura.dados("pedidos").adicionar/listar/atualizar/apagar` e os registros ficam no banco da Aura; a aba Dados mostra e apaga registros.
+  - **Publicar** com um clique em /s/<endereço>/ (com o selo "Feito com Aura"), atualizar o site no ar ou tirar do ar.
+  - Os sites rodam isolados (sem acesso aos cookies e à conta da Aura). Usa a mesma cota de IA do plano (Sonnet nos pagos enquanto houver cota premium, Haiku depois).
+  - Sem chave de IA configurada, entra no modo de demonstração com um site pronto.
+- Site traduzido para 10 idiomas: português, inglês, espanhol, francês, alemão, italiano, russo, árabe (da direita para a esquerda), chinês e japonês. As outras bandeiras foram retiradas.
+
+### Banco
+- Rodar `supabase/migrations/2026-12-21_aura_code.sql` (tabelas `code_projetos` e `code_dados`).
+
 ## [1.12.0] - 2026-12-13
 
 - **Seção "Integrações"** na página inicial (no visual da Inner AI): ícones flutuando dos dois lados do título e a caixa de conversa digitando sozinha com uma planilha anexada. Mostra só o que a Aura já faz: PDF, Word, Excel, CSV, código, fotos, busca na internet e WhatsApp. Gmail, Drive, HubSpot e afins ficaram de fora porque ainda não existem.

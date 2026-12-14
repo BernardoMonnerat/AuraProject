@@ -1,1 +1,1537 @@
-{}
+{
+ "landing": {
+  "meta": {
+   "title": "Aura: i migliori modelli di IA del mondo in un solo posto",
+   "description": "Aura riunisce GPT, Claude, Gemini, Grok, Llama e Mistral in un unico abbonamento. Sceglie la IA migliore per ogni domanda, confronta le risposte e ti avvisa quando i modelli non sono d'accordo.",
+   "keywords": [
+    "IA",
+    "intelligenza artificiale",
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "confrontare modelli di IA",
+    "tutti i modelli di IA in un solo posto",
+    "aggregatore di IA"
+   ],
+   "ogAlt": "Aura: una IA, tutte le menti",
+   "updated": "Aggiornato a dicembre 2026"
+  },
+  "nav": {
+   "how": "Come funziona",
+   "diff": "Perché Aura",
+   "compare": "Confronta",
+   "pricing": "Prezzi",
+   "faq": "FAQ",
+   "signIn": "Accedi",
+   "cta": "Inizia gratis",
+   "theme": {
+    "dark": "Tema scuro",
+    "light": "Tema chiaro",
+    "label": "Cambia tema"
+   },
+   "lang": {
+    "label": "Lingua",
+    "escolher": "Scegli la tua lingua",
+    "busca": "Cerca una lingua o un paese",
+    "nada": "Nessuna lingua trovata",
+    "emIngles": "Per ora in inglese"
+   },
+   "menuOpen": "Apri il menu",
+   "menuClose": "Chiudi il menu"
+  },
+  "hero": {
+   "badge": "Made in Brazil · Paga come preferisci",
+   "headline": [
+    "Una IA.",
+    "Tutte le menti."
+   ],
+   "sub": "Aura porta i migliori modelli di IA del mondo in un'unica conversazione. Sceglie il modello giusto per ogni domanda, confronta le risposte e ti dice quando non concordano. Chiedi una volta, ottieni la risposta migliore.",
+   "cta": "Inizia gratis",
+   "secondary": "Vedi i prezzi",
+   "trust": [
+    "Gratis per iniziare, senza carta",
+    "Pix o carta",
+    "Disdici quando vuoi"
+   ],
+   "caption": "6 famiglie di IA, una sola conversazione."
+  },
+  "models": {
+   "title": "Le menti che lavorano per te"
+  },
+  "what": {
+   "kicker": "Cos'è Aura",
+   "title": "Non serve sapere qual è la IA migliore.",
+   "titleAccent": "Lo sa Aura.",
+   "answer": "Aura è un assistente di IA che riunisce più modelli (GPT, Claude, Gemini, Grok, Llama e Mistral) in un unico abbonamento. A ogni messaggio legge la tua richiesta, sceglie il modello più adatto a quel compito e ti mostra quale IA ha risposto e perché.",
+   "steps": [
+    {
+     "title": "Tu chiedi",
+     "body": "Un solo posto, un solo messaggio."
+    },
+    {
+     "title": "Aura analizza",
+     "body": "Tipo di compito, profondità, lunghezza, codice, ricerca."
+    },
+    {
+     "title": "Sceglie l'intelligenza",
+     "body": "Il modello con più probabilità di azzeccarla, al costo più basso."
+    },
+    {
+     "title": "Tu ottieni la risposta",
+     "body": "Con il nome della IA che ha risposto e il motivo della scelta."
+    }
+   ],
+   "demoUser": "Rivedi questa clausola del contratto e dimmi a cosa rinuncio.",
+   "reveal": [
+    "Analisi della tua richiesta",
+    "Scelta della migliore intelligenza",
+    "Uso di Claude"
+   ],
+   "demoAnswer": "La clausola 4.2 rinuncia al tuo diritto ai danni indiretti e la clausola 7 permette loro di cedere il contratto senza preavviso. Il resto è standard.",
+   "xray": {
+    "label": "Raggi X",
+    "why": "Motivo: analisi legale lunga e accurata",
+    "time": "4,1 s",
+    "cost": "R$ 0,02"
+   },
+   "examples": [
+    {
+     "task": "Fai il debug di questa funzione",
+     "route": "modello forte nel codice"
+    },
+    {
+     "task": "Pianifica il lancio di un prodotto",
+     "route": "modello di ragionamento"
+    },
+    {
+     "task": "Qual è la capitale del Perù?",
+     "route": "modello veloce"
+    },
+    {
+     "task": "Riassumi un report di 80 pagine",
+     "route": "modello a contesto lungo"
+    }
+   ]
+  },
+  "diff": {
+   "kicker": "Perché Aura",
+   "title": "Quello che solo Aura fa per te",
+   "body": "Molti strumenti mettono i modelli di IA uno accanto all'altro. Aura è pensata per chi vuole la risposta migliore, sapere da dove arriva e pagare un prezzo giusto e fisso.",
+   "cards": [
+    {
+     "key": "equipe",
+     "title": "Richiesta semplice, risultato curato",
+     "body": "Scrivi a modo tuo, in poche parole. Una IA capisce e completa la richiesta, un'altra fa il lavoro e una terza lo rivede prima che arrivi a te. In chat e in Studio."
+    },
+    {
+     "key": "xray",
+     "title": "Raggi X della risposta",
+     "body": "Ogni risposta mostra quale IA ha risposto, perché è stata scelta, quanto ci ha messo e quanto è costata. Nessuna scatola nera."
+    },
+    {
+     "key": "divergence",
+     "title": "Avviso di divergenza",
+     "body": "Quando confronti i modelli e non concordano su qualcosa di importante, Aura lo evidenzia così puoi verificare prima di decidere."
+    },
+    {
+     "key": "one",
+     "title": "Un abbonamento invece di tanti",
+     "body": "GPT, Claude, Gemini, Grok, Llama e Mistral al prezzo di un solo piano."
+    },
+    {
+     "key": "pix",
+     "title": "Pagamenti locali",
+     "body": "Prezzi in real brasiliani, senza commissioni di cambio. Paga con Pix o carta, direttamente sul sito."
+    },
+    {
+     "key": "cap",
+     "title": "Nessuna sorpresa in bolletta",
+     "body": "Un piano fisso e il tuo consumo sempre visibile. Nessun addebito a sorpresa a fine mese."
+    },
+    {
+     "key": "pt",
+     "title": "Pensata per il portoghese",
+     "body": "Sito, assistenza e risposte pensati prima di tutto per il Brasile e disponibili al 100% in italiano."
+    },
+    {
+     "key": "data",
+     "title": "I tuoi dati restano tuoi",
+     "body": "Esporta o elimina tutto con un clic. Ognuno vede solo le proprie chat."
+    }
+   ]
+  },
+  "compare": {
+   "kicker": "Confronta e sintetizza",
+   "title": "Una domanda. Tre opinioni. Una risposta migliore.",
+   "body": "Invia la stessa domanda a un massimo di tre modelli e leggili affiancati. Aura unisce il meglio di ciascuno in un'unica risposta e segnala dove non concordano.",
+   "question": "Conviene aprire una partita IVA individuale per vendere online?",
+   "columns": [
+    {
+     "provider": "openai",
+     "line": "Spiega con chiarezza i vantaggi e il limite di fatturato."
+    },
+    {
+     "provider": "anthropic",
+     "line": "Ricorda gli obblighi mensili e l'imposta fissa."
+    },
+    {
+     "provider": "google",
+     "line": "Dà la procedura di registrazione passo dopo passo."
+    }
+   ],
+   "divergence": {
+    "label": "Divergenza trovata",
+    "body": "I modelli non concordano sul limite di fatturato annuale. Controlla la fonte ufficiale prima di decidere."
+   },
+   "consensus": "2 su 3 concordano",
+   "panelTitle": "Sintesi di Aura",
+   "panelSub": "Il meglio dei tre",
+   "result": "I vantaggi dal primo, gli obblighi dal secondo e i passaggi dal terzo, in un'unica risposta, senza ripetizioni e con la divergenza segnalata.",
+   "cta": "Prova Confronta"
+  },
+  "calc": {
+   "kicker": "Fai i conti",
+   "title": "Quanto spendi oggi in IA?",
+   "body": "Seleziona gli abbonamenti che paghi, o che pagheresti. Aura Pro ti dà accesso a tutte queste famiglie di IA.",
+   "items": [
+    {
+     "id": "gpt",
+     "name": "ChatGPT Plus",
+     "price": 110
+    },
+    {
+     "id": "claude",
+     "name": "Claude Pro",
+     "price": 110
+    },
+    {
+     "id": "gemini",
+     "name": "Google AI Pro (Gemini)",
+     "price": 97
+    },
+    {
+     "id": "grok",
+     "name": "SuperGrok",
+     "price": 165
+    },
+    {
+     "id": "bolt",
+     "name": "Bolt Pro (creatore di siti con IA)",
+     "price": 149
+    }
+   ],
+   "youPay": "Pagheresti",
+   "withAura": "Con Aura Pro",
+   "save": "Risparmio annuo",
+   "perMonth": "/mese",
+   "note": "Prezzi mensili approssimativi in real brasiliani, con conversione valutaria e tasse incluse. I prezzi di ogni azienda possono cambiare; consulta i loro siti ufficiali. I limiti di utilizzo variano tra i piani."
+  },
+  "table": {
+   "title": "Aura a confronto con le alternative",
+   "cols": [
+    "",
+    "Aura",
+    "Abbonarsi a ogni IA",
+    "Altri aggregatori"
+   ],
+   "rows": [
+    {
+     "label": "Tanti modelli di IA in un solo posto",
+     "v": [
+      "sim",
+      "nao",
+      "sim"
+     ]
+    },
+    {
+     "label": "Sceglie la IA migliore per te",
+     "v": [
+      "sim",
+      "nao",
+      "as vezes"
+     ]
+    },
+    {
+     "label": "Mostra perché ha scelto (Raggi X)",
+     "v": [
+      "sim",
+      "nao",
+      "nao"
+     ]
+    },
+    {
+     "label": "Avvisa quando i modelli non concordano",
+     "v": [
+      "sim",
+      "nao",
+      "nao"
+     ]
+    },
+    {
+     "label": "Prezzi in real, con Pix",
+     "v": [
+      "sim",
+      "nao",
+      "raro"
+     ]
+    },
+    {
+     "label": "Un'unica fattura mensile",
+     "v": [
+      "sim",
+      "nao",
+      "sim"
+     ]
+    }
+   ],
+   "labels": {
+    "sim": "Sì",
+    "nao": "No",
+    "as vezes": "A volte",
+    "raro": "Raramente"
+   }
+  },
+  "pricing": {
+   "kicker": "Prezzi",
+   "title": "Piani semplici",
+   "body": "Inizia gratis. Quando vuoi di più, abbonati qui con Pix o carta, senza lasciare il sito.",
+   "monthly": "Mensile",
+   "yearly": "Annuale",
+   "save": "risparmia fino al 12%",
+   "perMonth": "/mese",
+   "billedMonthly": "fatturato mensilmente",
+   "billedYearly": "fatturato una volta l'anno",
+   "popular": "Il più popolare",
+   "guarantee": "Garanzia di 7 giorni: non fa per te? Rimborso totale.",
+   "tiers": [
+    {
+     "id": "free",
+     "name": "Gratis",
+     "desc": "Per conoscere Aura.",
+     "items": [
+      "30 messaggi al giorno con le IA veloci",
+      "Aura Auto sceglie la IA, con Raggi X",
+      "Invio di PDF, Word e fogli di calcolo",
+      "3 ricerche web al giorno, con fonti",
+      "Confronta fino a 3 IA con avviso di divergenza",
+      "Aura su WhatsApp"
+     ],
+     "cta": "Inizia gratis"
+    },
+    {
+     "id": "pro",
+     "name": "Pro",
+     "desc": "Per chi usa l'IA ogni giorno.",
+     "items": [
+      "Circa 400 messaggi al mese con le IA migliori (GPT, Claude, Gemini Pro)",
+      "Poi continua con le IA veloci, fino a circa 600 al mese",
+      "30 crediti Studio al mese: immagini e video con Nano Banana",
+      "Aura Code: crea siti e sistemi chattando con la IA",
+      "40 ricerche web al giorno, con fonti",
+      "File, sintesi e avviso di divergenza",
+      "Aura su WhatsApp",
+      "Finiti prima della fine del mese? Pacchetto extra una tantum a R$ 29,90"
+     ],
+     "cta": "Scegli Pro"
+    },
+    {
+     "id": "business",
+     "name": "Business",
+     "desc": "Per team e aziende.",
+     "items": [
+      "Tutto Pro con più utilizzo: circa 650 messaggi con le IA migliori e 1.000 in totale, per persona",
+      "40 crediti Studio per persona al mese",
+      "Aura Code con server: sistemi con database e login",
+      "Dashboard del team: invita le persone e vedi l'utilizzo di ciascuna",
+      "Quota separata per persona: nessuno consuma quella di un collega",
+      "80 ricerche web al giorno, per persona",
+      "Pix o carta, in real, per tutte le persone che ti servono"
+     ],
+     "cta": "Scegli Business"
+    }
+   ],
+   "perSeat": "per persona",
+   "compara": {
+    "titulo": "Quanto costerebbe abbonarsi a ciascuna",
+    "separado": "Abbonarsi a ciascuna",
+    "total": "Totale al mese",
+    "comAura": "Con Aura, tutto in uno",
+    "porMes": "/mese",
+    "economia": "Risparmi {valor} al mese ({pct}% in meno)",
+    "inclui": [
+     "GPT, Claude, Gemini, Grok, Llama e Mistral",
+     "Aura Code: siti e sistemi chattando",
+     "Crediti Studio ogni mese: immagini e video con Nano Banana",
+     "Pix o carta, in real, con garanzia di 7 giorni"
+    ]
+   }
+  },
+  "checkout": {
+   "title": "Abbonati ad Aura",
+   "close": "Chiudi",
+   "plan": "Piano",
+   "cycle": "Fatturazione",
+   "total": "Da pagare oggi",
+   "step": [
+    "Piano",
+    "I tuoi dati",
+    "Pagamento"
+   ],
+   "name": "Nome completo",
+   "email": "E-mail",
+   "next": "Continua",
+   "back": "Indietro",
+   "pix": "Pix",
+   "card": "Carta",
+   "pixHint": "Approvazione immediata. Apri l'app della tua banca e scansiona il codice.",
+   "cardHint": "Addebito automatico mensile (o annuale). Andrai sulla pagina sicura di Mercado Pago e poi tornerai qui.",
+   "genPix": "Genera Pix",
+   "payCard": "Paga con carta",
+   "copy": "Copia il codice Pix",
+   "copied": "Codice copiato!",
+   "waiting": "In attesa del pagamento…",
+   "secure": "Pagamenti elaborati da Mercado Pago. Aura non vede né memorizza mai i dati della tua carta.",
+   "demo": "Modalità demo: non viene addebitato nulla. I pagamenti reali si attivano quando la chiave di Mercado Pago è configurata.",
+   "simulate": "Simula pagamento approvato",
+   "successTitle": "Fatto, il tuo abbonamento è attivo!",
+   "successBody": "Ti abbiamo inviato la ricevuta via e-mail. Tutte le funzioni del tuo piano sono pronte da usare.",
+   "goApp": "Apri Aura",
+   "needLogin": "Accedi per abbonarti. Ci vogliono 10 secondi.",
+   "login": "Accedi e continua",
+   "errors": {
+    "name": "Inserisci il tuo nome.",
+    "email": "Inserisci un'e-mail valida.",
+    "generic": "Non ha funzionato. Riprova tra un momento."
+   },
+   "terms": "Continuando accetti i Termini di utilizzo e l'Informativa sulla privacy."
+  },
+  "faq": {
+   "kicker": "FAQ",
+   "title": "Domande e risposte",
+   "items": [
+    {
+     "q": "Cos'è Aura?",
+     "a": "Aura è un assistente di IA che riunisce più modelli, come GPT, Claude, Gemini, Grok, Llama e Mistral, in un unico abbonamento. Sceglie automaticamente la IA migliore per ogni domanda e ti mostra quale ha risposto."
+    },
+    {
+     "q": "In cosa Aura è diversa da ChatGPT?",
+     "a": "ChatGPT usa solo i modelli di OpenAI. Aura usa i modelli di sei aziende diverse, sceglie il migliore per ogni compito, ti lascia confrontare fino a tre risposte affiancate e ti avvisa quando i modelli non concordano."
+    },
+    {
+     "q": "Come sceglie Aura quale IA risponde?",
+     "a": "Aura legge la richiesta e individua il tipo di compito (codice, ragionamento, domanda rapida, testo lungo). Poi sceglie il modello con più probabilità di riuscire in quel tipo di compito. Il motivo compare nei Raggi X della risposta."
+    },
+    {
+     "q": "Quanto costa Aura?",
+     "a": "Aura ha un piano gratuito per iniziare. Pro costa R$ 99,90 al mese, oppure R$ 89,90 al mese con fatturazione annuale, e include circa 400 messaggi con i modelli migliori e 600 in totale ogni mese. Business costa R$ 159,90 a persona al mese, oppure R$ 139,90 con fatturazione annuale, con circa 650 messaggi con i modelli migliori e 1.000 in totale. Entrambi i piani includono crediti Studio ogni mese (30 con Pro, 40 a persona con Business) per immagini e video, oltre ad Aura Code. Per confronto, ChatGPT Plus da solo costa circa R$ 110 al mese."
+    },
+    {
+     "q": "Posso pagare con Pix?",
+     "a": "Sì. Puoi pagare con Pix o carta di credito, in real brasiliani, direttamente sul sito. I pagamenti con Pix vengono approvati all'istante."
+    },
+    {
+     "q": "Aura offre una garanzia?",
+     "a": "Sì: garanzia di 7 giorni. Se nei primi 7 giorni non ti piace, ti rimborsiamo quanto hai pagato, senza domande."
+    },
+    {
+     "q": "Posso disdire quando voglio?",
+     "a": "Sì. Nessun vincolo. E nei primi 7 giorni, se non fa per te, ti rimborsiamo quanto hai pagato."
+    },
+    {
+     "q": "I miei dati e le mie chat sono al sicuro?",
+     "a": "Ognuno vede solo le proprie chat. Puoi esportare o eliminare tutti i tuoi dati in qualsiasi momento dalle impostazioni dell'account."
+    },
+    {
+     "q": "Aura è affiliata a OpenAI, Google o Anthropic?",
+     "a": "No. Aura è un prodotto indipendente che accede ai modelli di queste aziende tramite le loro interfacce ufficiali. I nomi sono usati solo per identificare ogni modello."
+    }
+   ]
+  },
+  "final": {
+   "title": "Chiedi una volta. Ottieni la risposta migliore.",
+   "body": "Inizia gratis adesso. Nessuna carta richiesta.",
+   "cta": "Inizia gratis",
+   "secondary": "Vedi i prezzi"
+  },
+  "footer": {
+   "tagline": "La IA migliore per ogni compito.",
+   "product": "Prodotto",
+   "company": "Note legali",
+   "links": [
+    {
+     "label": "Come funziona",
+     "href": "#como-funciona"
+    },
+    {
+     "label": "Perché Aura",
+     "href": "#diferenciais"
+    },
+    {
+     "label": "Prezzi",
+     "href": "#planos"
+    },
+    {
+     "label": "FAQ",
+     "href": "#duvidas"
+    }
+   ],
+   "legal": [
+    {
+     "label": "Termini di utilizzo",
+     "href": "/termos"
+    },
+    {
+     "label": "Informativa sulla privacy",
+     "href": "/privacidade"
+    },
+    {
+     "label": "Accedi",
+     "href": "/login"
+    }
+   ],
+   "disclaimer": "Aura è un prodotto indipendente e non è affiliata né approvata dalle aziende di IA citate. I nomi di modelli e aziende sono usati a scopo descrittivo."
+  }
+ },
+ "vitrine": {
+  "topo": {
+   "selos": [
+    {
+     "grande": "6",
+     "pequeno": "famiglie di IA"
+    },
+    {
+     "grande": "Pix",
+     "pequeno": "in real"
+    },
+    {
+     "grande": "7 giorni",
+     "pequeno": "di garanzia"
+    }
+   ],
+   "titulo": [
+    "Le migliori IA del mondo",
+    "in un unico abbonamento."
+   ],
+   "sub": "GPT, Claude, Gemini, Grok, Llama e Mistral in un'unica conversazione. Aura sceglie la IA giusta per ogni domanda, confronta le risposte e ti avvisa quando non concordano.",
+   "precoAntes": "da",
+   "preco": "R$ 89,90/mese",
+   "cta": "Inizia gratis",
+   "abaixo": "Gratis per iniziare, senza carta · Garanzia di 7 giorni sui piani a pagamento",
+   "janela": "Aura · nuova chat"
+  },
+  "barra": {
+   "antes": "Da",
+   "preco": "R$ 89,90",
+   "depois": "/mese con fatturazione annuale",
+   "cta": "Vedi i piani"
+  },
+  "economize": {
+   "titulo": [
+    "Risparmia più di",
+    "{valor} all'anno"
+   ],
+   "sub": "Smetti di pagare ogni IA separatamente. Con Aura Pro le usi tutte al prezzo di una.",
+   "total": "Totale al mese",
+   "aura": "Aura Pro",
+   "precoAura": "R$ 99,90",
+   "porMes": "/mese",
+   "ouAnual": "oppure R$ 89,90/mese con fatturazione annuale",
+   "nota": "Prezzo mensile approssimativo di ogni abbonamento in Brasile, con tasso di cambio e imposta IOF. I prezzi possono cambiare; consulta i siti ufficiali. I limiti di utilizzo variano tra i piani."
+  },
+  "modelos": {
+   "rotulo": "Modelli",
+   "titulo": [
+    "Le menti",
+    "che lavorano per te"
+   ],
+   "sub": "Sei famiglie di IA, sempre nelle versioni più recenti. Aura sceglie tra loro a ogni domanda.",
+   "antes": "Precedente",
+   "depois": "Successivo",
+   "lista": [
+    {
+     "id": "openai",
+     "modelo": "GPT 5.4",
+     "texto": "Bravo in quasi tutto: ragionamento, scrittura e codice. Il più versatile del gruppo."
+    },
+    {
+     "id": "anthropic",
+     "modelo": "Claude Sonnet 4.6",
+     "texto": "Analisi accurata, scrittura naturale e codice. Ottimo per contratti e documenti lunghi."
+    },
+    {
+     "id": "google",
+     "modelo": "Gemini 3.1 Pro",
+     "texto": "Legge documenti enormi in un colpo solo e comprende le immagini. Ideale per report e ricerca."
+    },
+    {
+     "id": "xai",
+     "modelo": "Grok 4.3",
+     "texto": "Veloce e diretto, ottimo per conversare e per le idee."
+    },
+    {
+     "id": "meta",
+     "modelo": "Llama 4 Maverick",
+     "texto": "Veloce e conveniente per i compiti di tutti i giorni."
+    },
+    {
+     "id": "mistral",
+     "modelo": "Mistral Large",
+     "texto": "Leggero ed efficiente, con buone risposte in molte lingue."
+    }
+   ]
+  },
+  "studio": {
+   "rotulo": "Aura Studio",
+   "titulo": [
+    "Descrivi l'idea.",
+    "Aura fa il video."
+   ],
+   "sub": "Scrivi quello che vuoi in poche parole. Aura migliora la richiesta, sceglie il modello video e te lo consegna pronto per Reels, TikTok e annunci.",
+   "pedido": "Video di 8 secondi con il caffè che viene versato, luce del mattino, per Instagram",
+   "gerar": "Genera video",
+   "cta": "Scopri Studio",
+   "chips": [
+    "Veo 3.1",
+    "Kling 3.0",
+    "Seedance 2.0",
+    "Hailuo 02"
+   ],
+   "usos": [
+    "Reels e TikTok",
+    "Annuncio di prodotto",
+    "Persona che parla",
+    "Scena cinematografica"
+   ]
+  },
+  "garantia": {
+   "numero": "7",
+   "sobre": "giorni di garanzia",
+   "titulo": "Provalo per 7 giorni, senza rischi.",
+   "texto": "Se non fa per te, ti rimborsiamo il 100% di quanto hai pagato, senza domande."
+  },
+  "porque": {
+   "rotulo": "Confronto",
+   "titulo": [
+    "Perché Aura",
+    "e non una sola IA?"
+   ],
+   "sub": "Abbonarsi a una sola IA significa vivere con il parere di una sola IA.",
+   "colunas": [
+    "",
+    "Aura",
+    "Una sola IA"
+   ]
+  },
+  "seguranca": {
+   "rotulo": "Sicurezza",
+   "titulo": [
+    "I tuoi dati",
+    "restano tuoi."
+   ],
+   "sub": "Conversazioni, file e pagamenti gestiti con cura, nel rispetto della LGPD brasiliana.",
+   "cards": [
+    {
+     "titulo": "Solo tu vedi le tue chat",
+     "texto": "Ogni account vede solo ciò che gli appartiene. Non gli altri utenti, non l'azienda accanto."
+    },
+    {
+     "titulo": "Esporta o elimina tutto",
+     "texto": "Scarica le tue conversazioni o elimina il tuo account e i tuoi dati con un clic, quando vuoi."
+    },
+    {
+     "titulo": "Pagamenti con Mercado Pago",
+     "texto": "Pix o carta elaborati da Mercado Pago, in real. Aura non memorizza mai il numero della tua carta."
+    }
+   ]
+  }
+ },
+ "paginas": {
+  "pular": "Vai al contenuto",
+  "nav": {
+   "produto": "Come funziona",
+   "paraQuem": "Per chi è",
+   "precos": "Prezzi",
+   "comparar": "Confronta",
+   "studio": "Studio",
+   "verTodos": "Scopri come lo usa ogni profilo"
+  },
+  "migalha": {
+   "inicio": "Home"
+  },
+  "paraQuem": {
+   "kicker": "Per chi è",
+   "titulo": "Pensata per chi vive di IA",
+   "sub": "Ogni profilo usa Aura in modo diverso. Guarda esempi reali di richieste e la IA che sceglierebbe per ciascuno.",
+   "ver": "Vedi la pagina"
+  },
+  "globo": {
+   "kicker": "Esempi",
+   "titulo": "Una domanda, la IA giusta",
+   "legenda": "Esempi illustrativi di richieste e della IA che Aura sceglierebbe, in città di tutto il Brasile.",
+   "anterior": "Esempio precedente",
+   "proximo": "Esempio successivo",
+   "pino": "Mostra l'esempio di"
+  },
+  "segmento": {
+   "voltar": "Per chi è",
+   "cta": "Inizia gratis",
+   "assinar": {
+    "pro": "Scegli Pro",
+    "business": "Scegli Business"
+   },
+   "escolheu": "Aura sceglierebbe",
+   "porque": "Motivo",
+   "resultado": "Ottieni",
+   "planoTitulo": "Il piano giusto per te",
+   "faqTitulo": "Domande di persone come te",
+   "outros": "Altri profili",
+   "heliceLegenda": "Sei famiglie di IA al lavoro sulla tua richiesta"
+  },
+  "chat": {
+   "titulo": "Chiedi quello che vuoi",
+   "sub": "Provalo ora, senza registrarti. Guarda quale IA sceglie Aura e perché.",
+   "placeholder": "Scrivi la tua domanda…",
+   "enviar": "Invia domanda",
+   "sugestoes": [
+    "Scrivi una didascalia per il lancio di un caffè",
+    "Spiega l'interesse composto con un esempio",
+    "Correggi questa funzione: const sum = (a, b) => a - b",
+    "Quanto costa Aura?"
+   ],
+   "passos": [
+    "Lettura della tua richiesta",
+    "Scelta della migliore IA",
+    "Uso di"
+   ],
+   "raioX": "Raggi X",
+   "idealPro": "Con Pro risponderebbe",
+   "respondeuAgora": "Nella demo ha risposto la versione veloce",
+   "fonteFaq": "Risposta dal nostro centro assistenza",
+   "restante1": "Ti resta 1 domanda gratuita",
+   "restantesN": "Ti restano {n} domande gratuite",
+   "limite": "Hai usato le domande di questa anteprima. Continua nella chat completa di Aura: 15 domande al giorno senza account, 30 con un account gratuito.",
+   "continuar": "Apri la chat completa",
+   "erro": "Al momento non ho potuto rispondere. Riprova tra un momento.",
+   "criarConta": "Crea un account gratuito",
+   "verPlanos": "Vedi i piani",
+   "abrir": "Chatta con Aura",
+   "fechar": "Chiudi la chat",
+   "nova": "Nuova chat",
+   "aviso": "Aura può commettere errori. Non condividere dati personali in questa demo.",
+   "voce": "Tu"
+  },
+  "como": {
+   "meta": {
+    "title": "Come funziona Aura: instradamento tra IA, Raggi X e confronto | Aura",
+    "description": "Scopri come Aura sceglie tra GPT, Claude, Gemini, Grok, Llama e Mistral a ogni messaggio, mostra i Raggi X di ogni risposta, confronta le IA e tiene i costi sotto controllo."
+   },
+   "kicker": "Come funziona",
+   "titulo": "Dentro Aura",
+   "sub": "Scrivi come sempre. Dietro le quinte, Aura decide quale IA risponde, mostra perché e tiene i costi sotto controllo.",
+   "painel": {
+    "kicker": "La tua dashboard",
+    "titulo": "Totalmente trasparente, fino all'ultimo centesimo",
+    "sub": "Esempio del riepilogo mensile di utilizzo di un abbonato Pro: quanti messaggi, quali IA hanno risposto e quanta quota resta.",
+    "aviso": "Dati di esempio.",
+    "mensagens": "Messaggi questo mese",
+    "cota": "Quota dei modelli top usata",
+    "economia": "Risparmiato rispetto a 3 abbonamenti",
+    "porIa": "Chi ha risposto",
+    "total": "risposte",
+    "tarefas": "Tipi di richiesta",
+    "detalhe": "questo mese"
+   }
+  },
+  "precos": {
+   "meta": {
+    "title": "Prezzi di Aura: piani in real con Pix, da R$ 0 | Aura",
+    "description": "Piani Aura: gratis per iniziare, Pro a R$ 99,90 al mese e Business a R$ 159,90 a persona. Tutte le IA in un unico abbonamento, in real, con Pix o carta e garanzia di 7 giorni."
+   },
+   "usoTitulo": "Quanto puoi usare",
+   "usoSub": "Ogni piano include una quota di messaggi con i modelli migliori (GPT, Claude, Gemini Pro). Dopo, Aura continua a rispondere con modelli veloci fino al limite mensile. Tutto si rinnova il giorno 1.",
+   "usoColunas": [
+    "",
+    "Gratis",
+    "Pro",
+    "Business"
+   ],
+   "usoLinhas": [
+    [
+     "Messaggi con i modelli top",
+     "—",
+     "≈ 400 al mese",
+     "≈ 650 al mese"
+    ],
+    [
+     "Messaggi totali",
+     "30 al giorno",
+     "≈ 600 al mese",
+     "≈ 1.000 al mese"
+    ],
+    [
+     "Modelli veloci (GPT mini, Haiku, Gemini Flash, Llama, Grok, Mistral)",
+     "Sì",
+     "Sì",
+     "Sì"
+    ],
+    [
+     "Confronta fino a 3 IA e sintesi",
+     "Sì",
+     "Sì",
+     "Sì"
+    ],
+    [
+     "Raggi X su ogni risposta",
+     "Sì",
+     "Sì",
+     "Sì"
+    ]
+   ],
+   "usoNota": "Il numero di messaggi è approssimativo: le richieste molto lunghe contano di più, quelle brevi di meno."
+  },
+  "comparar": {
+   "meta": {
+    "title": "Aura contro pagare ChatGPT, Claude e Gemini separatamente | Confronto",
+    "description": "Confronta Aura con l'abbonamento a ogni IA separata e con altri aggregatori: prezzo in real, Pix, scelta automatica del modello, Raggi X e avviso di divergenza."
+   },
+   "kicker": "Confronta",
+   "titulo": "Un abbonamento o più?",
+   "sub": "Cosa cambia quando sostituisci più abbonamenti di IA in dollari con uno solo in real che sceglie da solo la IA giusta."
+  }
+ },
+ "segmentos": {
+  "advogados": {
+   "menu": "Avvocati",
+   "menuDesc": "Contratti, atti e fascicoli lunghi",
+   "meta": {
+    "title": "IA per avvocati: contratti, atti e fascicoli con il modello giusto | Aura",
+    "description": "Aura riunisce GPT, Claude e Gemini in un unico abbonamento per avvocati. Rivedi contratti, riassumi fascicoli lunghi e confronta le risposte di IA diverse prima di decidere.",
+    "keywords": [
+     "IA per avvocati",
+     "IA legale",
+     "IA per revisione contratti",
+     "IA per riassumere fascicoli",
+     "ChatGPT per avvocati"
+    ]
+   },
+   "hero": {
+    "badge": "Per il lavoro legale",
+    "titulo": [
+     "Tre IA rivedono",
+     "lo stesso contratto."
+    ],
+    "sub": "Nel lavoro legale una risposta sbagliata costa cara. Aura sceglie la IA migliore per ogni compito legale, ne confronta fino a tre e ti avvisa quando non concordano, così sai dove guardare due volte.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Cosa frena l'IA nello studio",
+    "itens": [
+     {
+      "titulo": "Di quale IA fidarsi?",
+      "texto": "Ognuna è brava in qualcosa di diverso. Non hai tempo di provarle tutte a ogni richiesta."
+     },
+     {
+      "titulo": "Documenti enormi",
+      "texto": "Fascicoli e contratti lunghi superano i limiti di molti modelli o tornano riassunti a metà."
+     },
+     {
+      "titulo": "Più abbonamenti",
+      "texto": "ChatGPT, Claude, Gemini: ciascuno con la sua carta e la sua fattura."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Come lavora Aura durante una giornata in studio",
+    "sub": "Esempi di richieste e la IA che Aura sceglierebbe per ciascuna.",
+    "itens": [
+     {
+      "pedido": "Rivedi questo contratto di servizi e segnala le clausole che danneggiano il mio cliente.",
+      "ia": "Claude",
+      "motivo": "Lettura lunga e accurata",
+      "resultado": "Clausole a rischio, citate, con il motivo."
+     },
+     {
+      "pedido": "Riassumi questo fascicolo di 180 pagine: parti, richieste, decisioni e scadenze.",
+      "ia": "Gemini",
+      "motivo": "Documento molto lungo",
+      "resultado": "Una cronologia del caso in una pagina."
+     },
+     {
+      "pedido": "Ordina gli argomenti di questa difesa dal più forte al più debole.",
+      "ia": "GPT",
+      "motivo": "Ragionamento e struttura",
+      "resultado": "Una scaletta pronta da scrivere."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "3",
+     "rotulo": "IA confrontate affiancate sulla stessa richiesta"
+    },
+    {
+     "valor": "1",
+     "rotulo": "abbonamento, pagato con Pix o carta"
+    },
+    {
+     "valor": "7 giorni",
+     "rotulo": "garanzia soddisfatti o rimborsati"
+    }
+   ],
+   "cuidado": "Aura ti aiuta a leggere, organizzare e scrivere, ma non sostituisce un avvocato. Verifica sempre le leggi e la giurisprudenza citate: le IA sbagliano, ed è per questo che Aura ti mostra quando non concordano.",
+   "faq": [
+    {
+     "q": "Posso usare Aura per redigere atti?",
+     "a": "Sì, per redigere, rivedere e organizzare argomenti. La revisione finale e la responsabilità restano sempre all'avvocato. Verifica ogni citazione."
+    },
+    {
+     "q": "Aura può leggere fascicoli?",
+     "a": "Incolla il testo del documento nella chat. Per testi molto lunghi Aura sceglie un modello con tanta memoria, come Gemini."
+    },
+    {
+     "q": "Quanto costa?",
+     "a": "Pro costa R$ 99,90 al mese (R$ 89,90 con fatturazione annuale) con circa 400 messaggi al mese con i modelli migliori. Puoi iniziare gratis."
+    },
+    {
+     "q": "I miei documenti vengono conservati?",
+     "a": "Le conversazioni restano nel tuo account e puoi eliminarle quando vuoi. Evita di incollare dati sensibili dei clienti che la richiesta non richiede."
+    }
+   ],
+   "final": {
+    "titulo": "Provala sul prossimo contratto che ti capita sulla scrivania.",
+    "texto": "Inizia gratis. Passa a un piano superiore quando senti la differenza."
+   }
+  },
+  "marketing": {
+   "menu": "Marketing e agenzie",
+   "menuDesc": "Testi, copioni e campagne",
+   "meta": {
+    "title": "IA per marketing e agenzie: testi, copioni e campagne | Aura",
+    "description": "Ricevi tre versioni di ogni testo da IA diverse e tieni la migliore. Aura riunisce GPT, Claude, Gemini, Grok, Llama e Mistral in un unico abbonamento per chi fa marketing.",
+    "keywords": [
+     "IA per il marketing",
+     "IA per i social media",
+     "IA per le agenzie",
+     "generatore di didascalie con IA",
+     "copione video con IA"
+    ]
+   },
+   "hero": {
+    "badge": "Per marketing, social media e agenzie",
+    "titulo": [
+     "Tre copywriter.",
+     "Un solo clic."
+    ],
+    "sub": "Chiedi una didascalia, un copione o un annuncio e ricevi versioni di IA diverse affiancate. Tieni la migliore, oppure chiedi ad Aura di unire il meglio di ciascuna.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Perché sempre la stessa IA stanca",
+    "itens": [
+     {
+      "titulo": "Testi che suonano da IA",
+      "texto": "Usare sempre lo stesso modello fa suonare tutto uguale. Le persone se ne accorgono."
+     },
+     {
+      "titulo": "Una sola idea",
+      "texto": "Chiedi, ottieni una risposta e devi chiedere di nuovo per avere delle alternative."
+     },
+     {
+      "titulo": "Uno strumento per tutto",
+      "texto": "Una IA per scrivere, un'altra per analizzare, un'altra per cercare. E una fattura per ciascuna."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Dal brief al post",
+    "sub": "Esempi di richieste e la IA che Aura sceglierebbe per ciascuna.",
+    "itens": [
+     {
+      "pedido": "Scrivi 3 didascalie per il lancio di un caffè speciale, tono informale.",
+      "ia": "Claude",
+      "motivo": "Scrittura naturale e creativa",
+      "resultado": "Tre didascalie con ganci diversi da testare."
+     },
+     {
+      "pedido": "Copione di un Reels da 30 secondi con un gancio nei primi 2 secondi.",
+      "ia": "GPT",
+      "motivo": "Struttura e ritmo",
+      "resultado": "Copione scena per scena con testo a schermo."
+     },
+     {
+      "pedido": "Analizza questi risultati di campagna e dimmi dove tagliare il budget.",
+      "ia": "Gemini",
+      "motivo": "Tanti dati insieme",
+      "resultado": "I 3 tagli di maggiore impatto, spiegati."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "6",
+     "rotulo": "famiglie di IA per variare lo stile"
+    },
+    {
+     "valor": "3",
+     "rotulo": "versioni affiancate in modalità Confronta"
+    },
+    {
+     "valor": "R$ 99,90",
+     "rotulo": "al mese, meno di un abbonamento estero"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Funziona per le agenzie?",
+     "a": "Sì. Con Business ogni persona ha il proprio accesso e più utilizzo rispetto a Pro."
+    },
+    {
+     "q": "Aura crea immagini?",
+     "a": "Oggi Aura si concentra sul testo: idee, didascalie, copioni, annunci, analisi ed e-mail."
+    },
+    {
+     "q": "Come evito i testi che suonano da IA?",
+     "a": "Usa Confronta: tre IA diverse scrivono la stessa richiesta e tu scegli o mescoli il meglio di ciascuna."
+    },
+    {
+     "q": "Quanto costa?",
+     "a": "Pro costa R$ 99,90 al mese (R$ 89,90 con fatturazione annuale). Business costa R$ 159,90 a persona. Puoi iniziare gratis."
+    }
+   ],
+   "final": {
+    "titulo": "Il tuo prossimo post merita più di un parere.",
+    "texto": "Inizia gratis. Senza carta."
+   }
+  },
+  "programadores": {
+   "menu": "Sviluppatori",
+   "menuDesc": "Codice, revisioni e architettura",
+   "meta": {
+    "title": "IA per sviluppatori: Claude, GPT e Gemini in un solo posto | Aura",
+    "description": "Aura sceglie la IA migliore per ogni compito di programmazione: Claude per scrivere codice, Gemini per file enormi, modelli veloci per domande rapide. Confronta le soluzioni affiancate.",
+    "keywords": [
+     "IA per programmare",
+     "Claude per il codice",
+     "confrontare IA per programmare",
+     "IA per sviluppatori",
+     "code review con IA"
+    ]
+   },
+   "hero": {
+    "badge": "Per sviluppatori",
+    "titulo": [
+     "Il modello migliore",
+     "per ogni commit."
+    ],
+    "sub": "Claude per scrivere codice, Gemini per leggere file enormi, GPT per ragionare sull'architettura, un modello veloce per la domanda rapida. Aura sceglie e ti mostra quale e perché.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "La vita con una sola IA",
+    "itens": [
+     {
+      "titulo": "Ogni modello eccelle in qualcosa",
+      "texto": "Il migliore nel codice non è sempre il migliore nello spiegare o nel leggere un file di 3.000 righe."
+     },
+     {
+      "titulo": "Cambiare scheda tutto il giorno",
+      "texto": "Copiare la stessa domanda in un'altra chat per ricontrollare."
+     },
+     {
+      "titulo": "Gli abbonamenti si sommano",
+      "texto": "Due o tre IA a pagamento per avere la migliore per ogni compito."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Un pomeriggio di codice",
+    "sub": "Esempi di richieste e la IA che Aura sceglierebbe per ciascuna.",
+    "itens": [
+     {
+      "pedido": "Fai il refactoring di questo componente React per separare la logica dei dati dalla UI.",
+      "ia": "Claude",
+      "motivo": "Forte nel codice",
+      "resultado": "Un nuovo hook, un componente pulito e il perché di ogni modifica."
+     },
+     {
+      "pedido": "Leggi questo log di 4.000 righe e trova la causa dell'errore.",
+      "ia": "Gemini",
+      "motivo": "Contesto molto lungo",
+      "resultado": "La riga che fallisce e ciò che l'ha causata."
+     },
+     {
+      "pedido": "Qual è la differenza tra useMemo e useCallback?",
+      "ia": "GPT mini",
+      "motivo": "Domanda rapida, costo basso",
+      "resultado": "Una risposta breve in pochi secondi."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "Raggi X",
+     "rotulo": "mostra modello, motivo, tempo e costo di ogni risposta"
+    },
+    {
+     "valor": "3",
+     "rotulo": "soluzioni confrontate affiancate"
+    },
+    {
+     "valor": "1",
+     "rotulo": "abbonamento invece di tanti"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Posso scegliere io il modello?",
+     "a": "Sì. Aura Auto sceglie per te, ma puoi fissare un modello specifico quando vuoi."
+    },
+    {
+     "q": "C'è un'integrazione con l'editor?",
+     "a": "Non ancora. Oggi Aura funziona nel browser e su WhatsApp, con chat, caricamento di file (compresi codice e log), confronto e sintesi."
+    },
+    {
+     "q": "Quanti messaggi ricevo?",
+     "a": "Con Pro circa 400 messaggi con i modelli migliori al mese e 600 in totale. Business ne dà circa 650 e 1.000."
+    },
+    {
+     "q": "Quanto costa?",
+     "a": "Pro costa R$ 99,90 al mese (R$ 89,90 con fatturazione annuale). Puoi iniziare gratis."
+    }
+   ],
+   "final": {
+    "titulo": "Smetti di incollare la stessa domanda in tre schede.",
+    "texto": "Inizia gratis. Senza carta."
+   }
+  },
+  "estudantes": {
+   "menu": "Studenti",
+   "menuDesc": "Riassunti, temi e piani di studio",
+   "meta": {
+    "title": "IA per studenti: riassunti, temi e piani di studio | Aura",
+    "description": "Riassunti, spiegazioni, feedback sui temi e piani di studio con le migliori IA del mondo in un unico abbonamento che puoi pagare con Pix. Aura sceglie la IA giusta per ogni materia.",
+    "keywords": [
+     "IA per studiare",
+     "IA per correggere temi",
+     "riassunti con IA",
+     "piano di studio con IA",
+     "ChatGPT per studenti"
+    ]
+   },
+   "hero": {
+    "badge": "Per studenti",
+    "titulo": [
+     "Un tutor privato",
+     "per ogni materia."
+    ],
+    "sub": "Aura sceglie la IA migliore per spiegare, riassumere o correggere e ti mostra quando due IA danno risposte diverse, così non memorizzi qualcosa di sbagliato. Pagato con Pix, in real.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Studiare con l'IA ha un'insidia",
+    "itens": [
+     {
+      "titulo": "Sbagliata con sicurezza",
+      "texto": "A volte l'IA sbaglia con assoluta sicurezza. E tu te lo porti all'esame."
+     },
+     {
+      "titulo": "Carta internazionale",
+      "texto": "Le migliori IA si pagano in dollari. Non tutti gli studenti hanno una carta per questo."
+     },
+     {
+      "titulo": "Costoso",
+      "texto": "Un solo abbonamento a una IA costa più di R$ 100 al mese."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Una settimana di studio",
+    "sub": "Esempi di richieste e la IA che Aura sceglierebbe per ciascuna.",
+    "itens": [
+     {
+      "pedido": "Valuta il mio tema con la griglia dell'ENEM, con un punteggio per competenza.",
+      "ia": "Claude",
+      "motivo": "Lettura accurata",
+      "resultado": "Un punteggio per competenza e cosa cambiare in ogni paragrafo."
+     },
+     {
+      "pedido": "Spiega l'interesse composto come se non l'avessi mai visto, con un esempio.",
+      "ia": "GPT",
+      "motivo": "Spiegazione passo dopo passo",
+      "resultado": "Una spiegazione semplice con un esempio svolto."
+     },
+     {
+      "pedido": "Crea un piano di 8 settimane per il programma di questo esame.",
+      "ia": "Gemini",
+      "motivo": "Programma lungo",
+      "resultado": "Calendario settimanale per materia e peso."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "R$ 3.00",
+     "rotulo": "al giorno con Pro annuale"
+    },
+    {
+     "valor": "Pix",
+     "rotulo": "senza carta internazionale, senza commissioni"
+    },
+    {
+     "valor": "Gratis",
+     "rotulo": "per iniziare, senza carta"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Mi serve una carta di credito?",
+     "a": "No. Puoi pagare con Pix, e il piano gratuito non richiede un metodo di pagamento."
+    },
+    {
+     "q": "Funziona per i test di ammissione e i concorsi pubblici?",
+     "a": "Sì: riassunti, spiegazioni, domande svolte, feedback sui temi e piani di studio."
+    },
+    {
+     "q": "E se la IA sbaglia?",
+     "a": "Può succedere con qualsiasi IA. Con Aura confronti fino a tre IA e vedi quando non concordano, il segnale per controllare il tuo materiale."
+    },
+    {
+     "q": "Quanto costa?",
+     "a": "Gratis per iniziare. Pro costa R$ 99,90 al mese, oppure R$ 89,90 al mese con fatturazione annuale (R$ 3,00 al giorno)."
+    }
+   ],
+   "final": {
+    "titulo": "Studia con le migliori IA del mondo. Paga con Pix.",
+    "texto": "Inizia gratis oggi."
+   }
+  },
+  "empresas": {
+   "menu": "Aziende e team",
+   "menuDesc": "Un abbonamento per tutto il team",
+   "meta": {
+    "title": "IA per le aziende: le migliori IA per tutto il tuo team | Aura Business",
+    "description": "Dai al tuo team GPT, Claude, Gemini, Grok, Llama e Mistral in un abbonamento per persona, in real, pagato con Pix o carta. Aura sceglie la IA migliore per ogni compito e mostra il costo di ogni risposta.",
+    "keywords": [
+     "IA per le aziende",
+     "IA per i team",
+     "abbonamento IA aziendale",
+     "ChatGPT per aziende",
+     "IA per team in Brasile"
+    ]
+   },
+   "hero": {
+    "badge": "Aura Business",
+    "titulo": [
+     "Tutto il tuo team",
+     "con le migliori IA."
+    ],
+    "sub": "Invece di far pagare a ciascuno una IA diversa con la propria carta, l'azienda si abbona ad Aura: tutte le IA, la migliore scelta per ogni compito, in real, con costo trasparente a ogni risposta.",
+    "plano": "aziende"
+   },
+   "dores": {
+    "titulo": "L'IA al lavoro tende a diventare un caos",
+    "itens": [
+     {
+      "titulo": "Ognuno con una IA diversa",
+      "texto": "Uno usa ChatGPT, un altro Gemini, un altro una versione gratuita. Nessuno sa cosa funziona meglio."
+     },
+     {
+      "titulo": "Rimborsi in dollari",
+      "texto": "Abbonamenti su carte personali, commissioni e ricevute che non tornano."
+     },
+     {
+      "titulo": "Costo invisibile",
+      "texto": "Nessuno sa quanto costa ogni risposta né quale IA è stata usata."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Una giornata in azienda",
+    "sub": "Esempi di richieste e la IA che Aura sceglierebbe per ciascuna.",
+    "itens": [
+     {
+      "pedido": "Rispondi a questo cliente insoddisfatto con empatia e una soluzione chiara.",
+      "ia": "Claude",
+      "motivo": "Tono e scrittura",
+      "resultado": "Una risposta pronta da inviare."
+     },
+     {
+      "pedido": "Confronta queste tre proposte di fornitori e consiglia la migliore.",
+      "ia": "GPT",
+      "motivo": "Analisi e decisione",
+      "resultado": "Tabella di confronto e una scelta motivata."
+     },
+     {
+      "pedido": "Riassumi in 10 punti il bilancio annuale di 90 pagine per il consiglio di amministrazione.",
+      "ia": "Gemini",
+      "motivo": "Documento lungo",
+      "resultado": "Riepilogo esecutivo di una pagina."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "2×",
+     "rotulo": "l'utilizzo di Pro, per persona"
+    },
+    {
+     "valor": "R$",
+     "rotulo": "prezzi in real, Pix o carta"
+    },
+    {
+     "valor": "Raggi X",
+     "rotulo": "modello e costo visibili a ogni risposta"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Come funziona la fatturazione per persona?",
+     "a": "Ogni membro del team riceve il proprio accesso Business a R$ 159,90 al mese (R$ 139,90 con fatturazione annuale), con più utilizzo rispetto a Pro (circa 650 messaggi al mese con i modelli migliori). Il responsabile sceglie quanti posti, invita il team tramite link e segue l'utilizzo di ciascuno nella dashboard."
+    },
+    {
+     "q": "L'utilizzo di una persona influisce su quello di un'altra?",
+     "a": "No. Ogni persona ha la propria quota mensile."
+    },
+    {
+     "q": "Ci sono condizioni per i team numerosi?",
+     "a": "Per più di 10 persone, scrivici all'e-mail nel footer."
+    },
+    {
+     "q": "Cosa può fare il team con Aura?",
+     "a": "Risposte ai clienti, e-mail, proposte, analisi di documenti e di fogli di calcolo incollati, riassunti, codice e ricerca. Aura sceglie la IA giusta per ciascuno."
+    }
+   ],
+   "final": {
+    "titulo": "Un abbonamento. Tutte le IA. Tutto il team.",
+    "texto": "Scegli Business, oppure provalo prima gratis."
+   }
+  }
+ },
+ "galeria": {
+  "rotulo": "Dentro Aura",
+  "titulo": "Cosa succede tra la tua domanda e la risposta",
+  "sub": "In pochi secondi, Aura fa il lavoro di scegliere la IA giusta per te.",
+  "passo": "Passo",
+  "antesRotulo": "Senza Aura",
+  "antesTitulo": "Una IA per compito. E tu nel mezzo.",
+  "antesTexto": "Un abbonamento per ognuna, una pila di schede aperte e, alla fine, il dubbio su quale risposta fidarsi.",
+  "antesArtes": [
+   "post-2342",
+   "post-2343",
+   "post-2344"
+  ],
+  "antesAlt": [
+   "GPT per un compito",
+   "Claude per un altro",
+   "Gemini per un altro ancora"
+  ],
+  "depoisRotulo": "Con Aura",
+  "depoisTitulo": "Una IA. Tante menti.",
+  "depoisTexto": "Una conversazione, un abbonamento. Aura sceglie la mente giusta e, quando vuoi, confronta le risposte affiancate.",
+  "depoisArte": "post-2328",
+  "depoisAlt": "La mente giusta per il compito giusto",
+  "cta": "Chiedi una volta",
+  "passos": [
+   {
+    "arte": "post-2322",
+    "titulo": "Capisce il tuo compito",
+    "texto": "Legge la richiesta e capisce di cosa ha bisogno: scrittura, codice, matematica, ricerca o un documento lungo."
+   },
+   {
+    "arte": "post-2323",
+    "titulo": "Passa in rassegna le IA disponibili",
+    "texto": "GPT, Claude, Gemini, Grok, Llama e Mistral. Ognuna è la migliore in un tipo di lavoro diverso."
+   },
+   {
+    "arte": "post-2327",
+    "titulo": "Sceglie la più adatta",
+    "texto": "Quella con più probabilità di centrare quella richiesta, al costo più basso."
+   },
+   {
+    "arte": "post-2325",
+    "titulo": "Ti riporta la risposta",
+    "texto": "Dentro Aura, con i Raggi X: quale IA ha risposto, perché è stata scelta e quanto ci ha messo."
+   },
+   {
+    "arte": "post-2326",
+    "titulo": "Tu chiedi e basta",
+    "texto": "Non serve sapere quale IA usare. E puoi comunque sceglierne una tu quando vuoi."
+   }
+  ]
+ },
+ "demo": {
+  "rotulo": "Aura in azione",
+  "titulo": [
+   "Tu chiedi.",
+   "Aura lo fa e mostra ogni passaggio."
+  ],
+  "sub": "Ecco com'è il lavoro di tutti i giorni: una conversazione, la IA giusta per ogni richiesta e il risultato sullo schermo.",
+  "abas": {
+   "chat": "Chat",
+   "imagem": "Immagini",
+   "code": "Codice"
+  },
+  "pausar": "Pausa",
+  "continuar": "Riproduci",
+  "barra": {
+   "inicio": "Home",
+   "studio": "Studio",
+   "imagens": "Immagini",
+   "code": "Codice",
+   "comparar": "Confronta",
+   "ias": "IA"
+  },
+  "lateral": {
+   "titulo": "Home",
+   "novo": "Nuova chat",
+   "fixados": "Fissati",
+   "fixos": [
+    "Piano contenuti di gennaio",
+    "Proposte ai clienti",
+    "Risposte al supporto"
+   ],
+   "historico": "Cronologia",
+   "hoje": "Oggi",
+   "semana": "Questa settimana",
+   "itens": [
+    "Riepilogo della riunione commerciale",
+    "Didascalia per il post di venerdì",
+    "Foglio dei costi mensili",
+    "Copione del video di prodotto",
+    "Promemoria di pagamento gentile"
+   ]
+  },
+  "compartilhar": "Condividi",
+  "caixa": "Di' ad Aura cosa fare",
+  "raioX": "Raggi X",
+  "cenas": {
+   "chat": {
+    "historico": "Revisione del contratto di servizi",
+    "anexo": "contratto-servizi.pdf",
+    "paginas": "14 pagine",
+    "pedido": "Rivedi questo contratto di servizi e dimmi i 3 punti che devo negoziare",
+    "intro": "Capito: rivedere il contratto e segnalare cosa vale la pena negoziare. Leggerò tutto il documento e ti riporterò 3 punti, ciascuno con una formulazione suggerita.",
+    "passos": [
+     "Lettura del contratto (14 pagine)",
+     "Estrazione di scadenze, penali e condizioni di pagamento",
+     "Scelta della IA: Claude Sonnet, la migliore sui documenti lunghi",
+     "Scrittura dei suggerimenti"
+    ],
+    "resposta": [
+     [
+      "Penale di recesso del 50%",
+      "chiedi il 20%, e solo dopo 6 mesi."
+     ],
+     [
+      "Aumenti di prezzo a discrezione del fornitore",
+      "passa a un adeguamento annuale basato sull'inflazione."
+     ],
+     [
+      "Pagamento entro 7 giorni",
+      "negozia 30 giorni dalla fattura."
+     ]
+    ],
+    "raioX": "Claude Sonnet 4.6 · scelto per un documento lungo · 6,2 s"
+   },
+   "imagem": {
+    "historico": "Foto di prodotto per la campagna",
+    "pedido": "Foto di prodotto per una campagna: profumo, siero, caffè e cuffie, luce morbida",
+    "intro": "Creerò le 4 foto con lo stesso stile, luce morbida e sfondo pulito, pronte per gli annunci.",
+    "passos": [
+     "Trasformazione della richiesta in direzione fotografica",
+     "Generazione di 4 immagini con Nano Banana Pro"
+    ],
+    "pronto": "Fatto, in 16:9. Vuoi varianti, un altro sfondo o il formato story?",
+    "raioX": "Nano Banana Pro · 4 immagini · 8 crediti"
+   },
+   "code": {
+    "historico": "Sito della pizzeria",
+    "pedido": "Crea un sito web per la mia pizzeria con il menu, gli orari di apertura e un pulsante WhatsApp",
+    "intro": "Creerò un sito di una pagina con il menu, gli orari di apertura e un pulsante che apre il tuo WhatsApp.",
+    "passos": [
+     "Pianificazione delle sezioni: home, menu e contatti",
+     "Scrittura del codice",
+     "Collegamento del pulsante WhatsApp",
+     "Apertura dell'anteprima"
+    ],
+    "arquivos": [
+     "index.html",
+     "style.css",
+     "menu.js"
+    ],
+    "pronto": "Il tuo sito è pronto. Guarda l'anteprima: vuoi pubblicarlo con un link?",
+    "raioX": "Claude Sonnet 4.6 · scelto per il codice · 3 file",
+    "site": {
+     "nome": "Bella Massa",
+     "slogan": "Pizza al forno a legna, come a casa",
+     "botao": "Ordina su WhatsApp",
+     "cardapio": "Menu",
+     "itens": [
+      [
+       "Margherita",
+       "R$ 49"
+      ],
+      [
+       "Pepperoni",
+       "R$ 52"
+      ],
+      [
+       "Quattro formaggi",
+       "R$ 58"
+      ]
+     ],
+     "horario": "Dal martedì alla domenica · dalle 18 alle 23"
+    }
+   }
+  },
+  "imagens": {
+   "rotulo": "Immagini",
+   "titulo": [
+    "Qualsiasi immagine.",
+    "Basta descriverla."
+   ],
+   "sub": "Crea da zero o modifica ciò che hai: cambia lo sfondo, correggi i dettagli e crea varianti con Nano Banana, senza uscire da Aura.",
+   "pontos": [
+    "Da testo a immagine in pochi secondi",
+    "Modifica con un comando: sfondo, outfit, stile",
+    "Nano Banana Pro e Nano Banana in un unico abbonamento"
+   ],
+   "pedido": "Foto di prodotto per una campagna: profumo, siero, caffè e cuffie, luce morbida",
+   "modelo": "Nano Banana Pro",
+   "formato": "16:9",
+   "gerar": "Genera",
+   "itens": [
+    "Profumo",
+    "Siero",
+    "Caffè",
+    "Cuffie"
+   ],
+   "cta": "Crea immagini"
+  },
+  "conexoes": {
+   "rotulo": "Integrazioni",
+   "titulo": [
+    "Lavora con i tuoi",
+    "file",
+    "e WhatsApp",
+    "senza uscire da Aura."
+   ],
+   "sub": "Invia PDF, documenti Word, fogli di calcolo e persino codice, cerca sul web con le fonti e continua la chat su WhatsApp. Aura legge, confronta e risponde a tutto in un solo posto.",
+   "pedido": "Leggi questo foglio vendite e dimmi quali clienti hanno comprato meno del mese scorso",
+   "anexo": "vendite-novembre.xlsx",
+   "itens": {
+    "whatsapp": "WhatsApp",
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "csv": "CSV",
+    "codigo": "Codice",
+    "web": "Ricerca web",
+    "foto": "Foto"
+   },
+   "enviar": "Invia",
+   "internet": "Web",
+   "cta": "Scegli il mio piano"
+  }
+ }
+}

@@ -1,1 +1,1537 @@
-{}
+{
+ "landing": {
+  "meta": {
+   "title": "Aura: die besten KI-Modelle der Welt an einem Ort",
+   "description": "Aura vereint GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo. Es wählt die beste KI für jede Frage, vergleicht Antworten und warnt dich, wenn die Modelle sich widersprechen.",
+   "keywords": [
+    "KI",
+    "Künstliche Intelligenz",
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "KI-Modelle vergleichen",
+    "alle KI-Modelle an einem Ort",
+    "KI-Aggregator"
+   ],
+   "ogAlt": "Aura: eine KI, alle Köpfe",
+   "updated": "Aktualisiert im Dezember 2026"
+  },
+  "nav": {
+   "how": "So funktioniert's",
+   "diff": "Warum Aura",
+   "compare": "Vergleichen",
+   "pricing": "Preise",
+   "faq": "FAQ",
+   "signIn": "Anmelden",
+   "cta": "Kostenlos starten",
+   "theme": {
+    "dark": "Dunkles Design",
+    "light": "Helles Design",
+    "label": "Design wechseln"
+   },
+   "lang": {
+    "label": "Sprache",
+    "escolher": "Wähle deine Sprache",
+    "busca": "Sprache oder Land suchen",
+    "nada": "Keine Sprache gefunden",
+    "emIngles": "Vorerst auf Englisch"
+   },
+   "menuOpen": "Menü öffnen",
+   "menuClose": "Menü schließen"
+  },
+  "hero": {
+   "badge": "Made in Brazil · Zahle, wie du willst",
+   "headline": [
+    "Eine KI.",
+    "Alle Köpfe."
+   ],
+   "sub": "Aura bringt die besten KI-Modelle der Welt in eine einzige Unterhaltung. Es wählt für jede Frage das passende Modell, vergleicht Antworten und sagt dir, wenn sie sich widersprechen. Einmal fragen, die beste Antwort bekommen.",
+   "cta": "Kostenlos starten",
+   "secondary": "Preise ansehen",
+   "trust": [
+    "Kostenlos starten, ohne Karte",
+    "Pix oder Karte",
+    "Jederzeit kündbar"
+   ],
+   "caption": "6 KI-Familien, eine Unterhaltung."
+  },
+  "models": {
+   "title": "Die Köpfe, die für dich arbeiten"
+  },
+  "what": {
+   "kicker": "Was ist Aura",
+   "title": "Du musst nicht wissen, welche KI die beste ist.",
+   "titleAccent": "Aura weiß es.",
+   "answer": "Aura ist ein KI-Assistent, der mehrere Modelle (GPT, Claude, Gemini, Grok, Llama und Mistral) in einem Abo vereint. Bei jeder Nachricht liest es deine Anfrage, wählt das Modell, das für diese Aufgabe am besten geeignet ist, und zeigt dir, welche KI geantwortet hat und warum.",
+   "steps": [
+    {
+     "title": "Du fragst",
+     "body": "Ein Ort, eine Nachricht."
+    },
+    {
+     "title": "Aura analysiert",
+     "body": "Aufgabentyp, Tiefe, Länge, Code, Recherche."
+    },
+    {
+     "title": "Wählt die Intelligenz",
+     "body": "Das Modell mit der größten Trefferchance, zum niedrigsten Preis."
+    },
+    {
+     "title": "Du bekommst die Antwort",
+     "body": "Mit dem Namen der KI, die geantwortet hat, und dem Grund für die Wahl."
+    }
+   ],
+   "demoUser": "Prüfe diese Vertragsklausel und sag mir, worauf ich verzichte.",
+   "reveal": [
+    "Deine Anfrage wird analysiert",
+    "Die beste Intelligenz wird gewählt",
+    "Verwendet Claude"
+   ],
+   "demoAnswer": "Klausel 4.2 verzichtet auf dein Recht auf Folgeschäden, und Klausel 7 erlaubt ihnen, den Vertrag ohne Mitteilung abzutreten. Der Rest ist Standard.",
+   "xray": {
+    "label": "Röntgenblick",
+    "why": "Grund: lange, sorgfältige juristische Analyse",
+    "time": "4,1 s",
+    "cost": "R$ 0,02"
+   },
+   "examples": [
+    {
+     "task": "Debugge diese Funktion",
+     "route": "Modell mit Code-Stärke"
+    },
+    {
+     "task": "Plane einen Produktlaunch",
+     "route": "Reasoning-Modell"
+    },
+    {
+     "task": "Was ist die Hauptstadt von Peru?",
+     "route": "schnelles Modell"
+    },
+    {
+     "task": "Fasse einen 80-seitigen Bericht zusammen",
+     "route": "Modell für lange Kontexte"
+    }
+   ]
+  },
+  "diff": {
+   "kicker": "Warum Aura",
+   "title": "Was nur Aura für dich tut",
+   "body": "Viele Tools stellen KI-Modelle nebeneinander. Aura ist für Menschen gemacht, die die beste Antwort wollen, wissen, woher sie kommt, und einen fairen Festpreis zahlen.",
+   "cards": [
+    {
+     "key": "equipe",
+     "title": "Einfache Anfrage, gelungenes Ergebnis",
+     "body": "Schreib es auf deine Art, in wenigen Worten. Eine KI versteht und ergänzt die Anfrage, eine andere erledigt die Arbeit und eine dritte prüft sie, bevor sie bei dir ankommt. Im Chat und in Studio."
+    },
+    {
+     "key": "xray",
+     "title": "Röntgenblick der Antwort",
+     "body": "Jede Antwort zeigt, welche KI geantwortet hat, warum sie gewählt wurde, wie lange sie gebraucht hat und was sie gekostet hat. Keine Blackbox."
+    },
+    {
+     "key": "divergence",
+     "title": "Widerspruchswarnung",
+     "body": "Wenn du Modelle vergleichst und sie in etwas Wichtigem nicht übereinstimmen, hebt Aura das hervor, damit du nachprüfen kannst, bevor du entscheidest."
+    },
+    {
+     "key": "one",
+     "title": "Ein Abo statt vieler",
+     "body": "GPT, Claude, Gemini, Grok, Llama und Mistral zum Preis eines einzigen Tarifs."
+    },
+    {
+     "key": "pix",
+     "title": "Lokal bezahlen",
+     "body": "Preise in brasilianischen Real, ohne Wechselgebühren. Zahle per Pix oder Karte, direkt auf der Website."
+    },
+    {
+     "key": "cap",
+     "title": "Keine bösen Überraschungen",
+     "body": "Ein fester Tarif und dein Verbrauch immer im Blick. Am Monatsende gibt es nie eine unerwartete Abbuchung."
+    },
+    {
+     "key": "pt",
+     "title": "Für Portugiesisch gemacht",
+     "body": "Website, Support und Antworten sind zuerst für Brasilien gestaltet und vollständig auf Deutsch verfügbar."
+    },
+    {
+     "key": "data",
+     "title": "Deine Daten gehören dir",
+     "body": "Exportiere oder lösche alles mit einem Klick. Jeder sieht nur seine eigenen Chats."
+    }
+   ]
+  },
+  "compare": {
+   "kicker": "Vergleichen und zusammenführen",
+   "title": "Eine Frage. Drei Meinungen. Eine bessere Antwort.",
+   "body": "Sende dieselbe Frage an bis zu drei Modelle und lies sie nebeneinander. Aura führt das Beste jedes Modells in einer Antwort zusammen und zeigt, wo sie sich widersprechen.",
+   "question": "Lohnt es sich, als Einzelunternehmer ins Register einzutragen, um online zu verkaufen?",
+   "columns": [
+    {
+     "provider": "openai",
+     "line": "Erklärt die Vorteile und die Umsatzgrenze klar."
+    },
+    {
+     "provider": "anthropic",
+     "line": "Erinnert an die monatlichen Pflichten und die Pauschalsteuer."
+    },
+    {
+     "provider": "google",
+     "line": "Liefert die Schritt-für-Schritt-Anleitung zur Anmeldung."
+    }
+   ],
+   "divergence": {
+    "label": "Widerspruch gefunden",
+    "body": "Die Modelle sind sich bei der jährlichen Umsatzgrenze uneinig. Prüfe die offizielle Quelle, bevor du entscheidest."
+   },
+   "consensus": "2 von 3 stimmen überein",
+   "panelTitle": "Aura-Synthese",
+   "panelSub": "Das Beste aus allen dreien",
+   "result": "Die Vorteile vom ersten, die Pflichten vom zweiten und die Schritte vom dritten, in einer Antwort, ohne Wiederholung und mit markiertem Widerspruch.",
+   "cta": "Vergleichen testen"
+  },
+  "calc": {
+   "kicker": "Rechne nach",
+   "title": "Wie viel gibst du heute für KI aus?",
+   "body": "Hake die Abos an, die du bezahlst oder bezahlen würdest. Mit Aura Pro hast du Zugriff auf alle diese KI-Familien.",
+   "items": [
+    {
+     "id": "gpt",
+     "name": "ChatGPT Plus",
+     "price": 110
+    },
+    {
+     "id": "claude",
+     "name": "Claude Pro",
+     "price": 110
+    },
+    {
+     "id": "gemini",
+     "name": "Google AI Pro (Gemini)",
+     "price": 97
+    },
+    {
+     "id": "grok",
+     "name": "SuperGrok",
+     "price": 165
+    },
+    {
+     "id": "bolt",
+     "name": "Bolt Pro (KI-Website-Builder)",
+     "price": 149
+    }
+   ],
+   "youPay": "Du würdest zahlen",
+   "withAura": "Mit Aura Pro",
+   "save": "Ersparnis pro Jahr",
+   "perMonth": "/Monat",
+   "note": "Ungefähre Monatspreise in brasilianischen Real, inklusive Währungsumrechnung und Steuern. Die Preise der einzelnen Anbieter können sich ändern; schau auf deren offiziellen Websites nach. Die Nutzungslimits unterscheiden sich je nach Tarif."
+  },
+  "table": {
+   "title": "Aura im Vergleich zu den Alternativen",
+   "cols": [
+    "",
+    "Aura",
+    "Jede KI einzeln abonnieren",
+    "Andere Aggregatoren"
+   ],
+   "rows": [
+    {
+     "label": "Viele KI-Modelle an einem Ort",
+     "v": [
+      "sim",
+      "nao",
+      "sim"
+     ]
+    },
+    {
+     "label": "Wählt die beste KI für dich",
+     "v": [
+      "sim",
+      "nao",
+      "as vezes"
+     ]
+    },
+    {
+     "label": "Zeigt, warum es sie gewählt hat (Röntgenblick)",
+     "v": [
+      "sim",
+      "nao",
+      "nao"
+     ]
+    },
+    {
+     "label": "Warnt, wenn Modelle sich widersprechen",
+     "v": [
+      "sim",
+      "nao",
+      "nao"
+     ]
+    },
+    {
+     "label": "Preise in Real, mit Pix",
+     "v": [
+      "sim",
+      "nao",
+      "raro"
+     ]
+    },
+    {
+     "label": "Eine monatliche Rechnung",
+     "v": [
+      "sim",
+      "nao",
+      "sim"
+     ]
+    }
+   ],
+   "labels": {
+    "sim": "Ja",
+    "nao": "Nein",
+    "as vezes": "Manchmal",
+    "raro": "Selten"
+   }
+  },
+  "pricing": {
+   "kicker": "Preise",
+   "title": "Einfache Tarife",
+   "body": "Starte kostenlos. Wenn du mehr willst, abonniere gleich hier mit Pix oder Karte, ohne die Seite zu verlassen.",
+   "monthly": "Monatlich",
+   "yearly": "Jährlich",
+   "save": "bis zu 12 % sparen",
+   "perMonth": "/Monat",
+   "billedMonthly": "monatlich abgerechnet",
+   "billedYearly": "einmal jährlich abgerechnet",
+   "popular": "Am beliebtesten",
+   "guarantee": "7 Tage Garantie: nichts für dich? Volle Rückerstattung.",
+   "tiers": [
+    {
+     "id": "free",
+     "name": "Kostenlos",
+     "desc": "Zum Kennenlernen von Aura.",
+     "items": [
+      "30 Nachrichten pro Tag mit den schnellen KIs",
+      "Aura Auto wählt die KI, mit Röntgenblick",
+      "PDF, Word und Tabellen senden",
+      "3 Websuchen pro Tag, mit Quellen",
+      "Bis zu 3 KIs vergleichen, mit Widerspruchswarnung",
+      "Aura auf WhatsApp"
+     ],
+     "cta": "Kostenlos starten"
+    },
+    {
+     "id": "pro",
+     "name": "Pro",
+     "desc": "Für alle, die täglich KI nutzen.",
+     "items": [
+      "Etwa 400 Nachrichten pro Monat mit den Top-KIs (GPT, Claude, Gemini Pro)",
+      "Danach geht es mit den schnellen KIs weiter, bis zu etwa 600 pro Monat",
+      "30 Studio-Credits pro Monat: Bilder und Videos mit Nano Banana",
+      "Aura Code: Websites und Systeme im Gespräch mit der KI bauen",
+      "40 Websuchen pro Tag, mit Quellen",
+      "Dateien, Synthese und Widerspruchswarnung",
+      "Aura auf WhatsApp",
+      "Vor Monatsende aufgebraucht? Einmaliges Zusatzpaket für R$ 29,90"
+     ],
+     "cta": "Pro holen"
+    },
+    {
+     "id": "business",
+     "name": "Business",
+     "desc": "Für Teams und Unternehmen.",
+     "items": [
+      "Alles aus Pro mit mehr Nutzung: etwa 650 Top-KI-Nachrichten und insgesamt 1.000, pro Person",
+      "40 Studio-Credits pro Person und Monat",
+      "Aura Code mit Servern: Systeme mit Datenbank und Login",
+      "Team-Dashboard: Personen einladen und die Nutzung jeder Person sehen",
+      "Eigenes Kontingent pro Person: niemand verbraucht das eines Kollegen",
+      "80 Websuchen pro Tag, pro Person",
+      "Pix oder Karte, in Real, für beliebig viele Personen"
+     ],
+     "cta": "Business holen"
+    }
+   ],
+   "perSeat": "pro Person",
+   "compara": {
+    "titulo": "Was es kosten würde, jede einzeln zu abonnieren",
+    "separado": "Jede einzeln abonnieren",
+    "total": "Gesamt pro Monat",
+    "comAura": "Mit Aura, alles in einem",
+    "porMes": "/Monat",
+    "economia": "Du sparst {valor} im Monat ({pct} % weniger)",
+    "inclui": [
+     "GPT, Claude, Gemini, Grok, Llama und Mistral",
+     "Aura Code: Websites und Systeme im Gespräch",
+     "Studio-Credits jeden Monat: Bilder und Videos mit Nano Banana",
+     "Pix oder Karte, in Real, mit 7 Tagen Garantie"
+    ]
+   }
+  },
+  "checkout": {
+   "title": "Aura abonnieren",
+   "close": "Schließen",
+   "plan": "Tarif",
+   "cycle": "Abrechnung",
+   "total": "Heute fällig",
+   "step": [
+    "Tarif",
+    "Deine Angaben",
+    "Zahlung"
+   ],
+   "name": "Vollständiger Name",
+   "email": "E-Mail",
+   "next": "Weiter",
+   "back": "Zurück",
+   "pix": "Pix",
+   "card": "Karte",
+   "pixHint": "Sofortige Freigabe. Öffne deine Banking-App und scanne den Code.",
+   "cardHint": "Automatische monatliche (oder jährliche) Abrechnung. Du wirst zur sicheren Seite von Mercado Pago weitergeleitet und kommst danach hierher zurück.",
+   "genPix": "Pix erzeugen",
+   "payCard": "Per Karte zahlen",
+   "copy": "Pix-Code kopieren",
+   "copied": "Code kopiert!",
+   "waiting": "Warte auf die Zahlung…",
+   "secure": "Zahlungen werden von Mercado Pago abgewickelt. Aura sieht oder speichert deine Kartendaten nie.",
+   "demo": "Demo-Modus: Es wird nichts abgebucht. Echte Zahlungen werden aktiv, sobald der Mercado-Pago-Schlüssel konfiguriert ist.",
+   "simulate": "Genehmigte Zahlung simulieren",
+   "successTitle": "Fertig, dein Abo ist aktiv!",
+   "successBody": "Wir haben dir den Beleg per E-Mail geschickt. Alle Funktionen deines Tarifs sind einsatzbereit.",
+   "goApp": "Aura öffnen",
+   "needLogin": "Melde dich an, um zu abonnieren. Das dauert 10 Sekunden.",
+   "login": "Anmelden und weiter",
+   "errors": {
+    "name": "Gib deinen Namen ein.",
+    "email": "Gib eine gültige E-Mail-Adresse ein.",
+    "generic": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+   },
+   "terms": "Wenn du fortfährst, stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu."
+  },
+  "faq": {
+   "kicker": "FAQ",
+   "title": "Fragen und Antworten",
+   "items": [
+    {
+     "q": "Was ist Aura?",
+     "a": "Aura ist ein KI-Assistent, der mehrere Modelle wie GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo vereint. Es wählt automatisch die beste KI für jede Frage und zeigt dir, welche geantwortet hat."
+    },
+    {
+     "q": "Wie unterscheidet sich Aura von ChatGPT?",
+     "a": "ChatGPT nutzt nur Modelle von OpenAI. Aura nutzt Modelle von sechs verschiedenen Unternehmen, wählt das beste für jede Aufgabe, lässt dich bis zu drei Antworten nebeneinander vergleichen und warnt dich, wenn die Modelle sich widersprechen."
+    },
+    {
+     "q": "Wie entscheidet Aura, welche KI antwortet?",
+     "a": "Aura liest die Anfrage und erkennt die Art der Aufgabe (Code, Reasoning, schnelle Frage, langer Text). Danach wählt es das Modell, das bei dieser Aufgabenart am wahrscheinlichsten richtigliegt. Der Grund steht im Röntgenblick der Antwort."
+    },
+    {
+     "q": "Was kostet Aura?",
+     "a": "Aura hat einen kostenlosen Tarif zum Einstieg. Pro kostet R$ 99,90 pro Monat oder R$ 89,90 pro Monat bei jährlicher Abrechnung und enthält etwa 400 Nachrichten mit Top-Modellen und insgesamt 600 pro Monat. Business kostet R$ 159,90 pro Person und Monat oder R$ 139,90 bei jährlicher Abrechnung, mit etwa 650 Nachrichten mit Top-Modellen und insgesamt 1.000. Beide Tarife enthalten jeden Monat Studio-Credits (30 bei Pro, 40 pro Person bei Business) für Bilder und Videos sowie Aura Code. Zum Vergleich: ChatGPT Plus allein kostet etwa R$ 110 pro Monat."
+    },
+    {
+     "q": "Kann ich mit Pix bezahlen?",
+     "a": "Ja. Du kannst direkt auf der Website per Pix oder Kreditkarte in brasilianischen Real zahlen. Pix-Zahlungen werden sofort freigegeben."
+    },
+    {
+     "q": "Gibt es bei Aura eine Garantie?",
+     "a": "Ja: 7 Tage Garantie. Wenn es dir in den ersten 7 Tagen nicht gefällt, erstatten wir dir, was du bezahlt hast, ohne Fragen."
+    },
+    {
+     "q": "Kann ich jederzeit kündigen?",
+     "a": "Ja. Es gibt keine Bindung. Und innerhalb der ersten 7 Tage erstatten wir dir, was du bezahlt hast, wenn es nichts für dich ist."
+    },
+    {
+     "q": "Sind meine Daten und Chats sicher?",
+     "a": "Jeder sieht nur seine eigenen Chats. Du kannst alle deine Daten jederzeit in den Kontoeinstellungen exportieren oder löschen."
+    },
+    {
+     "q": "Ist Aura mit OpenAI, Google oder Anthropic verbunden?",
+     "a": "Nein. Aura ist ein unabhängiges Produkt, das über die offiziellen Schnittstellen auf die Modelle dieser Unternehmen zugreift. Die Namen dienen nur dazu, jedes Modell zu benennen."
+    }
+   ]
+  },
+  "final": {
+   "title": "Einmal fragen. Die beste Antwort bekommen.",
+   "body": "Jetzt kostenlos starten. Keine Karte nötig.",
+   "cta": "Kostenlos starten",
+   "secondary": "Preise ansehen"
+  },
+  "footer": {
+   "tagline": "Die beste KI für jede Aufgabe.",
+   "product": "Produkt",
+   "company": "Rechtliches",
+   "links": [
+    {
+     "label": "So funktioniert's",
+     "href": "#como-funciona"
+    },
+    {
+     "label": "Warum Aura",
+     "href": "#diferenciais"
+    },
+    {
+     "label": "Preise",
+     "href": "#planos"
+    },
+    {
+     "label": "FAQ",
+     "href": "#duvidas"
+    }
+   ],
+   "legal": [
+    {
+     "label": "Nutzungsbedingungen",
+     "href": "/termos"
+    },
+    {
+     "label": "Datenschutzerklärung",
+     "href": "/privacidade"
+    },
+    {
+     "label": "Anmelden",
+     "href": "/login"
+    }
+   ],
+   "disclaimer": "Aura ist ein unabhängiges Produkt und steht in keiner Verbindung zu den genannten KI-Unternehmen und wird nicht von ihnen unterstützt. Modell- und Firmennamen werden beschreibend verwendet."
+  }
+ },
+ "vitrine": {
+  "topo": {
+   "selos": [
+    {
+     "grande": "6",
+     "pequeno": "KI-Familien"
+    },
+    {
+     "grande": "Pix",
+     "pequeno": "in Real"
+    },
+    {
+     "grande": "7 Tage",
+     "pequeno": "Garantie"
+    }
+   ],
+   "titulo": [
+    "Die besten KIs der Welt",
+    "in einem Abo."
+   ],
+   "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einer Unterhaltung. Aura wählt die passende KI für jede Frage, vergleicht Antworten und warnt dich, wenn sie sich widersprechen.",
+   "precoAntes": "ab",
+   "preco": "R$ 89,90/Monat",
+   "cta": "Kostenlos starten",
+   "abaixo": "Kostenlos starten, ohne Karte · 7 Tage Garantie bei bezahlten Tarifen",
+   "janela": "Aura · neuer Chat"
+  },
+  "barra": {
+   "antes": "Ab",
+   "preco": "R$ 89,90",
+   "depois": "/Monat bei jährlicher Abrechnung",
+   "cta": "Tarife ansehen"
+  },
+  "economize": {
+   "titulo": [
+    "Spare mehr als",
+    "{valor} im Jahr"
+   ],
+   "sub": "Hör auf, jede KI einzeln zu bezahlen. Mit Aura Pro nutzt du alle zum Preis von einer.",
+   "total": "Gesamt pro Monat",
+   "aura": "Aura Pro",
+   "precoAura": "R$ 99,90",
+   "porMes": "/Monat",
+   "ouAnual": "oder R$ 89,90/Monat bei jährlicher Abrechnung",
+   "nota": "Ungefährer Monatspreis jedes Abos in Brasilien, mit Wechselkurs und IOF-Steuer. Preise können sich ändern; schau auf den offiziellen Websites nach. Die Nutzungslimits unterscheiden sich je nach Tarif."
+  },
+  "modelos": {
+   "rotulo": "Modelle",
+   "titulo": [
+    "Die Köpfe,",
+    "die für dich arbeiten"
+   ],
+   "sub": "Sechs KI-Familien, immer in ihren neuesten Versionen. Aura wählt bei jeder Frage unter ihnen aus.",
+   "antes": "Zurück",
+   "depois": "Weiter",
+   "lista": [
+    {
+     "id": "openai",
+     "modelo": "GPT 5.4",
+     "texto": "Gut in fast allem: Reasoning, Schreiben und Code. Der Vielseitigste der Gruppe."
+    },
+    {
+     "id": "anthropic",
+     "modelo": "Claude Sonnet 4.6",
+     "texto": "Sorgfältige Analyse, natürliches Schreiben und Code. Hervorragend für Verträge und lange Dokumente."
+    },
+    {
+     "id": "google",
+     "modelo": "Gemini 3.1 Pro",
+     "texto": "Liest riesige Dokumente auf einmal und versteht Bilder. Ideal für Berichte und Recherche."
+    },
+    {
+     "id": "xai",
+     "modelo": "Grok 4.3",
+     "texto": "Schnell und auf den Punkt, gut für Gespräche und Ideen."
+    },
+    {
+     "id": "meta",
+     "modelo": "Llama 4 Maverick",
+     "texto": "Schnell und günstig für Alltagsaufgaben."
+    },
+    {
+     "id": "mistral",
+     "modelo": "Mistral Large",
+     "texto": "Leicht und effizient, mit guten Antworten in vielen Sprachen."
+    }
+   ]
+  },
+  "studio": {
+   "rotulo": "Aura Studio",
+   "titulo": [
+    "Beschreibe die Idee.",
+    "Aura macht das Video."
+   ],
+   "sub": "Schreibe in wenigen Worten, was du willst. Aura verbessert die Anfrage, wählt das Videomodell und liefert es fertig für Reels, TikTok und Anzeigen.",
+   "pedido": "8-Sekunden-Video, in dem Kaffee eingeschenkt wird, Morgenlicht, für Instagram",
+   "gerar": "Video erzeugen",
+   "cta": "Studio entdecken",
+   "chips": [
+    "Veo 3.1",
+    "Kling 3.0",
+    "Seedance 2.0",
+    "Hailuo 02"
+   ],
+   "usos": [
+    "Reels & TikTok",
+    "Produktanzeige",
+    "Sprechende Person",
+    "Filmische Szene"
+   ]
+  },
+  "garantia": {
+   "numero": "7",
+   "sobre": "Tage Garantie",
+   "titulo": "Teste es 7 Tage lang, ohne Risiko.",
+   "texto": "Wenn es nichts für dich ist, erstatten wir dir 100 % des bezahlten Betrags, ohne Fragen."
+  },
+  "porque": {
+   "rotulo": "Vergleich",
+   "titulo": [
+    "Warum Aura",
+    "und nicht eine einzige KI?"
+   ],
+   "sub": "Ein Abo bei nur einer KI heißt, mit der Meinung nur einer KI zu leben.",
+   "colunas": [
+    "",
+    "Aura",
+    "Eine einzelne KI"
+   ]
+  },
+  "seguranca": {
+   "rotulo": "Sicherheit",
+   "titulo": [
+    "Deine Daten",
+    "gehören dir."
+   ],
+   "sub": "Unterhaltungen, Dateien und Zahlungen werden sorgfältig behandelt, gemäß der brasilianischen LGPD.",
+   "cards": [
+    {
+     "titulo": "Nur du siehst deine Chats",
+     "texto": "Jedes Konto sieht nur, was ihm gehört. Nicht andere Nutzer, nicht das Unternehmen nebenan."
+    },
+    {
+     "titulo": "Alles exportieren oder löschen",
+     "texto": "Lade deine Unterhaltungen herunter oder lösche dein Konto und deine Daten mit einem Klick, wann immer du willst."
+    },
+    {
+     "titulo": "Zahlungen über Mercado Pago",
+     "texto": "Pix oder Karte, abgewickelt von Mercado Pago, in Real. Aura speichert nie deine Kartennummer."
+    }
+   ]
+  }
+ },
+ "paginas": {
+  "pular": "Zum Inhalt springen",
+  "nav": {
+   "produto": "So funktioniert's",
+   "paraQuem": "Für wen",
+   "precos": "Preise",
+   "comparar": "Vergleichen",
+   "studio": "Studio",
+   "verTodos": "Sieh, wie jedes Profil es nutzt"
+  },
+  "migalha": {
+   "inicio": "Start"
+  },
+  "paraQuem": {
+   "kicker": "Für wen",
+   "titulo": "Gemacht für Menschen, die mit KI leben",
+   "sub": "Jedes Profil nutzt Aura anders. Sieh echte Beispielanfragen und die KI, die Aura jeweils wählen würde.",
+   "ver": "Seite ansehen"
+  },
+  "globo": {
+   "kicker": "Beispiele",
+   "titulo": "Eine Frage, die richtige KI",
+   "legenda": "Beispielhafte Anfragen und die KI, die Aura wählen würde, in Städten in ganz Brasilien.",
+   "anterior": "Vorheriges Beispiel",
+   "proximo": "Nächstes Beispiel",
+   "pino": "Beispiel anzeigen aus"
+  },
+  "segmento": {
+   "voltar": "Für wen",
+   "cta": "Kostenlos starten",
+   "assinar": {
+    "pro": "Pro holen",
+    "business": "Business holen"
+   },
+   "escolheu": "Aura würde wählen",
+   "porque": "Grund",
+   "resultado": "Du bekommst",
+   "planoTitulo": "Der passende Tarif für dich",
+   "faqTitulo": "Fragen von Menschen wie dir",
+   "outros": "Weitere Profile",
+   "heliceLegenda": "Sechs KI-Familien arbeiten an deiner Anfrage"
+  },
+  "chat": {
+   "titulo": "Frag, was du willst",
+   "sub": "Probiere es jetzt aus, ohne Anmeldung. Sieh, welche KI Aura wählt und warum.",
+   "placeholder": "Tippe deine Frage…",
+   "enviar": "Frage senden",
+   "sugestoes": [
+    "Schreibe eine Bildunterschrift für einen Kaffee-Launch",
+    "Erkläre den Zinseszins mit einem Beispiel",
+    "Behebe diese Funktion: const sum = (a, b) => a - b",
+    "Was kostet Aura?"
+   ],
+   "passos": [
+    "Deine Anfrage wird gelesen",
+    "Die beste KI wird gewählt",
+    "Verwendet"
+   ],
+   "raioX": "Röntgenblick",
+   "idealPro": "Mit Pro würde antworten:",
+   "respondeuAgora": "In der Demo hat die schnelle Version geantwortet:",
+   "fonteFaq": "Antwort aus unserem Hilfecenter",
+   "restante1": "Noch 1 kostenlose Frage",
+   "restantesN": "Noch {n} kostenlose Fragen",
+   "limite": "Du hast die Fragen dieser Vorschau aufgebraucht. Mach im vollständigen Aura-Chat weiter: 15 Fragen pro Tag ohne Konto, 30 mit einem kostenlosen Konto.",
+   "continuar": "Vollständigen Chat öffnen",
+   "erro": "Ich konnte gerade nicht antworten. Versuche es gleich noch einmal.",
+   "criarConta": "Kostenloses Konto erstellen",
+   "verPlanos": "Tarife ansehen",
+   "abrir": "Mit Aura chatten",
+   "fechar": "Chat schließen",
+   "nova": "Neuer Chat",
+   "aviso": "Aura kann Fehler machen. Teile in dieser Demo keine persönlichen Daten.",
+   "voce": "Du"
+  },
+  "como": {
+   "meta": {
+    "title": "So funktioniert Aura: Routing zwischen KIs, Röntgenblick und Vergleich | Aura",
+    "description": "Sieh, wie Aura bei jeder Nachricht zwischen GPT, Claude, Gemini, Grok, Llama und Mistral wählt, für jede Antwort einen Röntgenblick zeigt, KIs vergleicht und die Kosten im Griff behält."
+   },
+   "kicker": "So funktioniert's",
+   "titulo": "Einblick in Aura",
+   "sub": "Du schreibst wie gewohnt. Im Hintergrund entscheidet Aura, welche KI antwortet, zeigt dir warum und behält die Kosten im Griff.",
+   "painel": {
+    "kicker": "Dein Dashboard",
+    "titulo": "Völlig transparent, auf den Cent genau",
+    "sub": "Beispiel der monatlichen Nutzungsübersicht eines Pro-Abonnenten: wie viele Nachrichten, welche KIs geantwortet haben und wie viel Kontingent übrig ist.",
+    "aviso": "Beispieldaten.",
+    "mensagens": "Nachrichten diesen Monat",
+    "cota": "Genutztes Top-Modell-Kontingent",
+    "economia": "Gespart gegenüber 3 Abos",
+    "porIa": "Wer geantwortet hat",
+    "total": "Antworten",
+    "tarefas": "Anfragetypen",
+    "detalhe": "diesen Monat"
+   }
+  },
+  "precos": {
+   "meta": {
+    "title": "Aura-Preise: Tarife in Real mit Pix, ab R$ 0 | Aura",
+    "description": "Aura-Tarife: kostenlos starten, Pro für R$ 99,90 im Monat und Business für R$ 159,90 pro Person. Alle KIs in einem Abo, in Real, per Pix oder Karte, mit 7 Tagen Garantie."
+   },
+   "usoTitulo": "Wie viel du nutzen kannst",
+   "usoSub": "Jeder Tarif enthält ein Kontingent an Nachrichten mit Top-Modellen (GPT, Claude, Gemini Pro). Danach antwortet Aura bis zum Monatslimit weiter mit schnellen Modellen. Alles erneuert sich am 1.",
+   "usoColunas": [
+    "",
+    "Kostenlos",
+    "Pro",
+    "Business"
+   ],
+   "usoLinhas": [
+    [
+     "Nachrichten mit Top-Modellen",
+     "—",
+     "≈ 400 pro Monat",
+     "≈ 650 pro Monat"
+    ],
+    [
+     "Nachrichten insgesamt",
+     "30 pro Tag",
+     "≈ 600 pro Monat",
+     "≈ 1.000 pro Monat"
+    ],
+    [
+     "Schnelle Modelle (GPT mini, Haiku, Gemini Flash, Llama, Grok, Mistral)",
+     "Ja",
+     "Ja",
+     "Ja"
+    ],
+    [
+     "Bis zu 3 KIs vergleichen und Synthese",
+     "Ja",
+     "Ja",
+     "Ja"
+    ],
+    [
+     "Röntgenblick bei jeder Antwort",
+     "Ja",
+     "Ja",
+     "Ja"
+    ]
+   ],
+   "usoNota": "Die Nachrichtenzahlen sind ungefähr: sehr lange Anfragen zählen mehr, kurze weniger."
+  },
+  "comparar": {
+   "meta": {
+    "title": "Aura im Vergleich zu getrennten Abos für ChatGPT, Claude und Gemini | Vergleich",
+    "description": "Vergleiche Aura mit dem Einzelabo jeder KI und mit anderen Aggregatoren: Preis in Real, Pix, automatische Modellwahl, Röntgenblick und Widerspruchswarnung."
+   },
+   "kicker": "Vergleichen",
+   "titulo": "Ein Abo oder mehrere?",
+   "sub": "Was sich ändert, wenn du mehrere KI-Abos in Dollar durch eines in Real ersetzt, das die richtige KI selbst auswählt."
+  }
+ },
+ "segmentos": {
+  "advogados": {
+   "menu": "Anwälte",
+   "menuDesc": "Verträge, Schriftsätze und lange Akten",
+   "meta": {
+    "title": "KI für Anwälte: Verträge, Schriftsätze und Akten mit dem richtigen Modell | Aura",
+    "description": "Aura vereint GPT, Claude und Gemini in einem Abo für Anwälte. Prüfe Verträge, fasse lange Akten zusammen und vergleiche Antworten verschiedener KIs, bevor du entscheidest.",
+    "keywords": [
+     "KI für Anwälte",
+     "Legal-KI",
+     "KI für Vertragsprüfung",
+     "KI für Aktenzusammenfassung",
+     "ChatGPT für Anwälte"
+    ]
+   },
+   "hero": {
+    "badge": "Für die juristische Arbeit",
+    "titulo": [
+     "Drei KIs prüfen",
+     "denselben Vertrag."
+    ],
+    "sub": "In der juristischen Arbeit ist eine falsche Antwort teuer. Aura wählt die beste KI für jede juristische Aufgabe, vergleicht bis zu drei und sagt dir, wenn sie sich widersprechen, damit du weißt, wo du zweimal hinschauen solltest.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Was KI in der Kanzlei ausbremst",
+    "itens": [
+     {
+      "titulo": "Welcher KI vertrauen?",
+      "texto": "Jede ist in etwas anderem gut. Du hast keine Zeit, bei jeder Anfrage alle zu testen."
+     },
+     {
+      "titulo": "Riesige Dokumente",
+      "texto": "Lange Akten und Verträge sprengen die Grenzen vieler Modelle oder kommen nur halb zusammengefasst zurück."
+     },
+     {
+      "titulo": "Mehrere Abos",
+      "texto": "ChatGPT, Claude, Gemini: jedes mit eigener Karte und eigener Rechnung."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Wie Aura durch einen Tag in der Kanzlei arbeitet",
+    "sub": "Beispielanfragen und die KI, die Aura jeweils wählen würde.",
+    "itens": [
+     {
+      "pedido": "Prüfe diesen Dienstleistungsvertrag und markiere Klauseln, die meinem Mandanten schaden.",
+      "ia": "Claude",
+      "motivo": "Langes, sorgfältiges Lesen",
+      "resultado": "Riskante Klauseln, zitiert, mit Begründung."
+     },
+     {
+      "pedido": "Fasse diese 180-seitige Akte zusammen: Parteien, Anträge, Entscheidungen und Fristen.",
+      "ia": "Gemini",
+      "motivo": "Sehr langes Dokument",
+      "resultado": "Eine einseitige Fallchronologie."
+     },
+     {
+      "pedido": "Ordne die Argumente dieser Verteidigung vom stärksten zum schwächsten.",
+      "ia": "GPT",
+      "motivo": "Logik und Struktur",
+      "resultado": "Eine Gliederung, bereit zum Ausformulieren."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "3",
+     "rotulo": "KIs nebeneinander bei derselben Anfrage verglichen"
+    },
+    {
+     "valor": "1",
+     "rotulo": "Abo, bezahlt per Pix oder Karte"
+    },
+    {
+     "valor": "7 Tage",
+     "rotulo": "Geld-zurück-Garantie"
+    }
+   ],
+   "cuidado": "Aura hilft dir beim Lesen, Ordnen und Schreiben, ersetzt aber keinen Anwalt. Prüfe zitierte Gesetze und Urteile immer nach: KIs machen Fehler, deshalb zeigt dir Aura, wann sie sich widersprechen.",
+   "faq": [
+    {
+     "q": "Kann ich mit Aura Schriftsätze entwerfen?",
+     "a": "Ja, zum Entwerfen, Prüfen und Ordnen von Argumenten. Die abschließende Prüfung und die Verantwortung bleiben immer beim Anwalt. Prüfe jedes Zitat."
+    },
+    {
+     "q": "Kann Aura Akten lesen?",
+     "a": "Füge den Text des Dokuments in den Chat ein. Bei sehr langen Texten wählt Aura ein Modell mit großem Gedächtnis, etwa Gemini."
+    },
+    {
+     "q": "Was kostet es?",
+     "a": "Pro kostet R$ 99,90 im Monat (R$ 89,90 bei jährlicher Abrechnung) mit etwa 400 Nachrichten mit Top-Modellen pro Monat. Du kannst kostenlos starten."
+    },
+    {
+     "q": "Werden meine Dokumente gespeichert?",
+     "a": "Unterhaltungen bleiben in deinem Konto und du kannst sie jederzeit löschen. Vermeide es, sensible Mandantendaten einzufügen, die die Anfrage nicht braucht."
+    }
+   ],
+   "final": {
+    "titulo": "Probiere es beim nächsten Vertrag aus, der auf deinem Tisch landet.",
+    "texto": "Starte kostenlos. Wechsle den Tarif, wenn du den Unterschied spürst."
+   }
+  },
+  "marketing": {
+   "menu": "Marketing und Agenturen",
+   "menuDesc": "Texte, Skripte und Kampagnen",
+   "meta": {
+    "title": "KI für Marketing und Agenturen: Texte, Skripte und Kampagnen | Aura",
+    "description": "Erhalte drei Versionen jedes Textes von verschiedenen KIs und behalte die beste. Aura vereint GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo für Marketer.",
+    "keywords": [
+     "KI für Marketing",
+     "KI für Social Media",
+     "KI für Agenturen",
+     "KI-Bildunterschriften-Generator",
+     "KI-Videoskript"
+    ]
+   },
+   "hero": {
+    "badge": "Für Marketing, Social Media und Agenturen",
+    "titulo": [
+     "Drei Texter.",
+     "Ein Klick."
+    ],
+    "sub": "Bitte um eine Bildunterschrift, ein Skript oder eine Anzeige und erhalte Versionen verschiedener KIs nebeneinander. Behalte die beste oder lass Aura das Beste aus allen zusammenführen.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Warum dieselbe alte KI ermüdet",
+    "itens": [
+     {
+      "titulo": "Texte, die nach KI klingen",
+      "texto": "Immer dasselbe Modell zu nutzen lässt alles gleich klingen. Das merken die Leute."
+     },
+     {
+      "titulo": "Nur eine Idee",
+      "texto": "Du fragst, bekommst eine Antwort und musst noch einmal fragen, um Optionen zu bekommen."
+     },
+     {
+      "titulo": "Ein Tool für alles",
+      "texto": "Eine KI zum Schreiben, eine andere für Analysen, eine weitere für Recherche. Und für jede eine Rechnung."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Vom Briefing zum Post",
+    "sub": "Beispielanfragen und die KI, die Aura jeweils wählen würde.",
+    "itens": [
+     {
+      "pedido": "Schreibe 3 Bildunterschriften für den Launch eines Specialty-Kaffees, lockerer Ton.",
+      "ia": "Claude",
+      "motivo": "Natürliches, kreatives Schreiben",
+      "resultado": "Drei Bildunterschriften mit unterschiedlichen Aufhängern zum Testen."
+     },
+     {
+      "pedido": "Reels-Skript über 30 Sekunden mit einem Hook in den ersten 2 Sekunden.",
+      "ia": "GPT",
+      "motivo": "Struktur und Tempo",
+      "resultado": "Skript Szene für Szene mit Text im Bild."
+     },
+     {
+      "pedido": "Analysiere diese Kampagnenergebnisse und sag mir, wo ich Budget kürzen soll.",
+      "ia": "Gemini",
+      "motivo": "Viele Daten auf einmal",
+      "resultado": "Die 3 wirkungsvollsten Kürzungen, erklärt."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "6",
+     "rotulo": "KI-Familien für mehr Stilvielfalt"
+    },
+    {
+     "valor": "3",
+     "rotulo": "Versionen nebeneinander im Vergleichsmodus"
+    },
+    {
+     "valor": "R$ 99,90",
+     "rotulo": "im Monat, weniger als ein ausländisches Abo"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Funktioniert es für Agenturen?",
+     "a": "Ja. Bei Business hat jede Person ihren eigenen Zugang und mehr Nutzung als bei Pro."
+    },
+    {
+     "q": "Erstellt Aura Bilder?",
+     "a": "Heute konzentriert sich Aura auf Text: Ideen, Bildunterschriften, Skripte, Anzeigen, Analysen und E-Mails."
+    },
+    {
+     "q": "Wie vermeide ich Texte, die nach KI klingen?",
+     "a": "Nutze Vergleichen: Drei verschiedene KIs schreiben dieselbe Anfrage, und du wählst oder mischst das Beste aus jeder."
+    },
+    {
+     "q": "Was kostet es?",
+     "a": "Pro kostet R$ 99,90 im Monat (R$ 89,90 bei jährlicher Abrechnung). Business kostet R$ 159,90 pro Person. Du kannst kostenlos starten."
+    }
+   ],
+   "final": {
+    "titulo": "Dein nächster Post verdient mehr als eine Meinung.",
+    "texto": "Kostenlos starten. Keine Karte."
+   }
+  },
+  "programadores": {
+   "menu": "Entwickler",
+   "menuDesc": "Code, Reviews und Architektur",
+   "meta": {
+    "title": "KI für Entwickler: Claude, GPT und Gemini an einem Ort | Aura",
+    "description": "Aura wählt die beste KI für jede Programmieraufgabe: Claude zum Schreiben von Code, Gemini für riesige Dateien, schnelle Modelle für kurze Fragen. Vergleiche Lösungen nebeneinander.",
+    "keywords": [
+     "KI zum Programmieren",
+     "Claude für Code",
+     "Programmier-KIs vergleichen",
+     "KI für Entwickler",
+     "KI-Code-Review"
+    ]
+   },
+   "hero": {
+    "badge": "Für Entwickler",
+    "titulo": [
+     "Das beste Modell",
+     "für jeden Commit."
+    ],
+    "sub": "Claude zum Schreiben von Code, Gemini zum Lesen riesiger Dateien, GPT zum Durchdenken der Architektur, ein schnelles Modell für die kurze Frage. Aura wählt und zeigt dir, welches und warum.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Das Leben mit nur einer KI",
+    "itens": [
+     {
+      "titulo": "Jedes Modell glänzt bei etwas anderem",
+      "texto": "Das beste bei Code ist nicht immer das beste beim Erklären oder beim Lesen einer Datei mit 3.000 Zeilen."
+     },
+     {
+      "titulo": "Den ganzen Tag Tabs wechseln",
+      "texto": "Dieselbe Frage in einen anderen Chat kopieren, um sie gegenzuprüfen."
+     },
+     {
+      "titulo": "Abos läppern sich",
+      "texto": "Zwei oder drei bezahlte KIs, um für jede Aufgabe die beste zu haben."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Ein Nachmittag mit Code",
+    "sub": "Beispielanfragen und die KI, die Aura jeweils wählen würde.",
+    "itens": [
+     {
+      "pedido": "Refaktoriere diese React-Komponente, um Datenlogik und UI zu trennen.",
+      "ia": "Claude",
+      "motivo": "Stark bei Code",
+      "resultado": "Ein neuer Hook, eine saubere Komponente und das Warum jeder Änderung."
+     },
+     {
+      "pedido": "Lies dieses Log mit 4.000 Zeilen und finde die Fehlerursache.",
+      "ia": "Gemini",
+      "motivo": "Sehr langer Kontext",
+      "resultado": "Die fehlerhafte Zeile und was dazu geführt hat."
+     },
+     {
+      "pedido": "Was ist der Unterschied zwischen useMemo und useCallback?",
+      "ia": "GPT mini",
+      "motivo": "Kurze Frage, niedrige Kosten",
+      "resultado": "Eine kurze Antwort in Sekunden."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "Röntgenblick",
+     "rotulo": "zeigt Modell, Grund, Zeit und Kosten jeder Antwort"
+    },
+    {
+     "valor": "3",
+     "rotulo": "Lösungen nebeneinander verglichen"
+    },
+    {
+     "valor": "1",
+     "rotulo": "Abo statt mehrerer"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Kann ich das Modell selbst wählen?",
+     "a": "Ja. Aura Auto wählt für dich, aber du kannst jederzeit ein bestimmtes Modell festlegen."
+    },
+    {
+     "q": "Gibt es eine Editor-Integration?",
+     "a": "Noch nicht. Heute läuft Aura im Browser und auf WhatsApp, mit Chat, Datei-Uploads (auch Code und Logs), Vergleich und Synthese."
+    },
+    {
+     "q": "Wie viele Nachrichten bekomme ich?",
+     "a": "Mit Pro etwa 400 Nachrichten mit Top-Modellen pro Monat und insgesamt 600. Business bietet etwa 650 und 1.000."
+    },
+    {
+     "q": "Was kostet es?",
+     "a": "Pro kostet R$ 99,90 im Monat (R$ 89,90 bei jährlicher Abrechnung). Du kannst kostenlos starten."
+    }
+   ],
+   "final": {
+    "titulo": "Hör auf, dieselbe Frage in drei Tabs einzufügen.",
+    "texto": "Kostenlos starten. Keine Karte."
+   }
+  },
+  "estudantes": {
+   "menu": "Studierende",
+   "menuDesc": "Zusammenfassungen, Aufsätze und Lernpläne",
+   "meta": {
+    "title": "KI für Studierende: Zusammenfassungen, Aufsätze und Lernpläne | Aura",
+    "description": "Zusammenfassungen, Erklärungen, Feedback zu Aufsätzen und Lernpläne mit den besten KIs der Welt in einem Abo, das du per Pix bezahlen kannst. Aura wählt die passende KI für jedes Fach.",
+    "keywords": [
+     "KI zum Lernen",
+     "KI-Feedback zu Aufsätzen",
+     "KI-Zusammenfassungen",
+     "KI-Lernplan",
+     "ChatGPT für Studierende"
+    ]
+   },
+   "hero": {
+    "badge": "Für Studierende",
+    "titulo": [
+     "Ein Privatlehrer",
+     "für jedes Fach."
+    ],
+    "sub": "Aura wählt die beste KI zum Erklären, Zusammenfassen oder Korrigieren und zeigt dir, wenn zwei KIs unterschiedliche Antworten geben, damit du nichts Falsches auswendig lernst. Bezahlt per Pix, in Real.",
+    "plano": "pro"
+   },
+   "dores": {
+    "titulo": "Lernen mit KI hat einen Haken",
+    "itens": [
+     {
+      "titulo": "Falsch, aber selbstsicher",
+      "texto": "KI liegt manchmal mit voller Überzeugung falsch. Und du nimmst es mit in die Prüfung."
+     },
+     {
+      "titulo": "Internationale Karte",
+      "texto": "Die besten KIs rechnen in Dollar ab. Nicht jeder Student hat dafür eine Karte."
+     },
+     {
+      "titulo": "Teuer",
+      "texto": "Ein einziges KI-Abo kostet über R$ 100 im Monat."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Eine Lernwoche",
+    "sub": "Beispielanfragen und die KI, die Aura jeweils wählen würde.",
+    "itens": [
+     {
+      "pedido": "Bewerte meinen Aufsatz nach dem ENEM-Bewertungsraster, mit einer Punktzahl pro Kompetenz.",
+      "ia": "Claude",
+      "motivo": "Sorgfältiges Lesen",
+      "resultado": "Eine Punktzahl pro Kompetenz und was in jedem Absatz zu ändern ist."
+     },
+     {
+      "pedido": "Erkläre den Zinseszins so, als hätte ich ihn noch nie gesehen, mit einem Beispiel.",
+      "ia": "GPT",
+      "motivo": "Erklärung Schritt für Schritt",
+      "resultado": "Eine einfache Erklärung mit einem durchgerechneten Beispiel."
+     },
+     {
+      "pedido": "Erstelle einen 8-Wochen-Plan für den Stoff dieser Prüfung.",
+      "ia": "Gemini",
+      "motivo": "Langer Stoffplan",
+      "resultado": "Wochenplan nach Fach und Gewichtung."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "R$ 3.00",
+     "rotulo": "pro Tag bei Pro jährlich"
+    },
+    {
+     "valor": "Pix",
+     "rotulo": "keine internationale Karte, keine Gebühren"
+    },
+    {
+     "valor": "Kostenlos",
+     "rotulo": "zum Start, ohne Karte"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Brauche ich eine Kreditkarte?",
+     "a": "Nein. Du kannst per Pix zahlen, und der kostenlose Tarif verlangt keine Zahlungsmethode."
+    },
+    {
+     "q": "Funktioniert es für Aufnahme- und Beamtenprüfungen?",
+     "a": "Ja: Zusammenfassungen, Erklärungen, durchgerechnete Aufgaben, Feedback zu Aufsätzen und Lernpläne."
+    },
+    {
+     "q": "Und wenn die KI falschliegt?",
+     "a": "Das kann bei jeder KI passieren. Bei Aura vergleichst du bis zu drei KIs und siehst, wenn sie sich widersprechen, das Signal, dein Material zu prüfen."
+    },
+    {
+     "q": "Was kostet es?",
+     "a": "Kostenlos starten. Pro kostet R$ 99,90 im Monat oder R$ 89,90 im Monat bei jährlicher Abrechnung (R$ 3,00 pro Tag)."
+    }
+   ],
+   "final": {
+    "titulo": "Lerne mit den besten KIs der Welt. Zahle per Pix.",
+    "texto": "Starte heute kostenlos."
+   }
+  },
+  "empresas": {
+   "menu": "Unternehmen und Teams",
+   "menuDesc": "Ein Abo für das ganze Team",
+   "meta": {
+    "title": "KI für Unternehmen: die besten KIs für dein ganzes Team | Aura Business",
+    "description": "Gib deinem Team GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo pro Person, in Real, bezahlt per Pix oder Karte. Aura wählt die beste KI für jede Aufgabe und zeigt die Kosten jeder Antwort.",
+    "keywords": [
+     "KI für Unternehmen",
+     "KI für Teams",
+     "KI-Abo für Unternehmen",
+     "ChatGPT für Unternehmen",
+     "Team-KI Brasilien"
+    ]
+   },
+   "hero": {
+    "badge": "Aura Business",
+    "titulo": [
+     "Dein ganzes Team",
+     "mit den besten KIs."
+    ],
+    "sub": "Statt dass jeder mit der eigenen Karte eine andere KI bezahlt, abonniert das Unternehmen Aura: alle KIs, die beste für jede Aufgabe gewählt, in Real, mit transparenten Kosten bei jeder Antwort.",
+    "plano": "Unternehmen"
+   },
+   "dores": {
+    "titulo": "KI bei der Arbeit wird schnell unübersichtlich",
+    "itens": [
+     {
+      "titulo": "Jeder mit einer anderen KI",
+      "texto": "Einer nutzt ChatGPT, ein anderer Gemini, ein weiterer einen Gratis-Tarif. Niemand weiß, was am besten funktioniert."
+     },
+     {
+      "titulo": "Erstattungen in Dollar",
+      "texto": "Abos auf privaten Karten, Gebühren und Belege, die nicht zusammenpassen."
+     },
+     {
+      "titulo": "Unsichtbare Kosten",
+      "texto": "Niemand weiß, was jede Antwort kostet oder welche KI verwendet wurde."
+     }
+    ]
+   },
+   "casos": {
+    "titulo": "Ein Tag im Unternehmen",
+    "sub": "Beispielanfragen und die KI, die Aura jeweils wählen würde.",
+    "itens": [
+     {
+      "pedido": "Antworte diesem verärgerten Kunden mit Einfühlungsvermögen und einer klaren Lösung.",
+      "ia": "Claude",
+      "motivo": "Ton und Schreibstil",
+      "resultado": "Eine versandfertige Antwort."
+     },
+     {
+      "pedido": "Vergleiche diese drei Lieferantenangebote und empfiehl eines.",
+      "ia": "GPT",
+      "motivo": "Analyse und Entscheidung",
+      "resultado": "Vergleichstabelle und eine begründete Auswahl."
+     },
+     {
+      "pedido": "Fasse den 90-seitigen Jahresbericht in 10 Punkten für den Vorstand zusammen.",
+      "ia": "Gemini",
+      "motivo": "Langes Dokument",
+      "resultado": "Einseitige Management-Zusammenfassung."
+     }
+    ]
+   },
+   "provas": [
+    {
+     "valor": "2×",
+     "rotulo": "der Pro-Nutzung, pro Person"
+    },
+    {
+     "valor": "R$",
+     "rotulo": "Preise in Real, Pix oder Karte"
+    },
+    {
+     "valor": "Röntgenblick",
+     "rotulo": "Modell und Kosten bei jeder Antwort sichtbar"
+    }
+   ],
+   "faq": [
+    {
+     "q": "Wie funktioniert die Abrechnung pro Person?",
+     "a": "Jedes Teammitglied erhält einen eigenen Business-Zugang für R$ 159,90 im Monat (R$ 139,90 bei jährlicher Abrechnung), mit mehr Nutzung als Pro (etwa 650 Nachrichten mit Top-Modellen pro Monat). Die verantwortliche Person wählt die Anzahl der Plätze, lädt das Team per Link ein und verfolgt die Nutzung jeder Person im Dashboard."
+    },
+    {
+     "q": "Beeinflusst die Nutzung einer Person die einer anderen?",
+     "a": "Nein. Jede Person hat ihr eigenes Monatskontingent."
+    },
+    {
+     "q": "Gibt es Konditionen für große Teams?",
+     "a": "Bei mehr als 10 Personen schreib uns an die E-Mail-Adresse im Footer."
+    },
+    {
+     "q": "Was kann das Team damit machen?",
+     "a": "Kundenantworten, E-Mails, Angebote, Analyse von Dokumenten und eingefügten Tabellen, Zusammenfassungen, Code und Recherche. Aura wählt für jedes die passende KI."
+    }
+   ],
+   "final": {
+    "titulo": "Ein Abo. Alle KIs. Das ganze Team.",
+    "texto": "Hol dir Business oder probiere es zuerst kostenlos."
+   }
+  }
+ },
+ "galeria": {
+  "rotulo": "Einblick in Aura",
+  "titulo": "Was zwischen deiner Frage und der Antwort passiert",
+  "sub": "In wenigen Sekunden übernimmt Aura die Arbeit, die richtige KI für dich zu wählen.",
+  "passo": "Schritt",
+  "antesRotulo": "Ohne Aura",
+  "antesTitulo": "Eine KI pro Aufgabe. Und du mittendrin.",
+  "antesTexto": "Ein Abo für jede, ein Haufen offener Tabs und am Ende der Zweifel, welcher Antwort du trauen sollst.",
+  "antesArtes": [
+   "post-2342",
+   "post-2343",
+   "post-2344"
+  ],
+  "antesAlt": [
+   "GPT für eine Aufgabe",
+   "Claude für eine andere",
+   "Gemini für eine weitere"
+  ],
+  "depoisRotulo": "Mit Aura",
+  "depoisTitulo": "Eine KI. Viele Köpfe.",
+  "depoisTexto": "Eine Unterhaltung, ein Abo. Aura wählt den richtigen Kopf und vergleicht auf Wunsch die Antworten nebeneinander.",
+  "depoisArte": "post-2328",
+  "depoisAlt": "Der richtige Kopf für die richtige Aufgabe",
+  "cta": "Einmal fragen",
+  "passos": [
+   {
+    "arte": "post-2322",
+    "titulo": "Versteht deine Aufgabe",
+    "texto": "Liest die Anfrage und erkennt, was nötig ist: Schreiben, Code, Mathe, Recherche oder ein langes Dokument."
+   },
+   {
+    "arte": "post-2323",
+    "titulo": "Sichtet die verfügbaren KIs",
+    "texto": "GPT, Claude, Gemini, Grok, Llama und Mistral. Jede ist bei einer anderen Art von Arbeit am besten."
+   },
+   {
+    "arte": "post-2327",
+    "titulo": "Wählt die beste Wahl",
+    "texto": "Die, die diese Anfrage am wahrscheinlichsten richtig löst, zum niedrigsten Preis."
+   },
+   {
+    "arte": "post-2325",
+    "titulo": "Bringt dir die Antwort",
+    "texto": "In Aura, mit Röntgenblick: welche KI geantwortet hat, warum sie gewählt wurde und wie lange es gedauert hat."
+   },
+   {
+    "arte": "post-2326",
+    "titulo": "Du fragst einfach",
+    "texto": "Du musst nicht wissen, welche KI du nehmen sollst. Und du kannst jederzeit selbst eine wählen."
+   }
+  ]
+ },
+ "demo": {
+  "rotulo": "Aura in Aktion",
+  "titulo": [
+   "Du fragst.",
+   "Aura erledigt es und zeigt jeden Schritt."
+  ],
+  "sub": "So sieht der Arbeitsalltag aus: eine Unterhaltung, die passende KI für jede Anfrage und das Ergebnis auf dem Bildschirm.",
+  "abas": {
+   "chat": "Chat",
+   "imagem": "Bilder",
+   "code": "Code"
+  },
+  "pausar": "Pause",
+  "continuar": "Abspielen",
+  "barra": {
+   "inicio": "Start",
+   "studio": "Studio",
+   "imagens": "Bilder",
+   "code": "Code",
+   "comparar": "Vergleichen",
+   "ias": "KIs"
+  },
+  "lateral": {
+   "titulo": "Start",
+   "novo": "Neuer Chat",
+   "fixados": "Angeheftet",
+   "fixos": [
+    "Contentplan für Januar",
+    "Kundenangebote",
+    "Support-Antworten"
+   ],
+   "historico": "Verlauf",
+   "hoje": "Heute",
+   "semana": "Diese Woche",
+   "itens": [
+    "Zusammenfassung des Vertriebsmeetings",
+    "Bildunterschrift für den Freitagspost",
+    "Tabelle der Monatskosten",
+    "Skript für das Produktvideo",
+    "Höfliche Zahlungserinnerung"
+   ]
+  },
+  "compartilhar": "Teilen",
+  "caixa": "Sag Aura, was zu tun ist",
+  "raioX": "Röntgenblick",
+  "cenas": {
+   "chat": {
+    "historico": "Prüfung des Dienstleistungsvertrags",
+    "anexo": "dienstleistungsvertrag.pdf",
+    "paginas": "14 Seiten",
+    "pedido": "Prüfe diesen Dienstleistungsvertrag und nenne mir die 3 Punkte, die ich verhandeln muss",
+    "intro": "Verstanden: den Vertrag prüfen und markieren, was sich zu verhandeln lohnt. Ich lese das ganze Dokument und bringe 3 Punkte zurück, jeweils mit einem Formulierungsvorschlag.",
+    "passos": [
+     "Vertrag wird gelesen (14 Seiten)",
+     "Fristen, Vertragsstrafen und Zahlungsbedingungen werden herausgezogen",
+     "KI wird gewählt: Claude Sonnet, am besten bei langen Dokumenten",
+     "Vorschläge werden formuliert"
+    ],
+    "resposta": [
+     [
+      "50 % Kündigungsgebühr",
+      "fordere 20 % und erst nach 6 Monaten."
+     ],
+     [
+      "Preiserhöhungen nach Ermessen des Lieferanten",
+      "wechsle zu einer jährlichen, inflationsbasierten Anpassung."
+     ],
+     [
+      "Zahlung innerhalb von 7 Tagen",
+      "verhandle 30 Tage nach Rechnungsdatum."
+     ]
+    ],
+    "raioX": "Claude Sonnet 4.6 · gewählt für ein langes Dokument · 6,2 s"
+   },
+   "imagem": {
+    "historico": "Produktfotos für die Kampagne",
+    "pedido": "Produktfotos für eine Kampagne: Parfüm, Serum, Kaffee und Kopfhörer, weiches Licht",
+    "intro": "Ich erstelle die 4 Fotos im gleichen Stil, mit weichem Licht und sauberem Hintergrund, fertig für Anzeigen.",
+    "passos": [
+     "Die Anfrage wird in Fotoanweisungen umgesetzt",
+     "4 Bilder werden mit Nano Banana Pro erzeugt"
+    ],
+    "pronto": "Fertig, im Format 16:9. Möchtest du Varianten, einen anderen Hintergrund oder ein Story-Format?",
+    "raioX": "Nano Banana Pro · 4 Bilder · 8 Credits"
+   },
+   "code": {
+    "historico": "Website der Pizzeria",
+    "pedido": "Baue eine Website für meine Pizzeria mit Speisekarte, Öffnungszeiten und einem WhatsApp-Button",
+    "intro": "Ich baue eine einseitige Website mit Speisekarte, Öffnungszeiten und einem Button, der dein WhatsApp öffnet.",
+    "passos": [
+     "Abschnitte werden geplant: Start, Speisekarte und Kontakt",
+     "Code wird geschrieben",
+     "WhatsApp-Button wird verbunden",
+     "Vorschau wird geöffnet"
+    ],
+    "arquivos": [
+     "index.html",
+     "style.css",
+     "menu.js"
+    ],
+    "pronto": "Deine Website ist fertig. Sieh dir die Vorschau an: Möchtest du sie mit einem Link veröffentlichen?",
+    "raioX": "Claude Sonnet 4.6 · gewählt für Code · 3 Dateien",
+    "site": {
+     "nome": "Bella Massa",
+     "slogan": "Pizza aus dem Holzofen, wie zu Hause",
+     "botao": "Per WhatsApp bestellen",
+     "cardapio": "Speisekarte",
+     "itens": [
+      [
+       "Margherita",
+       "R$ 49"
+      ],
+      [
+       "Pepperoni",
+       "R$ 52"
+      ],
+      [
+       "Vier Käse",
+       "R$ 58"
+      ]
+     ],
+     "horario": "Dienstag bis Sonntag · 18 bis 23 Uhr"
+    }
+   }
+  },
+  "imagens": {
+   "rotulo": "Bilder",
+   "titulo": [
+    "Jedes Bild.",
+    "Beschreibe es einfach."
+   ],
+   "sub": "Erstelle von Grund auf oder bearbeite, was du hast: Hintergrund tauschen, Details korrigieren und Varianten mit Nano Banana erzeugen, ohne Aura zu verlassen.",
+   "pontos": [
+    "Von Text zu Bild in Sekunden",
+    "Per Befehl bearbeiten: Hintergrund, Outfit, Stil",
+    "Nano Banana Pro und Nano Banana in einem Abo"
+   ],
+   "pedido": "Produktfotos für eine Kampagne: Parfüm, Serum, Kaffee und Kopfhörer, weiches Licht",
+   "modelo": "Nano Banana Pro",
+   "formato": "16:9",
+   "gerar": "Erzeugen",
+   "itens": [
+    "Parfüm",
+    "Serum",
+    "Kaffee",
+    "Kopfhörer"
+   ],
+   "cta": "Bilder erstellen"
+  },
+  "conexoes": {
+   "rotulo": "Integrationen",
+   "titulo": [
+    "Arbeite mit deinen",
+    "Dateien",
+    "und WhatsApp",
+    "ohne Aura zu verlassen."
+   ],
+   "sub": "Sende PDFs, Word-Dokumente, Tabellen und sogar Code, durchsuche das Web mit Quellen und führe den Chat auf WhatsApp weiter. Aura liest, vergleicht und beantwortet alles an einem Ort.",
+   "pedido": "Lies diese Verkaufstabelle und sag mir, welche Kunden weniger gekauft haben als im letzten Monat",
+   "anexo": "verkaeufe-november.xlsx",
+   "itens": {
+    "whatsapp": "WhatsApp",
+    "pdf": "PDF",
+    "word": "Word",
+    "excel": "Excel",
+    "csv": "CSV",
+    "codigo": "Code",
+    "web": "Websuche",
+    "foto": "Fotos"
+   },
+   "enviar": "Senden",
+   "internet": "Web",
+   "cta": "Meinen Tarif wählen"
+  }
+ }
+}
