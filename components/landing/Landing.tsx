@@ -1,3 +1,4 @@
+import Mascote from "./vitrine/Mascote";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import Conexoes from "./vitrine/Conexoes";
 import { VITRINE } from "@/lib/vitrine-copy";
@@ -43,6 +44,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <JsonLd lang={lang} />
       <Topo lang={lang} planos="#planos" />
       <AuraEmUso t={DEMO[lang]} fotos={fotos} lang={lang} />
+      <Mascote lang={lang} />
       <Economize lang={lang} />
       <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />

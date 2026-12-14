@@ -464,3 +464,8 @@ body {
   .mesh::after, .text-gradient { animation: none; }
   #conteudo .card:hover { transform: none; }
 }
+
+/* Seção do mascote: balões que flutuam devagar, cada um no seu tempo. */
+.mascote-balao { animation: balao-flutua 6s ease-in-out infinite; }
+@keyframes balao-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .mascote-balao { animation: none; } }

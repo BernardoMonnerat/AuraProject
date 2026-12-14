@@ -14,6 +14,11 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.23.0] - 2026-12-14
+
+### Novo
+- Página inicial: seção do mascote, a coruja maga da Aura (imagem gerada no Canva, public/marca/mascote-coruja.jpg, com selo "Imagem ilustrativa"). "Você pede. A Aura escolhe, faz e entrega.", com balões flutuando em volta da imagem (só coisas que o app faz) e quatro cartões embaixo. No celular os balões ficam empilhados.
+
 ## [1.22.0] - 2026-12-14
 
 ### Novo
