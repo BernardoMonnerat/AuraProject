@@ -48,7 +48,7 @@ export const CODE_SITE = {
     valorTitulo: "Um construtor de sites com IA, sem mensalidade à parte",
     valorTexto:
       "Ferramentas que criam sites com IA costumam cobrar uma assinatura só para isso (o Bolt Pro, por exemplo, sai por cerca de R$ 149 por mês). Na Aura, o Code já vem no plano, junto com todas as IAs de conversa, imagens e vídeos.",
-    valorItens: ["Aura Code incluído no Pro e no Business", "GPT, Claude, Gemini, Grok, Llama e Mistral no mesmo plano", "Créditos do Studio todo mês para imagens e vídeos", "Pix ou cartão, em reais, com 7 dias de garantia"],
+    valorItens: ["Aura Code incluído no Pro e no Business", "GPT, Claude, Gemini e Grok no mesmo plano", "Créditos do Studio todo mês para imagens e vídeos", "Pix ou cartão, em reais, com 7 dias de garantia"],
     valorCta: "Ver os planos",
     faqTitulo: "Perguntas sobre o Aura Code",
     faq: [
@@ -106,7 +106,7 @@ export const CODE_SITE = {
     valorTitulo: "An AI website builder with no extra subscription",
     valorTexto:
       "AI website builders usually charge a subscription just for that (Bolt Pro, for example, costs about R$ 149 a month). With Aura, Code comes with the plan, together with every chat AI, images and videos.",
-    valorItens: ["Aura Code included in Pro and Business", "GPT, Claude, Gemini, Grok, Llama and Mistral in the same plan", "Studio credits every month for images and videos", "Pix or card, in reais, with a 7-day guarantee"],
+    valorItens: ["Aura Code included in Pro and Business", "GPT, Claude, Gemini and Grok in the same plan", "Studio credits every month for images and videos", "Pix or card, in reais, with a 7-day guarantee"],
     valorCta: "See the plans",
     faqTitulo: "Questions about Aura Code",
     faq: [

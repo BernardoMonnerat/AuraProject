@@ -30,7 +30,7 @@ function selo(sigla: string, i: number) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${CORES[i % 5]}"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><text x="32" y="40" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">${sigla}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
-const sigla = (ia: string) => (ia.startsWith("GPT mini") ? "GM" : ia.slice(0, 2).toUpperCase());
+const sigla = (ia: string) => (ia.slice(0, 2).toUpperCase());
 
 export default function GloboExemplos({ lang }: { lang: Lang }) {
   const t = PAGINAS_COPY[lang].globo;

@@ -28,6 +28,10 @@ Como lançar uma versão nova:
 - As IAs top custam cerca de 2,7 vezes mais por mensagem, por isso a cota de mensagens top caiu (antes cerca de 400 no Pro e 650 no Business). Depois da cota, a Aura segue com as IAs rápidas.
 - Pacote de mensagens extras (R$ 29,90): cerca de 75 mensagens com as IAs top ou 2.000 com as rápidas.
 - Textos de preço e de modelos atualizados em todos os idiomas.
+- O site e o app mostram só as IAs de ponta: GPT-6.3, Claude Fable 5.2, Gemini 4 e Grok 4.7.
+  - Llama e Mistral saíram (o Llama não tinha versão nova); textos, faixa de logos, constelação, moedas e o leque da abertura agora têm quatro IAs.
+  - As IAs rápidas continuam trabalhando por trás (Aura Auto, plano grátis e depois da cota) e só aparecem nas listas para quem ainda não tem as IAs top.
+- O site abre no tema claro por padrão. Quem já escolheu o escuro continua no escuro.
 
 ## [1.32.0] - 2026-12-14
 

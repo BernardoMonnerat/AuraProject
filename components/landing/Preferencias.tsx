@@ -8,7 +8,7 @@ import type { Copy } from "@/lib/landing-copy";
 export const CHAVE_TEMA = "aura-tema";
 
 export function BotaoTema({ t }: { t: Copy["nav"] }) {
-  const [tema, setTema] = useState<"dark" | "light">("dark");
+  const [tema, setTema] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     setTema(document.documentElement.classList.contains("light") ? "light" : "dark");

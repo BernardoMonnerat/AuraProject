@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Zap, Brain, Check } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
-import { MODELS } from "@/lib/models";
+import { modelosVisiveis } from "@/lib/models";
 import { Lock } from "lucide-react";
 import { usePlano } from "./Plano";
 import { useT } from "./Idioma";
@@ -105,7 +105,7 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
 
       <p className="px-4 pb-1 pt-1.5 text-xs text-muted">{modelsOnly ? t.menuModelos.ias : t.menuModelos.escolherVoce}</p>
       <div className="max-h-[272px] space-y-0.5 overflow-y-auto px-1.5 pb-1.5">
-        {MODELS.map((m) => {
+        {modelosVisiveis(Boolean(uso) && !uso!.premium).map((m) => {
           // IAs top (premium) só com plano pago e cota do mês disponível; o clique leva ao próximo passo.
           const travada = m.premium && Boolean(uso) && !uso!.premium;
           const destino = !uso?.logado ? "/login?next=/app" : uso.premiumEsgotado ? "/app/settings#pacote" : "/app/upgrade";

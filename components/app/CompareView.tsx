@@ -8,7 +8,7 @@ import Markdown from "@/components/ui/Markdown";
 import { ArrowUp, Square, Loader2, AlertTriangle, Check, Sparkles } from "lucide-react";
 import AuraMark, { AuraCore } from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
-import { MODELS, type AuraModel } from "@/lib/models";
+import { MODELS, modelosVisiveis, type AuraModel } from "@/lib/models";
 import { readEvents } from "@/lib/stream";
 import { descreverErro } from "@/lib/app-erros";
 import { useT, useIdioma } from "./Idioma";
@@ -277,7 +277,7 @@ export default function CompareView() {
             </div>
 
             <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap" role="group" aria-label={t.comparar.iasAria}>
-              {MODELS.map((m) => {
+              {modelosVisiveis(semPremium).map((m) => {
                 const on = selected.includes(m.id);
                 const full = !on && selected.length >= MAX_MODELS;
                 const travada = m.premium && semPremium;

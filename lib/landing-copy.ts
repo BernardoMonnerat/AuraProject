@@ -11,7 +11,7 @@ const pt = {
   meta: {
     title: "Aura: todas as melhores IAs em um só lugar, com Pix e em português",
     description:
-      "A Aura junta GPT, Claude, Gemini, Grok, Llama e Mistral em uma assinatura. Ela escolhe a melhor IA para cada pergunta, compara respostas e avisa quando as IAs discordam. Pague com Pix, em reais.",
+      "A Aura junta GPT, Claude, Gemini e Grok em uma assinatura. Ela escolhe a melhor IA para cada pergunta, compara respostas e avisa quando as IAs discordam. Pague com Pix, em reais.",
     keywords: ["IA", "inteligência artificial", "ChatGPT", "Claude", "Gemini", "comparar IAs", "várias IAs em um só lugar", "assinatura de IA com Pix", "IA em português"],
     ogAlt: "Aura: uma IA, todas as mentes",
     updated: "Atualizado em dezembro de 2026",
@@ -36,7 +36,7 @@ const pt = {
     cta: "Começar grátis",
     secondary: "Ver planos",
     trust: ["Grátis para começar, sem cartão", "Pix ou cartão, em reais", "Cancele quando quiser"],
-    caption: "6 famílias de IA, uma conversa só.",
+    caption: "4 famílias de IA, uma conversa só.",
   },
   models: { title: "As mentes que trabalham para você" },
   what: {
@@ -44,7 +44,7 @@ const pt = {
     title: "Você não precisa saber qual IA é a melhor.",
     titleAccent: "A Aura sabe.",
     answer:
-      "A Aura é um assistente de inteligência artificial que reúne vários modelos (GPT, Claude, Gemini, Grok, Llama e Mistral) em uma única assinatura. A cada mensagem, ela lê o pedido, escolhe o modelo mais indicado para aquela tarefa e mostra qual IA respondeu e por quê.",
+      "A Aura é um assistente de inteligência artificial que reúne vários modelos (GPT, Claude, Gemini e Grok) em uma única assinatura. A cada mensagem, ela lê o pedido, escolhe o modelo mais indicado para aquela tarefa e mostra qual IA respondeu e por quê.",
     steps: [
       { title: "Você pergunta", body: "Um lugar, uma mensagem. Em português mesmo." },
       { title: "A Aura analisa", body: "Tipo de tarefa, profundidade, tamanho, código, pesquisa." },
@@ -70,7 +70,7 @@ const pt = {
       { key: "equipe", title: "Pedido simples, resultado caprichado", body: "Escreva do seu jeito, em poucas palavras. Uma IA entende e completa o pedido, outra faz o trabalho e uma terceira revisa antes de chegar em você. No chat e no Studio." },
       { key: "xray", title: "Raio-X da resposta", body: "Cada resposta mostra qual IA respondeu, por que foi escolhida, quanto tempo levou e quanto custou. Nada de caixa-preta." },
       { key: "divergence", title: "Alerta de divergência", body: "Quando você compara IAs e elas discordam num ponto importante, a Aura destaca o trecho para você checar antes de decidir." },
-      { key: "one", title: "Uma assinatura no lugar de várias", body: "GPT, Claude, Gemini, Grok, Llama e Mistral pelo preço de uma assinatura só." },
+      { key: "one", title: "Uma assinatura no lugar de várias", body: "GPT, Claude, Gemini e Grok pelo preço de uma assinatura só." },
       { key: "pix", title: "Pix e reais", body: "Preço em reais, sem IOF nem dólar. Pague com Pix ou cartão, direto no site." },
       { key: "cap", title: "Preço sem susto", body: "Plano fixo, com o seu uso visível. Você nunca recebe uma cobrança surpresa no fim do mês." },
       { key: "pt", title: "Português de verdade", body: "Site, atendimento e respostas pensados para o Brasil, não traduzidos às pressas." },
@@ -129,7 +129,7 @@ const pt = {
   pricing: {
     kicker: "Planos",
     title: "Todas as IAs pelo preço de menos de uma",
-    body: "Só o ChatGPT Plus custa cerca de R$ 110 por mês. Na Aura você leva GPT, Claude, Gemini, Grok, Llama e Mistral, mais imagens, vídeos e o Aura Code, por menos. E com 7 dias de garantia.",
+    body: "Só o ChatGPT Plus custa cerca de R$ 110 por mês. Na Aura você leva GPT, Claude, Gemini e Grok, mais imagens, vídeos e o Aura Code, por menos. E com 7 dias de garantia.",
     separado: "por mês assinando cada IA separado",
     economiza: "economize {valor}/mês",
     monthly: "Mensal",
@@ -153,7 +153,7 @@ const pt = {
       comAura: "Na Aura, tudo junto",
       porMes: "/mês",
       economia: "Você economiza {valor} por mês ({pct}% a menos)",
-      inclui: ["GPT, Claude, Gemini, Grok, Llama e Mistral", "Aura Code: sites e sistemas pela conversa", "Créditos do Studio todo mês: imagens com Nano Banana e vídeos", "Pix ou cartão, em reais, com 7 dias de garantia"],
+      inclui: ["GPT, Claude, Gemini e Grok", "Aura Code: sites e sistemas pela conversa", "Créditos do Studio todo mês: imagens com Nano Banana e vídeos", "Pix ou cartão, em reais, com 7 dias de garantia"],
     },
   },
   checkout: {
@@ -191,8 +191,8 @@ const pt = {
     kicker: "Dúvidas frequentes",
     title: "Perguntas e respostas",
     items: [
-      { q: "O que é a Aura?", a: "A Aura é um assistente de inteligência artificial que reúne vários modelos, como GPT, Claude, Gemini, Grok, Llama e Mistral, em uma única assinatura. Ela escolhe automaticamente a melhor IA para cada pergunta e mostra qual respondeu." },
-      { q: "Qual a diferença entre a Aura e o ChatGPT?", a: "O ChatGPT usa só os modelos da OpenAI. A Aura usa modelos de seis empresas diferentes, escolhe o mais indicado para cada tarefa, permite comparar até três respostas lado a lado e avisa quando as IAs discordam." },
+      { q: "O que é a Aura?", a: "A Aura é um assistente de inteligência artificial que reúne vários modelos, como GPT, Claude, Gemini e Grok, em uma única assinatura. Ela escolhe automaticamente a melhor IA para cada pergunta e mostra qual respondeu." },
+      { q: "Qual a diferença entre a Aura e o ChatGPT?", a: "O ChatGPT usa só os modelos da OpenAI. A Aura usa modelos de quatro empresas diferentes, escolhe o mais indicado para cada tarefa, permite comparar até três respostas lado a lado e avisa quando as IAs discordam." },
       { q: "Como a Aura escolhe qual IA vai responder?", a: "A Aura lê o pedido e identifica o tipo de tarefa (código, raciocínio, pergunta rápida, texto longo). Depois escolhe o modelo com mais chance de acertar aquele tipo de tarefa. O motivo da escolha aparece no Raio-X da resposta." },
       { q: "Quanto custa a Aura?", a: "A Aura tem um plano grátis para começar. O plano Pro custa R$ 109,90 por mês, ou R$ 99,90 por mês no plano anual, e inclui cerca de 240 mensagens com as IAs top e 600 no total por mês. O plano Business custa R$ 169,90 por pessoa por mês, ou R$ 149,90 no anual, com cerca de 380 mensagens com as IAs top e 1.000 no total. Os dois planos trazem créditos do Studio todo mês (30 no Pro, 40 por pessoa no Business) para imagens e vídeos, e o Aura Code. Para comparar: assinar só o ChatGPT Plus custa cerca de R$ 110 por mês." },
       { q: "Posso pagar com Pix?", a: "Sim. Você pode pagar com Pix ou cartão de crédito, em reais, direto no site. Com Pix a aprovação é na hora." },
@@ -233,7 +233,7 @@ const en: Copy = {
   meta: {
     title: "Aura: the world's best AI models in one place",
     description:
-      "Aura brings GPT, Claude, Gemini, Grok, Llama and Mistral together in one subscription. It picks the best AI for every question, compares answers and warns you when the models disagree.",
+      "Aura brings GPT, Claude, Gemini and Grok together in one subscription. It picks the best AI for every question, compares answers and warns you when the models disagree.",
     keywords: ["AI", "artificial intelligence", "ChatGPT", "Claude", "Gemini", "compare AI models", "all AI models in one place", "AI aggregator"],
     ogAlt: "Aura: one AI, every mind",
     updated: "Updated December 2026",
@@ -258,7 +258,7 @@ const en: Copy = {
     cta: "Start free",
     secondary: "See pricing",
     trust: ["Free to start, no card", "Pix or card", "Cancel anytime"],
-    caption: "6 AI families, one conversation.",
+    caption: "4 AI families, one conversation.",
   },
   models: { title: "The minds working for you" },
   what: {
@@ -266,7 +266,7 @@ const en: Copy = {
     title: "You don't need to know which AI is best.",
     titleAccent: "Aura does.",
     answer:
-      "Aura is an AI assistant that brings several models (GPT, Claude, Gemini, Grok, Llama and Mistral) into a single subscription. For every message it reads the request, picks the model best suited to that task, and shows which AI answered and why.",
+      "Aura is an AI assistant that brings several models (GPT, Claude, Gemini and Grok) into a single subscription. For every message it reads the request, picks the model best suited to that task, and shows which AI answered and why.",
     steps: [
       { title: "You ask", body: "One place, one message." },
       { title: "Aura analyzes", body: "Task type, depth, length, code, research." },
@@ -292,7 +292,7 @@ const en: Copy = {
       { key: "equipe", title: "Simple request, polished result", body: "Write it your way, in a few words. One AI understands and completes the request, another does the work and a third reviews it before it reaches you. In chat and in Studio." },
       { key: "xray", title: "Answer X-ray", body: "Every answer shows which AI replied, why it was chosen, how long it took and what it cost. No black box." },
       { key: "divergence", title: "Disagreement alert", body: "When you compare models and they disagree on something important, Aura highlights it so you can check before you decide." },
-      { key: "one", title: "One subscription instead of many", body: "GPT, Claude, Gemini, Grok, Llama and Mistral for the price of a single plan." },
+      { key: "one", title: "One subscription instead of many", body: "GPT, Claude, Gemini and Grok for the price of a single plan." },
       { key: "pix", title: "Local payments", body: "Priced in Brazilian reais, no FX fees. Pay with Pix or card, right on the site." },
       { key: "cap", title: "No surprise bills", body: "A fixed plan with your usage always visible. You never get a surprise charge at the end of the month." },
       { key: "pt", title: "Built for Portuguese", body: "Site, support and answers designed for Brazil first, and fully available in English." },
@@ -351,7 +351,7 @@ const en: Copy = {
   pricing: {
     kicker: "Pricing",
     title: "Every AI for less than the price of one",
-    body: "ChatGPT Plus alone costs about R$ 110 a month. With Aura you get GPT, Claude, Gemini, Grok, Llama and Mistral, plus images, videos and Aura Code, for less. With a 7-day guarantee.",
+    body: "ChatGPT Plus alone costs about R$ 110 a month. With Aura you get GPT, Claude, Gemini and Grok, plus images, videos and Aura Code, for less. With a 7-day guarantee.",
     separado: "a month subscribing to each AI separately",
     economiza: "save {valor}/mo",
     monthly: "Monthly",
@@ -375,7 +375,7 @@ const en: Copy = {
       comAura: "With Aura, all in one",
       porMes: "/mo",
       economia: "You save {valor} a month ({pct}% less)",
-      inclui: ["GPT, Claude, Gemini, Grok, Llama and Mistral", "Aura Code: sites and systems by chatting", "Studio credits every month: Nano Banana images and videos", "Pix or card, in reais, with a 7-day guarantee"],
+      inclui: ["GPT, Claude, Gemini and Grok", "Aura Code: sites and systems by chatting", "Studio credits every month: Nano Banana images and videos", "Pix or card, in reais, with a 7-day guarantee"],
     },
   },
   checkout: {
@@ -413,8 +413,8 @@ const en: Copy = {
     kicker: "FAQ",
     title: "Questions and answers",
     items: [
-      { q: "What is Aura?", a: "Aura is an AI assistant that brings several models, such as GPT, Claude, Gemini, Grok, Llama and Mistral, into a single subscription. It automatically picks the best AI for each question and shows which one answered." },
-      { q: "How is Aura different from ChatGPT?", a: "ChatGPT only uses OpenAI's models. Aura uses models from six different companies, picks the best one for each task, lets you compare up to three answers side by side and warns you when the models disagree." },
+      { q: "What is Aura?", a: "Aura is an AI assistant that brings several models, such as GPT, Claude, Gemini and Grok, into a single subscription. It automatically picks the best AI for each question and shows which one answered." },
+      { q: "How is Aura different from ChatGPT?", a: "ChatGPT only uses OpenAI's models. Aura uses models from four different companies, picks the best one for each task, lets you compare up to three answers side by side and warns you when the models disagree." },
       { q: "How does Aura choose which AI answers?", a: "Aura reads the request and identifies the type of task (code, reasoning, quick question, long text). It then picks the model most likely to get that kind of task right. The reason appears in the answer's X-ray." },
       { q: "How much does Aura cost?", a: "Aura has a free plan to get started. Pro costs R$ 109.90 per month, or R$ 99.90 per month billed yearly, and includes about 240 top-model messages and 600 in total each month. Business costs R$ 169.90 per person per month, or R$ 149.90 billed yearly, with about 380 top-model messages and 1,000 in total. Both plans include Studio credits every month (30 on Pro, 40 per person on Business) for images and videos, plus Aura Code. For comparison, ChatGPT Plus alone costs about R$ 110 per month." },
       { q: "Can I pay with Pix?", a: "Yes. You can pay with Pix or credit card, in Brazilian reais, right on the site. Pix payments are approved instantly." },

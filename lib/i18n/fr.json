@@ -2,7 +2,7 @@
  "landing": {
   "meta": {
    "title": "Aura : les meilleures IA du monde au même endroit",
-   "description": "Aura réunit GPT, Claude, Gemini, Grok, Llama et Mistral dans un seul abonnement. Elle choisit la meilleure IA pour chaque question, compare les réponses et vous prévient quand les modèles ne sont pas d'accord.",
+   "description": "Aura réunit GPT, Claude, Gemini et Grok dans un seul abonnement. Elle choisit la meilleure IA pour chaque question, compare les réponses et vous prévient quand les modèles ne sont pas d'accord.",
    "keywords": [
     "IA",
     "intelligence artificielle",
@@ -62,7 +62,7 @@
    "kicker": "Qu'est-ce qu'Aura",
    "title": "Pas besoin de savoir quelle IA est la meilleure.",
    "titleAccent": "Aura le sait.",
-   "answer": "Aura est un assistant IA qui réunit plusieurs modèles (GPT, Claude, Gemini, Grok, Llama et Mistral) dans un seul abonnement. À chaque message, elle lit votre demande, choisit le modèle le mieux adapté à cette tâche et vous montre quelle IA a répondu et pourquoi.",
+   "answer": "Aura est un assistant IA qui réunit plusieurs modèles (GPT, Claude, Gemini et Grok) dans un seul abonnement. À chaque message, elle lit votre demande, choisit le modèle le mieux adapté à cette tâche et vous montre quelle IA a répondu et pourquoi.",
    "steps": [
     {
      "title": "Vous demandez",
@@ -136,7 +136,7 @@
     {
      "key": "one",
      "title": "Un abonnement au lieu de plusieurs",
-     "body": "GPT, Claude, Gemini, Grok, Llama et Mistral pour le prix d'un seul forfait."
+     "body": "GPT, Claude, Gemini et Grok pour le prix d'un seul forfait."
     },
     {
      "key": "pix",
@@ -300,7 +300,7 @@
   "pricing": {
    "kicker": "Tarifs",
    "title": "Toutes les IA pour moins que le prix d'une seule",
-   "body": "ChatGPT Plus seul coûte environ R$ 110 par mois. Avec Aura, vous avez GPT, Claude, Gemini, Grok, Llama et Mistral, plus des images, des vidéos et Aura Code, pour moins cher. Avec 7 jours de garantie.",
+   "body": "ChatGPT Plus seul coûte environ R$ 110 par mois. Avec Aura, vous avez GPT, Claude, Gemini et Grok, plus des images, des vidéos et Aura Code, pour moins cher. Avec 7 jours de garantie.",
    "monthly": "Mensuel",
    "yearly": "Annuel",
    "save": "jusqu'à 12 % d'économie",
@@ -365,7 +365,7 @@
     "porMes": "/mois",
     "economia": "Vous économisez {valor} par mois ({pct} % de moins)",
     "inclui": [
-     "GPT, Claude, Gemini, Grok, Llama et Mistral",
+     "GPT, Claude, Gemini et Grok",
      "Aura Code : sites et systèmes en discutant",
      "Crédits Studio chaque mois : images et vidéos Nano Banana",
      "Pix ou carte, en reais, avec garantie de 7 jours"
@@ -419,11 +419,11 @@
    "items": [
     {
      "q": "Qu'est-ce qu'Aura ?",
-     "a": "Aura est un assistant IA qui réunit plusieurs modèles, comme GPT, Claude, Gemini, Grok, Llama et Mistral, dans un seul abonnement. Elle choisit automatiquement la meilleure IA pour chaque question et vous montre laquelle a répondu."
+     "a": "Aura est un assistant IA qui réunit plusieurs modèles, comme GPT, Claude, Gemini et Grok, dans un seul abonnement. Elle choisit automatiquement la meilleure IA pour chaque question et vous montre laquelle a répondu."
     },
     {
      "q": "En quoi Aura est-elle différente de ChatGPT ?",
-     "a": "ChatGPT n'utilise que les modèles d'OpenAI. Aura utilise les modèles de six entreprises différentes, choisit le meilleur pour chaque tâche, vous permet de comparer jusqu'à trois réponses côte à côte et vous prévient quand les modèles divergent."
+     "a": "ChatGPT n'utilise que les modèles d'OpenAI. Aura utilise les modèles de quatre entreprises différentes, choisit le meilleur pour chaque tâche, vous permet de comparer jusqu'à trois réponses côte à côte et vous prévient quand les modèles divergent."
     },
     {
      "q": "Comment Aura choisit-elle quelle IA répond ?",
@@ -504,7 +504,7 @@
   "topo": {
    "selos": [
     {
-     "grande": "6",
+     "grande": "4",
      "pequeno": "familles d'IA"
     },
     {
@@ -520,7 +520,7 @@
     "Les meilleures IA du monde",
     "dans un seul abonnement."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama et Mistral dans une seule conversation, pour moins cher que ChatGPT seul. Aura choisit la bonne IA pour chaque demande, compare les réponses, vous prévient quand elles divergent et crée aussi des images, des vidéos et des sites.",
+   "sub": "GPT, Claude, Gemini et Grok dans une seule conversation, pour moins cher que ChatGPT seul. Aura choisit la bonne IA pour chaque demande, compare les réponses, vous prévient quand elles divergent et crée aussi des images, des vidéos et des sites.",
    "precoAntes": "dès",
    "preco": "R$ 99,90/mois",
    "cta": "Commencer gratuitement",
@@ -554,7 +554,7 @@
     "Les esprits",
     "qui travaillent pour vous"
    ],
-   "sub": "Six familles d'IA, toujours dans leurs dernières versions. Aura choisit parmi elles à chaque question.",
+   "sub": "Quatre familles d'IA, toujours dans leurs dernières versions. Aura choisit parmi elles à chaque question.",
    "antes": "Précédent",
    "depois": "Suivant",
    "lista": [
@@ -577,16 +577,6 @@
      "id": "xai",
      "modelo": "Grok 4.7",
      "texto": "Rapide et direct, idéal pour la conversation et les idées."
-    },
-    {
-     "id": "meta",
-     "modelo": "Llama 4 Maverick",
-     "texto": "Rapide et économique pour les tâches du quotidien."
-    },
-    {
-     "id": "mistral",
-     "modelo": "Mistral Large 4",
-     "texto": "Léger et efficace, avec de bonnes réponses dans de nombreuses langues."
     }
    ]
   },
@@ -697,14 +687,14 @@
    "planoTitulo": "Le bon forfait pour vous",
    "faqTitulo": "Questions de personnes comme vous",
    "outros": "Autres profils",
-   "heliceLegenda": "Six familles d'IA au service de votre demande",
+   "heliceLegenda": "Quatre familles d'IA au service de votre demande",
    "precoNota": "à partir de R$ 99,90/mois · garantie de 7 jours",
    "inclusoTitulo": "Et tout cela dans le même forfait",
    "inclusoSub": "Pas besoin de payer un outil pour chaque tâche. L'abonnement Aura comprend déjà :",
    "incluso": [
     {
      "titulo": "Toutes les IA de conversation",
-     "texto": "GPT, Claude, Gemini, Grok, Llama et Mistral, et Aura choisit la meilleure pour chaque demande."
+     "texto": "GPT, Claude, Gemini et Grok, et Aura choisit la meilleure pour chaque demande."
     },
     {
      "titulo": "Images et vidéos dans Studio",
@@ -758,7 +748,7 @@
   "como": {
    "meta": {
     "title": "Comment fonctionne Aura : routage entre IA, Rayons X et comparaison | Aura",
-    "description": "Voyez comment Aura choisit entre GPT, Claude, Gemini, Grok, Llama et Mistral pour chaque message, affiche les Rayons X de chaque réponse, compare les IA et garde les coûts sous contrôle."
+    "description": "Voyez comment Aura choisit entre GPT, Claude, Gemini et Grok pour chaque message, affiche les Rayons X de chaque réponse, compare les IA et garde les coûts sous contrôle."
    },
    "kicker": "Comment ça marche",
    "titulo": "À l'intérieur d'Aura",
@@ -804,7 +794,7 @@
      "≈ 1 000 par mois"
     ],
     [
-     "Modèles rapides (GPT mini, Haiku, Gemini Flash, Llama, Grok, Mistral)",
+     "Modèles rapides (GPT Luna, Claude Haiku, Gemini Flash, Grok)",
      "Oui",
      "Oui",
      "Oui"
@@ -942,7 +932,7 @@
    "menuDesc": "Textes, scripts et campagnes",
    "meta": {
     "title": "IA pour le marketing et les agences : textes, scripts et campagnes | Aura",
-    "description": "Obtenez trois versions de chaque texte par différentes IA et gardez la meilleure. Aura réunit GPT, Claude, Gemini, Grok, Llama et Mistral dans un seul abonnement pour les professionnels du marketing.",
+    "description": "Obtenez trois versions de chaque texte par différentes IA et gardez la meilleure. Aura réunit GPT, Claude, Gemini et Grok dans un seul abonnement pour les professionnels du marketing.",
     "keywords": [
      "IA pour le marketing",
      "IA pour les réseaux sociaux",
@@ -1003,7 +993,7 @@
    },
    "provas": [
     {
-     "valor": "6",
+     "valor": "4",
      "rotulo": "familles d'IA pour varier le style"
     },
     {
@@ -1096,7 +1086,7 @@
      },
      {
       "pedido": "Quelle est la différence entre useMemo et useCallback ?",
-      "ia": "GPT mini",
+      "ia": "Grok 4.7",
       "motivo": "Question rapide, faible coût",
       "resultado": "Une réponse courte en quelques secondes."
      }
@@ -1245,7 +1235,7 @@
    "menuDesc": "Un abonnement pour toute l'équipe",
    "meta": {
     "title": "IA pour l'entreprise : les meilleures IA pour toute votre équipe | Aura Business",
-    "description": "Donnez à votre équipe GPT, Claude, Gemini, Grok, Llama et Mistral dans un abonnement par personne, en reais, payé par Pix ou carte. Aura choisit la meilleure IA pour chaque tâche et affiche le coût de chaque réponse.",
+    "description": "Donnez à votre équipe GPT, Claude, Gemini et Grok dans un abonnement par personne, en reais, payé par Pix ou carte. Aura choisit la meilleure IA pour chaque tâche et affiche le coût de chaque réponse.",
     "keywords": [
      "IA pour l'entreprise",
      "IA pour les équipes",
@@ -1375,7 +1365,7 @@
    {
     "arte": "post-2323",
     "titulo": "Passe en revue les IA disponibles",
-    "texto": "GPT, Claude, Gemini, Grok, Llama et Mistral. Chacune excelle dans un type de travail différent."
+    "texto": "GPT, Claude, Gemini et Grok. Chacune excelle dans un type de travail différent."
    },
    {
     "arte": "post-2327",

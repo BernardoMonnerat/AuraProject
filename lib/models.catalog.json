@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing.",
+  "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing. \"rapida\": true = IA econômica usada por trás (Auto, plano grátis, depois da cota); só aparece nas listas para quem não tem as IAs top.",
   "lastVerified": "2026-12-14",
   "fallbackAuto": "openrouter/auto",
   "tiers": {
@@ -47,11 +47,12 @@
         "context": "long"
       },
       "description": "Fast and inexpensive GPT-6 model for everyday questions.",
-      "strength": "Quick answers at low cost"
+      "strength": "Quick answers at low cost",
+      "rapida": true
     },
     {
       "id": "claude-sonnet",
-      "label": "Claude Fable",
+      "label": "Claude Fable 5.2",
       "family": "Claude",
       "provider": "anthropic",
       "providerLabel": "Anthropic",
@@ -69,7 +70,7 @@
     },
     {
       "id": "claude-haiku",
-      "label": "Claude Haiku",
+      "label": "Claude Haiku 5.5",
       "family": "Claude",
       "provider": "anthropic",
       "providerLabel": "Anthropic",
@@ -83,7 +84,8 @@
         "context": "very long"
       },
       "description": "Quick, light and good at short tasks.",
-      "strength": "Fast for short, light tasks"
+      "strength": "Fast for short, light tasks",
+      "rapida": true
     },
     {
       "id": "gemini-pro",
@@ -119,11 +121,12 @@
         "context": "very long"
       },
       "description": "Fast with a large context window.",
-      "strength": "Fast with a large context window"
+      "strength": "Fast with a large context window",
+      "rapida": true
     },
     {
       "id": "grok",
-      "label": "Grok",
+      "label": "Grok 4.7",
       "family": "Grok",
       "provider": "xai",
       "providerLabel": "xAI",
@@ -138,42 +141,6 @@
       },
       "description": "xAI's flagship (Grok 4.7): direct, conversational, strong at coding and knowledge work.",
       "strength": "Direct style, strong at coding"
-    },
-    {
-      "id": "llama",
-      "label": "Llama",
-      "family": "Llama",
-      "provider": "meta",
-      "providerLabel": "Meta",
-      "openRouterId": "meta-llama/llama-4-maverick",
-      "premium": false,
-      "traits": {
-        "speed": "high",
-        "reasoning": "medium",
-        "coding": "medium",
-        "cost": "low",
-        "context": "long"
-      },
-      "description": "Open-weights model, good value for general tasks.",
-      "strength": "Open-weights, good everyday value"
-    },
-    {
-      "id": "mistral",
-      "label": "Mistral",
-      "family": "Mistral",
-      "provider": "mistral",
-      "providerLabel": "Mistral AI",
-      "openRouterId": "mistralai/mistral-large-4-0",
-      "premium": false,
-      "traits": {
-        "speed": "high",
-        "reasoning": "high",
-        "coding": "medium",
-        "cost": "low",
-        "context": "very long"
-      },
-      "description": "Mistral Large 4: European frontier model, efficient and multilingual.",
-      "strength": "Efficient and multilingual"
     }
   ]
 }

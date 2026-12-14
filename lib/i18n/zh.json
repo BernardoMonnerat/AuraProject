@@ -2,7 +2,7 @@
  "landing": {
   "meta": {
    "title": "Aura：全球顶尖 AI 模型，尽在一处",
-   "description": "Aura 把 GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇集在一个订阅里。它为每个问题挑选最合适的 AI，对比答案，并在模型意见不一致时提醒你。",
+   "description": "Aura 把 GPT、Claude、Gemini 和 Grok 汇集在一个订阅里。它为每个问题挑选最合适的 AI，对比答案，并在模型意见不一致时提醒你。",
    "keywords": [
     "AI",
     "人工智能",
@@ -62,7 +62,7 @@
    "kicker": "Aura 是什么",
    "title": "你不需要知道哪个 AI 最好。",
    "titleAccent": "Aura 知道。",
-   "answer": "Aura 是一款 AI 助手，把多个模型（GPT、Claude、Gemini、Grok、Llama 和 Mistral）整合进一个订阅。每条消息，它都会理解你的需求，挑选最适合该任务的模型，并告诉你是哪个 AI 作答以及原因。",
+   "answer": "Aura 是一款 AI 助手，把多个模型（GPT、Claude、Gemini 和 Grok）整合进一个订阅。每条消息，它都会理解你的需求，挑选最适合该任务的模型，并告诉你是哪个 AI 作答以及原因。",
    "steps": [
     {
      "title": "你提问",
@@ -136,7 +136,7 @@
     {
      "key": "one",
      "title": "一个订阅，取代众多订阅",
-     "body": "GPT、Claude、Gemini、Grok、Llama 和 Mistral，只需一个套餐的价格。"
+     "body": "GPT、Claude、Gemini 和 Grok，只需一个套餐的价格。"
     },
     {
      "key": "pix",
@@ -300,7 +300,7 @@
   "pricing": {
    "kicker": "价格",
    "title": "所有 AI，不到一个的价格",
-   "body": "单是 ChatGPT Plus 每月就约 R$ 110。在 Aura，你可以使用 GPT、Claude、Gemini、Grok、Llama 和 Mistral，外加图片、视频和 Aura Code，花得更少。并享 7 天退款保障。",
+   "body": "单是 ChatGPT Plus 每月就约 R$ 110。在 Aura，你可以使用 GPT、Claude、Gemini 和 Grok，外加图片、视频和 Aura Code，花得更少。并享 7 天退款保障。",
    "monthly": "按月",
    "yearly": "按年",
    "save": "最高省 12%",
@@ -365,7 +365,7 @@
     "porMes": "/月",
     "economia": "每月为你节省 {valor}（便宜 {pct}%）",
     "inclui": [
-     "GPT、Claude、Gemini、Grok、Llama 和 Mistral",
+     "GPT、Claude、Gemini 和 Grok",
      "Aura Code：聊天就能做网站和系统",
      "每月 Studio 点数：Nano Banana 图片和视频",
      "Pix 或银行卡，雷亚尔计价，附 7 天保障"
@@ -419,11 +419,11 @@
    "items": [
     {
      "q": "Aura 是什么？",
-     "a": "Aura 是一款 AI 助手，把 GPT、Claude、Gemini、Grok、Llama 和 Mistral 等多个模型整合进一个订阅。它会自动为每个问题挑选最佳 AI，并告诉你是哪一个作答。"
+     "a": "Aura 是一款 AI 助手，把 GPT、Claude、Gemini 和 Grok 等多个模型整合进一个订阅。它会自动为每个问题挑选最佳 AI，并告诉你是哪一个作答。"
     },
     {
      "q": "Aura 和 ChatGPT 有什么不同？",
-     "a": "ChatGPT 只使用 OpenAI 的模型。Aura 使用六家不同公司的模型，为每个任务挑选最合适的，让你并排对比最多三个答案，并在模型意见不一时提醒你。"
+     "a": "ChatGPT 只使用 OpenAI 的模型。Aura 使用四家不同公司的模型，为每个任务挑选最合适的，让你并排对比最多三个答案，并在模型意见不一时提醒你。"
     },
     {
      "q": "Aura 如何选择由哪个 AI 回答？",
@@ -504,7 +504,7 @@
   "topo": {
    "selos": [
     {
-     "grande": "6",
+     "grande": "4",
      "pequeno": "大 AI 家族"
     },
     {
@@ -520,7 +520,7 @@
     "全球最强的 AI",
     "尽在一个订阅。"
    ],
-   "sub": "GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇聚在一个对话里，价格比单订 ChatGPT 还低。Aura 会为每个请求挑选合适的 AI、对比回答、在意见不一时提醒你，还能生成图片、视频和网站。",
+   "sub": "GPT、Claude、Gemini 和 Grok 汇聚在一个对话里，价格比单订 ChatGPT 还低。Aura 会为每个请求挑选合适的 AI、对比回答、在意见不一时提醒你，还能生成图片、视频和网站。",
    "precoAntes": "低至",
    "preco": "R$ 99.90/月",
    "cta": "免费开始",
@@ -554,7 +554,7 @@
     "为你工作的",
     "智慧"
    ],
-   "sub": "六大 AI 家族，始终使用最新版本。Aura 在每个问题上从中挑选。",
+   "sub": "四大 AI 家族，始终使用最新版本。Aura 在每个问题上从中挑选。",
    "antes": "上一个",
    "depois": "下一个",
    "lista": [
@@ -577,16 +577,6 @@
      "id": "xai",
      "modelo": "Grok 4.7",
      "texto": "反应快、说到点上，适合聊天和找灵感。"
-    },
-    {
-     "id": "meta",
-     "modelo": "Llama 4 Maverick",
-     "texto": "快速又实惠，适合日常任务。"
-    },
-    {
-     "id": "mistral",
-     "modelo": "Mistral Large 4",
-     "texto": "轻巧高效，多种语言都能给出不错的回答。"
     }
    ]
   },
@@ -697,14 +687,14 @@
    "planoTitulo": "适合你的套餐",
    "faqTitulo": "和你一样的人常问的问题",
    "outros": "其他用户类型",
-   "heliceLegenda": "六大 AI 家族围绕你的请求协同工作",
+   "heliceLegenda": "四大 AI 家族围绕你的请求协同工作",
    "precoNota": "每月 R$ 99,90 起 · 7 天退款保障",
    "inclusoTitulo": "而且全部包含在同一个套餐里",
    "inclusoSub": "不用为每件事单独付费。Aura 订阅已经包含：",
    "incluso": [
     {
      "titulo": "所有对话 AI",
-     "texto": "GPT、Claude、Gemini、Grok、Llama 和 Mistral，由 Aura 为每个请求挑选最合适的。"
+     "texto": "GPT、Claude、Gemini 和 Grok，由 Aura 为每个请求挑选最合适的。"
     },
     {
      "titulo": "Studio 图片和视频",
@@ -758,7 +748,7 @@
   "como": {
    "meta": {
     "title": "Aura 如何工作：AI 路由、透视与对比 | Aura",
-    "description": "了解 Aura 如何为每条消息在 GPT、Claude、Gemini、Grok、Llama 和 Mistral 之间挑选，为每个答案提供透视，对比各个 AI，并把成本控制在合理范围。"
+    "description": "了解 Aura 如何为每条消息在 GPT、Claude、Gemini 和 Grok 之间挑选，为每个答案提供透视，对比各个 AI，并把成本控制在合理范围。"
    },
    "kicker": "工作原理",
    "titulo": "走进 Aura",
@@ -804,7 +794,7 @@
      "约 1,000 条/月"
     ],
     [
-     "快速模型（GPT mini、Haiku、Gemini Flash、Llama、Grok、Mistral）",
+     "快速模型（GPT Luna、Claude Haiku、Gemini Flash、Grok）",
      "是",
      "是",
      "是"
@@ -942,7 +932,7 @@
    "menuDesc": "文案、脚本和投放活动",
    "meta": {
     "title": "营销与代理公司专用 AI：文案、脚本和活动 | Aura",
-    "description": "每条文案由不同 AI 各写一版，三选其优。Aura 把 GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇集在一个订阅里，服务营销人。",
+    "description": "每条文案由不同 AI 各写一版，三选其优。Aura 把 GPT、Claude、Gemini 和 Grok 汇集在一个订阅里，服务营销人。",
     "keywords": [
      "营销 AI",
      "社交媒体 AI",
@@ -1003,7 +993,7 @@
    },
    "provas": [
     {
-     "valor": "6",
+     "valor": "4",
      "rotulo": "个 AI 家族，让风格更多样"
     },
     {
@@ -1096,7 +1086,7 @@
      },
      {
       "pedido": "useMemo 和 useCallback 有什么区别？",
-      "ia": "GPT mini",
+      "ia": "Grok 4.7",
       "motivo": "简单问题，低成本",
       "resultado": "几秒钟给出简短回答。"
      }
@@ -1245,7 +1235,7 @@
    "menuDesc": "一个订阅，全团队使用",
    "meta": {
     "title": "企业用 AI：为整个团队配备最强 AI | Aura Business",
-    "description": "让你的团队用上 GPT、Claude、Gemini、Grok、Llama 和 Mistral，按人头订阅，雷亚尔计价，Pix 或银行卡支付。Aura 为每项任务挑选最佳 AI，并显示每个答案的成本。",
+    "description": "让你的团队用上 GPT、Claude、Gemini 和 Grok，按人头订阅，雷亚尔计价，Pix 或银行卡支付。Aura 为每项任务挑选最佳 AI，并显示每个答案的成本。",
     "keywords": [
      "企业用 AI",
      "团队用 AI",
@@ -1375,7 +1365,7 @@
    {
     "arte": "post-2323",
     "titulo": "查看可用的 AI",
-    "texto": "GPT、Claude、Gemini、Grok、Llama 和 Mistral。各自擅长不同类型的工作。"
+    "texto": "GPT、Claude、Gemini 和 Grok。各自擅长不同类型的工作。"
    },
    {
     "arte": "post-2327",

@@ -41,7 +41,7 @@ export function imagemOg(lang: Lang) {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2 }}>{t.hero.headline[0]}</div>
           <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2, color: "#7dd3fc" }}>{t.hero.headline[1]}</div>
-          <div style={{ marginTop: 28, fontSize: 30, color: "#bfdbfe", maxWidth: 900 }}>GPT · Claude · Gemini · Grok · Llama · Mistral</div>
+          <div style={{ marginTop: 28, fontSize: 30, color: "#bfdbfe", maxWidth: 900 }}>GPT · Claude · Gemini · Grok</div>
         </div>
         <div style={{ display: "flex", gap: 16, fontSize: 24, color: "#93c5fd" }}>{t.hero.trust.join("  ·  ")}</div>
       </div>

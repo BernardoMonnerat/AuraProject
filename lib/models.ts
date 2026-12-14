@@ -15,6 +15,8 @@ export interface AuraModel {
   description: string;
   /** One line on what this model is good at. Editorial, not a benchmark. */
   strength: string;
+  /** IA econômica que roda por trás (Auto, grátis, depois da cota). Não aparece nas listas para quem tem as IAs top. */
+  rapida?: boolean;
 }
 
 export type Tier = keyof typeof catalog.tiers;
@@ -36,6 +38,17 @@ export const FALLBACK_MODEL: AuraModel = {
   description: "Provider-side automatic routing, used only when a model id is unavailable.",
   strength: "Automatic provider-side routing",
 };
+
+/** As IAs de ponta, as únicas mostradas no site e para quem tem plano pago. */
+export const MODELOS_TOP: AuraModel[] = MODELS.filter((m) => !m.rapida);
+
+/**
+ * O que aparece nos seletores do app: só as de ponta. Quem não tem as IAs top (grátis, visitante, cota acabada)
+ * vê também as rápidas, que são as que pode usar; as de ponta aparecem com cadeado.
+ */
+export function modelosVisiveis(semPremium: boolean): AuraModel[] {
+  return semPremium ? MODELS : MODELOS_TOP;
+}
 
 export function getModel(id: string): AuraModel | undefined {
   return MODELS.find((m) => m.id === id);

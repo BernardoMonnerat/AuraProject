@@ -1,5 +1,5 @@
 import ProviderMark from "@/components/ui/ProviderMark";
-import { MODELS, LAST_VERIFIED } from "@/lib/models";
+import { MODELOS_TOP, LAST_VERIFIED } from "@/lib/models";
 import { fetchAvailableModelIds } from "@/lib/openrouter";
 import { TEXTO_APP } from "@/lib/app-texto";
 import { idiomaServidor } from "@/lib/app-idioma-servidor";
@@ -22,7 +22,7 @@ export default async function ModelsPage() {
       </p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {MODELS.map((m) => {
+        {MODELOS_TOP.map((m) => {
           const status = available === null ? "unknown" : available.has(m.openRouterId) ? "available" : "missing";
           return (
             <div key={m.id} className="rounded-3xl border border-line bg-surface/40 p-5">

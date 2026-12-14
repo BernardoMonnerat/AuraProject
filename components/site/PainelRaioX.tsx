@@ -23,7 +23,7 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
 
   const pt = lang === "pt";
   const partes = [
-    { label: "GPT mini", valor: 290, tom: "ink" as const },
+    { label: "Grok", valor: 290, tom: "ink" as const },
     { label: "Claude", valor: 190, tom: "coral" as const },
     { label: "GPT", valor: 95, tom: "teal" as const },
     { label: "Gemini", valor: 65, tom: "ochre" as const },
