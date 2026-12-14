@@ -1,5 +1,6 @@
 "use client";
 
+import { destacar } from "@/components/ui/Destaque";
 import { idioma } from "@/lib/idiomas";
 import { useState } from "react";
 import NumberFlow from "@number-flow/react";
@@ -26,7 +27,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
         <div>
           <p className="text-sm font-medium text-sky">{t.kicker}</p>
           <h2 id="calc-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t.title}
+            {destacar(t.title)}
           </h2>
           <p className="mt-4 text-[17px] leading-relaxed text-muted">{t.body}</p>
 

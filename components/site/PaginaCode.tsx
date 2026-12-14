@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowRight, Check, Code2, Eye, MessageSquareText, Rocket, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -68,7 +69,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="como-code">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="como-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{s.comoTitulo}</h2>
+          <h2 id="como-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.comoTitulo)}</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-4">
             {s.passos.map(([titulo, texto], i) => {
               const Icone = ICONES[i];
@@ -86,7 +87,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line bg-surface/40" aria-labelledby="recursos-code">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="recursos-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{s.recursosTitulo}</h2>
+          <h2 id="recursos-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.recursosTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {s.recursos.map(([titulo, texto]) => (
               <li key={titulo} className="card p-5">
@@ -100,7 +101,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
 
       <section className="mesh border-t border-line" aria-labelledby="ideias-code">
         <div className="mx-auto max-w-content px-5 pb-10 pt-20">
-          <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.ideiasTitulo}</h2>
+          <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.ideiasTitulo)}</h2>
           <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : "Pick a kind of site, see the sample request and what Aura builds from it."}</p>
         </div>
         <div className="mx-auto max-w-[1400px] px-3 sm:px-5">
@@ -125,7 +126,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
       <section className="border-t border-line" aria-labelledby="valor-code">
         <div className="mx-auto max-w-content px-5 py-20">
           <div className="noite-aura relative overflow-hidden rounded-4xl border border-white/10 p-8 text-white sm:p-12">
-            <h2 id="valor-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{s.valorTitulo}</h2>
+            <h2 id="valor-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.valorTitulo)}</h2>
             <p className="mt-4 max-w-2xl text-lg text-blue-100/80">{s.valorTexto}</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {s.valorItens.map((item) => (
@@ -147,7 +148,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="faq-code">
         <div className="mx-auto max-w-3xl px-5 py-20">
-          <h2 id="faq-code" className="text-3xl font-semibold tracking-tight">{s.faqTitulo}</h2>
+          <h2 id="faq-code" className="text-3xl font-semibold tracking-tight">{destacar(s.faqTitulo)}</h2>
           <div className="mt-8 divide-y divide-line rounded-2xl border border-line">
             {s.faq.map(([q, a]) => (
               <details key={q} className="group p-5">

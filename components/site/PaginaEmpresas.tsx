@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowRight, Building2, Check, Code2, ListChecks, Megaphone, ShieldCheck, Users } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -72,7 +73,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="dores-emp">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="dores-emp" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{s.doresTitulo}</h2>
+          <h2 id="dores-emp" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.doresTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2">
             {s.dores.map((d) => (
               <li key={d.titulo} className="card p-5">
@@ -88,7 +89,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line bg-surface/40" aria-labelledby="grupos-emp">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="grupos-emp" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{s.gruposTitulo}</h2>
+          <h2 id="grupos-emp" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.gruposTitulo)}</h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             {s.grupos.map((g) => {
               const Icone = ICONES[g.id as keyof typeof ICONES] ?? Users;
@@ -126,7 +127,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="faq-emp">
         <div className="mx-auto max-w-3xl px-5 py-20">
-          <h2 id="faq-emp" className="text-3xl font-semibold tracking-tight">{s.faqTitulo}</h2>
+          <h2 id="faq-emp" className="text-3xl font-semibold tracking-tight">{destacar(s.faqTitulo)}</h2>
           <div className="mt-8 divide-y divide-line rounded-2xl border border-line">
             {s.faq.map(([q, a]) => (
               <details key={q} className="group p-5">

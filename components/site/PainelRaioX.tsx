@@ -4,6 +4,7 @@
  * Painel de uso do assinante, no visual "glassy-dashboard" do 21st.dev (o mesmo do EvoLens), em azul.
  * Dados de EXEMPLO (avisado na tela): mostra o que o cliente acompanha, mensagens, cota das IAs top e quem respondeu.
  */
+import { destacar } from "@/components/ui/Destaque";
 import { useEffect, useState } from "react";
 import { Coins, Gauge, MessageSquare } from "lucide-react";
 import { BarraH, Metrica, Painel, Rosca } from "@/components/ui/painel-vidro";
@@ -37,7 +38,7 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
       <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-sky">{t.kicker}</p>
-          <h2 id="painel-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t.titulo}</h2>
+          <h2 id="painel-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(t.titulo)}</h2>
           <p className="mt-4 text-lg text-muted">{t.sub}</p>
         </div>
         <div className="gd-app gd-embutido mt-10" data-theme={tema}>

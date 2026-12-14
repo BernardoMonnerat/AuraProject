@@ -8,7 +8,7 @@ import type { Demo } from "@/lib/demo-copy";
 type Chave = keyof Demo["conexoes"]["itens"];
 
 /** A seção é sempre noturna, então o destaque usa azuis claros nos dois temas (o .text-gradient escurece no tema claro). */
-const DESTAQUE = "bg-gradient-to-r from-[#7dd3fc] via-[#38bdf8] to-[#60a5fa] bg-clip-text text-transparent";
+const DESTAQUE = "text-gradient";
 
 /** Ladrilho de um tipo de arquivo: folha com a dobra no canto e a sigla, na cor do programa. */
 function Folha({ sigla, cor }: { sigla: string; cor: string }) {

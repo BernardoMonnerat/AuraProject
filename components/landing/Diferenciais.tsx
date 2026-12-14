@@ -5,6 +5,7 @@
  * Base: "Feature Bento Grid With Animated Waves" (ShadcnSpace, licença MIT) do 21st.dev,
  * adaptado para a paleta azul, os dois temas e o texto da Aura.
  */
+import { destacar } from "@/components/ui/Destaque";
 import { motion } from "motion/react";
 import { BadgeDollarSign, GitCompareArrows, Languages, Layers, QrCode, ScanSearch, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react";
 import OndasAzuis from "./OndasAzuis";
@@ -53,7 +54,7 @@ export default function Diferenciais({ t }: { t: Copy["diff"] }) {
             {t.kicker}
           </motion.span>
           <motion.h2 variants={SURGIR} id="diferenciais-titulo" className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            {t.title}
+            {destacar(t.title)}
           </motion.h2>
           <motion.p variants={SURGIR} className="text-base text-muted md:text-lg">
             {t.body}

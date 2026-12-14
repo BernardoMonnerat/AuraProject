@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Lang } from "@/lib/landing-copy";
@@ -16,7 +17,7 @@ export default function ParaQuem({ lang, sem, compacto = false }: { lang: Lang; 
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-sky">{compacto ? t.segmento.outros : t.paraQuem.kicker}</p>
           <h2 id="para-quem-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {compacto ? t.segmento.outros : t.paraQuem.titulo}
+            {destacar(compacto ? t.segmento.outros : t.paraQuem.titulo)}
           </h2>
           {!compacto && <p className="mt-4 text-lg text-muted">{t.paraQuem.sub}</p>}
         </div>

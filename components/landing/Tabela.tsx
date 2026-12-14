@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import { Check, Minus, X } from "lucide-react";
 import type { Copy } from "@/lib/landing-copy";
 
@@ -9,7 +10,7 @@ export default function Tabela({ t }: { t: Copy["table"] }) {
   return (
     <section className="mx-auto max-w-content px-5 py-20 sm:py-24" aria-labelledby="tabela-titulo">
       <h2 id="tabela-titulo" className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t.title}
+        {destacar(t.title)}
       </h2>
       <div className="mt-10 overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[560px] text-sm">

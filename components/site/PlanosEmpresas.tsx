@@ -1,5 +1,6 @@
 "use client";
 
+import { destacar } from "@/components/ui/Destaque";
 import { useState } from "react";
 import { Building2, Check, Users, UsersRound } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -25,7 +26,7 @@ export default function PlanosEmpresas({ t, tc, tp, calc, lang, contato }: { t: 
     <section id="planos-empresas" className="scroll-mt-20 border-t border-line" aria-labelledby="planos-empresas-titulo">
       <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
         <div className="text-center">
-          <h2 id="planos-empresas-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.planosTitulo}</h2>
+          <h2 id="planos-empresas-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(t.planosTitulo)}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted">{t.planosSub}</p>
           <div role="radiogroup" className="mt-6 inline-flex rounded-full border border-line bg-surface p-1">
             {(["mensal", "anual"] as Ciclo[]).map((c) => (

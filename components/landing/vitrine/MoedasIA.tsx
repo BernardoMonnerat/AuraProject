@@ -46,7 +46,7 @@ export default function MoedasIA({ t, planos }: { t: Vitrine["modelos"]; planos:
         title={
           <>
             <span className="mb-4 block text-xs font-medium uppercase tracking-[0.2em] text-[#7dd3fc]">{t.rotulo}</span>
-            {t.titulo[0]} <span className="bg-gradient-to-r from-[#60a5fa] to-[#7dd3fc] bg-clip-text text-transparent">{t.titulo[1]}</span>
+            {t.titulo[0]} <span className="text-gradient">{t.titulo[1]}</span>
           </>
         }
         footer={

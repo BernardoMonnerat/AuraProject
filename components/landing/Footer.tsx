@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import type { Copy } from "@/lib/landing-copy";
@@ -13,7 +14,7 @@ export function Final({ t, planos, titulo, texto }: { t: Copy["final"]; planos: 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marca/aura-a-192.png" alt="" width={72} height={72} className="aura-a-brilho mx-auto mb-6 h-16 w-16 lg:mx-0" />
           <h2 id="final-titulo" className="mx-auto max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl lg:mx-0">
-            {titulo ?? t.title}
+            {destacar(titulo ?? t.title)}
           </h2>
           <p className="mt-4 text-lg text-blue-100/80">{texto ?? t.body}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">

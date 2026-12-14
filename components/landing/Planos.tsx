@@ -5,6 +5,7 @@
  * Base: "Pricing" (Prism UI, licença MIT) do 21st.dev: cartões animados, chave mensal/anual com confete
  * e preço animado (NumberFlow). Adaptado para reais, tons de azul, dois temas e checkout dentro do site.
  */
+import { destacar } from "@/components/ui/Destaque";
 import ComparaPreco from "./ComparaPreco";
 import { idioma } from "@/lib/idiomas";
 import { useRef, useState } from "react";
@@ -49,7 +50,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
         <div className="mb-10 space-y-4 text-center">
           <p className="text-sm font-medium text-sky">{t.kicker}</p>
           <h2 id="planos-titulo" className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            {t.title}
+            {destacar(t.title)}
           </h2>
           <p className="mx-auto max-w-xl text-lg text-muted">{t.body}</p>
         </div>

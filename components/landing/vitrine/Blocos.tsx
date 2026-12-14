@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowUp, Check, Lock, Download, CreditCard, Minus, Sparkles } from "lucide-react";
 import { COPY, type Lang } from "@/lib/landing-copy";
@@ -77,7 +78,7 @@ export function Garantia({ lang }: { lang: Lang }) {
           </div>
           <span className="text-6xl font-extralight text-muted/50" aria-hidden="true">)</span>
         </div>
-        <h2 id="garantia-titulo" className="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">{t.titulo}</h2>
+        <h2 id="garantia-titulo" className="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">{destacar(t.titulo)}</h2>
         <p className="mx-auto mt-3 max-w-sm text-muted">{t.texto}</p>
       </div>
     </section>

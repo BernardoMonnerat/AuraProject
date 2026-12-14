@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import { AlertTriangle, Sparkles } from "lucide-react";
 import ProviderMark from "@/components/ui/ProviderMark";
 import Button from "@/components/ui/Button";
@@ -12,7 +13,7 @@ export default function Comparar({ t }: { t: Copy["compare"] }) {
         <div className="max-w-2xl">
           <p className="text-sm font-medium text-sky">{t.kicker}</p>
           <h2 id="comparar-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-[2.6rem] sm:leading-[1.08]">
-            {t.title}
+            {destacar(t.title)}
           </h2>
           <p className="mt-5 text-[17px] leading-relaxed text-muted">{t.body}</p>
         </div>

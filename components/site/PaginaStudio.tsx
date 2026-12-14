@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { Clapperboard, Coins, Download, Sparkles, Volume2, Image as ImageIcon } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -64,7 +65,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
                 <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">{T.selo}</span>
               </p>
               <h1 id="titulo-pagina" className="glaze-entra glaze-entra-2 mt-3 text-5xl font-semibold leading-[0.98] tracking-tightest sm:text-7xl">
-                {s.titulo}
+                {destacar(s.titulo)}
               </h1>
             </div>
             <div className="glaze-entra glaze-entra-3">
@@ -81,7 +82,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="como-studio">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="como-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.comoTitulo}</h2>
+          <h2 id="como-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.comoTitulo)}</h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-4">
             {s.passos.map(([titulo, texto], i) => {
               const Icone = ICONES[i];
@@ -99,7 +100,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="recursos-studio">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="recursos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.recursosTitulo}</h2>
+          <h2 id="recursos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.recursosTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {s.recursos.map(([titulo, texto]) => (
               <li key={titulo} className="card p-5">
@@ -113,7 +114,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="modelos-studio">
         <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="modelos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.modelosTitulo}</h2>
+          <h2 id="modelos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.modelosTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {MODELOS_STUDIO.map((m) => {
               const d = m.duracoes[0];
@@ -145,7 +146,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
 
       <section className="border-t border-line" aria-labelledby="faq-studio">
         <div className="mx-auto max-w-3xl px-5 py-20">
-          <h2 id="faq-studio" className="text-3xl font-semibold tracking-tight">{s.faqTitulo}</h2>
+          <h2 id="faq-studio" className="text-3xl font-semibold tracking-tight">{destacar(s.faqTitulo)}</h2>
           <div className="mt-8 divide-y divide-line rounded-2xl border border-line">
             {s.faq.map(([q, a]) => (
               <details key={q} className="group p-5">

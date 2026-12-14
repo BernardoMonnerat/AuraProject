@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import { base } from "@/lib/idiomas";
 import Link from "next/link";
 import { COPY, type Lang } from "@/lib/landing-copy";
@@ -36,7 +37,7 @@ function Cabecalho({ lang, nome, kicker, titulo, sub, visual }: { lang: Lang; no
           <span aria-current="page">{nome}</span>
         </nav>
         <p className="mt-8 text-sm font-medium text-sky">{kicker}</p>
-        <h1 id="titulo-pagina" className="mt-3 max-w-3xl text-4xl font-semibold tracking-tightest sm:text-6xl">{titulo}</h1>
+        <h1 id="titulo-pagina" className="mt-3 max-w-3xl text-4xl font-semibold tracking-tightest sm:text-6xl">{destacar(titulo)}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{sub}</p>
         </div>
         {visual && <div className="fade-in">{visual}</div>}
@@ -82,7 +83,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
       <Economize lang={lang} />
       <section className="border-t border-line" aria-labelledby="uso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
-          <h2 id="uso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{u.usoTitulo}</h2>
+          <h2 id="uso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(u.usoTitulo)}</h2>
           <p className="mt-4 max-w-3xl text-lg text-muted">{u.usoSub}</p>
           {/* Celular: um cartão por plano */}
           <ul className="mt-10 grid gap-3 sm:hidden">

@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowRight, Check, Clapperboard, Code2, Info, MessageCircle, MessagesSquare, X } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -107,7 +108,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       {/* Dor */}
       <section className="border-t border-line" aria-labelledby="dores-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
-          <h2 id="dores-titulo" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{s.dores.titulo}</h2>
+          <h2 id="dores-titulo" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.dores.titulo)}</h2>
           <ul className="mt-10 grid gap-4 md:grid-cols-3">
             {s.dores.itens.map((d) => (
               <li key={d.titulo} className="card p-6">
@@ -124,7 +125,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       <section className="border-t border-line bg-surface/40" aria-labelledby="casos-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <div className="max-w-2xl">
-            <h2 id="casos-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.casos.titulo}</h2>
+            <h2 id="casos-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.casos.titulo)}</h2>
             <p className="mt-4 text-lg text-muted">{s.casos.sub}</p>
           </div>
           <ol className="mt-10 grid gap-4 lg:grid-cols-3">
@@ -162,7 +163,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       <section className="border-t border-line" aria-labelledby="incluso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <div className="max-w-2xl">
-            <h2 id="incluso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{tp.segmento.inclusoTitulo}</h2>
+            <h2 id="incluso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(tp.segmento.inclusoTitulo)}</h2>
             <p className="mt-4 text-lg text-muted">{tp.segmento.inclusoSub}</p>
           </div>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

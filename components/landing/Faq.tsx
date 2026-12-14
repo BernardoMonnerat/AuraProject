@@ -1,3 +1,4 @@
+import { destacar } from "@/components/ui/Destaque";
 import { ChevronDown } from "lucide-react";
 import type { Copy } from "@/lib/landing-copy";
 
@@ -12,7 +13,7 @@ export default function Faq({ t }: { t: Copy["faq"] }) {
         <div>
           <p className="text-sm font-medium text-sky">{t.kicker}</p>
           <h2 id="duvidas-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t.title}
+            {destacar(t.title)}
           </h2>
         </div>
         <div className="divide-y divide-line rounded-2xl border border-line">

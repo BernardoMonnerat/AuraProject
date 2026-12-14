@@ -1,5 +1,6 @@
 "use client";
 
+import { destacar } from "@/components/ui/Destaque";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -178,7 +179,7 @@ export default function Galeria({ t }: { t: TextoGaleria }) {
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-blue-300">{t.rotulo}</p>
           <h2 id="galeria-titulo" className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-            {t.titulo}
+            {destacar(t.titulo)}
           </h2>
           <p className="mt-4 text-blue-100/75 sm:text-lg">{t.sub}</p>
         </div>

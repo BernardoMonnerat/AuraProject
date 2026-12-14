@@ -14,6 +14,12 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.24.0] - 2026-12-14
+
+### Mudou
+- Letras em destaque no site todo: degradê verde-água → turquesa → azul (#adffe4 → #68f3e7 → #6fb2ff; no tema claro, verde-escuro → azul) e uma segunda fonte, Instrument Serif em itálico, que contrasta com a Geist dos títulos.
+- Títulos que eram um texto só ganharam as últimas palavras em destaque (components/ui/Destaque.tsx, função destacar), nas páginas Como funciona, Code, Studio, Empresas, Preços, Comparar, segmentos e na página inicial.
+
 ## [1.23.0] - 2026-12-14
 
 ### Novo

@@ -1,5 +1,6 @@
 "use client";
 
+import { destacar } from "@/components/ui/Destaque";
 import { useState } from "react";
 import { Check, Package, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -75,7 +76,7 @@ export default function PlanosStudio({ lang, compacto = false, inicial }: { lang
       {!compacto && (
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-medium text-sky">{t.kicker}</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tightest sm:text-4xl">{t.titulo}</h2>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tightest sm:text-4xl">{destacar(t.titulo)}</h2>
           <p className="mt-4 leading-relaxed text-muted">{t.sub}</p>
         </div>
       )}

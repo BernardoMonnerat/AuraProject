@@ -301,14 +301,22 @@ body {
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
 }
+/* Palavras em destaque: degradê verde-água → turquesa → azul e a segunda fonte (Instrument Serif itálico). */
 .text-gradient {
-  background: linear-gradient(110deg, #38bdf8 0%, #3b82f6 42%, #60a5fa 72%, #7dd3fc 100%);
+  background: linear-gradient(90deg, #adffe4 0%, #68f3e7 45%, #6fb2ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  font-family: var(--font-destaque), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  font-size: 1.06em;
+  line-height: 1;
+  padding-right: 0.06em; /* o itálico não perde a última letra no recorte do degradê */
 }
 .light .text-gradient {
-  background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 45%, #0369a1 75%, #0ea5e9 100%);
+  background: linear-gradient(90deg, #0f766e 0%, #0891b2 45%, #2563eb 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -458,7 +466,7 @@ body {
   100% { transform: translate3d(-3%, 6%, 0) rotate(-6deg); }
 }
 /* Títulos em degradê ganham um brilho que passa devagar. */
-.text-gradient { background-size: 220% 100%; animation: brilho-titulo 7s ease-in-out infinite; }
+.text-gradient { background-size: 140% 100%; animation: brilho-titulo 7s ease-in-out infinite; }
 @keyframes brilho-titulo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) {
   .mesh::after, .text-gradient { animation: none; }
