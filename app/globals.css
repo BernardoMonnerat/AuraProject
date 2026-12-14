@@ -485,3 +485,14 @@ body {
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--gap))); } }
 @keyframes marquee-vertical { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--gap))); } }
 @keyframes shine { 0% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } to { background-position: 0% 0%; } }
+
+/* Celular mais enxuto: as seções usam py-20 a py-32 para respirar no computador; abaixo de 640px isso vira
+   uma rolagem enorme. Mesma especificidade das classes do Tailwind e escrito depois delas, então vale só aqui. */
+@media (max-width: 639px) {
+  .py-16 { padding-top: 2.75rem; padding-bottom: 2.75rem; }
+  .py-20, .py-24, .py-28, .py-32 { padding-top: 3.25rem; padding-bottom: 3.25rem; }
+  .pb-20, .pb-24, .pb-28, .pb-32 { padding-bottom: 3.25rem; }
+  .pt-20, .pt-24, .pt-28, .pt-32 { padding-top: 3.25rem; }
+  .mt-16, .mt-20 { margin-top: 2.5rem; }
+  .mb-12, .mb-16 { margin-bottom: 2rem; }
+}

@@ -90,14 +90,14 @@ export default function Mascote({ lang }: { lang: Lang }) {
         </ul>
       </div>
 
-      <ul className="mx-auto mt-16 grid max-w-content gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mx-auto mt-16 grid max-w-content grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {t.cartoes.map((c) => {
           const Icone = c.icone;
           return (
-            <li key={c.titulo} className="card p-5">
+            <li key={c.titulo} className="card p-4 sm:p-5">
               <Icone size={20} className="text-sky" aria-hidden="true" />
-              <p className="mt-4 font-semibold">{c.titulo}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{c.texto}</p>
+              <p className="mt-3 text-[15px] font-semibold leading-snug sm:mt-4 sm:text-base">{c.titulo}</p>
+              <p className="mt-1.5 text-[13px] leading-snug text-muted sm:text-sm sm:leading-relaxed">{c.texto}</p>
             </li>
           );
         })}

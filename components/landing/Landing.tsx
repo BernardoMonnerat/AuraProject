@@ -52,14 +52,15 @@ export default function Landing({ lang }: { lang: Lang }) {
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />
       <Conexoes t={DEMO[lang].conexoes} href="#planos" />
       <ComoFunciona t={t.what} />
-      <Galeria t={GALERIA[lang]} />
+      {/* No celular algumas seções repetem o que já foi dito: ficam só no computador, para a página não ficar longa demais. */}
+      <div className="hidden md:block"><Galeria t={GALERIA[lang]} /></div>
       <Diferenciais t={t.diff} />
-      <StudioChamada lang={lang} />
+      <div className="hidden md:block"><StudioChamada lang={lang} /></div>
       <ParaQuem lang={lang} />
       <Comparar t={t.compare} />
       <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
       <Garantia lang={lang} />
-      <PorQueAura lang={lang} />
+      <div className="hidden md:block"><PorQueAura lang={lang} /></div>
       <Seguranca lang={lang} />
       <Faq t={t.faq} />
       <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />

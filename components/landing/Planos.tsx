@@ -74,7 +74,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
           </div>
         </div>
 
-        <ul className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+        <ul className="-mx-5 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:p-0">
           {t.tiers.map((tier, index) => {
             const pago = tier.id !== "free";
             const popular = tier.id === "pro";
@@ -87,7 +87,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 whileInView={{ y: popular ? -12 : 0, opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, type: "spring", stiffness: 100, damping: 30, delay: 0.15 * index }}
-                className={`relative flex flex-col rounded-2xl p-6 text-left ${popular ? "border-2 border-primary bg-surface shadow-glow" : "card"}`}
+                className={`relative flex w-[84%] shrink-0 snap-center flex-col rounded-2xl p-6 text-left md:w-auto ${popular ? "max-md:order-first" : ""} ${popular ? "border-2 border-primary bg-surface shadow-glow" : "card"}`}
               >
                 {popular && (
                   <div className="absolute right-0 top-0 flex items-center gap-1 rounded-bl-xl rounded-tr-xl bg-primary px-2.5 py-1 text-xs font-semibold text-white">

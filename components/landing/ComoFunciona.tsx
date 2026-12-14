@@ -57,7 +57,7 @@ export default function ComoFunciona({ t }: { t: Copy["what"] }) {
             </div>
           </div>
 
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="hidden gap-2 sm:grid sm:grid-cols-2">
             {t.examples.map((e) => (
               <li key={e.task} className="card flex flex-col gap-1 px-4 py-3">
                 <span className="text-sm text-text">{e.task}</span>

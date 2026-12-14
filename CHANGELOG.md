@@ -14,6 +14,18 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.31.0] - 2026-12-14
+
+### Mudado
+- Site mais enxuto no celular (a página inicial caiu de cerca de 34 para 25 telas de rolagem):
+  - menos espaço em branco entre as seções abaixo de 640px (no computador nada muda);
+  - planos viram cartões que se arrastam para o lado, com o Pro primeiro;
+  - seções que repetiam o que já foi dito ficam só no computador: "O que acontece entre a sua pergunta e a resposta", a chamada do Studio e "Por que a Aura e não uma IA só?";
+  - diferenciais e cartões da coruja em duas colunas, com texto menor;
+  - Aura no WhatsApp: lista mais curta (o exemplo aparece no celular desenhado);
+  - Como funciona sem a lista de exemplos no fim;
+  - Segurança em linhas compactas, com o ícone ao lado do texto.
+
 ## [1.30.0] - 2026-12-14
 
 ### Novo

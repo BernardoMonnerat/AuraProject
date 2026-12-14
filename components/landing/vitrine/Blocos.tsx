@@ -140,16 +140,18 @@ export function Seguranca({ lang }: { lang: Lang }) {
   return (
     <section className="px-5 py-20 sm:py-28" aria-labelledby="seguranca-titulo">
       <Titulo rotulo={t.rotulo} titulo={t.titulo} sub={t.sub} id="seguranca-titulo" />
-      <ul className="mx-auto mt-12 grid max-w-content gap-4 md:grid-cols-3">
+      <ul className="mx-auto mt-12 grid max-w-content gap-3 md:grid-cols-3 md:gap-4">
         {t.cards.map((c, i) => {
           const Icone = ICONES[i];
           return (
-            <li key={c.titulo} className="rounded-3xl border border-dashed border-ink/15 bg-surface/50 p-6">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-500/25 to-sky-500/20 text-sky ring-1 ring-blue-400/30">
-                <Icone size={24} aria-hidden="true" />
+            <li key={c.titulo} className="flex gap-4 rounded-3xl border border-dashed border-ink/15 bg-surface/50 p-4 md:block md:p-6">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blue-500/25 to-sky-500/20 text-sky ring-1 ring-blue-400/30 md:h-14 md:w-14">
+                <Icone size={22} aria-hidden="true" />
               </span>
-              <h3 className="mt-5 text-lg font-medium tracking-tight">{c.titulo}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{c.texto}</p>
+              <div>
+                <h3 className="text-base font-medium tracking-tight md:mt-5 md:text-lg">{c.titulo}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted md:mt-2">{c.texto}</p>
+              </div>
             </li>
           );
         })}

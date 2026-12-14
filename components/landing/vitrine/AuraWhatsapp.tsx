@@ -332,12 +332,12 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
                     type="button"
                     onClick={() => setAtivo(i)}
                     aria-pressed={sel}
-                    className="flex w-full items-start gap-5 py-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky/60"
+                    className="flex w-full items-start gap-4 py-3 text-left sm:gap-5 sm:py-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky/60"
                   >
                     <span className={`mt-1.5 font-mono text-xs ${sel ? "text-sky" : "text-muted/70"}`}>{String(i + 1).padStart(2, "0")}</span>
                     <span>
-                      <span className={`block text-lg transition-colors sm:text-xl ${sel ? "font-medium text-text" : "text-muted"}`}>{it.pergunta}</span>
-                      <span className={`mt-1 block text-sm transition-colors ${sel ? "text-text/80" : "text-muted/70"}`}>{it.pedido}</span>
+                      <span className={`block text-base transition-colors sm:text-xl ${sel ? "font-medium text-text" : "text-muted"}`}>{it.pergunta}</span>
+                      <span className={`mt-1 hidden text-sm transition-colors sm:block ${sel ? "text-text/80" : "text-muted/70"}`}>{it.pedido}</span>
                     </span>
                   </button>
                   {sel && (

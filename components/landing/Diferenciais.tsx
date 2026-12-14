@@ -66,7 +66,7 @@ export default function Diferenciais({ t }: { t: Copy["diff"] }) {
           whileInView="show"
           viewport={{ once: true, amount: 0.1 }}
           variants={ESCADA}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5"
         >
           {t.cards.map((card) => {
             const Icone = ICONES[card.key] ?? Layers;
@@ -75,8 +75,8 @@ export default function Diferenciais({ t }: { t: Copy["diff"] }) {
               <motion.li
                 key={card.key}
                 variants={CARTAO}
-                className={`relative flex min-h-56 flex-col justify-between gap-8 overflow-hidden rounded-2xl p-6 sm:min-h-60 ${LARGURA[card.key] ?? ""} ${
-                  destaque ? "bg-navy sm:col-span-2" : "card"
+                className={`relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl p-4 sm:min-h-60 sm:gap-8 sm:p-6 ${LARGURA[card.key] ?? ""} ${
+                  destaque ? "bg-navy col-span-2" : "card"
                 }`}
               >
                 {destaque && (
@@ -95,8 +95,8 @@ export default function Diferenciais({ t }: { t: Copy["diff"] }) {
                   <Icone className="size-5" aria-hidden="true" />
                 </div>
                 <div className="relative z-10 flex flex-col gap-1.5">
-                  <h3 className={`text-lg font-medium tracking-tight ${destaque ? "text-white" : "text-text"}`}>{card.title}</h3>
-                  <p className={`text-sm leading-relaxed ${destaque ? "text-blue-100/80" : "text-muted"}`}>{card.body}</p>
+                  <h3 className={`text-[15px] font-medium leading-snug tracking-tight sm:text-lg ${destaque ? "text-white" : "text-text"}`}>{card.title}</h3>
+                  <p className={`text-[13px] leading-snug sm:text-sm sm:leading-relaxed ${destaque ? "text-blue-100/80" : "text-muted"}`}>{card.body}</p>
                 </div>
               </motion.li>
             );
