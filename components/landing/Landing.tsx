@@ -1,4 +1,5 @@
 import { COPY, type Lang } from "@/lib/landing-copy";
+import Conexoes from "./vitrine/Conexoes";
 import { VITRINE } from "@/lib/vitrine-copy";
 import { GALERIA } from "@/lib/galeria-copy";
 import { DEMO, FOTOS_EXEMPLO } from "@/lib/demo-copy";
@@ -45,6 +46,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <Economize lang={lang} />
       <ModelosCarrossel t={VITRINE[lang].modelos} />
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />
+      <Conexoes t={DEMO[lang].conexoes} href="#planos" />
       <ComoFunciona t={t.what} />
       <Galeria t={GALERIA[lang]} />
       <Diferenciais t={t.diff} />

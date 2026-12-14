@@ -84,6 +84,17 @@ const pt = {
     itens: ["Perfume", "Sérum", "Café", "Fone"],
     cta: "Criar imagens",
   },
+  conexoes: {
+    rotulo: "Integrações",
+    titulo: ["Trabalhe com seus", "arquivos", "e o WhatsApp", "sem sair da Aura."],
+    sub: "Envie PDF, Word, planilhas e até código, pesquise na internet com fontes e continue a conversa pelo WhatsApp. A Aura lê, compara e responde tudo no mesmo lugar.",
+    pedido: "Leia esta planilha de vendas e me diga quais clientes compraram menos que no mês passado",
+    anexo: "vendas-novembro.xlsx",
+    itens: { whatsapp: "WhatsApp", pdf: "PDF", word: "Word", excel: "Excel", csv: "CSV", codigo: "Código", web: "Busca na internet", foto: "Fotos" },
+    enviar: "Enviar",
+    internet: "Internet",
+    cta: "Escolher meu plano",
+  },
 };
 
 export type Demo = typeof pt;
@@ -165,6 +176,17 @@ const en: Demo = {
     gerar: "Generate",
     itens: ["Perfume", "Serum", "Coffee", "Headphones"],
     cta: "Create images",
+  },
+  conexoes: {
+    rotulo: "Integrations",
+    titulo: ["Work with your", "files", "and WhatsApp", "without leaving Aura."],
+    sub: "Send PDFs, Word docs, spreadsheets and even code, search the web with sources and keep the chat going on WhatsApp. Aura reads, compares and answers it all in one place.",
+    pedido: "Read this sales spreadsheet and tell me which customers bought less than last month",
+    anexo: "sales-november.xlsx",
+    itens: { whatsapp: "WhatsApp", pdf: "PDF", word: "Word", excel: "Excel", csv: "CSV", codigo: "Code", web: "Web search", foto: "Photos" },
+    enviar: "Send",
+    internet: "Web",
+    cta: "Choose my plan",
   },
 };
 

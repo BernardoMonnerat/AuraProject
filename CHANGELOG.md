@@ -14,6 +14,10 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.12.0] - 2026-12-13
+
+- **Seção "Integrações"** na página inicial (no visual da Inner AI): ícones flutuando dos dois lados do título e a caixa de conversa digitando sozinha com uma planilha anexada. Mostra só o que a Aura já faz: PDF, Word, Excel, CSV, código, fotos, busca na internet e WhatsApp. Gmail, Drive, HubSpot e afins ficaram de fora porque ainda não existem.
+
 ## [1.11.0] - 2026-12-13
 
 Studio dentro dos planos e comparação de preços.
