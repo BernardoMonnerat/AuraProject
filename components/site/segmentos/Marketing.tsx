@@ -28,8 +28,8 @@ const TXT = {
       ["GPT", "CTA: “Responde com um ☕ que eu te mando o cupom.”"],
       ["Gemini", "Melhor horário: terça e quinta, 18h"],
       ["Grok", "Trend: antes e depois da primeira xícara"],
-      ["Gemini", "Assunto do e-mail: “Chegou cheiro de café novo”"],
-      ["Grok", "Hashtags de nicho para cafeterias de bairro"],
+      ["Mistral", "Assunto do e-mail: “Chegou cheiro de café novo”"],
+      ["Llama", "Hashtags de nicho para cafeterias de bairro"],
       ["Claude", "Roteiro: 3 cenas, 15 segundos, texto na tela"],
       ["GPT", "Anúncio: 3 títulos com até 40 caracteres"],
     ],
@@ -53,8 +53,8 @@ const TXT = {
       ["GPT", "CTA: “Reply with a ☕ and I'll send you the coupon.”"],
       ["Gemini", "Best time to post: Tue and Thu, 6pm"],
       ["Grok", "Trend: before and after the first cup"],
-      ["Gemini", "Email subject: “Smells like new coffee”"],
-      ["Grok", "Niche hashtags for neighborhood coffee shops"],
+      ["Mistral", "Email subject: “Smells like new coffee”"],
+      ["Llama", "Niche hashtags for neighborhood coffee shops"],
       ["Claude", "Script: 3 scenes, 15 seconds, on-screen text"],
       ["GPT", "Ad: 3 headlines up to 40 characters"],
     ],
@@ -68,6 +68,8 @@ const CORES_IA: Record<string, string> = {
   GPT: "#5eead4",
   Gemini: "#7aa7ff",
   Grok: "#e5e7eb",
+  Mistral: "#ffb347",
+  Llama: "#c084fc",
 };
 
 export default function Marketing({ lang, segmento }: PropsSegmento) {

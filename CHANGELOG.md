@@ -14,6 +14,13 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.1.0] - 2026-12-14
+
+### Mudado
+- Llama 4 Maverick e Mistral Large 4 voltam ao site e ao app: a Aura mostra o melhor modelo de cada empresa (GPT-6.3, Claude Fable 5.2, Gemini 4, Grok 4.7, Llama 4 Maverick e Mistral Large 4), e não só as quatro de ponta da 2.0.0.
+- As IAs rápidas (GPT Luna, Claude Haiku 5.5, Gemini Flash) continuam trabalhando por trás (Aura Auto, plano grátis e depois da cota) e só aparecem nos seletores para quem ainda não tem as IAs top.
+- O site abre no tema claro por padrão. Quem já escolheu o escuro continua no escuro.
+
 ## [2.0.0] - 2026-12-14
 
 ### Mudado

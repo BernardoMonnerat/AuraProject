@@ -2,7 +2,7 @@
  "landing": {
   "meta": {
    "title": "Aura：世界最高峰のAIモデルを、ひとつに",
-   "description": "AuraはGPT、Claude、Gemini、Grokをひとつのサブスクリプションにまとめました。質問ごとに最適なAIを選び、回答を比較し、モデル同士の意見が分かれたときはお知らせします。",
+   "description": "AuraはGPT、Claude、Gemini、Grok、Llama、Mistralをひとつのサブスクリプションにまとめました。質問ごとに最適なAIを選び、回答を比較し、モデル同士の意見が分かれたときはお知らせします。",
    "keywords": [
     "AI",
     "人工知能",
@@ -53,7 +53,7 @@
     "Pixまたはカード",
     "いつでも解約OK"
    ],
-   "caption": "4つのAIファミリー、ひとつの会話。"
+   "caption": "6つのAIファミリー、ひとつの会話。"
   },
   "models": {
    "title": "あなたのために働く知性たち"
@@ -62,7 +62,7 @@
    "kicker": "Auraとは",
    "title": "どのAIが最良か、知る必要はありません。",
    "titleAccent": "Auraが知っています。",
-   "answer": "Auraは、複数のモデル（GPT、Claude、Gemini、Grok）をひとつのサブスクリプションにまとめたAIアシスタントです。メッセージごとに依頼内容を読み取り、そのタスクに最適なモデルを選び、どのAIがなぜ答えたのかを表示します。",
+   "answer": "Auraは、複数のモデル（GPT、Claude、Gemini、Grok、Llama、Mistral）をひとつのサブスクリプションにまとめたAIアシスタントです。メッセージごとに依頼内容を読み取り、そのタスクに最適なモデルを選び、どのAIがなぜ答えたのかを表示します。",
    "steps": [
     {
      "title": "あなたが質問",
@@ -136,7 +136,7 @@
     {
      "key": "one",
      "title": "たくさんの代わりに、ひとつのサブスク",
-     "body": "GPT、Claude、Gemini、Grokが、ひとつのプランの料金で。"
+     "body": "GPT、Claude、Gemini、Grok、Llama、Mistralが、ひとつのプランの料金で。"
     },
     {
      "key": "pix",
@@ -300,7 +300,7 @@
   "pricing": {
    "kicker": "料金",
    "title": "すべての AI を、ひとつ分より安く",
-   "body": "ChatGPT Plus だけで月約 R$ 110。Aura なら GPT、Claude、Gemini、Grok に加え、画像・動画・Aura Code まで、より安く使えます。7日間の返金保証つき。",
+   "body": "ChatGPT Plus だけで月約 R$ 110。Aura なら GPT、Claude、Gemini、Grok、Llama、Mistral に加え、画像・動画・Aura Code まで、より安く使えます。7日間の返金保証つき。",
    "monthly": "月払い",
    "yearly": "年払い",
    "save": "最大12%お得",
@@ -365,7 +365,7 @@
     "porMes": "/月",
     "economia": "月に{valor}節約（{pct}%お得）",
     "inclui": [
-     "GPT、Claude、Gemini、Grok",
+     "GPT、Claude、Gemini、Grok、Llama、Mistral",
      "Aura Code：チャットでサイトやシステムを作成",
      "毎月のStudioクレジット：Nano Bananaの画像と動画",
      "Pixまたはカード、レアル建て、7日間保証つき"
@@ -419,11 +419,11 @@
    "items": [
     {
      "q": "Auraとは？",
-     "a": "Auraは、GPT、Claude、Gemini、Grokなど複数のモデルをひとつのサブスクリプションにまとめたAIアシスタントです。質問ごとに最適なAIを自動で選び、どのAIが答えたかを表示します。"
+     "a": "Auraは、GPT、Claude、Gemini、Grok、Llama、Mistralなど複数のモデルをひとつのサブスクリプションにまとめたAIアシスタントです。質問ごとに最適なAIを自動で選び、どのAIが答えたかを表示します。"
     },
     {
      "q": "AuraはChatGPTとどう違いますか？",
-     "a": "ChatGPTはOpenAIのモデルしか使いません。Auraは4つの異なる企業のモデルを使い、タスクごとに最適なものを選び、最大3つの回答を並べて比較でき、モデルの意見が分かれたときはお知らせします。"
+     "a": "ChatGPTはOpenAIのモデルしか使いません。Auraは6つの異なる企業のモデルを使い、タスクごとに最適なものを選び、最大3つの回答を並べて比較でき、モデルの意見が分かれたときはお知らせします。"
     },
     {
      "q": "Auraはどのように回答するAIを選びますか？",
@@ -504,7 +504,7 @@
   "topo": {
    "selos": [
     {
-     "grande": "4",
+     "grande": "6",
      "pequeno": "つのAIファミリー"
     },
     {
@@ -520,7 +520,7 @@
     "世界最高のAIを",
     "ひとつのサブスクで。"
    ],
-   "sub": "GPT、Claude、Gemini、Grok をひとつの会話で。しかも ChatGPT 単体より安く。Aura は依頼ごとに最適な AI を選び、回答を比べ、意見が分かれたら知らせ、画像・動画・サイトも作ります。",
+   "sub": "GPT、Claude、Gemini、Grok、Llama、Mistral をひとつの会話で。しかも ChatGPT 単体より安く。Aura は依頼ごとに最適な AI を選び、回答を比べ、意見が分かれたら知らせ、画像・動画・サイトも作ります。",
    "precoAntes": "月額",
    "preco": "R$ 99.90/月",
    "cta": "無料で始める",
@@ -554,7 +554,7 @@
     "あなたのために",
     "働く知性たち"
    ],
-   "sub": "4つのAIファミリーが、常に最新バージョンで。質問のたびにAuraがその中から選びます。",
+   "sub": "6つのAIファミリーが、常に最新バージョンで。質問のたびにAuraがその中から選びます。",
    "antes": "前へ",
    "depois": "次へ",
    "lista": [
@@ -577,6 +577,16 @@
      "id": "xai",
      "modelo": "Grok 4.7",
      "texto": "速くて的確。会話やアイデア出しに向いています。"
+    },
+    {
+     "id": "meta",
+     "modelo": "Llama 4 Maverick",
+     "texto": "速くて手頃。日常のタスクに。"
+    },
+    {
+     "id": "mistral",
+     "modelo": "Mistral Large 4",
+     "texto": "軽量で効率的。多くの言語で良い回答を返します。"
     }
    ]
   },
@@ -687,14 +697,14 @@
    "planoTitulo": "あなたに合ったプラン",
    "faqTitulo": "あなたと同じ立場の人からの質問",
    "outros": "他のプロフィール",
-   "heliceLegenda": "4つのAIファミリーが、あなたの依頼のために働きます",
+   "heliceLegenda": "6つのAIファミリーが、あなたの依頼のために働きます",
    "precoNota": "月 R$ 99,90 から · 7日間保証",
    "inclusoTitulo": "しかも、すべて同じプランに",
    "inclusoSub": "用途ごとに別のツールを契約する必要はありません。Aura の契約に含まれるもの：",
    "incluso": [
     {
      "titulo": "すべての会話 AI",
-     "texto": "GPT、Claude、Gemini、Grok。依頼ごとに Aura が最適な AI を選びます。"
+     "texto": "GPT、Claude、Gemini、Grok、Llama、Mistral。依頼ごとに Aura が最適な AI を選びます。"
     },
     {
      "titulo": "Studio で画像と動画",
@@ -748,7 +758,7 @@
   "como": {
    "meta": {
     "title": "Auraの仕組み：AIの振り分け、Xレイ、比較 | Aura",
-    "description": "AuraがGPT、Claude、Gemini、Grokの中からメッセージごとにどう選び、回答のXレイを表示し、AIを比較し、コストを抑えるのかをご紹介します。"
+    "description": "AuraがGPT、Claude、Gemini、Grok、Llama、Mistralの中からメッセージごとにどう選び、回答のXレイを表示し、AIを比較し、コストを抑えるのかをご紹介します。"
    },
    "kicker": "使い方",
    "titulo": "Auraの内側",
@@ -794,7 +804,7 @@
      "月に約1,000件"
     ],
     [
-     "高速モデル（GPT Luna、Claude Haiku、Gemini Flash、Grok）",
+     "高速モデル（GPT Luna、Claude Haiku、Gemini Flash、Llama、Grok、Mistral）",
      "はい",
      "はい",
      "はい"
@@ -932,7 +942,7 @@
    "menuDesc": "コピー、台本、キャンペーン",
    "meta": {
     "title": "マーケティング・代理店向けAI：コピー、台本、キャンペーン | Aura",
-    "description": "コピーごとに異なるAIから3つのバージョンを受け取り、最良のものを選べます。AuraはGPT、Claude、Gemini、Grokをひとつのサブスクにまとめ、マーケター向けに提供します。",
+    "description": "コピーごとに異なるAIから3つのバージョンを受け取り、最良のものを選べます。AuraはGPT、Claude、Gemini、Grok、Llama、Mistralをひとつのサブスクにまとめ、マーケター向けに提供します。",
     "keywords": [
      "マーケティング向けAI",
      "SNS向けAI",
@@ -993,7 +1003,7 @@
    },
    "provas": [
     {
-     "valor": "4",
+     "valor": "6",
      "rotulo": "つのAIファミリーで文体に変化を"
     },
     {
@@ -1235,7 +1245,7 @@
    "menuDesc": "チーム全員でひとつのサブスク",
    "meta": {
     "title": "ビジネス向けAI：チーム全員に最高のAIを | Aura Business",
-    "description": "GPT、Claude、Gemini、Grokを、1人あたりのサブスクでチームに。レアル建て、PixまたはカードでOK。Auraがタスクごとに最適なAIを選び、すべての回答のコストを表示します。",
+    "description": "GPT、Claude、Gemini、Grok、Llama、Mistralを、1人あたりのサブスクでチームに。レアル建て、PixまたはカードでOK。Auraがタスクごとに最適なAIを選び、すべての回答のコストを表示します。",
     "keywords": [
      "ビジネス向けAI",
      "チーム向けAI",
@@ -1365,7 +1375,7 @@
    {
     "arte": "post-2323",
     "titulo": "使えるAIを確認",
-    "texto": "GPT、Claude、Gemini、Grok。それぞれが得意な作業は違います。"
+    "texto": "GPT、Claude、Gemini、Grok、Llama、Mistral。それぞれが得意な作業は違います。"
    },
    {
     "arte": "post-2327",

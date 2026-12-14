@@ -2,7 +2,7 @@
  "landing": {
   "meta": {
    "title": "Aura: die besten KI-Modelle der Welt an einem Ort",
-   "description": "Aura vereint GPT, Claude, Gemini und Grok in einem Abo. Es wählt die beste KI für jede Frage, vergleicht Antworten und warnt dich, wenn die Modelle sich widersprechen.",
+   "description": "Aura vereint GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo. Es wählt die beste KI für jede Frage, vergleicht Antworten und warnt dich, wenn die Modelle sich widersprechen.",
    "keywords": [
     "KI",
     "Künstliche Intelligenz",
@@ -62,7 +62,7 @@
    "kicker": "Was ist Aura",
    "title": "Du musst nicht wissen, welche KI die beste ist.",
    "titleAccent": "Aura weiß es.",
-   "answer": "Aura ist ein KI-Assistent, der mehrere Modelle (GPT, Claude, Gemini und Grok) in einem Abo vereint. Bei jeder Nachricht liest es deine Anfrage, wählt das Modell, das für diese Aufgabe am besten geeignet ist, und zeigt dir, welche KI geantwortet hat und warum.",
+   "answer": "Aura ist ein KI-Assistent, der mehrere Modelle (GPT, Claude, Gemini, Grok, Llama und Mistral) in einem Abo vereint. Bei jeder Nachricht liest es deine Anfrage, wählt das Modell, das für diese Aufgabe am besten geeignet ist, und zeigt dir, welche KI geantwortet hat und warum.",
    "steps": [
     {
      "title": "Du fragst",
@@ -136,7 +136,7 @@
     {
      "key": "one",
      "title": "Ein Abo statt vieler",
-     "body": "GPT, Claude, Gemini und Grok zum Preis eines einzigen Tarifs."
+     "body": "GPT, Claude, Gemini, Grok, Llama und Mistral zum Preis eines einzigen Tarifs."
     },
     {
      "key": "pix",
@@ -300,7 +300,7 @@
   "pricing": {
    "kicker": "Preise",
    "title": "Alle KIs für weniger als den Preis von einer",
-   "body": "ChatGPT Plus allein kostet etwa R$ 110 im Monat. Mit Aura bekommst du GPT, Claude, Gemini und Grok, dazu Bilder, Videos und Aura Code, für weniger. Mit 7 Tagen Geld-zurück-Garantie.",
+   "body": "ChatGPT Plus allein kostet etwa R$ 110 im Monat. Mit Aura bekommst du GPT, Claude, Gemini, Grok, Llama und Mistral, dazu Bilder, Videos und Aura Code, für weniger. Mit 7 Tagen Geld-zurück-Garantie.",
    "monthly": "Monatlich",
    "yearly": "Jährlich",
    "save": "bis zu 12 % sparen",
@@ -365,7 +365,7 @@
     "porMes": "/Monat",
     "economia": "Du sparst {valor} im Monat ({pct} % weniger)",
     "inclui": [
-     "GPT, Claude, Gemini und Grok",
+     "GPT, Claude, Gemini, Grok, Llama und Mistral",
      "Aura Code: Websites und Systeme im Gespräch",
      "Studio-Credits jeden Monat: Bilder und Videos mit Nano Banana",
      "Pix oder Karte, in Real, mit 7 Tagen Garantie"
@@ -419,11 +419,11 @@
    "items": [
     {
      "q": "Was ist Aura?",
-     "a": "Aura ist ein KI-Assistent, der mehrere Modelle wie GPT, Claude, Gemini und Grok in einem Abo vereint. Es wählt automatisch die beste KI für jede Frage und zeigt dir, welche geantwortet hat."
+     "a": "Aura ist ein KI-Assistent, der mehrere Modelle wie GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo vereint. Es wählt automatisch die beste KI für jede Frage und zeigt dir, welche geantwortet hat."
     },
     {
      "q": "Wie unterscheidet sich Aura von ChatGPT?",
-     "a": "ChatGPT nutzt nur Modelle von OpenAI. Aura nutzt Modelle von vier verschiedenen Unternehmen, wählt das beste für jede Aufgabe, lässt dich bis zu drei Antworten nebeneinander vergleichen und warnt dich, wenn die Modelle sich widersprechen."
+     "a": "ChatGPT nutzt nur Modelle von OpenAI. Aura nutzt Modelle von sechs verschiedenen Unternehmen, wählt das beste für jede Aufgabe, lässt dich bis zu drei Antworten nebeneinander vergleichen und warnt dich, wenn die Modelle sich widersprechen."
     },
     {
      "q": "Wie entscheidet Aura, welche KI antwortet?",
@@ -504,7 +504,7 @@
   "topo": {
    "selos": [
     {
-     "grande": "4",
+     "grande": "6",
      "pequeno": "KI-Familien"
     },
     {
@@ -520,7 +520,7 @@
     "Die besten KIs der Welt",
     "in einem Abo."
    ],
-   "sub": "GPT, Claude, Gemini und Grok in einem Chat, günstiger als ChatGPT allein. Aura wählt für jede Anfrage die passende KI, vergleicht Antworten, warnt dich bei Widersprüchen und erstellt auch Bilder, Videos und Websites.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einem Chat, günstiger als ChatGPT allein. Aura wählt für jede Anfrage die passende KI, vergleicht Antworten, warnt dich bei Widersprüchen und erstellt auch Bilder, Videos und Websites.",
    "precoAntes": "ab",
    "preco": "R$ 99,90/Monat",
    "cta": "Kostenlos starten",
@@ -554,7 +554,7 @@
     "Die Köpfe,",
     "die für dich arbeiten"
    ],
-   "sub": "Vier KI-Familien, immer in ihren neuesten Versionen. Aura wählt bei jeder Frage unter ihnen aus.",
+   "sub": "Sechs KI-Familien, immer in ihren neuesten Versionen. Aura wählt bei jeder Frage unter ihnen aus.",
    "antes": "Zurück",
    "depois": "Weiter",
    "lista": [
@@ -577,6 +577,16 @@
      "id": "xai",
      "modelo": "Grok 4.7",
      "texto": "Schnell und auf den Punkt, gut für Gespräche und Ideen."
+    },
+    {
+     "id": "meta",
+     "modelo": "Llama 4 Maverick",
+     "texto": "Schnell und günstig für Alltagsaufgaben."
+    },
+    {
+     "id": "mistral",
+     "modelo": "Mistral Large 4",
+     "texto": "Leicht und effizient, mit guten Antworten in vielen Sprachen."
     }
    ]
   },
@@ -687,14 +697,14 @@
    "planoTitulo": "Der passende Tarif für dich",
    "faqTitulo": "Fragen von Menschen wie dir",
    "outros": "Weitere Profile",
-   "heliceLegenda": "Vier KI-Familien arbeiten an deiner Anfrage",
+   "heliceLegenda": "Sechs KI-Familien arbeiten an deiner Anfrage",
    "precoNota": "ab R$ 99,90/Monat · 7 Tage Garantie",
    "inclusoTitulo": "Und das alles im selben Tarif",
    "inclusoSub": "Kein eigenes Tool für jede Aufgabe. Dein Aura-Abo enthält bereits:",
    "incluso": [
     {
      "titulo": "Alle Chat-KIs",
-     "texto": "GPT, Claude, Gemini und Grok, und Aura wählt für jede Anfrage die beste."
+     "texto": "GPT, Claude, Gemini, Grok, Llama und Mistral, und Aura wählt für jede Anfrage die beste."
     },
     {
      "titulo": "Bilder und Videos im Studio",
@@ -748,7 +758,7 @@
   "como": {
    "meta": {
     "title": "So funktioniert Aura: Routing zwischen KIs, Röntgenblick und Vergleich | Aura",
-    "description": "Sieh, wie Aura bei jeder Nachricht zwischen GPT, Claude, Gemini und Grok wählt, für jede Antwort einen Röntgenblick zeigt, KIs vergleicht und die Kosten im Griff behält."
+    "description": "Sieh, wie Aura bei jeder Nachricht zwischen GPT, Claude, Gemini, Grok, Llama und Mistral wählt, für jede Antwort einen Röntgenblick zeigt, KIs vergleicht und die Kosten im Griff behält."
    },
    "kicker": "So funktioniert's",
    "titulo": "Einblick in Aura",
@@ -794,7 +804,7 @@
      "≈ 1.000 pro Monat"
     ],
     [
-     "Schnelle Modelle (GPT Luna, Claude Haiku, Gemini Flash, Grok)",
+     "Schnelle Modelle (GPT Luna, Claude Haiku, Gemini Flash, Llama, Grok, Mistral)",
      "Ja",
      "Ja",
      "Ja"
@@ -932,7 +942,7 @@
    "menuDesc": "Texte, Skripte und Kampagnen",
    "meta": {
     "title": "KI für Marketing und Agenturen: Texte, Skripte und Kampagnen | Aura",
-    "description": "Erhalte drei Versionen jedes Textes von verschiedenen KIs und behalte die beste. Aura vereint GPT, Claude, Gemini und Grok in einem Abo für Marketer.",
+    "description": "Erhalte drei Versionen jedes Textes von verschiedenen KIs und behalte die beste. Aura vereint GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo für Marketer.",
     "keywords": [
      "KI für Marketing",
      "KI für Social Media",
@@ -993,7 +1003,7 @@
    },
    "provas": [
     {
-     "valor": "4",
+     "valor": "6",
      "rotulo": "KI-Familien für mehr Stilvielfalt"
     },
     {
@@ -1235,7 +1245,7 @@
    "menuDesc": "Ein Abo für das ganze Team",
    "meta": {
     "title": "KI für Unternehmen: die besten KIs für dein ganzes Team | Aura Business",
-    "description": "Gib deinem Team GPT, Claude, Gemini und Grok in einem Abo pro Person, in Real, bezahlt per Pix oder Karte. Aura wählt die beste KI für jede Aufgabe und zeigt die Kosten jeder Antwort.",
+    "description": "Gib deinem Team GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo pro Person, in Real, bezahlt per Pix oder Karte. Aura wählt die beste KI für jede Aufgabe und zeigt die Kosten jeder Antwort.",
     "keywords": [
      "KI für Unternehmen",
      "KI für Teams",
@@ -1365,7 +1375,7 @@
    {
     "arte": "post-2323",
     "titulo": "Sichtet die verfügbaren KIs",
-    "texto": "GPT, Claude, Gemini und Grok. Jede ist bei einer anderen Art von Arbeit am besten."
+    "texto": "GPT, Claude, Gemini, Grok, Llama und Mistral. Jede ist bei einer anderen Art von Arbeit am besten."
    },
    {
     "arte": "post-2327",

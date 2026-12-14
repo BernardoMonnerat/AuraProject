@@ -246,6 +246,8 @@ const pt = {
       "gemini-pro": "A principal do Google (Gemini 4 Argon): aceita textos muito longos, forte em documentos grandes e imagens.",
       "gemini-flash": "Rápida e aceita textos longos.",
       grok: "A principal da xAI (Grok 4.7): direta, boa de conversa e de código.",
+      llama: "Modelo aberto, bom custo-benefício para tarefas gerais.",
+      mistral: "Mistral Large 4: modelo europeu, eficiente e em vários idiomas.",
     }),
     forca: mapa({
       gpt: "Raciocínio e análise de ponta",
@@ -255,6 +257,8 @@ const pt = {
       "gemini-pro": "Documentos longos, imagens e texto",
       "gemini-flash": "Rápida e aceita textos longos",
       grok: "Estilo direto, forte em código",
+      llama: "Modelo aberto, bom para o dia a dia",
+      mistral: "Eficiente e em vários idiomas",
     }),
   },
   projetos: {

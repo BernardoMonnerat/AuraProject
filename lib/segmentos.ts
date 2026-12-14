@@ -76,7 +76,7 @@ const pt: Record<SegmentoId, Segmento> = {
     meta: {
       title: "IA para marketing e agências: textos, roteiros e campanhas | Aura",
       description:
-        "Gere três versões de cada texto com IAs diferentes e fique com a melhor. A Aura junta GPT, Claude, Gemini e Grok em uma assinatura para quem trabalha com marketing. Pix, em reais.",
+        "Gere três versões de cada texto com IAs diferentes e fique com a melhor. A Aura junta GPT, Claude, Gemini, Grok, Llama e Mistral em uma assinatura para quem trabalha com marketing. Pix, em reais.",
       keywords: ["IA para marketing", "IA para social media", "IA para agência", "gerar legenda com IA", "roteiro de reels com IA"],
     },
     hero: {
@@ -103,7 +103,7 @@ const pt: Record<SegmentoId, Segmento> = {
       ],
     },
     provas: [
-      { valor: "4", rotulo: "famílias de IA para variar o estilo" },
+      { valor: "6", rotulo: "famílias de IA para variar o estilo" },
       { valor: "3", rotulo: "versões lado a lado no modo Comparar" },
       { valor: "R$ 109,90", rotulo: "por mês, menos que uma assinatura gringa" },
     ],
@@ -214,7 +214,7 @@ const pt: Record<SegmentoId, Segmento> = {
     meta: {
       title: "IA para empresas: as melhores IAs para toda a equipe | Aura Business",
       description:
-        "Dê para a sua equipe GPT, Claude, Gemini e Grok em uma assinatura por pessoa, em reais, no Pix ou cartão. A Aura escolhe a melhor IA para cada tarefa e mostra o custo de cada resposta.",
+        "Dê para a sua equipe GPT, Claude, Gemini, Grok, Llama e Mistral em uma assinatura por pessoa, em reais, no Pix ou cartão. A Aura escolhe a melhor IA para cada tarefa e mostra o custo de cada resposta.",
       keywords: ["IA para empresas", "IA para equipe", "assinatura de IA empresarial", "ChatGPT para empresas", "IA corporativa em reais"],
     },
     hero: {
@@ -309,7 +309,7 @@ const en: Record<SegmentoId, Segmento> = {
     meta: {
       title: "AI for marketing and agencies: copy, scripts and campaigns | Aura",
       description:
-        "Get three versions of every piece of copy from different AIs and keep the best. Aura brings GPT, Claude, Gemini and Grok together in one subscription for marketers.",
+        "Get three versions of every piece of copy from different AIs and keep the best. Aura brings GPT, Claude, Gemini, Grok, Llama and Mistral together in one subscription for marketers.",
       keywords: ["AI for marketing", "AI for social media", "AI for agencies", "AI caption generator", "AI video script"],
     },
     hero: {
@@ -336,7 +336,7 @@ const en: Record<SegmentoId, Segmento> = {
       ],
     },
     provas: [
-      { valor: "4", rotulo: "AI families to vary the style" },
+      { valor: "6", rotulo: "AI families to vary the style" },
       { valor: "3", rotulo: "versions side by side in Compare mode" },
       { valor: "R$ 109.90", rotulo: "a month, less than one foreign subscription" },
     ],
@@ -444,7 +444,7 @@ const en: Record<SegmentoId, Segmento> = {
     meta: {
       title: "AI for business: the best AIs for your whole team | Aura Business",
       description:
-        "Give your team GPT, Claude, Gemini and Grok in one per-person subscription, in reais, paid by Pix or card. Aura picks the best AI for each task and shows the cost of every answer.",
+        "Give your team GPT, Claude, Gemini, Grok, Llama and Mistral in one per-person subscription, in reais, paid by Pix or card. Aura picks the best AI for each task and shows the cost of every answer.",
       keywords: ["AI for business", "AI for teams", "business AI subscription", "ChatGPT for business", "team AI Brazil"],
     },
     hero: {

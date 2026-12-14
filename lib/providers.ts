@@ -88,8 +88,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
 };
 
 /** Order used in the landing constellation and the model menu. */
-/** Só as famílias de ponta aparecem no site (Llama e Mistral saíram em 2.0.0). */
-export const CONSTELLATION: Provider[] = ["openai", "anthropic", "google", "xai"];
+export const CONSTELLATION: Provider[] = ["openai", "anthropic", "google", "xai", "meta", "mistral"];
 
 export function providerInfo(id: string): ProviderInfo {
   return PROVIDERS[id as Provider] ?? PROVIDERS.openrouter;

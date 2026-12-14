@@ -3,10 +3,10 @@ import { PROVIDERS } from "@/lib/providers";
 import type { Provider } from "@/lib/models";
 import type { Copy } from "@/lib/landing-copy";
 
-const LISTA: Provider[] = ["openai", "anthropic", "google", "xai"];
+const LISTA: Provider[] = ["openai", "anthropic", "google", "xai", "meta", "mistral"];
 
-/** Cada bloco repete a lista 6 vezes (~4460px) para ser mais largo que a tela, até monitores 4K; senão sobra vazio antes da volta. */
-const BLOCO: Provider[] = [...LISTA, ...LISTA, ...LISTA, ...LISTA, ...LISTA, ...LISTA];
+/** Cada bloco repete a lista 4 vezes (~4460px) para ser mais largo que a tela, até monitores 4K; senão sobra vazio antes da volta. */
+const BLOCO: Provider[] = [...LISTA, ...LISTA, ...LISTA, ...LISTA];
 
 /**
  * Faixa infinita com as IAs disponíveis. São dois blocos idênticos e a faixa anda exatamente a largura de um

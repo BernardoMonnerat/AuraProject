@@ -11,16 +11,18 @@ const CoinRackSelector = dynamic(() => import("@/components/ui/coin-rack-selecto
   loading: () => <div className="min-h-[680px] w-full bg-[#081a40] sm:min-h-[740px]" />,
 });
 
-/** Cor da face de cada moeda; o logo vai em branco por cima. */
+/** Cor da face de cada moeda; o logo vai em branco por cima (o da Mistral fica nas cores dele). */
 const CORES: Record<string, string> = {
   openai: "#10A37F",
   anthropic: "#D97757",
   google: "#3C7BF4",
   xai: "#24242A",
+  meta: "#0866FF",
+  mistral: "#17171C",
 };
 
 /**
- * Prateleira de moedas 3D com as quatro famílias de IA de ponta (no lugar do antigo carrossel de cartões).
+ * Prateleira de moedas 3D com as seis famílias de IA (no lugar do antigo carrossel de cartões).
  * A moeda que sobe é a IA em destaque; embaixo aparece o que ela faz de melhor. Arrastar, clicar ou usar as setas troca.
  */
 export default function MoedasIA({ t, planos }: { t: Vitrine["modelos"]; planos: string }) {

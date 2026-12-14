@@ -1,5 +1,5 @@
 {
-  "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing. \"rapida\": true = IA econômica usada por trás (Auto, plano grátis, depois da cota); só aparece nas listas para quem não tem as IAs top.",
+  "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing. \"rapida\": true = IA econômica usada por trás (Auto, plano grátis, depois da cota); só aparece nas listas para quem não tem as IAs top. As demais são o melhor modelo de cada empresa.",
   "lastVerified": "2026-12-14",
   "fallbackAuto": "openrouter/auto",
   "tiers": {
@@ -141,6 +141,42 @@
       },
       "description": "xAI's flagship (Grok 4.7): direct, conversational, strong at coding and knowledge work.",
       "strength": "Direct style, strong at coding"
+    },
+    {
+      "id": "llama",
+      "label": "Llama 4 Maverick",
+      "family": "Llama",
+      "provider": "meta",
+      "providerLabel": "Meta",
+      "openRouterId": "meta-llama/llama-4-maverick",
+      "premium": false,
+      "traits": {
+        "speed": "high",
+        "reasoning": "medium",
+        "coding": "medium",
+        "cost": "low",
+        "context": "long"
+      },
+      "description": "Open-weights model, good value for general tasks.",
+      "strength": "Open-weights, good everyday value"
+    },
+    {
+      "id": "mistral",
+      "label": "Mistral Large 4",
+      "family": "Mistral",
+      "provider": "mistral",
+      "providerLabel": "Mistral AI",
+      "openRouterId": "mistralai/mistral-large-4-0",
+      "premium": false,
+      "traits": {
+        "speed": "high",
+        "reasoning": "high",
+        "coding": "medium",
+        "cost": "low",
+        "context": "very long"
+      },
+      "description": "Mistral Large 4: European frontier model, efficient and multilingual.",
+      "strength": "Efficient and multilingual"
     }
   ]
 }

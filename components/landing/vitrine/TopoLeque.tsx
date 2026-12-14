@@ -5,20 +5,24 @@ import ProviderMark from "@/components/ui/ProviderMark";
 
 /** Ícones das IAs em quadradinhos brancos, inclinados como um leque, com o símbolo da Aura no meio. */
 const LEQUE: { id: string; giro: number; y: number }[] = [
-  { id: "openai", giro: -13, y: 22 },
-  { id: "anthropic", giro: -6, y: 4 },
+  { id: "openai", giro: -18, y: 34 },
+  { id: "anthropic", giro: -11, y: 14 },
+  { id: "google", giro: -5, y: 2 },
   { id: "aura", giro: 0, y: -6 },
-  { id: "google", giro: 6, y: 4 },
-  { id: "xai", giro: 13, y: 22 },
+  { id: "xai", giro: 5, y: 2 },
+  { id: "meta", giro: 11, y: 14 },
+  { id: "mistral", giro: 18, y: 34 },
 ];
 
 /** Onde cada ícone começa: espalhado fora do leque, longe do centro, girado. */
 const ORIGEM = [
-  { x: -320, y: -150 },
-  { x: -170, y: 190 },
+  { x: -340, y: -160 },
+  { x: -230, y: 150 },
+  { x: -120, y: -210 },
   { x: 0, y: 0 },
-  { x: 180, y: -200 },
-  { x: 330, y: 140 },
+  { x: 130, y: 190 },
+  { x: 250, y: -170 },
+  { x: 350, y: 120 },
 ];
 
 /**
@@ -28,10 +32,10 @@ const ORIGEM = [
 export default function TopoLeque() {
   const reduzir = useReducedMotion();
   // Ordem de chegada: das pontas para o meio.
-  const ordem = (k: number) => 2 - Math.abs(k - 2);
+  const ordem = (k: number) => 3 - Math.abs(k - 3);
 
   return (
-    <ul className="relative mx-auto flex max-w-xl items-end justify-center gap-1.5 sm:gap-4" aria-label="GPT, Claude, Gemini, Grok">
+    <ul className="relative mx-auto flex max-w-xl items-end justify-center gap-1.5 sm:gap-4" aria-label="GPT, Claude, Gemini, Grok, Llama, Mistral">
       {LEQUE.map((i, k) => {
         const aura = i.id === "aura";
         const final = { x: 0, y: i.y, rotate: i.giro, opacity: 1, scale: 1 };

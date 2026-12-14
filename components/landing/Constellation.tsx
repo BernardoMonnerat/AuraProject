@@ -19,6 +19,8 @@ const NODES: Node[] = [
   { provider: "anthropic", r: 150, angle: -30, pulse: "orbit-d2", float: "orbit-f2" },
   { provider: "google", r: 165, angle: 90, pulse: "orbit-d3", float: "orbit-f3" },
   { provider: "xai", r: 238, angle: -90, pulse: "orbit-d4", float: "orbit-f4" },
+  { provider: "meta", r: 238, angle: 30, pulse: "orbit-d5", float: "orbit-f1" },
+  { provider: "mistral", r: 238, angle: 150, pulse: "orbit-d6", float: "orbit-f3" },
 ];
 
 function pos(r: number, angle: number) {

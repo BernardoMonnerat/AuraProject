@@ -39,12 +39,12 @@ export const FALLBACK_MODEL: AuraModel = {
   strength: "Automatic provider-side routing",
 };
 
-/** As IAs de ponta, as únicas mostradas no site e para quem tem plano pago. */
+/** O melhor modelo de cada empresa: os únicos mostrados no site e para quem tem plano pago. */
 export const MODELOS_TOP: AuraModel[] = MODELS.filter((m) => !m.rapida);
 
 /**
- * O que aparece nos seletores do app: só as de ponta. Quem não tem as IAs top (grátis, visitante, cota acabada)
- * vê também as rápidas, que são as que pode usar; as de ponta aparecem com cadeado.
+ * O que aparece nos seletores do app: o melhor de cada empresa. Quem não tem as IAs top (grátis, visitante, cota
+ * acabada) vê também as rápidas, que são as que pode usar; as top aparecem com cadeado.
  */
 export function modelosVisiveis(semPremium: boolean): AuraModel[] {
   return semPremium ? MODELS : MODELOS_TOP;

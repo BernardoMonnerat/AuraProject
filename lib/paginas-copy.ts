@@ -42,12 +42,12 @@ const pt = {
     planoTitulo: "O plano certo para você",
     faqTitulo: "Perguntas de quem é como você",
     outros: "Outros perfis",
-    heliceLegenda: "Quatro famílias de IA trabalhando em volta do seu pedido",
+    heliceLegenda: "Seis famílias de IA trabalhando em volta do seu pedido",
     precoNota: "a partir de R$ 99,90/mês · 7 dias de garantia",
     inclusoTitulo: "E tudo isso vem no mesmo plano",
     inclusoSub: "Você não paga uma ferramenta para cada coisa. A assinatura da Aura já traz:",
     incluso: [
-      { titulo: "Todas as IAs de conversa", texto: "GPT, Claude, Gemini e Grok, com a Aura escolhendo a melhor para cada pedido." },
+      { titulo: "Todas as IAs de conversa", texto: "GPT, Claude, Gemini, Grok, Llama e Mistral, com a Aura escolhendo a melhor para cada pedido." },
       { titulo: "Imagens e vídeos no Studio", texto: "Créditos todo mês para criar imagens com Nano Banana e vídeos com Seedance, Kling, Veo e Hailuo." },
       { titulo: "Sites e sistemas com o Aura Code", texto: "Descreva o site, veja a prévia ao vivo e publique com um clique, sem programar." },
       { titulo: "Aura no WhatsApp", texto: "Continue a conversa pelo celular, no app que você já usa o dia inteiro." },
@@ -88,7 +88,7 @@ const pt = {
     meta: {
       title: "Como a Aura funciona: roteamento entre IAs, Raio-X e comparação | Aura",
       description:
-        "Entenda como a Aura escolhe entre GPT, Claude, Gemini e Grok a cada mensagem, mostra o Raio-X de cada resposta, compara IAs e controla o custo.",
+        "Entenda como a Aura escolhe entre GPT, Claude, Gemini, Grok, Llama e Mistral a cada mensagem, mostra o Raio-X de cada resposta, compara IAs e controla o custo.",
     },
     kicker: "Como funciona",
     titulo: "Por dentro da Aura",
@@ -119,7 +119,7 @@ const pt = {
     usoLinhas: [
       ["Mensagens com as IAs top", "—", "≈ 240 por mês", "≈ 380 por mês"],
       ["Mensagens no total", "30 por dia", "≈ 600 por mês", "≈ 1.000 por mês"],
-      ["IAs rápidas (GPT Luna, Claude Haiku, Gemini Flash, Grok)", "Sim", "Sim", "Sim"],
+      ["IAs rápidas (GPT Luna, Claude Haiku, Gemini Flash, Llama, Grok, Mistral)", "Sim", "Sim", "Sim"],
       ["Comparar até 3 IAs e síntese", "Sim", "Sim", "Sim"],
       ["Raio-X de cada resposta", "Sim", "Sim", "Sim"],
     ],
@@ -176,12 +176,12 @@ const en: PaginasCopy = {
     planoTitulo: "The right plan for you",
     faqTitulo: "Questions from people like you",
     outros: "Other profiles",
-    heliceLegenda: "Four AI families working around your request",
+    heliceLegenda: "Six AI families working around your request",
     precoNota: "from R$ 99.90/mo · 7-day guarantee",
     inclusoTitulo: "And it all comes in the same plan",
     inclusoSub: "No paying for a separate tool for each job. Your Aura subscription already includes:",
     incluso: [
-      { titulo: "Every chat AI", texto: "GPT, Claude, Gemini and Grok, with Aura picking the best one for each request." },
+      { titulo: "Every chat AI", texto: "GPT, Claude, Gemini, Grok, Llama and Mistral, with Aura picking the best one for each request." },
       { titulo: "Images and videos in Studio", texto: "Credits every month to create images with Nano Banana and videos with Seedance, Kling, Veo and Hailuo." },
       { titulo: "Websites and apps with Aura Code", texto: "Describe the site, see a live preview and publish in one click, no coding." },
       { titulo: "Aura on WhatsApp", texto: "Keep the conversation going on your phone, in the app you already use all day." },
@@ -222,7 +222,7 @@ const en: PaginasCopy = {
     meta: {
       title: "How Aura works: routing between AIs, X-ray and comparison | Aura",
       description:
-        "See how Aura picks between GPT, Claude, Gemini and Grok for every message, shows an X-ray of each answer, compares AIs and keeps cost under control.",
+        "See how Aura picks between GPT, Claude, Gemini, Grok, Llama and Mistral for every message, shows an X-ray of each answer, compares AIs and keeps cost under control.",
     },
     kicker: "How it works",
     titulo: "Inside Aura",
@@ -253,7 +253,7 @@ const en: PaginasCopy = {
     usoLinhas: [
       ["Top-model messages", "—", "≈ 240 a month", "≈ 380 a month"],
       ["Total messages", "30 a day", "≈ 600 a month", "≈ 1,000 a month"],
-      ["Fast models (GPT Luna, Claude Haiku, Gemini Flash, Grok)", "Yes", "Yes", "Yes"],
+      ["Fast models (GPT Luna, Claude Haiku, Gemini Flash, Llama, Grok, Mistral)", "Yes", "Yes", "Yes"],
       ["Compare up to 3 AIs and synthesis", "Yes", "Yes", "Yes"],
       ["X-ray on every answer", "Yes", "Yes", "Yes"],
     ],

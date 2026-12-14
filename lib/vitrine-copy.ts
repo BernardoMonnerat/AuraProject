@@ -9,12 +9,12 @@ import { traduzir } from "./i18n";
 const pt = {
   topo: {
     selos: [
-      { grande: "4", pequeno: "famílias de IA" },
+      { grande: "6", pequeno: "famílias de IA" },
       { grande: "Pix", pequeno: "em reais" },
       { grande: "7 dias", pequeno: "de garantia" },
     ],
     titulo: ["As melhores IAs do mundo", "numa assinatura só."],
-    sub: "GPT, Claude, Gemini e Grok numa conversa só, por menos do que custa o ChatGPT sozinho. A Aura escolhe a IA certa para cada pedido, compara respostas, avisa quando elas discordam e ainda cria imagens, vídeos e sites.",
+    sub: "GPT, Claude, Gemini, Grok, Llama e Mistral numa conversa só, por menos do que custa o ChatGPT sozinho. A Aura escolhe a IA certa para cada pedido, compara respostas, avisa quando elas discordam e ainda cria imagens, vídeos e sites.",
     ancora: "R$ 631/mês separado",
     precoAntes: "a partir de",
     preco: "R$ 99,90/mês",
@@ -36,7 +36,7 @@ const pt = {
   modelos: {
     rotulo: "Modelos",
     titulo: ["As mentes", "que trabalham para você"],
-    sub: "Quatro famílias de IA, sempre nas versões mais recentes. A Aura escolhe entre elas a cada pergunta.",
+    sub: "Seis famílias de IA, sempre nas versões mais recentes. A Aura escolhe entre elas a cada pergunta.",
     antes: "Anterior",
     depois: "Próximo",
     lista: [
@@ -44,6 +44,8 @@ const pt = {
       { id: "anthropic", modelo: "Claude Fable 5.2", texto: "Análise cuidadosa, textos naturais e código. Ótimo para contratos e documentos longos." },
       { id: "google", modelo: "Gemini 4", texto: "Lê documentos enormes de uma vez e entende imagens. Ideal para relatórios e pesquisas." },
       { id: "xai", modelo: "Grok 4.7", texto: "Rápido e direto ao ponto, bom de conversa e de ideias." },
+      { id: "meta", modelo: "Llama 4 Maverick", texto: "Rápido e econômico para as tarefas do dia a dia." },
+      { id: "mistral", modelo: "Mistral Large 4", texto: "Leve e eficiente, com boas respostas em vários idiomas." },
     ],
   },
   studio: {
@@ -83,12 +85,12 @@ const pt = {
 const en: typeof pt = {
   topo: {
     selos: [
-      { grande: "4", pequeno: "AI families" },
+      { grande: "6", pequeno: "AI families" },
       { grande: "Pix", pequeno: "in reais" },
       { grande: "7 days", pequeno: "guarantee" },
     ],
     titulo: ["The world's best AIs", "in one subscription."],
-    sub: "GPT, Claude, Gemini and Grok in one conversation, for less than ChatGPT alone. Aura picks the right AI for each request, compares answers, warns you when they disagree, and also makes images, videos and websites.",
+    sub: "GPT, Claude, Gemini, Grok, Llama and Mistral in one conversation, for less than ChatGPT alone. Aura picks the right AI for each request, compares answers, warns you when they disagree, and also makes images, videos and websites.",
     ancora: "R$ 631/mo separately",
     precoAntes: "from",
     preco: "R$ 99.90/mo",
@@ -110,7 +112,7 @@ const en: typeof pt = {
   modelos: {
     rotulo: "Models",
     titulo: ["The minds", "working for you"],
-    sub: "Four AI families, always on their latest versions. Aura chooses among them on every question.",
+    sub: "Six AI families, always on their latest versions. Aura chooses among them on every question.",
     antes: "Previous",
     depois: "Next",
     lista: [
@@ -118,6 +120,8 @@ const en: typeof pt = {
       { id: "anthropic", modelo: "Claude Fable 5.2", texto: "Careful analysis, natural writing and code. Great for contracts and long documents." },
       { id: "google", modelo: "Gemini 4", texto: "Reads huge documents at once and understands images. Ideal for reports and research." },
       { id: "xai", modelo: "Grok 4.7", texto: "Fast and to the point, good for conversation and ideas." },
+      { id: "meta", modelo: "Llama 4 Maverick", texto: "Fast and affordable for everyday tasks." },
+      { id: "mistral", modelo: "Mistral Large 4", texto: "Light and efficient, with good answers in many languages." },
     ],
   },
   studio: {
