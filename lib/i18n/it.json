@@ -1435,8 +1435,8 @@
    },
    "imagem": {
     "historico": "Foto di prodotto per la campagna",
-    "pedido": "Foto di prodotto per una campagna: profumo, siero, caffè e cuffie, luce morbida",
-    "intro": "Creerò le 4 foto con lo stesso stile, luce morbida e sfondo pulito, pronte per gli annunci.",
+    "pedido": "Foto per la campagna: brigadeiros gourmet, scarpe da running, cachaça artigianale e açaí, ognuno con la sua atmosfera",
+    "intro": "Creo le 4 foto con un’atmosfera adatta a ogni prodotto, pronte per gli annunci.",
     "passos": [
      "Trasformazione della richiesta in direzione fotografica",
      "Generazione di 4 immagini con Nano Banana Pro"
@@ -1496,17 +1496,18 @@
     "Modifica con un comando: sfondo, outfit, stile",
     "Nano Banana Pro e Nano Banana in un unico abbonamento"
    ],
-   "pedido": "Foto di prodotto per una campagna: profumo, siero, caffè e cuffie, luce morbida",
+   "pedido": "Foto per la campagna: brigadeiros gourmet, scarpe da running, cachaça artigianale e açaí, ognuno con la sua atmosfera",
    "modelo": "Nano Banana Pro",
    "formato": "16:9",
    "gerar": "Genera",
    "itens": [
-    "Profumo",
-    "Siero",
-    "Caffè",
-    "Cuffie"
+    "Brigadeiros",
+    "Sneaker",
+    "Cachaça",
+    "Açaí"
    ],
-   "cta": "Crea immagini"
+   "cta": "Crea immagini",
+   "ilustrativa": "Immagine illustrativa"
   },
   "conexoes": {
    "rotulo": "Integrazioni",

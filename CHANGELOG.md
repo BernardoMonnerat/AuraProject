@@ -14,6 +14,12 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.13.2] - 2026-12-14
+
+### Mudado
+- Fotos de exemplo das seções "Imagens" e "A Aura em uso": no lugar dos quadros coloridos com ícone, 4 fotos de verdade com produtos de pequenos negócios brasileiros (brigadeiro gourmet, tênis de corrida, cachaça artesanal e açaí), cada uma com um clima próprio. Foram feitas com a IA do Canva, sem custo, e por isso levam o selo "Imagem ilustrativa" (não são do Nano Banana da Aura). Textos do pedido atualizados nos 10 idiomas.
+- scripts/gerar-exemplos-imagem.mjs com os mesmos 4 produtos, para trocar pelas fotos do Nano Banana quando houver a chave do fal.ai.
+
 ## [1.13.1] - 2026-12-13
 
 ### Corrigido

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gera as 4 fotos de exemplo do site (seção "Qualquer imagem" e cena de imagens de "A Aura em uso")
+ * Gera as 4 fotos de exemplo do site (hoje feitas com a IA do Canva, com selo "Imagem ilustrativa") (seção "Qualquer imagem" e cena de imagens de "A Aura em uso")
  * com o Nano Banana Pro de verdade, no fal.ai, e grava em public/exemplos/imagem-1..4.webp.
  *
  * Custo: 4 imagens × US$ 0,15 = US$ 0,60 (preço do fal.ai conferido em 13/12/2026).
@@ -18,12 +18,12 @@ if (!chave) {
   process.exit(1);
 }
 
-const ESTILO = "professional studio product photography for an ad campaign, soft diffused light, clean minimal background, shallow depth of field, high detail, no text, no logos";
+const ESTILO = "premium advertising photography, rich mood that fits the product, shallow depth of field, ultra detailed, no text, no logos, no watermark";
 const PEDIDOS = [
-  `A glass perfume bottle on a beige travertine stone block, warm sunlight and soft shadows. ${ESTILO}`,
-  `Two green glass serum dropper bottles on wet mossy rocks with a gentle water ripple, lush leaves. ${ESTILO}`,
-  `A pour-over coffee dripper on a glass carafe and a ceramic mug on linen, warm window light with shadows. ${ESTILO}`,
-  `Cream colored over-ear wireless headphones floating above a pastel pink pedestal, pastel pink background. ${ESTILO}`,
+  `Gourmet Brazilian brigadeiros in a matte black gift box with gold paper cups, some topped with gold leaf and pistachio, one cut in half showing a glossy ganache center, cocoa powder on dark slate, dramatic chiaroscuro side light. ${ESTILO}`,
+  `A white and electric-blue running sneaker frozen mid-air bursting through an explosive splash of turquoise water, droplets suspended, deep navy gradient background, studio strobe light. ${ESTILO}`,
+  `A bottle of artisanal amber aged cachaça with a blank kraft label, a crystal glass with ice and lime, sugarcane stalks on a rustic wooden bar, golden hour sunlight through a window. ${ESTILO}`,
+  `Top-down vibrant açaí bowl in a coconut shell with banana, strawberries, kiwi, passion fruit, granola and condensed milk drizzle, on a sunlit turquoise tiled table with monstera leaf shadows. ${ESTILO}`,
 ];
 
 const pasta = join(process.cwd(), "public", "exemplos");

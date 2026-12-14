@@ -74,7 +74,7 @@ export default function Imagens({ t, fotos, href }: { t: Demo["imagens"]; fotos:
               {t.itens.map((r, i) => (
                 <div key={r} className="relative aspect-[16/10] overflow-hidden rounded-xl bg-white/[0.04]">
                   {gerando && <div className="absolute inset-0 animate-pulse bg-[linear-gradient(110deg,transparent,rgba(255,255,255,0.08),transparent)]" aria-hidden="true" />}
-                  <FotoExemplo i={i} src={fotos?.[i]} rotulo={r} visivel={agora >= fotosEm + i * 400} className="absolute inset-0" />
+                  <FotoExemplo i={i} src={fotos?.[i]} rotulo={r} selo={t.ilustrativa} visivel={agora >= fotosEm + i * 400} className="absolute inset-0" />
                 </div>
               ))}
             </div>

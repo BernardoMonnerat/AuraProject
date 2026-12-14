@@ -34,10 +34,11 @@ const FUNDOS_FOTO = [
 ];
 
 /**
- * Uma foto do exemplo de imagens. Com `src` mostra a foto gerada pelo Nano Banana (public/exemplos);
+ * Uma foto do exemplo de imagens. Com `src` mostra a foto de public/exemplos (feitas com a IA do Canva, por isso o selo
+ * "Imagem ilustrativa": não foram geradas pelo Nano Banana da Aura);
  * sem ela, um quadro com cor e ícone do produto (nunca uma foto que a Aura não fez).
  */
-export function FotoExemplo({ i, src, rotulo, visivel = true, className = "" }: { i: number; src?: string; rotulo: string; visivel?: boolean; className?: string }) {
+export function FotoExemplo({ i, src, rotulo, selo, visivel = true, className = "" }: { i: number; src?: string; rotulo: string; selo?: string; visivel?: boolean; className?: string }) {
   const Icone = ICONES_FOTO[i % 4];
   return (
     <div
@@ -46,7 +47,10 @@ export function FotoExemplo({ i, src, rotulo, visivel = true, className = "" }: 
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={rotulo} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <>
+          <img src={src} alt={rotulo} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          {selo && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/45 px-1.5 py-0.5 text-[9px] font-medium text-white/85 backdrop-blur-sm">{selo}</span>}
+        </>
       ) : (
         <div className="absolute inset-0 grid place-items-center">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/35 text-white shadow-lg backdrop-blur-sm">
@@ -95,12 +99,12 @@ function ResultadoChat({ t, ms, inicio }: { t: Demo["cenas"]["chat"]; ms: number
   );
 }
 
-function ResultadoImagem({ t, itens, fotos, ms, inicio }: { t: Demo["cenas"]["imagem"]; itens: string[]; fotos: string[] | null; ms: number; inicio: number }) {
+function ResultadoImagem({ t, itens, selo, fotos, ms, inicio }: { t: Demo["cenas"]["imagem"]; itens: string[]; selo: string; fotos: string[] | null; ms: number; inicio: number }) {
   return (
     <div className="mt-4">
       <div className="grid max-w-xl grid-cols-2 gap-2">
         {itens.map((r, i) => (
-          <FotoExemplo key={r} i={i} src={fotos?.[i]} rotulo={r} visivel={ms >= inicio + i * 380} className="relative aspect-video" />
+          <FotoExemplo key={r} i={i} src={fotos?.[i]} rotulo={r} selo={selo} visivel={ms >= inicio + i * 380} className="relative aspect-video" />
         ))}
       </div>
       <p className={aparece(ms, inicio + 1700, "mt-3 text-[13px] text-muted")}>{t.pronto}</p>
@@ -231,7 +235,7 @@ export default function AuraEmUso({ t, fotos }: { t: Demo; fotos: string[] | nul
 
   let resultado: ReactNode = null;
   if (cena === "chat") resultado = <ResultadoChat t={t.cenas.chat} ms={agora} inicio={tempo.resultado} />;
-  if (cena === "imagem") resultado = <ResultadoImagem t={t.cenas.imagem} itens={t.imagens.itens} fotos={fotos} ms={agora} inicio={tempo.resultado} />;
+  if (cena === "imagem") resultado = <ResultadoImagem t={t.cenas.imagem} itens={t.imagens.itens} selo={t.imagens.ilustrativa} fotos={fotos} ms={agora} inicio={tempo.resultado} />;
   if (cena === "code") resultado = <ResultadoCode t={t.cenas.code} ms={agora} inicio={tempo.resultado} />;
 
   return (

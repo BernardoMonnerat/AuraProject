@@ -1435,8 +1435,8 @@
    },
    "imagem": {
     "historico": "Produktfotos für die Kampagne",
-    "pedido": "Produktfotos für eine Kampagne: Parfüm, Serum, Kaffee und Kopfhörer, weiches Licht",
-    "intro": "Ich erstelle die 4 Fotos im gleichen Stil, mit weichem Licht und sauberem Hintergrund, fertig für Anzeigen.",
+    "pedido": "Kampagnenfotos: Gourmet-Brigadeiros, Laufschuhe, handwerklicher Cachaça und Açaí, jeweils mit eigener Stimmung",
+    "intro": "Ich erstelle die 4 Fotos mit einer passenden Stimmung für jedes Produkt, fertig für Anzeigen.",
     "passos": [
      "Die Anfrage wird in Fotoanweisungen umgesetzt",
      "4 Bilder werden mit Nano Banana Pro erzeugt"
@@ -1496,17 +1496,18 @@
     "Per Befehl bearbeiten: Hintergrund, Outfit, Stil",
     "Nano Banana Pro und Nano Banana in einem Abo"
    ],
-   "pedido": "Produktfotos für eine Kampagne: Parfüm, Serum, Kaffee und Kopfhörer, weiches Licht",
+   "pedido": "Kampagnenfotos: Gourmet-Brigadeiros, Laufschuhe, handwerklicher Cachaça und Açaí, jeweils mit eigener Stimmung",
    "modelo": "Nano Banana Pro",
    "formato": "16:9",
    "gerar": "Erzeugen",
    "itens": [
-    "Parfüm",
-    "Serum",
-    "Kaffee",
-    "Kopfhörer"
+    "Brigadeiros",
+    "Laufschuh",
+    "Cachaça",
+    "Açaí"
    ],
-   "cta": "Bilder erstellen"
+   "cta": "Bilder erstellen",
+   "ilustrativa": "Beispielbild"
   },
   "conexoes": {
    "rotulo": "Integrationen",
