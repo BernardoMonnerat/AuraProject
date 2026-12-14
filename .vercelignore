@@ -1,0 +1,8 @@
+# Não enviar para a Vercel (as variáveis reais ficam no painel do projeto)
+node_modules
+.next
+out
+.env
+.env.*
+!.env.example
+*.log
