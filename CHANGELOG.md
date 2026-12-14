@@ -14,6 +14,15 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.19.0] - 2026-12-14
+
+### Novo
+- Voz em todos os modos: botão de microfone no chat, Comparar, Imagens, Studio (pedido, janelas e editor), Aura Code e Tarefas. Abre a bola de voz (componente voice-orb do 21st.dev, em azul), que reage ao volume real do microfone, mostra o texto enquanto a pessoa fala e coloca o resultado na caixa em "Usar o texto".
+- A transcrição é feita pelo próprio navegador (Chrome, Edge e Safari), sem gastar cota. No Firefox o botão avisa que o navegador não tem reconhecimento de voz.
+
+### Mudou
+- Permissions-Policy agora libera o microfone para o próprio site (microphone=(self)).
+
 ## [1.18.0] - 2026-12-14
 
 ### Novo

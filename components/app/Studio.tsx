@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -520,6 +522,7 @@ export default function Studio() {
                       className="w-full resize-none bg-transparent px-1 text-sm leading-relaxed outline-none placeholder:text-muted/50"
                     />
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <BotaoVoz onTexto={(x) => setPedido((v) => juntarTexto(v, x).slice(0, LIMITE_PEDIDO))} className="px-1.5 py-1 text-xs" tamanho={14} rotulo />
                       {foto ? (
                         <span className="inline-flex items-center gap-1.5 rounded-lg border border-line py-0.5 pl-0.5 pr-1">
                           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Markdown from "@/components/ui/Markdown";
@@ -257,6 +259,7 @@ export default function CompareView() {
                   {t.comparar.contador(selected.length, MAX_MODELS)}
                 </span>
                 <div className="flex-1" />
+                <BotaoVoz onTexto={(x) => setPrompt((v) => juntarTexto(v, x))} className="h-10 w-10 justify-center rounded-full" tamanho={17} />
                 {running ? (
                   <button onClick={() => abortRef.current?.abort()} aria-label={t.comparar.parar} className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.15] transition-colors hover:bg-ink/[0.06]">
                     <Square size={14} />

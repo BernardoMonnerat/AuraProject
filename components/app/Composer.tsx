@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Globe, Paperclip, ArrowUp, Square, Columns3, Zap, Brain, X, Loader2, FileText, AlertTriangle, UsersRound } from "lucide-react";
@@ -178,6 +180,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
         >
           <Paperclip size={15} /> <span className="hidden sm:inline">{t.composer.anexar}</span>
         </button>
+        <BotaoVoz onTexto={(x) => onChange(juntarTexto(value, x))} className={soonBtn} rotulo />
         <button
           type="button"
           aria-pressed={web}

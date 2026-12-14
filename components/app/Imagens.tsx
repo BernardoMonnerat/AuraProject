@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Coins, Download, ImagePlus, Loader2, PencilLine, Sparkles, X } from "lucide-react";
@@ -237,6 +239,7 @@ export default function Imagens() {
             aria-label={editar ? t.caixaEditar : t.caixa}
             className="min-h-[84px] w-full resize-y bg-transparent py-2 text-[15px] outline-none placeholder:text-muted"
           />
+          <BotaoVoz onTexto={(x) => setPedido((v) => juntarTexto(v, x).slice(0, LIMITE_PEDIDO))} className="mt-1 shrink-0" tamanho={17} />
         </div>
 
         <div className="mt-3 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">

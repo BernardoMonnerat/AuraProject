@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ListChecks, Loader2, Plus, Sparkles, Trash2, User, X } from "lucide-react";
@@ -230,6 +232,7 @@ export default function Tarefas() {
           </h2>
           <p className="mt-1 text-sm text-muted">{t.iaSub}</p>
           <textarea value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={t.iaPh} rows={5} maxLength={12000} className="mt-3 w-full resize-y rounded-lg border border-line bg-bg p-3 text-sm outline-none focus:border-primary" />
+          <BotaoVoz onTexto={(x) => setTexto((v) => juntarTexto(v, x).slice(0, 12000))} className="mr-2 mt-2 border border-line" rotulo />
           <button type="button" onClick={extrair} disabled={lendo || texto.trim().length < 10 || !d} className="mt-2 inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white disabled:opacity-50">
             {lendo ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {lendo ? t.iaLendo : t.iaBotao}
           </button>

@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -987,6 +989,7 @@ function Conversa({
           <div className="flex items-center justify-between px-1">
             <span className="flex items-center gap-1.5 text-[11px] text-muted">
               <MessageSquare size={12} /> Shift + Enter
+              <BotaoVoz onTexto={(x) => setPedido(juntarTexto(pedido, x))} className="ml-1 px-1.5 py-1 text-[11px]" tamanho={13} rotulo />
             </span>
             {gerando ? (
               <button type="button" onClick={parar} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink/10 px-3 text-xs font-medium hover:bg-ink/15">

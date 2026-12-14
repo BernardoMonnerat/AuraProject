@@ -1,5 +1,7 @@
 "use client";
 
+import BotaoVoz from "@/components/app/BotaoVoz";
+import { juntarTexto } from "@/lib/use-voz";
 import { useRef, useState } from "react";
 import { Check, Copy, Gift, Loader2, Palette, Trash2, X } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -209,6 +211,7 @@ export function JanelaAcao({
           <label className="block text-xs font-medium">
             {t.oQueAcontece}
             <textarea value={pedido} onChange={(e) => setPedido(e.target.value.slice(0, 600))} rows={3} placeholder={t.oQueAconteceEx} className={`${campo} resize-none`} />
+            <BotaoVoz onTexto={(x) => setPedido((v) => juntarTexto(v, x).slice(0, 600))} className="mt-1 px-1.5 py-1 text-xs" tamanho={14} rotulo />
           </label>
         )}
         {acao === "formato" && (
