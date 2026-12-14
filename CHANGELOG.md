@@ -14,6 +14,11 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.21.0] - 2026-12-14
+
+### Novo
+- Empresas: seção "A sua empresa é um quebra-cabeça. A Aura tem as peças." com o componente interactive-tech-stack-builder (21st.dev) adaptado. As peças (Todas as IAs, Marketing, Tráfego, Tarefas, Code, Studio, Equipe) pulam e encaixam na base "Sua empresa", cada uma mostra o problema que resolve; botões "Encaixar tudo" e "Recomeçar"; leva aos planos.
+
 ## [1.20.0] - 2026-12-14
 
 ### Novo

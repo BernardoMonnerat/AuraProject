@@ -5,6 +5,7 @@ import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import PlanosEmpresas from "./PlanosEmpresas";
 import PainelEmpresaVivo from "./PainelEmpresaVivo";
+import QuebraCabecaEmpresa from "./QuebraCabecaEmpresa";
 import { base } from "@/lib/idiomas";
 import { Garantia, Seguranca } from "@/components/landing/vitrine/Blocos";
 import { Final } from "@/components/landing/Footer";
@@ -82,6 +83,8 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
           </ul>
         </div>
       </section>
+
+      <QuebraCabecaEmpresa lang={base(lang)} />
 
       <section className="border-t border-line bg-surface/40" aria-labelledby="grupos-emp">
         <div className="mx-auto max-w-content px-5 py-20">
