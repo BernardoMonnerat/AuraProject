@@ -149,8 +149,9 @@ export const SparklesText: React.FC<SparklesTextProps> = ({
   }, [colors.first, colors.second, sparklesCount, prefersReducedMotion])
 
   return (
-    <div
-      className={cn("text-6xl font-bold", className)}
+    // span em vez de div (para caber dentro de títulos) e sem tamanho fixo: quem usa define. Ajuste deste site.
+    <span
+      className={cn("inline-block", className)}
       {...props}
       style={
         {
@@ -163,8 +164,8 @@ export const SparklesText: React.FC<SparklesTextProps> = ({
         {sparkles.map((sparkle) => (
           <Sparkle key={sparkle.id} {...sparkle} />
         ))}
-        <strong>{children}</strong>
+        <span className="relative">{children}</span>
       </span>
-    </div>
+    </span>
   )
 }

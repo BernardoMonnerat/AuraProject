@@ -14,6 +14,16 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.29.0] - 2026-12-14
+
+### Novo
+- Página de Estudantes e concurseiros com desenho próprio (tema caderno à noite: roxo profundo, âmbar de luminária, linhas de caderno):
+  - título com brilhos e um painel da semana de estudos com o anel do plano enchendo e avisos chegando um a um ("Exemplo ilustrativo");
+  - as pegadinhas de estudar com IA em post-its colados com fita;
+  - exemplos como agenda da semana (segunda, quarta, sexta) ao lado da foto da mesa de estudos (Canva, "Imagem ilustrativa");
+  - números em fichas com carimbo.
+- Componentes da Magic UI só desta página: SparklesText, AnimatedList e AnimatedCircularProgressBar.
+
 ## [1.28.0] - 2026-12-14
 
 ### Novo
