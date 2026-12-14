@@ -496,3 +496,48 @@ body {
   .mt-16, .mt-20 { margin-top: 2.5rem; }
   .mb-12, .mb-16 { margin-bottom: 2rem; }
 }
+
+/* Abertura da página inicial (Topo + TopoLeque). */
+@keyframes topo-palavra {
+  from { opacity: 0; filter: blur(14px); transform: translateY(22px) scale(0.96); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+.topo-palavra { animation: topo-palavra 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes topo-linha2 {
+  from { opacity: 0; filter: blur(18px); letter-spacing: 0.12em; }
+  to { opacity: 1; filter: blur(0); letter-spacing: normal; }
+}
+.topo-linha2 { animation: topo-linha2 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Uma faixa de luz atravessa as letras da linha em degradê uma vez (cópia do texto por cima, só com a luz). */
+@keyframes topo-varredura {
+  from { background-position: 130% 0; opacity: 1; }
+  to { background-position: -30% 0; opacity: 1; }
+}
+.text-gradient.topo-varredura,
+.light .text-gradient.topo-varredura {
+  background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation: topo-varredura 1.3s ease-in-out both;
+}
+.topo-atraso-1 { animation-delay: 1.1s; }
+.topo-atraso-2 { animation-delay: 1.9s; }
+.topo-atraso-3 { animation-delay: 2.1s; }
+@keyframes topo-onda {
+  from { opacity: 0.8; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.8); }
+}
+.topo-onda { opacity: 0; animation: topo-onda 1.6s ease-out both; }
+@keyframes topo-halo { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.topo-halo {
+  background: conic-gradient(from 0deg, transparent, rgba(56, 189, 248, 0.35), transparent 35%, rgba(94, 234, 212, 0.3), transparent 70%);
+  filter: blur(18px);
+  animation: topo-halo 9s linear infinite, fade-in 1.2s ease 1s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .topo-palavra, .topo-linha2, .topo-varredura, .topo-onda, .topo-halo { animation: none !important; }
+  .topo-varredura, .topo-onda { display: none; }
+}

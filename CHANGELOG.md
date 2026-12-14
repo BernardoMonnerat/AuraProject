@@ -14,6 +14,16 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.32.0] - 2026-12-14
+
+### Novo
+- Abertura mais envolvente na página inicial:
+  - os ícones das IAs chegam voando de vários lados e se encaixam no leque, das pontas para o meio;
+  - quando o último chega, o símbolo da Aura nasce no centro girando, com três ondas de luz e um halo que fica girando atrás;
+  - o título aparece palavra por palavra saindo do desfoque, e a linha em degradê chega em seguida com uma luz passando pelas letras;
+  - selos, texto e botão entram na sequência.
+- Quem pede menos movimento no sistema vê tudo parado, já no lugar.
+
 ## [1.31.0] - 2026-12-14
 
 ### Mudado
