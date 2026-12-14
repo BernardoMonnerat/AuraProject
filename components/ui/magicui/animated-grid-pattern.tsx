@@ -129,7 +129,7 @@ export function AnimatedGridPattern({
       ref={containerRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30",
+        "pointer-events-none absolute inset-0 h-full w-full", // cores vêm de quem usa (ex.: fill-teal-400/20 stroke-teal-400/20)
         className
       )}
       {...props}

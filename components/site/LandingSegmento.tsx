@@ -20,11 +20,12 @@ import Advogados from "./segmentos/Advogados";
 import Marketing from "./segmentos/Marketing";
 import Programadores from "./segmentos/Programadores";
 import Estudantes from "./segmentos/Estudantes";
+import Empresas from "./segmentos/Empresas";
 import type { ComponentType } from "react";
 import type { PropsSegmento } from "./segmentos/comum";
 
 /** Páginas com desenho próprio: trocam a promessa, a dor, os exemplos e as provas; o resto da página é igual. */
-const ESPECIAIS: Partial<Record<SegmentoId, ComponentType<PropsSegmento>>> = { advogados: Advogados, marketing: Marketing, programadores: Programadores, estudantes: Estudantes };
+const ESPECIAIS: Partial<Record<SegmentoId, ComponentType<PropsSegmento>>> = { advogados: Advogados, marketing: Marketing, programadores: Programadores, estudantes: Estudantes, empresas: Empresas };
 
 /**
  * Landing page de um perfil de cliente. Estrutura de venda: promessa → dor → como resolve (exemplos reais)

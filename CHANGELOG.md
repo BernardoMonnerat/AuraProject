@@ -14,6 +14,17 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.30.0] - 2026-12-14
+
+### Novo
+- Página de Empresas e equipes com desenho próprio (tema sala de operações: verde-azulado escuro, turquesa e azul):
+  - topo com grade viva e um fluxo animado equipe → Aura → IAs (Atendimento, Financeiro, Marketing e Diretoria ligados a Claude, GPT e Gemini);
+  - dores lado a lado com a solução ("Hoje" × "Com a Aura");
+  - exemplos por setor (Atendimento, Compras, Diretoria);
+  - números com brilho correndo na borda.
+- Componentes da Magic UI só desta página: AnimatedBeam, AnimatedGridPattern e ShineBorder.
+- Com isso, as 5 páginas de segmento têm desenho, tema e componentes próprios, sem repetir nenhum entre elas.
+
 ## [1.29.0] - 2026-12-14
 
 ### Novo
