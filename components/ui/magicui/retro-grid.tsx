@@ -251,6 +251,8 @@ void main() {
 `
 
 interface RetroGridProps extends HTMLAttributes<HTMLDivElement> {
+  /** Classe da cor do esmaecimento embaixo (padrão: fundo do site). Acréscimo deste site. */
+  corFundo?: string
   /**
    * Additional CSS classes to apply to the grid container
    */
@@ -476,6 +478,7 @@ export function RetroGrid({
   opacity = 0.5,
   lightLineColor = "gray",
   darkLineColor = "gray",
+  corFundo = "from-bg",
   style,
   ...props
 }: RetroGridProps) {
@@ -862,7 +865,7 @@ export function RetroGrid({
           isWebGlReady ? "opacity-100" : "opacity-0"
         )}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-bg to-transparent to-90%" />
+      <div className={cn("absolute inset-0 bg-gradient-to-t to-transparent to-90%", corFundo)} />
     </div>
   )
 }

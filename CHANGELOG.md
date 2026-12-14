@@ -14,6 +14,17 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.28.0] - 2026-12-14
+
+### Novo
+- Página de Programadores com desenho próprio (tema terminal: preto esverdeado, verde e ciano, letra mono):
+  - topo com chão retrô em perspectiva e um terminal mostrando o pedido passando pela Aura (IA escolhida, Raio-X e o resultado em diff);
+  - título com letras que embaralham ao aparecer;
+  - dores como avisos de compilação (warn[01]…);
+  - exemplos como um git log de uma tarde, ao lado da foto da mesa de programação (Canva, "Imagem ilustrativa");
+  - números como um arquivo de configuração.
+- Componentes da Magic UI só desta página: Terminal, RetroGrid e HyperText.
+
 ## [1.27.0] - 2026-12-14
 
 ### Novo
