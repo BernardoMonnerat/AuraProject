@@ -802,7 +802,7 @@ export function CoinRackSelector({
   return (
     <div
       className={cn(
-        "relative isolate flex min-h-[640px] w-full flex-col overflow-hidden bg-[#050505] text-white",
+        "relative isolate flex min-h-[640px] w-full flex-col overflow-hidden bg-[#081a40] text-white",
         className
       )}
       onKeyDown={(e) => {
@@ -854,7 +854,7 @@ export function CoinRackSelector({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 85% at 50% 48%, transparent 55%, rgba(0,0,0,.6) 100%)",
+            "radial-gradient(120% 85% at 50% 48%, transparent 55%, rgba(3,12,34,.55) 100%)",
         }}
       />
       <div

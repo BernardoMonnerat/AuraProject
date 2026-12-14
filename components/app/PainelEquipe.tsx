@@ -2,16 +2,31 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Loader2, Trash2, UserPlus, Users } from "lucide-react";
-import { useT } from "./Idioma";
+import { Check, Copy, Download, Loader2, Trash2, UserPlus, Users } from "lucide-react";
+import { useIdioma, useT } from "./Idioma";
 import { cn } from "@/lib/utils";
 
 type Membro = { id: string; email: string; papel: "gestor" | "membro"; status: "convidado" | "ativo"; mensagensMes: number; usoPct: number; link: string | null; vencido?: boolean };
 type Resposta =
-  | { papel: "gestor"; equipe: { nome: string; assentos: number; usados: number }; membros: Membro[] }
+  | { papel: "gestor"; instrucoes?: string; equipe: { nome: string; assentos: number; usados: number }; membros: Membro[] }
   | { papel: "membro"; equipe: { nome: string } }
   | { papel: "nenhum"; plano: string }
   | { erro: string };
+
+/** Relatório de uso do mês em CSV (abre no Excel e no Google Planilhas), gerado no navegador. */
+function baixarRelatorio(membros: Membro[], en: boolean) {
+  const cab = en ? ["E-mail", "Role", "Status", "Messages this month", "Plan usage (%)"] : ["E-mail", "Papel", "Situação", "Mensagens no mês", "Uso do plano (%)"];
+  const papel = (p: Membro["papel"]) => (p === "gestor" ? (en ? "Manager" : "Gestor") : en ? "Member" : "Membro");
+  const status = (m: Membro) => (m.status === "ativo" ? (en ? "Active" : "Ativo") : en ? "Invited" : "Convidado");
+  const celula = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const linhas = [cab, ...membros.map((m) => [m.email, papel(m.papel), status(m), m.mensagensMes, m.usoPct])].map((l) => l.map(celula).join(";"));
+  const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${en ? "team-usage" : "uso-da-equipe"}-${new Date().toISOString().slice(0, 7)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 /** Painel do Business: lugares, convites por link e uso de cada pessoa no mês. */
 export default function PainelEquipe() {
@@ -23,13 +38,19 @@ export default function PainelEquipe() {
   const [link, setLink] = useState<string | null>(null);
   const [copiado, setCopiado] = useState<string | null>(null);
   const [nome, setNome] = useState("");
+  const [instrucoes, setInstrucoes] = useState("");
+  const [salvouInstrucoes, setSalvouInstrucoes] = useState<"ok" | "erro" | null>(null);
+  const en = useIdioma() === "en";
 
   const ler = useCallback(() => {
     fetch("/api/equipe", { cache: "no-store" })
       .then((r) => r.json())
       .then((j: Resposta) => {
         setD(j);
-        if ("papel" in j && j.papel === "gestor") setNome(j.equipe.nome);
+        if ("papel" in j && j.papel === "gestor") {
+          setNome(j.equipe.nome);
+          setInstrucoes(j.instrucoes ?? "");
+        }
       })
       .catch(() => setD({ erro: "servico" }));
   }, []);
@@ -123,7 +144,55 @@ export default function PainelEquipe() {
               )}
             </form>
 
-            <ul className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line">
+            <div className="mt-4 rounded-3xl border border-line bg-surface/40 p-5">
+              <label htmlFor="instrucoes-empresa" className="text-sm font-medium">
+                {en ? "Company instructions" : "Instruções da empresa"}
+              </label>
+              <p className="mt-1 text-xs text-muted">
+                {en
+                  ? "Tone of voice, what the company sells, rules and words to avoid. Aura follows them in every conversation of everyone on the team."
+                  : "Tom de voz, o que a empresa vende, regras e palavras a evitar. A Aura segue isso em todas as conversas de todo mundo da equipe."}
+              </p>
+              <textarea
+                id="instrucoes-empresa"
+                value={instrucoes}
+                onChange={(e) => {
+                  setInstrucoes(e.target.value);
+                  setSalvouInstrucoes(null);
+                }}
+                maxLength={4000}
+                rows={5}
+                placeholder={en ? "E.g. We are a solar energy company in Rio. Always write in a friendly, simple tone. Never promise savings above 95%." : "Ex.: Somos uma empresa de energia solar no Rio. Escreva sempre em tom simples e próximo. Nunca prometa economia acima de 95%."}
+                className="mt-3 w-full resize-y rounded-xl border border-line bg-bg p-3 text-sm focus:border-primary/60 focus:outline-none"
+              />
+              <div className="mt-2 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => acao({ acao: "instrucoes", instrucoes }).then((r) => setSalvouInstrucoes(r.ok ? "ok" : "erro"))}
+                  className="h-9 rounded-xl border border-ink/15 px-4 text-sm hover:bg-ink/[0.06]"
+                >
+                  {t.salvar}
+                </button>
+                <span className="text-xs text-muted">{instrucoes.length}/4000</span>
+                {salvouInstrucoes && (
+                  <span className={cn("text-xs", salvouInstrucoes === "ok" ? "text-primary" : "text-red-300")}>
+                    {salvouInstrucoes === "ok" ? (en ? "Saved" : "Salvo") : en ? "Couldn't save now" : "Não deu para salvar agora"}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between">
+              <p className="text-sm font-medium">{en ? "People and usage this month" : "Pessoas e uso no mês"}</p>
+              <button
+                type="button"
+                onClick={() => baixarRelatorio(d.membros, en)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ink/15 px-3 text-xs hover:bg-ink/[0.06]"
+              >
+                <Download size={13} /> {en ? "Download report (spreadsheet)" : "Baixar relatório (planilha)"}
+              </button>
+            </div>
+            <ul className="mt-2 divide-y divide-line overflow-hidden rounded-3xl border border-line">
               {d.membros.map((m) => (
                 <li key={m.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">

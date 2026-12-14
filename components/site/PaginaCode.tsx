@@ -4,6 +4,8 @@ import Button from "@/components/ui/Button";
 import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import PreviaCodeLoop from "./PreviaCodeLoop";
+import LightwellCaseOrbit from "@/components/ui/lightwell-case-orbit";
+import { exemplosCode, ROTULOS_ORBITA } from "@/lib/code-exemplos";
 import Planos from "@/components/landing/Planos";
 import { Final } from "@/components/landing/Footer";
 import { COPY } from "@/lib/landing-copy";
@@ -96,10 +98,19 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="border-t border-line" aria-labelledby="ideias-code">
-        <div className="mx-auto max-w-content px-5 py-20">
+      <section className="mesh border-t border-line" aria-labelledby="ideias-code">
+        <div className="mx-auto max-w-content px-5 pb-10 pt-20">
           <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.ideiasTitulo}</h2>
-          <ul className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : "Pick a kind of site, see the sample request and what Aura builds from it."}</p>
+        </div>
+        <div className="mx-auto max-w-[1400px] px-3 sm:px-5">
+          <div className="overflow-hidden rounded-4xl border border-sky/20 shadow-[0_30px_80px_-30px_rgba(37,99,235,.55)]">
+            <LightwellCaseOrbit height="clamp(640px, 86svh, 780px)" cases={exemplosCode(lb)} labels={ROTULOS_ORBITA[lb]} ctaHref="/app/code" />
+          </div>
+          <p className="mt-3 text-center text-xs text-muted">{lb === "pt" ? "Fotos ilustrativas (Unsplash). Os pedidos são exemplos do que você pode escrever." : "Illustrative photos (Unsplash). The requests are examples of what you can write."}</p>
+        </div>
+        <div className="mx-auto max-w-content px-5 pb-20 pt-10">
+          <ul className="flex flex-wrap gap-3">
             {s.ideias.map((ideia) => (
               <li key={ideia}>
                 <Link href="/app/code" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm transition-colors hover:border-primary/50 hover:text-primary">

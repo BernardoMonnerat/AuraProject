@@ -10,16 +10,17 @@ const C = {
   tetoChat: { pro: 50, business: 80 }, // custo máximo de IA do chat por pessoa/mês (R$), igual a precificacao.mjs
   reaisPorCredito: 0.657, // 1 crédito = US$ 0,10 de custo de IA, com dólar a R$ 6,32 (5,74 + folga) e taxa da fal.ai
   creditos: { pro: 30, business: 40 }, // CREDITOS_PLANO em lib/precos.ts
-  precos: { pro: { mensal: 99.9, anual: 89.9 }, business: { mensal: 159.9, anual: 139.9 } }, // PRECOS
+  precos: { pro: { mensal: 99.9, anual: 89.9 }, business: { mensal: 159.9, anual: 139.9 }, empresa: { mensal: 149.9, anual: 129.9 } }, // PRECOS e PRECO_EMPRESA
   taxasEImpostos: 0.11, // Mercado Pago no cartão (4,99%) + Simples (6%)
 };
 
 const r = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-for (const plano of ["pro", "business"]) {
+for (const plano of ["pro", "business", "empresa"]) {
   for (const ciclo of ["mensal", "anual"]) {
     const preco = C.precos[plano][ciclo];
     const liquido = preco * (1 - C.taxasEImpostos);
-    const custo = C.tetoChat[plano] + C.creditos[plano] * C.reaisPorCredito;
+    const base = plano === "empresa" ? "business" : plano; // Empresa = Business com 10+ lugares, mesma cota
+    const custo = C.tetoChat[base] + C.creditos[base] * C.reaisPorCredito;
     console.log(`${plano.padEnd(8)} ${ciclo.padEnd(6)} preço ${r(preco)}  líquido ${r(liquido)}  custo máximo ${r(custo)}  sobra no pior caso ${r(liquido - custo)}`);
   }
 }

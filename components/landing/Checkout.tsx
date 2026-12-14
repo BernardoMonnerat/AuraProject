@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
-import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago, EMPRESA_MIN_ASSENTOS, precoPorPessoa } from "@/lib/precos";
 import { Minus, Plus } from "lucide-react";
 import type { Copy, Lang } from "@/lib/landing-copy";
 
@@ -27,6 +27,7 @@ export default function Checkout({
   calc,
   lang,
   onClose,
+  assentosIniciais,
 }: {
   plano: PlanoPago;
   cicloInicial: Ciclo;
@@ -35,11 +36,13 @@ export default function Checkout({
   calc: Copy["calc"];
   lang: Lang;
   onClose: () => void;
+  /** Business: quantas pessoas já vêm marcadas (a página de empresas abre com 2 ou 10). */
+  assentosIniciais?: number;
 }) {
   const [etapa, setEtapa] = useState<Etapa>(0);
   const [ciclo, setCiclo] = useState<Ciclo>(cicloInicial);
   /** Business: quantas pessoas da equipe (cada lugar é um usuário). */
-  const [assentos, setAssentos] = useState(1);
+  const [assentos, setAssentos] = useState(Math.min(Math.max(1, assentosIniciais ?? 1), MAX_ASSENTOS));
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
@@ -202,6 +205,17 @@ export default function Checkout({
                   </button>
                 </div>
               </div>
+            )}
+            {plano === "business" && (
+              <p className={`mt-2 text-xs ${assentos >= EMPRESA_MIN_ASSENTOS ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-muted"}`}>
+                {assentos >= EMPRESA_MIN_ASSENTOS
+                  ? lang !== "pt"
+                    ? `Business price for ${EMPRESA_MIN_ASSENTOS}+ people: ${reais(precoPorPessoa(plano, ciclo, assentos), lang)} per person a month`
+                    : `Preço Empresa (${EMPRESA_MIN_ASSENTOS} pessoas ou mais): ${reais(precoPorPessoa(plano, ciclo, assentos), lang)} por pessoa ao mês`
+                  : lang !== "pt"
+                    ? `From ${EMPRESA_MIN_ASSENTOS} people, the price per person drops to ${reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang)}`
+                    : `A partir de ${EMPRESA_MIN_ASSENTOS} pessoas, o preço por pessoa cai para ${reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang)}`}
+              </p>
             )}
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
               <span className="text-sm text-muted">{t.total}</span>

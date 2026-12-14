@@ -664,7 +664,8 @@
    "comparar": "Vergleichen",
    "studio": "Studio",
    "verTodos": "Sieh, wie jedes Profil es nutzt",
-   "code": "Aura Code"
+   "code": "Aura Code",
+   "empresas": "Unternehmen"
   },
   "migalha": {
    "inicio": "Start"
@@ -1549,5 +1550,212 @@
    "internet": "Web",
    "cta": "Meinen Tarif wählen"
   }
+ },
+ "empresas": {
+  "meta": {
+   "title": "Aura für Unternehmen: KI für das ganze Team, mit Marketing, bezahlter Werbung und Aufgaben",
+   "description": "Die besten KIs für Ihr ganzes Team in einem Abo, abgerechnet in Real. Dashboard für Verantwortliche, Unternehmensanweisungen, Zentrale für Marketing und bezahlte Werbung, KI-Aufgabenboard, Studio und Aura Code. Ab 10 Personen ein niedrigerer Preis pro Person.",
+   "keywords": [
+    "KI für Unternehmen",
+    "KI für Marketingteams",
+    "KI für bezahlte Werbung",
+    "Aufgabenverwaltung mit KI",
+    "ChatGPT für Unternehmen",
+    "KI-Abo für Unternehmen"
+   ]
+  },
+  "nome": "Aura für Unternehmen",
+  "kicker": "Für Unternehmen",
+  "titulo": [
+   "Die KI Ihres Unternehmens,",
+   "unter Kontrolle."
+  ],
+  "sub": "Die besten KIs für das ganze Team in einem Abo, abgerechnet in Real. Marketing, bezahlte Werbung und Aufgaben an einem Ort, während die verantwortliche Person die Regeln festlegt und die Nutzung jedes Einzelnen im Blick behält.",
+  "ctaPlanos": "Tarife für Unternehmen ansehen",
+  "ctaApp": "Einblick in die App",
+  "selos": [
+   "Pix oder Karte, in Real",
+   "2 bis 50 Personen direkt auf der Website",
+   "7 Tage Geld-zurück-Garantie"
+  ],
+  "doresTitulo": "Was oft schiefläuft, wenn ein Unternehmen KI nutzt",
+  "dores": [
+   {
+    "titulo": "Jeder zahlt für eine andere KI",
+    "texto": "Einer bei ChatGPT, eine andere bei Gemini, jeder mit eigener Karte. Das Unternehmen zahlt mehrfach und niemand weiß, wie viel."
+   },
+   {
+    "titulo": "Die Marke verliert ihre Stimme",
+    "texto": "Jeder fragt anders, und jede KI antwortet anders. Der Anzeigentext klingt nicht wie die Website."
+   },
+   {
+    "titulo": "Kampagnen ohne Analyse",
+    "texto": "Der Bericht aus dem Werbeanzeigenmanager liegt in einer Tabelle, während das Budget weiter in das fließt, was nicht funktioniert."
+   },
+   {
+    "titulo": "Das Meeting endet und die Aufgaben verschwinden",
+    "texto": "Es wurde vereinbart, aber niemand hat notiert, wer was bis wann erledigt."
+   }
+  ],
+  "gruposTitulo": "Alles, was das Team braucht, an einem Ort",
+  "grupos": [
+   {
+    "id": "gestao",
+    "titulo": "Teamverwaltung",
+    "itens": [
+     {
+      "titulo": "Dashboard für Verantwortliche",
+      "texto": "Laden Sie per Link ein, sehen Sie, wie viele Nachrichten jede Person diesen Monat genutzt hat, und geben Sie den Platz von Ausgeschiedenen frei."
+     },
+     {
+      "titulo": "Unternehmensanweisungen",
+      "texto": "Legen Sie Tonalität, Angebot und Regeln einmal fest. Aura hält sich in allen Unterhaltungen daran."
+     },
+     {
+      "titulo": "Eigenes Kontingent pro Person",
+      "texto": "Jede Person hat ihr eigenes Kontingent. Niemand verbraucht das eines Kollegen."
+     },
+     {
+      "titulo": "Nutzungsbericht als Tabelle",
+      "texto": "Laden Sie die Monatsnutzung jeder Person herunter und öffnen Sie sie in Excel oder Google Tabellen."
+     }
+    ]
+   },
+   {
+    "id": "marketing",
+    "titulo": "Marketing und bezahlte Werbung",
+    "itens": [
+     {
+      "titulo": "Kampagnenanalyse",
+      "texto": "Hängen Sie die aus Meta Ads oder Google Ads exportierte Tabelle an und erhalten Sie eine Diagnose pro Kampagne: was pausieren, skalieren oder ändern."
+     },
+     {
+      "titulo": "Kampagnenrechner",
+      "texto": "CPM, CTR, CPC, Kosten pro Lead, Kosten pro Verkauf und ROAS sofort, dazu, wie viel Sie investieren müssen, um Ihr Lead-Ziel zu erreichen."
+     },
+     {
+      "titulo": "Fertige Anfragen",
+      "texto": "Budgetaufteilung, Struktur einer neuen Kampagne, warum die Kosten pro Lead gestiegen sind, Anzeigenvarianten, Redaktionsplan, Wettbewerbsanalyse und Bericht für die Geschäftsführung."
+     },
+     {
+      "titulo": "Creatives in Studio",
+      "texto": "KI-Bilder und -Videos für Anzeigen, mit bis zu 20 Brand-Kits (Logo, Farben und Kontakt), damit alles nach Ihrem Unternehmen aussieht."
+     }
+    ]
+   },
+   {
+    "id": "tarefas",
+    "titulo": "Teamaufgaben",
+    "itens": [
+     {
+      "titulo": "Gemeinsames Board",
+      "texto": "Zu erledigen, in Arbeit und erledigt. Das ganze Team sieht und aktualisiert dieselben Aufgaben."
+     },
+     {
+      "titulo": "Vom Meeting aufs Board",
+      "texto": "Fügen Sie Notizen, Briefing oder die E-Mail des Kunden ein. Aura teilt alles in Aufgaben auf und schlägt Verantwortliche, Priorität und Fälligkeit vor; Sie wählen, was übernommen wird."
+     },
+     {
+      "titulo": "Fristen im Blick",
+      "texto": "Nach verantwortlicher Person filtern und sofort sehen, was überfällig ist."
+     }
+    ]
+   },
+   {
+    "id": "sistemas",
+    "titulo": "Maßgeschneiderte Systeme",
+    "itens": [
+     {
+      "titulo": "Aura Code mit Servern",
+      "texto": "Erstellen Sie im Chat interne Tools mit Datenbank und Login: Angebotsformulare, Terminbuchung, Auftragsverfolgung."
+     },
+     {
+      "titulo": "Der Code gehört dem Unternehmen",
+      "texto": "Laden Sie das komplette Projekt jederzeit herunter und hosten Sie es, wo Sie möchten."
+     }
+    ]
+   }
+  ],
+  "verApp": {
+   "marketing": "Marketing-Zentrale ansehen",
+   "tarefas": "Aufgabenboard ansehen",
+   "code": "Aura Code entdecken"
+  },
+  "planosTitulo": "Tarife für Unternehmen",
+  "planosSub": "Preis pro Person. Je größer das Team, desto niedriger der Preis. Direkt hier mit Pix oder Karte kaufen.",
+  "mensal": "Monatlich",
+  "anual": "Jährlich",
+  "porPessoa": "/Monat pro Person",
+  "cobradoAnual": "einmal jährlich abgerechnet",
+  "cobradoMensal": "monatlich abgerechnet",
+  "planos": {
+   "equipe": {
+    "nome": "Team",
+    "desc": "2 bis 9 Personen.",
+    "itens": [
+     "Rund 650 Nachrichten mit Top-KIs und insgesamt 1.000, pro Person",
+     "40 Studio-Credits pro Person, jeden Monat",
+     "Dashboard für Verantwortliche und Unternehmensanweisungen",
+     "Zentrale für Marketing und bezahlte Werbung",
+     "KI-Aufgabenboard",
+     "Aura Code mit Datenbank und Login"
+    ],
+    "cta": "Team buchen"
+   },
+   "empresa": {
+    "nome": "Business",
+    "desc": "10 bis 50 Personen.",
+    "selo": "Niedrigster Preis pro Person",
+    "itens": [
+     "Alles aus Team, mit demselben Kontingent pro Person",
+     "Niedrigerer Preis pro Person ab 10 Plätzen",
+     "Bis zu 20 Brand-Kits in Studio",
+     "Nutzungsbericht als Tabelle für die Buchhaltung"
+    ],
+    "cta": "Business buchen"
+   },
+   "corporativo": {
+    "nome": "Enterprise",
+    "desc": "Mehr als 50 Personen.",
+    "preco": "Auf Anfrage",
+    "itens": [
+     "Alles aus Business",
+     "Ein Angebot passend zur Größe Ihres Teams",
+     "Direkter Kontakt zum Aura-Team"
+    ],
+    "cta": "Mit dem Team sprechen",
+    "ctaSemContato": "Mit 50 Personen starten"
+   }
+  },
+  "economia": "Allein ChatGPT Plus kostet rund R$ 110 pro Person. Aura enthält alle KIs, Studio, Aura Code, Marketing und Aufgaben.",
+  "faqTitulo": "Fragen von Unternehmen",
+  "faq": [
+   [
+    "Wie funktioniert die Abrechnung?",
+    "Sie wählen, wie viele Personen es nutzen, und zahlen pro Person, mit Pix oder Karte, monatlich oder jährlich. Ab 10 Personen sinkt der Preis pro Person automatisch."
+   ],
+   [
+    "Kann die verantwortliche Person die Unterhaltungen des Teams lesen?",
+    "Nein. Sie sieht, wie viele Nachrichten jede Person genutzt hat und wie viel vom Kontingent verbraucht ist, aber nicht, was in den Unterhaltungen steht."
+   ],
+   [
+    "Was sind Unternehmensanweisungen?",
+    "Ein Text, den die verantwortliche Person mit Tonalität, Angebot und Regeln des Unternehmens verfasst. Aura hält sich in den Unterhaltungen des ganzen Teams daran."
+   ],
+   [
+    "Verbindet sich Aura direkt mit meinem Werbekonto?",
+    "Noch nicht. Sie exportieren die Tabelle aus Meta Ads oder Google Ads und hängen sie an die Unterhaltung an; Aura liest Excel und CSV und analysiert jede Kampagne."
+   ],
+   [
+    "Kann ich Personen im Team austauschen?",
+    "Ja. Entfernen Sie, wer gegangen ist, und der Platz ist frei, um jemand anderen einzuladen."
+   ],
+   [
+    "Und wenn es mir nicht gefällt?",
+    "Sie haben nach dem Kauf 7 Tage Zeit, Ihr Geld zurückzufordern."
+   ]
+  ],
+  "finalTitulo": "Bringen Sie noch heute Ihr ganzes Team auf die beste KI.",
+  "finalTexto": "Anzahl der Personen wählen, mit Pix oder Karte zahlen und das Team per Link einladen."
  }
 }

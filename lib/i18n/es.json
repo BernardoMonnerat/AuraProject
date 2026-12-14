@@ -664,7 +664,8 @@
    "comparar": "Comparar",
    "studio": "Studio",
    "verTodos": "Mira cómo lo usa cada perfil",
-   "code": "Aura Code"
+   "code": "Aura Code",
+   "empresas": "Empresas"
   },
   "migalha": {
    "inicio": "Inicio"
@@ -1549,5 +1550,212 @@
    "internet": "Web",
    "cta": "Elegir mi plan"
   }
+ },
+ "empresas": {
+  "meta": {
+   "title": "Aura para Empresas: IA para todo el equipo, con marketing, tráfico pago y tareas",
+   "description": "Las mejores IA para todo tu equipo en una sola suscripción, cobrada en reales. Panel del gestor, instrucciones de la empresa, central de marketing y tráfico pago, tablero de tareas con IA, Studio y Aura Code. Desde 10 personas, menor precio por persona.",
+   "keywords": [
+    "IA para empresas",
+    "IA para equipos de marketing",
+    "IA para tráfico pago",
+    "gestión de tareas con IA",
+    "ChatGPT para empresas",
+    "suscripción de IA para empresas"
+   ]
+  },
+  "nome": "Aura para Empresas",
+  "kicker": "Para empresas",
+  "titulo": [
+   "La IA de tu empresa,",
+   "bajo control."
+  ],
+  "sub": "Las mejores IA para todo el equipo en una sola suscripción, cobrada en reales. Marketing, tráfico pago y tareas en un solo lugar, mientras el gestor define las reglas y sigue el uso de cada persona.",
+  "ctaPlanos": "Ver planes para empresas",
+  "ctaApp": "Ver la app por dentro",
+  "selos": [
+   "Pix o tarjeta, en reales",
+   "De 2 a 50 personas en el sitio",
+   "Garantía de 7 días"
+  ],
+  "doresTitulo": "Lo que suele salir mal cuando una empresa usa IA",
+  "dores": [
+   {
+    "titulo": "Cada uno paga una IA distinta",
+    "texto": "Uno en ChatGPT, otro en Gemini, cada uno con su propia tarjeta. La empresa paga varias veces y nadie sabe cuánto."
+   },
+   {
+    "titulo": "La marca pierde su voz",
+    "texto": "Cada persona pregunta de una forma y cada IA responde de otra. El texto del anuncio no suena como el sitio web."
+   },
+   {
+    "titulo": "Campañas sin análisis",
+    "texto": "El informe del administrador de anuncios se queda en una hoja de cálculo mientras el presupuesto sigue yendo a lo que no funciona."
+   },
+   {
+    "titulo": "Termina la reunión y las tareas desaparecen",
+    "texto": "Se acordó, pero nadie anotó quién hace qué ni para cuándo."
+   }
+  ],
+  "gruposTitulo": "Todo lo que el equipo necesita, en un solo lugar",
+  "grupos": [
+   {
+    "id": "gestao",
+    "titulo": "Gestión del equipo",
+    "itens": [
+     {
+      "titulo": "Panel del gestor",
+      "texto": "Invita personas con un enlace, mira cuántos mensajes usó cada una este mes y libera el lugar de quien se fue."
+     },
+     {
+      "titulo": "Instrucciones de la empresa",
+      "texto": "Escribe una sola vez tu tono de voz, lo que vendes y tus reglas. Aura las sigue en las conversaciones de todos."
+     },
+     {
+      "titulo": "Cuota separada por persona",
+      "texto": "Cada persona tiene su propia cuota. Nadie consume la de un compañero."
+     },
+     {
+      "titulo": "Informe de uso en hoja de cálculo",
+      "texto": "Descarga el uso del mes de cada persona para abrirlo en Excel o Google Sheets."
+     }
+    ]
+   },
+   {
+    "id": "marketing",
+    "titulo": "Marketing y tráfico pago",
+    "itens": [
+     {
+      "titulo": "Análisis de campañas",
+      "texto": "Adjunta la hoja exportada de Meta Ads o Google Ads y recibe un diagnóstico por campaña, con qué pausar, escalar o cambiar."
+     },
+     {
+      "titulo": "Calculadora de campañas",
+      "texto": "CPM, CTR, CPC, costo por lead, costo por venta y ROAS al instante, además de cuánto invertir para alcanzar tu meta de leads."
+     },
+     {
+      "titulo": "Pedidos listos",
+      "texto": "Reparto del presupuesto, estructura de una nueva campaña, por qué subió el costo por lead, variaciones de anuncios, calendario de contenido, investigación de competidores e informe para la dirección."
+     },
+     {
+      "titulo": "Creatividades en Studio",
+      "texto": "Imágenes y videos con IA para anuncios, con hasta 20 kits de marca (logo, colores y contacto) para que todo tenga la cara de tu empresa."
+     }
+    ]
+   },
+   {
+    "id": "tarefas",
+    "titulo": "Tareas del equipo",
+    "itens": [
+     {
+      "titulo": "Tablero compartido",
+      "texto": "Por hacer, en curso y hecho. Todo el equipo ve y actualiza las mismas tareas."
+     },
+     {
+      "titulo": "De la reunión al tablero",
+      "texto": "Pega las notas, el briefing o el e-mail del cliente. Aura lo divide en tareas y sugiere responsable, prioridad y fecha límite; tú eliges qué entra."
+     },
+     {
+      "titulo": "Plazos a la vista",
+      "texto": "Filtra por responsable y ve al instante lo que está atrasado."
+     }
+    ]
+   },
+   {
+    "id": "sistemas",
+    "titulo": "Sistemas a medida",
+    "itens": [
+     {
+      "titulo": "Aura Code con servidores",
+      "texto": "Crea herramientas internas con base de datos e inicio de sesión conversando: formularios de presupuesto, agendamiento, seguimiento de pedidos."
+     },
+     {
+      "titulo": "El código es de la empresa",
+      "texto": "Descarga el proyecto completo cuando quieras y alójalo donde prefieras."
+     }
+    ]
+   }
+  ],
+  "verApp": {
+   "marketing": "Ver la central de marketing",
+   "tarefas": "Ver el tablero de tareas",
+   "code": "Conocer Aura Code"
+  },
+  "planosTitulo": "Planes para empresas",
+  "planosSub": "Precio por persona. Cuanto más grande el equipo, menor el precio. Compra aquí mismo con Pix o tarjeta.",
+  "mensal": "Mensual",
+  "anual": "Anual",
+  "porPessoa": "/mes por persona",
+  "cobradoAnual": "cobrado una vez al año",
+  "cobradoMensal": "cobrado mensualmente",
+  "planos": {
+   "equipe": {
+    "nome": "Equipo",
+    "desc": "De 2 a 9 personas.",
+    "itens": [
+     "Cerca de 650 mensajes de las mejores IA y 1.000 en total, por persona",
+     "40 créditos de Studio por persona, cada mes",
+     "Panel del gestor e instrucciones de la empresa",
+     "Central de marketing y tráfico pago",
+     "Tablero de tareas con IA",
+     "Aura Code con base de datos e inicio de sesión"
+    ],
+    "cta": "Contratar Equipo"
+   },
+   "empresa": {
+    "nome": "Empresa",
+    "desc": "De 10 a 50 personas.",
+    "selo": "Menor precio por persona",
+    "itens": [
+     "Todo lo de Equipo, con la misma cuota por persona",
+     "Menor precio por persona desde 10 lugares",
+     "Hasta 20 kits de marca en Studio",
+     "Informe de uso en hoja de cálculo para finanzas"
+    ],
+    "cta": "Contratar Empresa"
+   },
+   "corporativo": {
+    "nome": "Corporativo",
+    "desc": "Más de 50 personas.",
+    "preco": "Consúltanos",
+    "itens": [
+     "Todo lo de Empresa",
+     "Una propuesta a la medida de tu equipo",
+     "Contacto directo con el equipo de Aura"
+    ],
+    "cta": "Hablar con el equipo",
+    "ctaSemContato": "Empezar con 50 personas"
+   }
+  },
+  "economia": "Solo ChatGPT Plus cuesta cerca de R$ 110 por persona. Aura incluye todas las IA, Studio, Aura Code, marketing y tareas.",
+  "faqTitulo": "Preguntas de las empresas",
+  "faq": [
+   [
+    "¿Cómo funciona el cobro?",
+    "Eliges cuántas personas lo usarán y pagas por persona, con Pix o tarjeta, mensual o anual. Desde 10 personas, el precio por persona baja automáticamente."
+   ],
+   [
+    "¿El gestor puede leer las conversaciones del equipo?",
+    "No. El gestor ve cuántos mensajes usó cada persona y cuánto de su cuota ya se consumió, pero no lo que dicen las conversaciones."
+   ],
+   [
+    "¿Qué son las instrucciones de la empresa?",
+    "Un texto que escribe el gestor con el tono de voz, lo que vende la empresa y las reglas. Aura lo sigue en las conversaciones de todo el equipo."
+   ],
+   [
+    "¿Aura se conecta directamente a mi cuenta de anuncios?",
+    "Todavía no. Exportas la hoja de Meta Ads o Google Ads y la adjuntas a la conversación; Aura lee Excel y CSV y analiza cada campaña."
+   ],
+   [
+    "¿Puedo cambiar personas del equipo?",
+    "Sí. Quita a quien se fue y el lugar queda libre para invitar a otra persona."
+   ],
+   [
+    "¿Y si no me gusta?",
+    "Tienes 7 días después de la compra para pedir la devolución de tu dinero."
+   ]
+  ],
+  "finalTitulo": "Pon a todo tu equipo en la mejor IA hoy mismo.",
+  "finalTexto": "Elige cuántas personas, paga con Pix o tarjeta e invita al equipo con un enlace."
  }
 }

@@ -26,6 +26,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
     comparar: caminho({ pagina: "comparar" }, lang),
     studio: caminho({ pagina: "studio" }, lang),
     code: caminho({ pagina: "code" }, lang),
+    empresas: caminho({ pagina: "empresas" }, lang),
   };
   return (
     <>
@@ -42,7 +43,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
         links={links}
         perfis={perfis}
       />
-      <main id="conteudo">{children}</main>
+      <main id="conteudo" className="site-ceu">{children}</main>
       {/* Na página inicial o chat já está no topo: o botão só aparece depois de rolar a primeira dobra */}
       <GravarIdioma lang={base(lang)} />
       <ChatFlutuante lang={lang} t={tp.chat} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />

@@ -73,8 +73,11 @@ export async function GET() {
     porPessoa.set(u.user_id, { pedidos: a.pedidos + Number(u.requests ?? 0), custo: a.custo + Number(u.estimated_cost ?? 0) });
   }
   const base = siteUrl();
+  // Instruções da empresa (coluna da migração 2026-12-22): lidas à parte para o painel seguir funcionando sem ela.
+  const { data: ins } = await admin.from("equipes").select("instrucoes").eq("id", eq.id).maybeSingle();
   return resp({
     papel: "gestor",
+    instrucoes: (ins as { instrucoes?: string | null } | null)?.instrucoes ?? "",
     // Convite vencido não ocupa lugar (o gestor pode convidar de novo o mesmo e-mail).
     equipe: { nome: eq.nome, assentos: eq.assentos, usados: (membros ?? []).filter((m) => m.status === "ativo" || !vencido(m.convite_expira)).length },
     membros: (membros ?? []).map((m) => {
@@ -133,6 +136,12 @@ export async function POST(req: Request) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return resp({ erro: "pedido" }, 400);
     const { error } = await admin.from("equipe_membros").delete().eq("id", id).eq("equipe_id", eq.id).neq("papel", "gestor");
     return resp({ ok: !error });
+  }
+  if (raw.acao === "instrucoes") {
+    const instrucoes = String(raw.instrucoes ?? "").trim().slice(0, 4000);
+    const { error } = await admin.from("equipes").update({ instrucoes: instrucoes || null }).eq("id", eq.id);
+    if (error) return resp({ erro: "servico" }, 503);
+    return resp({ ok: true });
   }
   if (raw.acao === "nome") {
     const nome = String(raw.nome ?? "").trim().slice(0, 80);

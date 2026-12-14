@@ -9,6 +9,7 @@ import { type PlanLimits } from "@/lib/plans";
 import { planoDaConta } from "@/lib/plano-conta";
 import { ERROR_INFO, type StreamEvent } from "@/lib/stream";
 import { EnvError } from "@/lib/env";
+import { equipeDaPessoa, blocoInstrucoesEmpresa } from "@/lib/equipe-espaco";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
@@ -343,7 +344,10 @@ async function handle(req: NextRequest) {
         return Response.json({ perguntas: e.perguntas, entendi: e.entendi }, { headers: { "Cache-Control": "no-store" } });
       }
     }
-    const sistema = (m: AuraModel) => systemPrompt(m, kind) + (entendimento ? instrucaoDoBriefing(entendimento) : "");
+    // Instruções da empresa (Business): tom de voz e regras que o gestor definiu valem para toda a equipe.
+    const empresa = admin && conta.id === "business" ? await equipeDaPessoa(admin, userId).catch(() => null) : null;
+    const blocoEmpresa = empresa ? blocoInstrucoesEmpresa(empresa.nome, empresa.instrucoes) : "";
+    const sistema = (m: AuraModel) => systemPrompt(m, kind) + blocoEmpresa + (entendimento ? instrucaoDoBriefing(entendimento) : "");
 
     // Anexos: cabem no limite de contexto do plano (metade dele, para sobrar espaço para a conversa).
     const orcamentoAnexos = Math.floor(plan.maxContextChars / 2);

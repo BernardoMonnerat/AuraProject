@@ -1,3 +1,4 @@
+import { EMPRESAS } from "@/lib/empresas-texto";
 import { COPY } from "@/lib/landing-copy";
 import { PACOTE_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
@@ -65,6 +66,7 @@ export function GET() {
     `- [Preços](${b}${caminho({ pagina: "precos" }, "pt")}): ${PAGINAS_COPY.pt.precos.meta.description}`,
     `- [Comparar](${b}${caminho({ pagina: "comparar" }, "pt")}): ${PAGINAS_COPY.pt.comparar.meta.description}`,
     `- [Aura Studio](${b}${caminho({ pagina: "studio" }, "pt")}): ${STUDIO_TEXTO.pt.site.meta.description}`,
+    `- [Aura para Empresas](${b}${caminho({ pagina: "empresas" }, "pt")}): ${EMPRESAS.pt.meta.description}`,
     `- [Aura Code](${b}${caminho({ pagina: "code" }, "pt")}): ${CODE_SITE.pt.meta.description}`,
     `- [Aura in English](${b}/en): ${e.meta.description}`,
     `- [Termos de uso](${b}/termos)`,

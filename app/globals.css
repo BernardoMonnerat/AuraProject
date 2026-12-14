@@ -5,10 +5,10 @@
 :root,
 .dark {
   color-scheme: dark;
-  --bg: 4 10 24;
-  --surface: 10 22 46;
-  --surface-2: 13 29 58;
-  --elevated: 8 18 38;
+  --bg: 7 19 44;
+  --surface: 13 31 66;
+  --surface-2: 18 40 82;
+  --elevated: 11 26 56;
   --primary: 37 99 235;
   --secondary: 30 64 175;
   --accent: 59 130 246;
@@ -19,7 +19,7 @@
   --muted: 148 167 199;
   --ink: 255 255 255;
   --shadow: 0 4 16;
-  --node-bg: 8 18 38;
+  --node-bg: 11 26 56;
 }
 .light {
   color-scheme: light;
@@ -393,4 +393,21 @@ body {
   animation-name: barra-story;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+/* Fundo das páginas do site: azul-marinho com brilhos azuis ao longo da rolagem (no lugar do quase preto). */
+.site-ceu {
+  background:
+    radial-gradient(900px 600px at 10% 8%, rgba(37, 99, 235, 0.22), transparent 70%),
+    radial-gradient(800px 600px at 92% 22%, rgba(56, 189, 248, 0.14), transparent 70%),
+    radial-gradient(1000px 700px at 15% 48%, rgba(59, 130, 246, 0.16), transparent 70%),
+    radial-gradient(900px 700px at 88% 70%, rgba(37, 99, 235, 0.18), transparent 70%),
+    radial-gradient(1100px 700px at 40% 96%, rgba(56, 189, 248, 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(10 27 62) 50%, rgb(var(--bg)) 100%);
+}
+.light .site-ceu {
+  background:
+    radial-gradient(900px 600px at 10% 8%, rgba(59, 130, 246, 0.12), transparent 70%),
+    radial-gradient(900px 700px at 88% 60%, rgba(56, 189, 248, 0.12), transparent 70%),
+    rgb(var(--bg));
 }

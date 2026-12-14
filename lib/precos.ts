@@ -29,13 +29,28 @@ export const MARCAS_PLANO: Record<PlanoPago, number> = { pro: 3, business: 20 };
  */
 export const PACOTE = { centavos: 2990, usd: 2.4, mensagensTop: 150, mensagensRapidas: 450 };
 
+/**
+ * Plano Empresa: o mesmo Business, com preço menor por pessoa a partir de EMPRESA_MIN_ASSENTOS lugares.
+ * Mesma cota do Business; sobra no pior caso (scripts/precificacao-planos.mjs): mensal R$ 27,13, anual R$ 9,33.
+ * Não dá para baixar mais sem cortar cota (R$ 119,90 no anual empataria com o custo máximo).
+ */
+export const PRECO_EMPRESA = { mensal: 14990, anualPorMes: 12990 };
+export const EMPRESA_MIN_ASSENTOS = 10;
+
+/** Preço por pessoa por mês (centavos) do plano e ciclo, já com o desconto Empresa quando há lugares suficientes. */
+export function precoPorPessoa(plano: PlanoPago, ciclo: Ciclo, assentos = 1): number {
+  const tabela = plano === "business" && assentos >= EMPRESA_MIN_ASSENTOS ? PRECO_EMPRESA : PRECOS[plano];
+  return ciclo === "anual" ? tabela.anualPorMes : tabela.mensal;
+}
+
 /** Lugares no Business: mínimo 1, máximo 50 pela compra no site (mais que isso, falar com a equipe). */
 export const MAX_ASSENTOS = 50;
 
 /** Valor total cobrado em uma vez (centavos). Anual = 12 × preço mensal do plano anual. Business multiplica pelos lugares. */
 export function valorCobrado(plano: PlanoPago, ciclo: Ciclo, assentos = 1): number {
-  const unidade = ciclo === "anual" ? PRECOS[plano].anualPorMes * 12 : PRECOS[plano].mensal;
-  return unidade * (plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1);
+  const n = plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1;
+  const unidade = precoPorPessoa(plano, ciclo, n) * (ciclo === "anual" ? 12 : 1);
+  return unidade * n;
 }
 
 /** Valor em reais escrito do jeito de cada idioma (lib/idiomas.ts): "R$ 79,90", "R$79.90", "79,90 R$"… */

@@ -8,7 +8,7 @@ import type { Vitrine } from "@/lib/vitrine-copy";
 /** O three.js só baixa no navegador, depois que a página já abriu; até lá fica o fundo escuro do mesmo tamanho. */
 const CoinRackSelector = dynamic(() => import("@/components/ui/coin-rack-selector").then((m) => m.CoinRackSelector), {
   ssr: false,
-  loading: () => <div className="min-h-[680px] w-full bg-[#050505] sm:min-h-[740px]" />,
+  loading: () => <div className="min-h-[680px] w-full bg-[#081a40] sm:min-h-[740px]" />,
 });
 
 /** Cor da face de cada moeda; o logo vai em branco por cima (o da Mistral fica nas cores dele). */
@@ -36,9 +36,9 @@ export default function MoedasIA({ t, planos }: { t: Vitrine["modelos"]; planos:
   const [ativo, setAtivo] = useState(1);
   const atual = t.lista[ativo] ?? t.lista[0];
   return (
-    <section aria-label={`${t.titulo[0]} ${t.titulo[1]}`} className="bg-[#050505]">
+    <section aria-label={`${t.titulo[0]} ${t.titulo[1]}`} className="bg-[#081a40]">
       <CoinRackSelector
-        className="min-h-[680px] sm:min-h-[740px]"
+        className="min-h-[680px] bg-[radial-gradient(80%_55%_at_50%_0%,#1d4ed8_0%,rgba(29,78,216,0.35)_35%,transparent_70%),radial-gradient(60%_45%_at_50%_100%,rgba(56,189,248,0.25),transparent_70%)] sm:min-h-[740px]"
         items={itens}
         defaultIndex={1}
         interval={3200}

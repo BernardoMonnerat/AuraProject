@@ -14,6 +14,22 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.18.0] - 2026-12-14
+
+### Novo
+- Página "Aura para Empresas" (/empresas, /<idioma>/business) com planos Equipe (2 a 9 pessoas), Empresa (10 a 50, preço menor por pessoa) e Corporativo (sob consulta), compra no site e textos em 10 idiomas. Link "Empresas" no menu.
+- Preço Empresa em lib/precos.ts (R$ 149,90 mensal / R$ 129,90 anual por pessoa a partir de 10 lugares); o checkout mostra o preço menor sozinho.
+- Central de marketing e tráfego pago (/app/marketing): calculadora de campanha, projeção de verba e pedidos prontos.
+- Quadro de tarefas da equipe (/app/tarefas), com a Aura separando tarefas de um texto colado.
+- Instruções da empresa (o gestor escreve, a Aura segue nas conversas da equipe) e relatório de uso em planilha no painel da equipe.
+- Carrossel 3D de exemplos de sites na página do Aura Code, com fotos ilustrativas (Unsplash) e pedidos de exemplo.
+
+### Mudou
+- Fundo do site mais azul: azul-marinho no lugar do quase preto, com brilhos azuis nas páginas e na seção das moedas.
+
+### Atenção
+- Rodar a migração supabase/migrations/2026-12-22_empresas.sql antes de usar Tarefas e Instruções da empresa.
+
 ## [1.17.0] - 2026-12-14
 
 ### Mudou
