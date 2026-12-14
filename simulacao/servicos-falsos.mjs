@@ -47,7 +47,9 @@ function tipoDaChamada(mensagens) {
   return "chat";
 }
 
-const ultimaDoUsuario = (mensagens) => [...mensagens].reverse().find((m) => m.role === "user")?.content ?? "";
+// Com foto ou áudio, o conteúdo vem em partes (texto + mídia): junta só os textos.
+const textoDe = (c) => (Array.isArray(c) ? c.filter((p) => p?.type === "text").map((p) => p.text).join("\n") : String(c ?? ""));
+const ultimaDoUsuario = (mensagens) => textoDe([...mensagens].reverse().find((m) => m.role === "user")?.content);
 
 function textoDaResposta(tipo, mensagens, modelo) {
   const pedido = ultimaDoUsuario(mensagens);
@@ -152,7 +154,7 @@ async function tratarOpenRouter(req, res, rota) {
   const b = await lerJson(req);
   const mensagens = Array.isArray(b.messages) ? b.messages : [];
   const tipo = tipoDaChamada(mensagens);
-  const caracteres = mensagens.reduce((t, m) => t + String(m.content ?? "").length, 0);
+  const caracteres = mensagens.reduce((t, m) => t + textoDe(m.content).length, 0);
   const registro = {
     quando: agoraIso(),
     modelo: b.model,
@@ -696,7 +698,26 @@ async function controleFal(req, res, rota) {
 const wa = { enviadas: [], recebidas: [] };
 const resend = { emails: [] };
 
+// Foto de 1×1 pixel (JPEG) que a imitação devolve quando a Aura baixa uma mídia recebida.
+const JPEG_1PX = Buffer.from("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=", "base64");
+
 async function tratarWhatsapp(req, res, rota) {
+  // Mídia recebida: GET /v21.0/{id} → link temporário; GET /arquivo/{id} → os bytes (só com o token certo, como na Meta).
+  const midia = /^\/v21\.0\/([\w.-]+)$/.exec(rota);
+  const arquivo = /^\/arquivo\/([\w.-]+)$/.exec(rota);
+  if ((midia || arquivo) && req.method === "GET") {
+    if (portador(req) !== SEGREDOS.whatsappToken) return responderJson(res, 401, { error: { message: "Invalid OAuth access token", type: "OAuthException", code: 190 } });
+    if (midia) return responderJson(res, 200, { url: `${URL_SERVICOS}/whatsapp/arquivo/${midia[1]}`, mime_type: "image/jpeg", file_size: JPEG_1PX.length, id: midia[1], messaging_product: "whatsapp" });
+    res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": JPEG_1PX.length });
+    return res.end(JPEG_1PX);
+  }
+  // Subida de arquivo (o .ics da agenda): POST /v21.0/{phone}/media → id.
+  const subida = /^\/v21\.0\/([\w]+)\/media$/.exec(rota);
+  if (subida && req.method === "POST") {
+    req.resume();
+    if (portador(req) !== SEGREDOS.whatsappToken) return responderJson(res, 401, { error: { message: "Invalid OAuth access token", type: "OAuthException", code: 190 } });
+    return responderJson(res, 200, { id: `midia.${randomBytes(6).toString("hex")}` });
+  }
   const m = /^\/v21\.0\/([\w]+)\/messages$/.exec(rota);
   if (!m || req.method !== "POST") return responderJson(res, 404, { error: { message: "Unknown path components", type: "OAuthException", code: 2500 } });
   if (portador(req) !== SEGREDOS.whatsappToken) {

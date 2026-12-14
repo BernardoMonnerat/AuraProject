@@ -3,7 +3,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { planoDaConta } from "@/lib/plano-conta";
 import { routeTask } from "@/lib/router";
 import { MODELS, modelForTier, type AuraModel } from "@/lib/models";
-import { completar } from "@/lib/ia-simples";
+import { completar, extrairJson } from "@/lib/ia-simples";
+import { randomUUID } from "node:crypto";
+import { baixarMidia, enviarDocumento, formatoAudio, iaComMidia, MidiaErro } from "@/lib/whatsapp-midia";
+import { confirmacao, hojeBrasilia, lerEvento, montarIcs, pareceAgenda } from "@/lib/whatsapp-agenda";
+import { ArquivoErro, extrairTexto, tipoDe } from "@/lib/arquivos";
 import { assinaturaValida, chaveTentativa, CODIGO_VALIDADE_MS, enviarTexto, lerCodigoVinculo, paraWhatsapp, whatsappConfigurado } from "@/lib/whatsapp";
 import { siteUrl } from "@/lib/seo";
 import { hit } from "@/lib/ratelimit";
@@ -25,7 +29,16 @@ export async function GET(req: Request) {
   return ok ? new Response(u.searchParams.get("hub.challenge") ?? "", { status: 200 }) : new Response("forbidden", { status: 403 });
 }
 
-type MsgWa = { from: string; id: string; type: string; text?: { body?: string } };
+type MsgWa = {
+  from: string;
+  id: string;
+  type: string;
+  text?: { body?: string };
+  audio?: { id?: string; mime_type?: string; voice?: boolean };
+  document?: { id?: string; filename?: string; mime_type?: string; caption?: string };
+  image?: { id?: string; mime_type?: string; caption?: string };
+  context?: { forwarded?: boolean; frequently_forwarded?: boolean };
+};
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
 /**
@@ -67,17 +80,18 @@ async function atender(m: MsgWa) {
   if (!admin || !de) return;
   if (!hit(`wa:${de}`, 6, 60_000).ok) return; // rajada: ignora em silêncio
 
-  if (m.type !== "text" || !m.text?.body?.trim()) {
-    await enviarTexto(de, "Por enquanto a Aura no WhatsApp entende só mensagens de texto. Para arquivos, use o app: " + siteUrl() + "/app");
+  if (!["text", "audio", "document", "image"].includes(m.type)) {
+    await enviarTexto(de, "Por enquanto eu entendo texto, áudio, documentos (PDF, Word, Excel) e fotos. Para outros arquivos, use o app: " + siteUrl() + "/app");
     return;
   }
-  const texto = m.text.body.trim().slice(0, 4_000);
+  if (m.type === "text" && !m.text?.body?.trim()) return;
+  const texto = m.type === "text" ? String(m.text?.body ?? "").trim().slice(0, 4_000) : "";
 
   // 1) Vincular: "AURA K7PX3QMA" (aceita "K7PX-3QMA"; o formato antigo, de 6 dígitos, também cai aqui e conta como erro).
   //    O código sempre tem número, então "Aura obrigado" segue para a conversa normal.
-  const pedido = texto.match(/^aura\s*[:\-]?\s*([a-z0-9]{4}-?[a-z0-9]{4}|\d{6})$/i)?.[1];
-  if (pedido && /\d/.test(pedido)) {
-    await vincular(admin, de, pedido);
+  const pedidoCodigo = texto.match(/^aura\s*[:\-]?\s*([a-z0-9]{4}-?[a-z0-9]{4}|\d{6})$/i)?.[1];
+  if (pedidoCodigo && /\d/.test(pedidoCodigo)) {
+    await vincular(admin, de, pedidoCodigo);
     return;
   }
 
@@ -112,7 +126,18 @@ async function atender(m: MsgWa) {
     return;
   }
 
-  // 4) Conversa "WhatsApp" no histórico do app
+  // 4) O que chegou: texto, áudio (vira texto), documento (vira texto) ou foto (vai junto para a IA).
+  let entrada: Entrada;
+  try {
+    entrada = await lerEntrada(m, texto);
+  } catch (err) {
+    const codigo = err instanceof MidiaErro || err instanceof ArquivoErro ? err.codigo : "falhou";
+    await enviarTexto(de, MENSAGEM_MIDIA[codigo] ?? MENSAGEM_MIDIA.falhou);
+    if (!(err instanceof MidiaErro || err instanceof ArquivoErro)) log.warn("whatsapp_midia_falhou", { err: (err as Error)?.message });
+    return;
+  }
+
+  // 5) Conversa "WhatsApp" no histórico do app
   let chatId = vinc.chat_id as string | null;
   if (!chatId) {
     const { data: c } = await admin.from("chats").insert({ user_id: userId, title: "WhatsApp", mode: "auto" }).select("id").single();
@@ -133,33 +158,192 @@ async function atender(m: MsgWa) {
     ? await admin.from("messages").select("role, content").eq("chat_id", chatId).eq("user_id", userId).order("created_at", { ascending: false }).limit(10)
     : { data: [] };
   const historico = (rows ?? []).reverse().map((r) => ({ role: r.role as "user" | "assistant", content: String(r.content).slice(0, 6_000) }));
+  if (chatId) await admin.from("messages").insert({ chat_id: chatId, user_id: userId, role: "user", content: entrada.registro });
 
-  // 5) Roteamento com as regras do plano (premium só com cota)
-  const decision = routeTask({ prompt: texto, conversation: historico, requestedMode: "auto", kind: "chat" });
+  const registrar = async (p: { resposta: string; provider: string; modelo: string; categoria: string; custo: number; tokensEntrada: number; tokensSaida: number; inicio: number }) => {
+    let messageId: string | null = null;
+    if (chatId) {
+      const { data: mm } = await admin.from("messages").insert({ chat_id: chatId, user_id: userId, role: "assistant", content: p.resposta, provider: p.provider, model: p.modelo, route_category: p.categoria }).select("id").single();
+      messageId = mm?.id ?? null;
+    }
+    await admin.from("model_requests").insert({ user_id: userId, chat_id: chatId, message_id: messageId, kind: "whatsapp", requested_mode: "auto", route_category: p.categoria, provider: p.provider, model: p.modelo, prompt_tokens: p.tokensEntrada, completion_tokens: p.tokensSaida, estimated_cost: p.custo, latency_ms: Date.now() - p.inicio, status: "ok" });
+    if (conta.id === "free") await somarCustoGratis(p.custo).catch((err) => log.error("teto_gratis_soma_falhou", { err }));
+  };
+
+  // 6) Agenda: "coloque na minha agenda" → tarefa na Aura + arquivo .ics que abre na agenda do celular.
+  if (entrada.pedidoCurto && pareceAgenda(entrada.pedidoCurto)) {
+    const inicio = Date.now();
+    try {
+      const feito = await agendar(admin, de, userId, entrada.pedidoCurto, historico);
+      if (feito) {
+        await registrar({ resposta: feito.resposta, provider: LEVE.provider, modelo: LEVE.openRouterId, categoria: "agenda", custo: feito.custo + entrada.custo, tokensEntrada: feito.tokensEntrada, tokensSaida: feito.tokensSaida, inicio });
+        return;
+      }
+    } catch (err) {
+      log.warn("whatsapp_agenda_falhou", { err: (err as Error)?.message });
+      await enviarTexto(de, "Não consegui marcar agora. Tente de novo em alguns minutos, dizendo o dia e o horário.").catch(() => undefined);
+      return;
+    }
+  }
+
+  // 7) Foto: vai para uma IA que enxerga imagens.
+  if (entrada.imagem) {
+    const inicio = Date.now();
+    try {
+      const r = await iaComMidia({
+        modelo: LEVE.openRouterId,
+        sistema: SISTEMA_WHATSAPP(LEVE),
+        partes: [{ type: "text", text: entrada.pedido }, { type: "image_url", image_url: { url: entrada.imagem } }],
+        maxTokens: Math.min(plan.maxOutputTokens, 1_500),
+      });
+      const resposta = r.texto || "Não consegui ver essa imagem agora. Tente de novo em instantes.";
+      await enviarTexto(de, paraWhatsapp(resposta) + `\n\n_— ${LEVE.label}_`);
+      await registrar({ resposta, provider: LEVE.provider, modelo: LEVE.openRouterId, categoria: "imagem", custo: r.custo, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, inicio });
+    } catch (err) {
+      log.warn("whatsapp_foto_falhou", { err: (err as Error)?.message });
+      await enviarTexto(de, "Tive um problema para ver essa foto agora. Tente de novo em alguns minutos.").catch(() => undefined);
+    }
+    return;
+  }
+
+  // 8) Roteamento com as regras do plano (premium só com cota)
+  const decision = routeTask({ prompt: entrada.pedido, conversation: historico, requestedMode: "auto", kind: "chat" });
   const premiumOk = plan.premiumModels && mes < plan.monthlyPremiumUsd;
   let model: AuraModel = decision.model;
   if (model.premium && !premiumOk) model = MODELS.find((x) => !x.premium && x.provider === model.provider) ?? modelForTier("fast");
 
-  if (chatId) await admin.from("messages").insert({ chat_id: chatId, user_id: userId, role: "user", content: texto });
   const inicio = Date.now();
-  const sistema =
-    `You are Aura, answering on WhatsApp through ${model.label} (${model.providerLabel}). Aura is independent and not affiliated with AI providers. ` +
-    "Answer in the language the user writes in. Be clear and concise: short paragraphs and simple lists, no tables, no headings. If unsure, say so.";
   try {
-    const r = await completar({ modelo: model.openRouterId, mensagens: [{ role: "system", content: sistema }, ...historico, { role: "user", content: texto }], maxTokens: Math.min(plan.maxOutputTokens, 1_500), temperatura: 0.7 });
+    const r = await completar({ modelo: model.openRouterId, mensagens: [{ role: "system", content: SISTEMA_WHATSAPP(model) }, ...historico, { role: "user", content: entrada.pedido }], maxTokens: Math.min(plan.maxOutputTokens, 1_500), temperatura: 0.7 });
     const resposta = r.texto.trim() || "Não consegui responder agora. Tente de novo em instantes.";
     await enviarTexto(de, paraWhatsapp(resposta) + `\n\n_— ${model.label}_`);
-    let messageId: string | null = null;
-    if (chatId) {
-      const { data: mm } = await admin.from("messages").insert({ chat_id: chatId, user_id: userId, role: "assistant", content: resposta, provider: model.provider, model: model.openRouterId, route_category: decision.category }).select("id").single();
-      messageId = mm?.id ?? null;
-    }
-    await admin.from("model_requests").insert({ user_id: userId, chat_id: chatId, message_id: messageId, kind: "whatsapp", requested_mode: "auto", route_category: decision.category, provider: model.provider, model: model.openRouterId, prompt_tokens: r.tokensEntrada, completion_tokens: r.tokensSaida, estimated_cost: r.custo, latency_ms: Date.now() - inicio, status: "ok" });
-    if (conta.id === "free") await somarCustoGratis(r.custo ?? 0).catch((err) => log.error("teto_gratis_soma_falhou", { err }));
+    await registrar({ resposta, provider: model.provider, modelo: model.openRouterId, categoria: decision.category, custo: (r.custo ?? 0) + entrada.custo, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida, inicio });
   } catch (err) {
     log.warn("whatsapp_ia_falhou", { err: (err as Error)?.message });
     await enviarTexto(de, "Tive um problema para responder agora. Tente de novo em alguns minutos.").catch(() => undefined);
   }
+}
+
+const SISTEMA_WHATSAPP = (model: AuraModel) =>
+  `You are Aura, answering on WhatsApp through ${model.label} (${model.providerLabel}). Aura is independent and not affiliated with AI providers. ` +
+  "Answer in the language the user writes in. Be clear and concise: short paragraphs and simple lists, no tables, no headings. If unsure, say so. " +
+  "When reviewing a contract or document, list the points of attention and give a short verdict, and remind that a lawyer should confirm important legal decisions.";
+
+/** IA leve que ouve áudio, enxerga foto e lê pedidos de agenda (Gemini Flash; barata e rápida). */
+const LEVE: AuraModel = MODELS.find((x) => x.id === "gemini-flash") ?? modelForTier("fast");
+
+const MENSAGEM_MIDIA: Record<string, string> = {
+  grande: "Esse arquivo passou de 10 MB. Mande um menor ou use o app da Aura.",
+  tipo: "Esse tipo de arquivo eu ainda não leio por aqui. Mande PDF, Word (.docx), Excel (.xlsx), texto ou uma foto.",
+  vazio: "Não achei texto nesse arquivo. Se for um documento escaneado, mande como foto.",
+  ilegivel: "Não consegui abrir esse arquivo. Confira se ele não está protegido por senha.",
+  descompactado: "Esse arquivo é grande demais por dentro. Mande uma versão menor.",
+  endereco: "Não consegui baixar esse arquivo do WhatsApp. Tente mandar de novo.",
+  falhou: "Não consegui abrir esse arquivo agora. Tente de novo em alguns minutos.",
+};
+
+type Entrada = {
+  pedido: string; // o que vai para a IA
+  pedidoCurto: string; // só o que a pessoa escreveu ou falou (sem o documento), para reconhecer pedido de agenda
+  registro: string; // o que fica no histórico do app
+  imagem: string | null;
+  custo: number; // custo de ouvir o áudio
+};
+
+async function lerEntrada(m: MsgWa, texto: string): Promise<Entrada> {
+  if (m.type === "text") return { pedido: texto, pedidoCurto: texto, registro: texto, imagem: null, custo: 0 };
+
+  if (m.type === "audio") {
+    const { buf, mime } = await baixarMidia(String(m.audio?.id ?? ""));
+    const formato = formatoAudio(mime);
+    if (!formato) throw new ArquivoErro("tipo");
+    const r = await iaComMidia({
+      modelo: LEVE.openRouterId,
+      sistema: "Transcribe the audio exactly, in its original language. Return only the transcript, with no comments. If there is no speech, return an empty answer.",
+      partes: [{ type: "text", text: "Transcribe this audio." }, { type: "input_audio", input_audio: { data: buf.toString("base64"), format: formato } }],
+      maxTokens: 4_000,
+    });
+    const fala = r.texto.trim().slice(0, 12_000);
+    if (!fala) throw new ArquivoErro("vazio");
+    // Áudio encaminhado (de outra pessoa) → resumo. Áudio gravado pela própria pessoa → é um pedido para a Aura.
+    const encaminhado = Boolean(m.context?.forwarded || m.context?.frequently_forwarded) || m.audio?.voice === false;
+    if (encaminhado) {
+      return {
+        pedido: `Resuma este áudio que eu recebi, em poucas linhas: o que a pessoa disse, o que ela pede e se tem algo para eu fazer. Transcrição:\n\n"${fala}"`,
+        pedidoCurto: "",
+        registro: `[Áudio encaminhado] ${fala}`,
+        imagem: null,
+        custo: r.custo,
+      };
+    }
+    return { pedido: fala, pedidoCurto: fala, registro: `[Áudio] ${fala}`, imagem: null, custo: r.custo };
+  }
+
+  if (m.type === "document") {
+    const nome = String(m.document?.filename ?? "arquivo").replace(/[\r\n]/g, " ").slice(0, 120);
+    if (!tipoDe(nome)) throw new ArquivoErro("tipo");
+    const { buf } = await baixarMidia(String(m.document?.id ?? ""));
+    const { texto: conteudo, cortado } = await extrairTexto(nome, buf);
+    if (!conteudo.trim()) throw new ArquivoErro("vazio");
+    const legenda = String(m.document?.caption ?? "").trim().slice(0, 2_000);
+    const pedido = (legenda || "Leia este documento, resuma em poucas linhas e liste os pontos de atenção.") + `\n\n[Documento: ${nome}${cortado ? " (cortado no limite)" : ""}]\n${conteudo.slice(0, 60_000)}`;
+    return { pedido, pedidoCurto: legenda, registro: `${legenda ? legenda + "\n\n" : ""}[Documento: ${nome}]\n${conteudo.slice(0, 5_000)}`, imagem: null, custo: 0 };
+  }
+
+  // Foto
+  const { buf, mime } = await baixarMidia(String(m.image?.id ?? ""));
+  if (!/^image\/(jpeg|png|webp)$/.test(mime)) throw new ArquivoErro("tipo");
+  const legenda = String(m.image?.caption ?? "").trim().slice(0, 2_000);
+  return {
+    pedido: legenda || "Descreva esta imagem. Se tiver texto (nota, recibo, documento, print), transcreva o que importa.",
+    pedidoCurto: legenda,
+    registro: `[Foto]${legenda ? " " + legenda : ""}`,
+    imagem: `data:${mime};base64,${buf.toString("base64")}`,
+    custo: 0,
+  };
+}
+
+/**
+ * Lê o compromisso (o pedido e as últimas mensagens, onde costuma estar o convite encaminhado), grava como tarefa
+ * e manda o .ics. Devolve null quando não era para marcar nada (ex.: "o que tenho na agenda?").
+ */
+async function agendar(admin: Admin, de: string, userId: string, pedido: string, historico: { role: "user" | "assistant"; content: string }[]) {
+  const { data: hoje, semana } = hojeBrasilia();
+  const contexto = historico.slice(-4).map((h) => `${h.role === "user" ? "Pessoa" : "Aura"}: ${h.content.slice(0, 1_500)}`).join("\n");
+  const r = await completar({
+    modelo: LEVE.openRouterId,
+    mensagens: [
+      {
+        role: "system",
+        content:
+          `Today is ${hoje} (${semana}), time zone America/Sao_Paulo. The user wants to add something to their calendar. ` +
+          "Read the request and the recent messages and return ONLY a JSON object: " +
+          '{"agendar": true|false, "titulo": string, "data": "YYYY-MM-DD", "hora": "HH:MM" or null, "duracao_min": number, "local": string or null, "lembrete_min": number, "falta": string or null}. ' +
+          '"agendar" is false when the user is not asking to create an event. Resolve relative dates ("sexta", "amanhã") to the next matching date. ' +
+          "Default duration 60 and reminder 30. If the date is unknown, set falta to a short question in the user's language asking for it. Title in the user's language, short.",
+      },
+      { role: "user", content: `${contexto ? "Recent messages:\n" + contexto + "\n\n" : ""}Request: ${pedido}` },
+    ],
+    maxTokens: 300,
+    temperatura: 0,
+  });
+  const j = extrairJson<Record<string, unknown>>(r.texto);
+  if (!j || j.agendar !== true) return null;
+  const evento = lerEvento(j);
+  if (!evento) {
+    const pergunta = typeof j.falta === "string" && j.falta.trim() ? j.falta.trim().slice(0, 200) : "Para qual dia e horário eu marco?";
+    await enviarTexto(de, pergunta);
+    return { resposta: pergunta, custo: r.custo, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida };
+  }
+  const descricao = [evento.hora ? `Horário: ${evento.hora}` : "Dia inteiro", evento.local ? `Local: ${evento.local}` : "", "Criado pelo WhatsApp"].filter(Boolean).join(" · ");
+  const { error } = await admin.from("tarefas").insert({ dono: userId, equipe_id: null, titulo: evento.titulo, descricao, prazo: evento.data, origem: "ia", prioridade: "media" });
+  if (error) log.warn("whatsapp_tarefa_falhou", { err: error.message });
+  const ics = montarIcs(evento, randomUUID());
+  const nomeArquivo = (evento.titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "compromisso") + ".ics";
+  await enviarDocumento(de, nomeArquivo, "text/calendar", ics);
+  const resposta = confirmacao(evento).replace("Anotei nas suas tarefas da Aura. ", error ? "" : "Anotei nas suas tarefas da Aura. ");
+  await enviarTexto(de, resposta + `\n\n_— ${LEVE.label}_`);
+  return { resposta, custo: r.custo, tokensEntrada: r.tokensEntrada, tokensSaida: r.tokensSaida };
 }
 
 /** Liga o número à conta dona do código. Erros contam no banco; muitos erros bloqueiam o número (o total só alerta). */

@@ -14,6 +14,18 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.25.0] - 2026-12-14
+
+### Novo
+- Aura no WhatsApp entende mais que texto:
+  - áudio vira texto (Gemini Flash). Áudio encaminhado é resumido; áudio gravado pela pessoa vale como pedido;
+  - documentos (PDF, Word, Excel, texto) são lidos com as mesmas regras dos anexos do app;
+  - fotos vão para uma IA que enxerga imagens (recibos, prints, documentos fotografados);
+  - "coloque na minha agenda": a Aura lê o compromisso (inclusive de uma mensagem encaminhada antes), grava como tarefa e manda um arquivo .ics que abre na agenda do celular, com aviso 30 min antes. Horário de Brasília.
+- Download seguro das mídias: só do servidor de arquivos da Meta, até 10 MB, sem seguir redirecionamento.
+- Página inicial: seção "Aura no WhatsApp" com 5 pedidos e um celular que mostra a conversa de cada um (exemplo ilustrativo).
+- Simulação: a imitação do WhatsApp agora serve mídia e aceita subida de arquivo; a da OpenRouter aceita mensagens com imagem ou áudio.
+
 ## [1.24.0] - 2026-12-14
 
 ### Mudou

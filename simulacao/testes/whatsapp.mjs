@@ -55,7 +55,7 @@ t.cenario("ligar com o código (com hífen e minúsculas), conversar e desligar"
   const uso = await linha("select requests from usage where user_id = $1 and day = $2", [u.id, hoje()]);
   conferir(mr?.kind === "whatsapp" && mr.status === "ok" && uso?.requests === 1, `model_requests ${mr?.kind}/${mr?.status}, usage.requests = ${uso?.requests}`);
   const img = await mandar(numero, null, { tipo: "imagem" });
-  conferir(/só mensagens de texto/.test(img.resposta ?? ""), "imagem → aviso de que só entende texto");
+  conferir(img.resposta?.includes("Resposta simulada"), "foto → a Aura baixa a imagem e responde (IA que enxerga imagens)");
   const obrigado = await mandar(numero, "Aura obrigado");
   conferir(obrigado.resposta?.includes("Resposta simulada"), "\"Aura obrigado\" (sem número) segue para a conversa, não conta como código");
   // Desligar.

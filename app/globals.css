@@ -477,3 +477,6 @@ body {
 .mascote-balao { animation: balao-flutua 6s ease-in-out infinite; }
 @keyframes balao-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .mascote-balao { animation: none; } }
+
+/* Seção "Aura no WhatsApp": barra que enche enquanto o pedido escolhido está na tela. */
+@keyframes whats-progresso { from { width: 0%; } to { width: 100%; } }
