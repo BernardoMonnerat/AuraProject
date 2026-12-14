@@ -14,6 +14,15 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.8.0] - 2026-12-13
+
+### Página inicial em formato de vitrine
+- Novo topo: ícones das seis IAs em leque com o símbolo da Aura no meio, três selos verdadeiros (6 famílias de IA, Pix em reais, 7 dias de garantia), título centralizado, botão grande e o chat da Aura dentro de uma janela de app.
+- Faixa de preço presa no rodapé da tela ("A partir de R$ 69,90"), que aparece depois do topo e some nos planos.
+- Novas seções: "Economize mais de R$ 4.800 por ano" (assinaturas separadas x Aura Pro), carrossel em leque dos modelos, chamada do Aura Studio, selo de 7 dias de garantia, tabela "Por que a Aura e não uma IA só?" e "Seus dados continuam seus".
+- Textos novos em lib/vitrine-copy.ts (pt e en); seções em components/landing/vitrine/. Hero, faixa de modelos que corre e globo de exemplos continuam no projeto, fora da página inicial.
+- Sem números de usuários, notas ou depoimentos: a Aura ainda não tem.
+
 ## [1.7.3] - 2026-12-13
 
 ### Alterado

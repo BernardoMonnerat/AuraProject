@@ -1,0 +1,55 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import type { Lang } from "@/lib/landing-copy";
+import { VITRINE } from "@/lib/vitrine-copy";
+
+/**
+ * Faixa com o preço que aparece presa no rodapé da tela depois que a pessoa passa do botão principal
+ * e some quando chega nos planos (para não ficar em cima deles).
+ */
+export default function BarraPreco({ lang, planos }: { lang: Lang; planos: string }) {
+  const t = VITRINE[lang].barra;
+  const [ver, setVer] = useState(false);
+
+  useEffect(() => {
+    const topo = document.getElementById("titulo-principal");
+    const precos = document.getElementById("planos");
+    function olhar() {
+      const passouTopo = topo ? topo.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
+      const r = precos?.getBoundingClientRect();
+      const nosPlanos = r ? r.top < window.innerHeight && r.bottom > 0 : false;
+      setVer(passouTopo && !nosPlanos);
+    }
+    olhar();
+    window.addEventListener("scroll", olhar, { passive: true });
+    window.addEventListener("resize", olhar);
+    return () => {
+      window.removeEventListener("scroll", olhar);
+      window.removeEventListener("resize", olhar);
+    };
+  }, []);
+
+  return (
+    <div
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-bg/85 backdrop-blur-xl transition-transform duration-300 ${ver ? "translate-y-0" : "translate-y-full"}`}
+      aria-hidden={!ver}
+    >
+      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-5 py-3 pr-20 sm:pr-[250px]">
+        <p className="text-sm text-muted">
+          <span className="hidden sm:inline">{t.antes} </span>
+          <span className="text-xl font-semibold text-text">{t.preco}</span>
+          <span className="text-xs">{t.depois}</span>
+        </p>
+        <Link
+          href={planos}
+          tabIndex={ver ? 0 : -1}
+          className="inline-flex h-11 items-center rounded-full bg-gradient-to-r from-[#2f5bff] via-[#6d5bff] to-[#c044f0] px-6 text-sm font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_30px_-8px_rgba(109,91,255,0.9)] hover:brightness-110"
+        >
+          {t.cta}
+        </Link>
+      </div>
+    </div>
+  );
+}

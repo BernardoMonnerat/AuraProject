@@ -1,0 +1,69 @@
+import ProviderMark from "@/components/ui/ProviderMark";
+import { COPY, type Lang } from "@/lib/landing-copy";
+import { VITRINE } from "@/lib/vitrine-copy";
+import { CONSTELLATION } from "@/lib/providers";
+
+const PROVEDOR: Record<string, string> = { gpt: "openai", claude: "anthropic", gemini: "google", grok: "xai" };
+const brl = (v: number, lang: Lang) => v.toLocaleString(lang === "pt" ? "pt-BR" : "en-US", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
+/** "Economize": as assinaturas separadas riscadas, lado a lado com a Aura Pro e todas as IAs dentro dela. */
+export default function Economize({ lang }: { lang: Lang }) {
+  const t = VITRINE[lang].economize;
+  const itens = COPY[lang].calc.items;
+  const total = itens.reduce((s, i) => s + i.price, 0);
+  return (
+    <section className="relative px-5 py-20 sm:py-28" aria-labelledby="economize-titulo">
+      <div className="mx-auto max-w-content text-center">
+        <h2 id="economize-titulo" className="text-3xl font-semibold tracking-tight sm:text-5xl">
+          {t.titulo[0]} <span className="text-gradient">{t.titulo[1]}</span>
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-muted sm:text-lg">{t.sub}</p>
+
+        <div className="mx-auto mt-14 grid max-w-4xl items-center gap-6 md:grid-cols-[1fr_auto_1.1fr]">
+          {/* Cada IA separada */}
+          <div className="card p-5 text-left">
+            <ul className="divide-y divide-line">
+              {itens.map((i) => (
+                <li key={i.id} className="flex items-center justify-between gap-3 py-3">
+                  <span className="flex items-center gap-3 text-sm text-text/85">
+                    <ProviderMark provider={PROVEDOR[i.id] ?? "openrouter"} size={26} logo />
+                    {i.name}
+                  </span>
+                  <span className="tabular text-sm text-red-400 line-through decoration-red-400/70">{brl(i.price, lang)}</span>
+                </li>
+              ))}
+              <li className="flex items-center justify-between pt-3 text-sm font-semibold">
+                <span>{t.total}</span>
+                <span className="tabular text-red-400 line-through decoration-red-400/70">{brl(total, lang)}</span>
+              </li>
+            </ul>
+          </div>
+
+          <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line text-xs font-medium text-muted">vs</span>
+
+          {/* Aura */}
+          <div className="relative overflow-hidden rounded-3xl border border-violet-400/40 bg-gradient-to-b from-indigo-500/15 via-violet-500/10 to-transparent p-6 shadow-[0_0_70px_-25px_rgba(139,92,246,0.9)]">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              {CONSTELLATION.map((p) => (
+                <span key={p} className="grid aspect-square place-items-center rounded-2xl border border-ink/10 bg-ink/[0.04]">
+                  <ProviderMark provider={p} size={44} logo />
+                </span>
+              ))}
+            </div>
+            <div className="mt-6 flex items-center justify-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/marca/aura-a-64.png" alt="" width={22} height={22} />
+              <span className="text-sm font-medium text-muted">{t.aura}</span>
+            </div>
+            <p className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">
+              <span className="text-gradient">{t.precoAura}</span>
+              <span className="text-lg font-normal text-muted">{t.porMes}</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">{t.ouAnual}</p>
+          </div>
+        </div>
+        <p className="mx-auto mt-6 max-w-2xl text-xs text-muted">{t.nota}</p>
+      </div>
+    </section>
+  );
+}
