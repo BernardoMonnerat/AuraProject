@@ -1,10 +1,11 @@
 "use client";
 
+import ComparaPreco from "./ComparaPreco";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
-import { GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
 import { Minus, Plus } from "lucide-react";
 import type { Copy, Lang } from "@/lib/landing-copy";
 
@@ -23,6 +24,7 @@ export default function Checkout({
   cicloInicial,
   t,
   tp,
+  calc,
   lang,
   onClose,
 }: {
@@ -30,6 +32,7 @@ export default function Checkout({
   cicloInicial: Ciclo;
   t: Copy["checkout"];
   tp: Copy["pricing"];
+  calc: Copy["calc"];
   lang: Lang;
   onClose: () => void;
 }) {
@@ -209,6 +212,7 @@ export default function Checkout({
 
         {etapa === 0 && (
           <div className="mt-5 space-y-4">
+            <ComparaPreco itens={calc.items} precoAura={ciclo === "anual" ? PRECOS[plano].anualPorMes : PRECOS[plano].mensal} t={tp.compara} nota={calc.note} lang={lang} compacto />
             <ul className="space-y-2 text-sm">
               {tier.items.slice(0, 4).map((f) => (
                 <li key={f} className="flex items-start gap-2">

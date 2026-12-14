@@ -7,10 +7,20 @@ export type PlanoPago = "pro" | "business";
 export type Ciclo = "mensal" | "anual";
 
 export const PRECOS: Record<PlanoPago, { mensal: number; anualPorMes: number }> = {
-  // Calculados em scripts/precificacao.mjs (custo de IA + taxas + impostos, com lucro no usuário médio).
-  pro: { mensal: 7990, anualPorMes: 6990 },
-  business: { mensal: 12990, anualPorMes: 10990 },
+  // Calculados em scripts/precificacao-planos.mjs: chat + Aura Code (mesma cota de IA) + créditos do Studio,
+  // com lucro mesmo no pior caso (assinante do anual que gasta toda a cota e todos os créditos).
+  pro: { mensal: 9990, anualPorMes: 8990 },
+  business: { mensal: 15990, anualPorMes: 13990 },
 };
+
+/**
+ * Créditos do Studio (vídeos e imagens) que entram todo mês com o plano. No Business, por pessoa (vão para a conta
+ * de quem paga a equipe). Mensal: a cada pagamento. Anual: na compra e depois mês a mês (rotina diária).
+ * Valem 60 dias, como os demais créditos de plano. 1 crédito = US$ 0,10 de custo de IA.
+ */
+export const CREDITOS_PLANO: Record<PlanoPago, number> = { pro: 30, business: 40 };
+/** Kits de marca do Studio (logo, cores e contato na tela final dos vídeos) em cada plano. */
+export const MARCAS_PLANO: Record<PlanoPago, number> = { pro: 3, business: 20 };
 
 /**
  * Pacote de mensagens extras (compra avulsa, vale no mês da compra). Só para quem já é Pro ou Business.

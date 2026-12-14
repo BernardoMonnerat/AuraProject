@@ -68,7 +68,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
     <Casca lang={lang} onde={{ pagina: "precos" }}>
       <JsonLdPagina lang={lang} caminho={aqui} nome={u.meta.title} descricao={u.meta.description} migalhas={migalhas(lang, tp.nav.precos, aqui)} faq={t.faq.items} />
       <h1 className="sr-only">{u.meta.title}</h1>
-      <Planos t={t.pricing} tc={t.checkout} lang={lang} />
+      <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
       <section className="border-t border-line" aria-labelledby="uso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <h2 id="uso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{u.usoTitulo}</h2>

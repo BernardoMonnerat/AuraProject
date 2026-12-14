@@ -1,3 +1,5 @@
+import { Code2 } from "lucide-react";
+import { PRECOS } from "@/lib/precos";
 import ProviderMark from "@/components/ui/ProviderMark";
 import { idioma } from "@/lib/idiomas";
 import { COPY, type Lang } from "@/lib/landing-copy";
@@ -12,11 +14,14 @@ export default function Economize({ lang }: { lang: Lang }) {
   const t = VITRINE[lang].economize;
   const itens = COPY[lang].calc.items;
   const total = itens.reduce((s, i) => s + i.price, 0);
+  // Economia no ano contra o Pro mensal, arredondada para baixo na centena ("mais de R$ 6.300").
+  const porAno = Math.floor(((total - PRECOS.pro.mensal / 100) * 12) / 100) * 100;
+  const titulo1 = t.titulo[1].replace("{valor}", brl(porAno, lang));
   return (
     <section className="relative px-5 py-20 sm:py-28" aria-labelledby="economize-titulo">
       <div className="mx-auto max-w-content text-center">
         <h2 id="economize-titulo" className="text-3xl font-semibold tracking-tight sm:text-5xl">
-          {t.titulo[0]} <span className="text-gradient">{t.titulo[1]}</span>
+          {t.titulo[0]} <span className="text-gradient">{titulo1}</span>
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-muted sm:text-lg">{t.sub}</p>
 
@@ -27,7 +32,11 @@ export default function Economize({ lang }: { lang: Lang }) {
               {itens.map((i) => (
                 <li key={i.id} className="flex items-center justify-between gap-3 py-3">
                   <span className="flex items-center gap-3 text-sm text-text/85">
-                    <ProviderMark provider={PROVEDOR[i.id] ?? "openrouter"} size={26} logo />
+                    {PROVEDOR[i.id] ? (
+                      <ProviderMark provider={PROVEDOR[i.id]} size={26} logo />
+                    ) : (
+                      <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-ink/10 text-muted"><Code2 size={14} aria-hidden="true" /></span>
+                    )}
                     {i.name}
                   </span>
                   <span className="tabular text-sm text-red-400 line-through decoration-red-400/70">{brl(i.price, lang)}</span>

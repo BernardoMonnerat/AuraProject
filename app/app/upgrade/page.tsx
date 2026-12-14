@@ -26,7 +26,7 @@ export default async function UpgradePage() {
           {tx.novo.config.plano}: <span className="font-medium text-text">{tx.novo.planos[atual] ?? atual}</span>
         </p>
       </div>
-      <Planos t={COPY[lang].pricing} tc={COPY[lang].checkout} lang={lang} />
+      <Planos t={COPY[lang].pricing} tc={COPY[lang].checkout} calc={COPY[lang].calc} lang={lang} />
     </div>
   );
 }

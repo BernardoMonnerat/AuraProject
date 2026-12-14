@@ -165,7 +165,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       </section>
 
       <div className="border-t border-line">
-        <Planos t={{ ...t.pricing, title: tp.segmento.planoTitulo }} tc={t.checkout} lang={lang} />
+        <Planos t={{ ...t.pricing, title: tp.segmento.planoTitulo }} tc={t.checkout} calc={t.calc} lang={lang} />
       </div>
       <Faq t={{ kicker: s.menu, title: tp.segmento.faqTitulo, items: s.faq }} />
       <ParaQuem lang={lang} sem={segmento} compacto />

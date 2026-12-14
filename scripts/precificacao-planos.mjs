@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+/**
+ * Pior caso dos planos com créditos do Studio inclusos (1.11.0).
+ * Rodar: node scripts/precificacao-planos.mjs
+ *
+ * Pior caso = a pessoa gasta todo o teto de IA do chat e todos os créditos do Studio do mês.
+ * Os números são estimativas: confirme as taxas e os impostos com o contador.
+ */
+const C = {
+  tetoChat: { pro: 50, business: 80 }, // custo máximo de IA do chat por pessoa/mês (R$), igual a precificacao.mjs
+  reaisPorCredito: 0.657, // 1 crédito = US$ 0,10 de custo de IA, com dólar a R$ 6,32 (5,74 + folga) e taxa da fal.ai
+  creditos: { pro: 30, business: 40 }, // CREDITOS_PLANO em lib/precos.ts
+  precos: { pro: { mensal: 99.9, anual: 89.9 }, business: { mensal: 159.9, anual: 139.9 } }, // PRECOS
+  taxasEImpostos: 0.11, // Mercado Pago no cartão (4,99%) + Simples (6%)
+};
+
+const r = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+for (const plano of ["pro", "business"]) {
+  for (const ciclo of ["mensal", "anual"]) {
+    const preco = C.precos[plano][ciclo];
+    const liquido = preco * (1 - C.taxasEImpostos);
+    const custo = C.tetoChat[plano] + C.creditos[plano] * C.reaisPorCredito;
+    console.log(`${plano.padEnd(8)} ${ciclo.padEnd(6)} preço ${r(preco)}  líquido ${r(liquido)}  custo máximo ${r(custo)}  sobra no pior caso ${r(liquido - custo)}`);
+  }
+}

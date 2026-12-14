@@ -1,11 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { assinaturaVale } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sameOrigin, isJson, bodyTooLarge, jsonComLimite } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
-import { planoStudio } from "@/lib/studio";
-import { BUCKET, guardarImagem } from "@/lib/studio-servidor";
+import { BUCKET, guardarImagem, limiteDeMarcas } from "@/lib/studio-servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,12 +39,10 @@ export async function POST(req: Request) {
   const { user, admin } = await conta();
   if (!user) return resp({ erro: "conta" }, 401);
   if (!admin) return resp({ erro: "banco" }, 500);
-  const [{ data: assin }, { count }] = await Promise.all([
-    admin.from("studio_assinaturas").select("plano,status,current_period_end,provider_subscription_id").eq("user_id", user.id).maybeSingle(),
+  const [limite, { count }] = await Promise.all([
+    limiteDeMarcas(admin, user.id),
     admin.from("studio_marcas").select("id", { count: "exact", head: true }).eq("user_id", user.id),
   ]);
-  const ativo = assinaturaVale(assin);
-  const limite = ativo && assin ? (planoStudio(assin.plano)?.marcas ?? 0) : 0;
   if ((count ?? 0) >= limite) return resp({ erro: "limite_marcas", limite }, 403);
 
   const id = randomUUID();

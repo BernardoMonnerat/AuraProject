@@ -51,7 +51,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <StudioChamada lang={lang} />
       <ParaQuem lang={lang} />
       <Comparar t={t.compare} />
-      <Planos t={t.pricing} tc={t.checkout} lang={lang} />
+      <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
       <Garantia lang={lang} />
       <PorQueAura lang={lang} />
       <Seguranca lang={lang} />

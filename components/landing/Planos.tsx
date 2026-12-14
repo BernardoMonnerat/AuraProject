@@ -5,6 +5,7 @@
  * Base: "Pricing" (Prism UI, licença MIT) do 21st.dev: cartões animados, chave mensal/anual com confete
  * e preço animado (NumberFlow). Adaptado para reais, tons de azul, dois temas e checkout dentro do site.
  */
+import ComparaPreco from "./ComparaPreco";
 import { idioma } from "@/lib/idiomas";
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -16,7 +17,7 @@ import { PRECOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/p
 import type { Copy, Lang } from "@/lib/landing-copy";
 import Checkout from "./Checkout";
 
-export default function Planos({ t, tc, lang }: { t: Copy["pricing"]; tc: Copy["checkout"]; lang: Lang }) {
+export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: Copy["checkout"]; calc: Copy["calc"]; lang: Lang }) {
   const [ciclo, setCiclo] = useState<Ciclo>("mensal");
   const [aberto, setAberto] = useState<PlanoPago | null>(null);
   const chave = useRef<HTMLButtonElement>(null);
@@ -135,7 +136,9 @@ export default function Planos({ t, tc, lang }: { t: Copy["pricing"]; tc: Copy["
         </p>
       </div>
 
-      {aberto && <Checkout plano={aberto} cicloInicial={ciclo} t={tc} tp={t} lang={lang} onClose={() => setAberto(null)} />}
+      <ComparaPreco itens={calc.items} precoAura={ciclo === "anual" ? PRECOS.pro.anualPorMes : PRECOS.pro.mensal} t={t.compara} nota={calc.note} lang={lang} />
+
+      {aberto && <Checkout plano={aberto} cicloInicial={ciclo} t={tc} tp={t} calc={calc} lang={lang} onClose={() => setAberto(null)} />}
     </section>
   );
 }

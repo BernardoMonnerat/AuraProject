@@ -98,7 +98,7 @@ const pt = {
     meta: {
       title: "Preços da Aura: planos em reais com Pix, a partir de R$ 0 | Aura",
       description:
-        "Planos da Aura: grátis para começar, Pro por R$ 79,90 por mês e Business por R$ 129,90 por pessoa. Todas as IAs em uma assinatura, em reais, no Pix ou cartão, com 7 dias de garantia.",
+        "Planos da Aura: grátis para começar, Pro por R$ 99,90 por mês e Business por R$ 159,90 por pessoa. Todas as IAs em uma assinatura, em reais, no Pix ou cartão, com 7 dias de garantia.",
     },
     usoTitulo: "Quanto dá para usar",
     usoSub: "Cada plano tem uma cota de mensagens com as IAs top (GPT, Claude, Gemini Pro). Depois dela, a Aura continua respondendo com IAs rápidas até o limite do mês. Tudo renova no dia 1º.",
@@ -219,7 +219,7 @@ const en: PaginasCopy = {
     meta: {
       title: "Aura pricing: plans in reais with Pix, from R$ 0 | Aura",
       description:
-        "Aura plans: free to start, Pro at R$ 79.90 a month and Business at R$ 129.90 per person. Every AI in one subscription, in reais, by Pix or card, with a 7-day guarantee.",
+        "Aura plans: free to start, Pro at R$ 99.90 a month and Business at R$ 159.90 per person. Every AI in one subscription, in reais, by Pix or card, with a 7-day guarantee.",
     },
     usoTitulo: "How much you can use",
     usoSub: "Each plan includes an allowance of top-model messages (GPT, Claude, Gemini Pro). After it, Aura keeps answering with fast models up to the monthly limit. Everything renews on the 1st.",

@@ -9,7 +9,7 @@ import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
-import { COMBO_STUDIO, PACOTE_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
+import { COMBO_STUDIO, PACOTE_STUDIO, VENDE_PLANOS_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
 import { assinaturaVale } from "@/lib/plans";
 
 export const runtime = "nodejs";
@@ -121,6 +121,9 @@ export async function POST(req: Request) {
     // ---------- Aura Studio: plano do Studio (mensal ou anual), pacote avulso ou combinado Pro + Studio (qualquer conta) ----------
     if (raw.produto === "studio") {
       if (!metodoOk) return resp({ erro: "Forma de pagamento inválida." }, 400);
+      // Desde a 1.11.0 os créditos do Studio vêm nos planos Pro e Business: só o pacote avulso ainda é vendido.
+      // Planos do Studio e o combinado não aceitam compra nova (quem já tem continua recebendo pelo aviso de pagamento).
+      if (raw.plano !== PACOTE_STUDIO.id && !VENDE_PLANOS_STUDIO) return resp({ erro: "Os créditos do Studio agora vêm nos planos Pro e Business." }, 400);
       const combo = raw.plano === COMBO_STUDIO.id;
       const ps = combo || raw.plano === PACOTE_STUDIO.id ? null : planoStudio(String(raw.plano));
       if (!ps && !combo && raw.plano !== PACOTE_STUDIO.id) return resp({ erro: "Plano inválido." }, 400);

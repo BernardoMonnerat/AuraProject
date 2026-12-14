@@ -15,7 +15,7 @@ import {
 } from "@/lib/studio";
 import {
   CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, darCreditosTeste, duracaoConfiavel, gastarCreditos, guardarImagem, linksAssinados, saldoStudio,
-  urlAssinada, videosPublicos, type VideoLinha,
+  urlAssinada, videosPublicos, limiteDeMarcas, type VideoLinha,
 } from "@/lib/studio-servidor";
 import { CAMPOS_PROJETO, projetoPublico, type Projeto } from "@/lib/studio-fluxo";
 import { melhorarEConferir, duracaoValida } from "@/lib/studio-ia";
@@ -79,7 +79,7 @@ export async function GET() {
       saldo,
       gratis,
       plano: plano ? { id: plano.id, nome: assin!.combo ? COMBO_STUDIO.nome : plano.nome, renova: assin!.current_period_end, ciclo: assin!.ciclo } : null,
-      limiteMarcas: plano?.marcas ?? 0,
+      limiteMarcas: await limiteDeMarcas(admin, user.id),
       videos: await videosPublicos(admin, (videos ?? []) as VideoLinha[]),
       projetos: ((projetos ?? []) as Projeto[]).map((p) => projetoPublico(p, p.arquivo_path ? links.get(p.arquivo_path) : null)),
       marcas: (marcas ?? []).map((m) => ({ id: m.id, nome: m.nome, contato: m.contato, cor: m.cor, cor2: m.cor2, logo: m.logo_path ? (links.get(m.logo_path) ?? null) : null })),

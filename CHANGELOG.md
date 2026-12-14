@@ -14,6 +14,18 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.11.0] - 2026-12-13
+
+Studio dentro dos planos e comparação de preços.
+
+- **Planos com Studio junto**: Pro passa a R$ 99,90 (R$ 89,90 no anual) com 30 créditos do Studio por mês; Business passa a R$ 159,90 por pessoa (R$ 139,90 no anual) com 40 créditos por pessoa. Os créditos entram no pagamento (`mp:<id>`) e, no plano anual, a rotina recarrega todo mês (`proxima_recarga`). Valem 60 dias.
+- Planos só do Studio e o combinado saíram de venda (`VENDE_PLANOS_STUDIO = false`); quem já assinou continua. O pacote avulso (R$ 39,90 por 30 créditos) continua.
+- Kits de marca do Studio agora vêm do plano do chat: 3 no Pro, 20 no Business (`MARCAS_PLANO`).
+- **Comparação de preços** (no estilo das vitrines de IA): embaixo dos planos e dentro da compra, cada assinatura separada riscada contra o preço da Aura, com a economia do mês. Entrou o Bolt Pro (sites com IA). A economia do título "Economize" agora é calculada.
+- Textos com os preços novos no site, nas perguntas frequentes, nas páginas por profissão e no `llms.txt`.
+- `scripts/precificacao-planos.mjs`: conta do pior caso (sobra R$ 19,20 no Pro mensal e R$ 10,30 no anual).
+- **Banco**: rodar `supabase/migrations/2026-12-20_creditos_no_plano.sql`.
+
 ## [1.10.0] - 2026-12-13
 
 ### A Aura em uso

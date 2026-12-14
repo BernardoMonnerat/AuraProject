@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
 import { planoStudio } from "@/lib/studio";
+import { CREDITOS_PLANO, isPlanoPago } from "@/lib/precos";
 import { atualizarVideo, CAMPOS_VIDEO, concederCreditos, falhou, type VideoLinha } from "@/lib/studio-servidor";
 import { avancarProjeto, CAMPOS_PROJETO, type Projeto } from "@/lib/studio-fluxo";
 
@@ -19,7 +20,7 @@ function autorizado(req: Request) {
 
 /**
  * Rotina diária do Studio (Vercel Cron, vercel.json). Precisa de CRON_SECRET nas variáveis da Vercel.
- * 1) Plano anual: entrega os créditos do mês.
+ * 1) Plano anual (do Studio e do chat, que inclui créditos): entrega os créditos do mês.
  * 2) Créditos de plano com mais de 60 dias: o que sobrou deles vence.
  * 3) Vídeos e vídeos completos parados (o aviso do fal não chegou e ninguém abriu a tela): confere e segue a montagem.
  * 4) Registros de acesso com mais de 6 meses são apagados (Marco Civil, art. 15); contagem de visitantes, com mais de 30 dias.
@@ -48,6 +49,30 @@ export async function GET(req: Request) {
     const prox = new Date(a.proxima_recarga);
     prox.setMonth(prox.getMonth() + 1);
     await admin.from("studio_assinaturas").update({ proxima_recarga: prox.toISOString() }).eq("user_id", a.user_id);
+    r.anual++;
+  }
+
+  // 1b) Planos do chat no anual (Pro e Business): créditos do Studio inclusos, um mês por vez.
+  const { data: chats } = await admin
+    .from("subscriptions")
+    .select("user_id,plan,proxima_recarga,current_period_end")
+    .in("plan", ["pro", "business"])
+    .eq("status", "active")
+    .lte("proxima_recarga", agora.toISOString())
+    .gt("current_period_end", agora.toISOString())
+    .limit(500);
+  for (const a of chats ?? []) {
+    if (!isPlanoPago(a.plan) || !a.proxima_recarga) continue;
+    let lugares = 1;
+    if (a.plan === "business") {
+      const { data: eq } = await admin.from("equipes").select("assentos").eq("dono", a.user_id).maybeSingle();
+      lugares = Math.max(1, Number(eq?.assentos) || 1);
+    }
+    const mes = String(a.proxima_recarga).slice(0, 7);
+    await concederCreditos(admin, a.user_id, CREDITOS_PLANO[a.plan] * lugares, "plano", `anual-chat:${a.user_id}:${mes}`);
+    const prox = new Date(a.proxima_recarga);
+    prox.setMonth(prox.getMonth() + 1);
+    await admin.from("subscriptions").update({ proxima_recarga: prox.toISOString() }).eq("user_id", a.user_id);
     r.anual++;
   }
 

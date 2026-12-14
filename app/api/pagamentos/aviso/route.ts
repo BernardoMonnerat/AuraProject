@@ -11,7 +11,7 @@ import {
   type PagamentoMp,
   type Referencia,
 } from "@/lib/mercadopago";
-import { PACOTE, valorCobrado, type PlanoPago } from "@/lib/precos";
+import { CREDITOS_PLANO, PACOTE, valorCobrado, type PlanoPago } from "@/lib/precos";
 import { log } from "@/lib/log";
 import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
 import { concederCreditos } from "@/lib/studio-servidor";
@@ -253,6 +253,18 @@ async function aplicarPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, c
     );
   }
   if (ref.plano === "business") await garantirEquipe(admin, ref.userId, ref.assentos);
+  // Créditos do Studio inclusos no plano (1 mês). A ref "mp:<id>" impede somar duas vezes e faz o estorno devolvê-los.
+  const lugares = ref.plano === "business" ? Math.max(1, ref.assentos) : 1;
+  await concederCreditos(admin, ref.userId, CREDITOS_PLANO[ref.plano] * lugares, "plano", `mp:${id}`, pago);
+  if (periodo) {
+    // Anual: os próximos meses de créditos entram pela rotina diária, a partir de um mês depois do início pago.
+    // Se este pagamento só estendeu um anual em curso, a recarga marcada vai uma casa adiante (os créditos dados agora
+    // ocupam a próxima recarga), como no Studio.
+    const { data: atual } = ok(await admin.from("subscriptions").select("proxima_recarga").eq("user_id", ref.userId).maybeSingle());
+    const marcada = dataValida(atual?.proxima_recarga);
+    const proxima = ref.ciclo === "anual" ? (periodo.estende && marcada ? somaMeses(marcada, 1) : somaMeses(periodo.inicio, 1)) : null;
+    ok(await admin.from("subscriptions").update({ proxima_recarga: proxima ? proxima.toISOString() : null }).eq("user_id", ref.userId));
+  }
   log.info("plano_ativado", { user: ref.userId, plano: ref.plano, ciclo: ref.ciclo, assentos: ref.assentos, pagamento: p.id });
   return { premiou: false };
 }

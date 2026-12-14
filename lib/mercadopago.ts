@@ -30,7 +30,7 @@ async function mp<T>(path: string, init: RequestInit & { idempotencia?: string }
  * Referência que viaja com o pagamento e volta no aviso: quem pagou, o quê, ciclo e lugares.
  * Formatos: "user|pro|mensal|1", "user|business|anual|5", "user|pacote|unico|1" (o antigo, sem lugares, ainda vale),
  * Studio: "user|studio-start|mensal|1" ou "user|studio-start|anual|1" (plano do Studio), "user|studio-pacote|unico|1" (créditos avulsos)
- * e "user|combo|mensal|1" (Aura Pro + Studio Criador).
+ * e "user|combo|mensal|1" (Aura Pro + Studio Criador; fora de venda desde a 1.11.0).
  */
 export type Referencia =
   | { userId: string; produto: "plano"; plano: PlanoPago; ciclo: Ciclo; assentos: number }

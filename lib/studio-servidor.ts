@@ -1,7 +1,9 @@
 /** Créditos, trabalhos na fila e arquivos do Aura Studio (só servidor, sempre com o cliente admin e filtrando pelo usuário). */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CREDITOS_TESTE, VALIDADE_CREDITOS_DIAS, modeloStudio, type Formato } from "./studio";
+import { CREDITOS_TESTE, VALIDADE_CREDITOS_DIAS, modeloStudio, planoStudio, type Formato } from "./studio";
+import { MARCAS_PLANO, isPlanoPago } from "./precos";
+import { assinaturaVale } from "./plans";
 import { assinarAviso, chaveFal, enviarFal, entradaFal, entradaImagemParaVideo, entradaJuntar, resultadoFal, statusFal, urlSaida } from "./fal";
 import { siteUrl } from "./seo";
 import { log } from "./log";
@@ -338,4 +340,18 @@ export async function falhou(admin: SupabaseClient, v: VideoLinha, motivo: strin
   if (v.creditos > 0 && !v.projeto_id) await concederCreditos(admin, v.user_id, v.creditos, "devolucao", `devolucao:${v.id}`);
   log.info("studio_trabalho_falhou", { id: v.id, tipo: v.tipo, motivo: erro });
   return { ...v, status: "erro", erro };
+}
+
+/**
+ * Quantos kits de marca a conta pode ter: o maior entre o plano do chat (MARCAS_PLANO, desde a 1.11.0)
+ * e um plano antigo só do Studio que ainda esteja valendo.
+ */
+export async function limiteDeMarcas(admin: SupabaseClient, userId: string): Promise<number> {
+  const [{ data: sub }, { data: assin }] = await Promise.all([
+    admin.from("subscriptions").select("plan,status,current_period_end,provider_subscription_id").eq("user_id", userId).maybeSingle(),
+    admin.from("studio_assinaturas").select("plano,status,current_period_end,provider_subscription_id").eq("user_id", userId).maybeSingle(),
+  ]);
+  const doChat = sub && assinaturaVale(sub) && isPlanoPago(sub.plan) ? MARCAS_PLANO[sub.plan] : 0;
+  const doStudio = assin && assinaturaVale(assin) ? (planoStudio(assin.plano)?.marcas ?? 0) : 0;
+  return Math.max(doChat, doStudio);
 }
