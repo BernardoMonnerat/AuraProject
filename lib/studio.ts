@@ -120,6 +120,65 @@ export function escolherModeloStudio(pedido: string, temImagem: boolean): Modelo
   return "seedance-fast";
 }
 
+// ---------------------------------------------------------------- Imagens (Nano Banana, do Google)
+
+/**
+ * Modelos de imagem no fal.ai (preços conferidos em fal.ai/models/<id>/llms.txt em 13/12/2026):
+ * Nano Banana Pro US$ 0,15 por imagem (4K custa o dobro); Nano Banana US$ 0,0398 por imagem.
+ * Créditos por imagem = custo / US$ 0,10, para cima: Pro 2 (4K: 3), Nano Banana 1.
+ */
+export type ModeloImagemId = "nano-banana-pro" | "nano-banana";
+export type FormatoImagem = "1:1" | "16:9" | "9:16" | "4:5" | "3:4" | "4:3";
+export type Resolucao = "1K" | "2K" | "4K";
+
+export type ModeloImagem = {
+  id: ModeloImagemId;
+  nome: string;
+  empresa: string;
+  endpoints: { criar: string; editar: string };
+  usdPorImagem: number;
+  /** Resoluções aceitas; 4K custa o dobro no Pro. */
+  resolucoes: Resolucao[];
+  desc: Record<Lang, string>;
+  selo?: Record<Lang, string>;
+};
+
+export const MODELOS_IMAGEM: ModeloImagem[] = [
+  {
+    id: "nano-banana-pro",
+    nome: "Nano Banana Pro",
+    empresa: "Google",
+    endpoints: { criar: "fal-ai/nano-banana-pro", editar: "fal-ai/nano-banana-pro/edit" },
+    usdPorImagem: 0.15,
+    resolucoes: ["1K", "2K", "4K"],
+    desc: { pt: "O melhor para foto de produto, texto dentro da imagem e edição fiel.", en: "Best for product shots, text inside images and faithful edits." },
+    selo: { pt: "Máxima qualidade", en: "Top quality" },
+  },
+  {
+    id: "nano-banana",
+    nome: "Nano Banana",
+    empresa: "Google",
+    endpoints: { criar: "fal-ai/nano-banana", editar: "fal-ai/nano-banana/edit" },
+    usdPorImagem: 0.0398,
+    resolucoes: ["1K"],
+    desc: { pt: "Rápido e econômico: ótimo para testar ideias e fazer variações.", en: "Fast and affordable: great for testing ideas and variations." },
+    selo: { pt: "Econômico", en: "Budget" },
+  },
+];
+
+export const FORMATOS_IMAGEM: FormatoImagem[] = ["1:1", "16:9", "9:16", "4:5", "3:4", "4:3"];
+export const MAX_IMAGENS_POR_PEDIDO = 4;
+/** Fotos de referência aceitas na edição (cada uma até LIMITE_IMAGEM_BYTES). */
+export const MAX_REFERENCIAS = 3;
+
+export const modeloImagem = (id: string) => MODELOS_IMAGEM.find((m) => m.id === id);
+
+/** Créditos de um pedido de imagens: por imagem, sempre para cima. */
+export function creditosDaImagem(m: ModeloImagem, quantidade: number, resolucao: Resolucao = "1K"): number {
+  const usd = m.usdPorImagem * (resolucao === "4K" && m.id === "nano-banana-pro" ? 2 : 1);
+  return Math.max(1, Math.ceil(usd / USD_POR_CREDITO - 1e-9)) * quantidade;
+}
+
 // ---------------------------------------------------------------- Planos do Studio
 
 export type PlanoStudioId = "studio-start" | "studio-criador" | "studio-agencia";

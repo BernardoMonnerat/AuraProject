@@ -1,6 +1,9 @@
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { VITRINE } from "@/lib/vitrine-copy";
 import { GALERIA } from "@/lib/galeria-copy";
+import { DEMO, FOTOS_EXEMPLO } from "@/lib/demo-copy";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { caminho } from "@/lib/rotas";
 import Casca from "@/components/site/Casca";
 import ParaQuem from "@/components/site/ParaQuem";
@@ -15,23 +18,33 @@ import JsonLd from "./JsonLd";
 import Topo from "./vitrine/Topo";
 import Economize from "./vitrine/Economize";
 import ModelosCarrossel from "./vitrine/ModelosCarrossel";
+import AuraEmUso from "./vitrine/AuraEmUso";
+import Imagens from "./vitrine/Imagens";
 import { StudioChamada, Garantia, PorQueAura, Seguranca } from "./vitrine/Blocos";
 
 /**
  * Página inicial em vitrine (1.8.0, inspirada no roteiro de venda de sites de IA por assinatura):
- * promessa com as IAs em leque e o chat numa janela → economize → modelos em carrossel → como funciona
+ * promessa com as IAs em leque e o chat numa janela → a Aura em uso (janela que se usa sozinha) → economize → modelos em carrossel → imagens (Nano Banana) → como funciona
  * → por dentro (artes do designer) → diferenciais → Studio → para quem é → comparar → planos → garantia
  * → por que a Aura → segurança → dúvidas → chamada final.
  * Hero.tsx, Modelos.tsx (faixa que corre) e GloboExemplos continuam no projeto, fora da página inicial.
  */
+/** Fotos de exemplo do Nano Banana: só entram se já foram geradas (scripts/gerar-exemplos-imagem.mjs). */
+function fotosExemplo(): string[] | null {
+  return FOTOS_EXEMPLO.every((f) => existsSync(join(process.cwd(), "public", f))) ? FOTOS_EXEMPLO : null;
+}
+
 export default function Landing({ lang }: { lang: Lang }) {
   const t = COPY[lang];
+  const fotos = fotosExemplo();
   return (
     <Casca lang={lang} onde={{ pagina: "home" }}>
       <JsonLd lang={lang} />
       <Topo lang={lang} planos="#planos" />
+      <AuraEmUso t={DEMO[lang]} fotos={fotos} />
       <Economize lang={lang} />
       <ModelosCarrossel t={VITRINE[lang].modelos} />
+      <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />
       <ComoFunciona t={t.what} />
       <Galeria t={GALERIA[lang]} />
       <Diferenciais t={t.diff} />

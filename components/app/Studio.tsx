@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useIdioma } from "@/components/app/Idioma";
+import { reduzirFoto } from "@/lib/foto-navegador";
 import PlanosStudio from "@/components/studio/PlanosStudio";
 import CompraStudio from "@/components/studio/CompraStudio";
 import EditorCompleto from "@/components/studio/app/EditorCompleto";
@@ -39,27 +40,6 @@ const ICONE_OCASIAO: Record<OcasiaoId, React.ComponentType<{ size?: number; clas
   auto: Sparkles, reels: Smartphone, produto: Camera, fala: MessageCircle, cinema: Film, rascunho: Zap,
 };
 const PROPORCAO: Record<string, string> = { "9:16": "aspect-[9/16]", "16:9": "aspect-video", "1:1": "aspect-square" };
-
-/** Reduz a foto para no máximo 1280 px (JPEG), para caber no pedido e sair mais barato de enviar. */
-async function reduzirFoto(f: File): Promise<string> {
-  const url = URL.createObjectURL(f);
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, falha) => {
-      const i = new Image();
-      i.onload = () => ok(i);
-      i.onerror = falha;
-      i.src = url;
-    });
-    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.86);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 
 /**

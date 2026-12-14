@@ -18,8 +18,7 @@ import {
   Pencil,
   Archive,
   Trash2,
-  Share2,
-} from "lucide-react";
+  Share2, Image as ImageIcon } from "lucide-react";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import { createClient } from "@/lib/supabase/client";
 import { limparDadosLocais } from "@/lib/limpar-local";
@@ -216,6 +215,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {navItem("/app/compare", t.sidebar.comparar, Columns3)}
         {navItem("/app/models", t.sidebar.ias, Layers)}
         {navItem("/app/studio", "Studio", Clapperboard, idioma === "en" ? "New" : "Novo")}
+        {navItem("/app/imagens", idioma === "en" ? "Images" : "Imagens", ImageIcon, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
         {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
       </nav>

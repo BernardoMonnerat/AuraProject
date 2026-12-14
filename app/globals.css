@@ -302,13 +302,13 @@ body {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
 }
 .text-gradient {
-  background: linear-gradient(110deg, #38bdf8 0%, #6d6bff 42%, #60a5fa 72%, #7dd3fc 100%);
+  background: linear-gradient(110deg, #38bdf8 0%, #3b82f6 42%, #60a5fa 72%, #7dd3fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .light .text-gradient {
-  background: linear-gradient(110deg, #1d4ed8 0%, #4338ca 45%, #7e22ce 75%, #0ea5e9 100%);
+  background: linear-gradient(110deg, #1d4ed8 0%, #2563eb 45%, #0369a1 75%, #0ea5e9 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }

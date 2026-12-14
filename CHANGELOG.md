@@ -14,6 +14,22 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.10.0] - 2026-12-13
+
+### A Aura em uso
+- Nova seção na página inicial: uma janela do app que se usa sozinha, como um vídeo, em três cenas: conversa com contrato anexado (a Aura escolhe o Claude e mostra cada passo), fotos de produto com o Nano Banana Pro e um site de pizzaria feito pelo Aura Code. Dá para trocar de cena e pausar; só anda quando aparece na tela e respeita "reduzir movimento".
+
+### Imagens com Nano Banana (Google)
+- Nova seção "Qualquer imagem. É só descrever." com o gerador se usando sozinho.
+- Nova tela no app: /app/imagens. Cria imagens (Nano Banana Pro ou Nano Banana), em 6 formatos, 1K/2K/4K no Pro e até 4 por pedido; e edita fotos enviadas (até 3), com "editar esta" em qualquer imagem gerada.
+- Créditos por imagem: Pro 2 (4K: 3), Nano Banana 1. Cobra antes e devolve se o fal.ai falhar.
+- Banco: rodar supabase/migrations/2026-12-19_studio_imagens.sql.
+- scripts/gerar-exemplos-imagem.mjs gera as 4 fotos de exemplo do site com o Nano Banana Pro de verdade (US$ 0,60). Até lá, o site mostra quadros coloridos com ícones, nunca uma foto que a Aura não fez.
+
+### Ajustes
+- Títulos em degradê 100% azuis (sem o tom violeta).
+- A janela de idiomas abre por cima da página toda (no celular ficava presa no menu).
+
 ## [1.9.0] - 2026-12-13
 
 ### Tudo em tons de azul
