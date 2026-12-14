@@ -14,6 +14,20 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.22.0] - 2026-12-14
+
+### Novo
+- Tela "Conectores e skills" (/app/plugins, no menu lateral), no formato da tela de plugins do Claude: filtro, abas Todos/Conectores/Skills, seções Ativos, Disponíveis e Em breve, interruptor para ligar e desligar.
+- Skills: 8 prontas (Redator de anúncios, Analista de tráfego pago, Atendimento ao cliente, Revisor de textos, Planejador de conteúdo, Ata de reunião, Planilhas e fórmulas, E-mail profissional) e skills criadas pela pessoa (nome, para que serve, instruções; com ditado por voz). Até 5 ligadas; entram nas instruções de cada conversa do chat (com conta ou visitante).
+- Conectores que funcionam: Planilha Google (link compartilhado, lida como CSV) e Página da internet (texto de página pública). No chat, botão "Conectores" ao lado de Anexar: cola o link e o conteúdo entra como anexo. Precisa de conta.
+- Conectores "Em breve" (Drive, Gmail, Agenda, Meta Ads, Google Ads, WhatsApp Business, Notion, Slack, HubSpot, RD Station e conector personalizado): aparecem marcados, sem ligar.
+
+### Segurança
+- /api/conector: só http/https nas portas 80/443; IP conferido na conexão (bloqueia rede interna, localhost, metadados da nuvem e DNS que aponta para dentro); redirecionamentos conferidos um a um; até 3 MB e 12 s; precisa de conta; limite por IP e por pessoa.
+
+### Observação
+- As escolhas de plugins ficam no navegador (localStorage); ainda não sincronizam entre aparelhos.
+
 ## [1.21.0] - 2026-12-14
 
 ### Novo

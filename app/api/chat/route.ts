@@ -15,6 +15,7 @@ import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord, str, oneOf, bool, uuidOrNull, rejectUnknownKeys, cleanText, ValidationError } from "@/lib/validate";
 import { chatVisitante } from "./visitante";
+import { blocoSkills, lerSkills, type SkillEnviada } from "@/lib/plugins";
 import { limitesDaConta, limitesDeRitmo } from "./limites";
 import { somarCustoGratis } from "@/lib/visitante";
 import { entenderPedido, escolherRevisor, instrucaoDoBriefing, pedidoDeReescrita, precisaDeEquipe, revisarResposta, type Entendimento } from "@/lib/equipe";
@@ -50,7 +51,7 @@ const MAX_BODY_BYTES = 512_000;
 const HISTORY_LIMIT = 20;
 const BURST_LIMIT = 6;
 const BURST_WINDOW_MS = 5_000;
-const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir"] as const;
+const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir", "skills"] as const;
 const MAX_ANEXOS = 5;
 type Anexo = { nome: string; texto: string };
 const KINDS = ["chat", "compare", "synthesis"] as const;
@@ -185,6 +186,7 @@ async function handle(req: NextRequest) {
   let anexos: Anexo[] = [];
   let equipeLigada = true;
   let seguir = false;
+  let skills: SkillEnviada[] = [];
   try {
     rejectUnknownKeys(raw, ALLOWED_KEYS);
     prompt = str(raw.prompt, { field: "Message", max: MAX_PROMPT_CHARS, min: 1 });
@@ -198,6 +200,7 @@ async function handle(req: NextRequest) {
     pediuWeb = bool(raw.web, false);
     equipeLigada = bool(raw.equipe, true);
     seguir = bool(raw.seguir, false);
+    skills = lerSkills(raw.skills);
     if (raw.anexos !== undefined) {
       if (!Array.isArray(raw.anexos) || raw.anexos.length > MAX_ANEXOS) throw new ValidationError("Too many files.");
       anexos = raw.anexos
@@ -347,7 +350,7 @@ async function handle(req: NextRequest) {
     // Instruções da empresa (Business): tom de voz e regras que o gestor definiu valem para toda a equipe.
     const empresa = admin && conta.id === "business" ? await equipeDaPessoa(admin, userId).catch(() => null) : null;
     const blocoEmpresa = empresa ? blocoInstrucoesEmpresa(empresa.nome, empresa.instrucoes) : "";
-    const sistema = (m: AuraModel) => systemPrompt(m, kind) + blocoEmpresa + (entendimento ? instrucaoDoBriefing(entendimento) : "");
+    const sistema = (m: AuraModel) => systemPrompt(m, kind) + blocoEmpresa + blocoSkills(skills) + (entendimento ? instrucaoDoBriefing(entendimento) : "");
 
     // Anexos: cabem no limite de contexto do plano (metade dele, para sobrar espaço para a conversa).
     const orcamentoAnexos = Math.floor(plan.maxContextChars / 2);

@@ -1,6 +1,8 @@
 "use client";
 
 import BotaoVoz from "@/components/app/BotaoVoz";
+import BotaoConectores from "@/components/app/BotaoConectores";
+import type { ConectorId } from "@/lib/plugins";
 import { juntarTexto } from "@/lib/use-voz";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -29,6 +31,8 @@ interface Props {
   anexos?: AnexoTela[];
   onAnexar?: (arquivos: File[]) => void;
   onRemoverAnexo?: (id: string) => void;
+  /** Conectores (planilha, página): o conteúdo entra como anexo. */
+  onConectar?: (tipo: ConectorId, url: string) => void;
   web?: boolean;
   onWeb?: (ligada: boolean) => void;
   /** Equipe de IAs (entende, completa e revisa o pedido). Sem onEquipe, o botão não aparece. */
@@ -64,7 +68,7 @@ function ModeLabel({ mode }: { mode: string }) {
   );
 }
 
-export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder, anexos = [], onAnexar, onRemoverAnexo, web = false, onWeb, equipe = true, onEquipe }: Props) {
+export default function Composer({ value, onChange, onSend, onStop, busy, mode, onModeChange, autoFocus, placeholder, anexos = [], onAnexar, onRemoverAnexo, onConectar, web = false, onWeb, equipe = true, onEquipe }: Props) {
   const router = useRouter();
   const t = useT();
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -180,6 +184,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
         >
           <Paperclip size={15} /> <span className="hidden sm:inline">{t.composer.anexar}</span>
         </button>
+        {onConectar && <BotaoConectores onConectar={onConectar} logado={logado} className={soonBtn} aoBloquear={setHint} />}
         <BotaoVoz onTexto={(x) => onChange(juntarTexto(value, x))} className={soonBtn} rotulo />
         <button
           type="button"

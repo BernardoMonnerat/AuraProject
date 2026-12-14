@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Puzzle,
   Plus,
   Search,
   MessageSquare,
@@ -219,6 +220,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {navItem("/app/code", "Aura Code", Code2, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/marketing", "Marketing", Megaphone, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/tarefas", idioma === "en" ? "Tasks" : "Tarefas", ListChecks, idioma === "en" ? "New" : "Novo")}
+        {navItem("/app/plugins", idioma === "en" ? "Connectors & skills" : "Conectores e skills", Puzzle, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
         {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
       </nav>

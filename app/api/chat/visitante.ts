@@ -3,6 +3,7 @@
  * mas: só IAs econômicas, respostas mais curtas, nada salvo no banco (o histórico vem do navegador)
  * e limite diário por visitante + teto diário do servidor (lib/visitante.ts).
  */
+import { blocoSkills, lerSkills } from "@/lib/plugins";
 import "server-only";
 import { after, type NextRequest } from "next/server";
 import { routeTask } from "@/lib/router";
@@ -52,7 +53,7 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
   let kind: (typeof KINDS)[number] = "chat";
   let history: ORMessage[] = [];
   try {
-    rejectUnknownKeys(raw, ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history"]);
+    rejectUnknownKeys(raw, ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "skills"]);
     prompt = str(raw.prompt, { field: "Message", max: 8_000, min: 1 });
     const modeRaw = str(raw.mode, { field: "Mode", max: 40, optional: true }) || "auto";
     requestedMode = modeRaw === "auto" || modeRaw === "fast" || modeRaw === "think" || getModel(modeRaw) ? modeRaw : "auto";
@@ -119,7 +120,7 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
         needsWeb: decision.needsWeb,
         fallback: model.id !== decision.model.id,
       });
-      const messages: ORMessage[] = [{ role: "system", content: instrucoes(model, kind) }, ...kept, { role: "user", content: prompt }];
+      const messages: ORMessage[] = [{ role: "system", content: instrucoes(model, kind) + blocoSkills(lerSkills(raw.skills)) }, ...kept, { role: "user", content: prompt }];
       let text = "";
       let usage: ORUsage | null = null;
       let ok = true;

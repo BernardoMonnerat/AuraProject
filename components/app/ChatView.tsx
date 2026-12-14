@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import Composer, { type AnexoTela } from "./Composer";
+import { mensagemErroConector } from "./BotaoConectores";
+import { usePlugins } from "@/lib/use-plugins";
+import type { ConectorId } from "@/lib/plugins";
 import { BarraPlano, usePlano, avisarUso } from "./Plano";
 import EmptyState from "./EmptyState";
 import Message from "./Message";
@@ -39,6 +42,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
   const [error, setError] = useState<UiError | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [anexos, setAnexos] = useState<AnexoTela[]>([]);
+  const plugins = usePlugins();
   const [web, setWeb] = useState(false);
   // Equipe de IAs: ligada por padrão; a escolha fica guardada no navegador.
   const [equipe, setEquipeEstado] = useState(true);
@@ -54,6 +58,33 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
   const tn = t.novo;
 
   /** Envia cada arquivo para /api/arquivo, que devolve só o texto (a IA lê o texto). */
+  /** Conector: busca o texto da planilha ou página e coloca como anexo (o mesmo caminho dos arquivos). */
+  const conectar = useCallback(
+    (tipo: ConectorId, url: string) => {
+      if (anexos.length >= 5) {
+        setError({ code: "invalid", title: tn.composer.maxAnexos, message: tn.composer.maxAnexos, suggestion: "", retryable: false });
+        return;
+      }
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      let nome = url;
+      try {
+        nome = new URL(url).hostname;
+      } catch {
+        /* fica o texto colado */
+      }
+      setAnexos((a) => [...a, { id, nome: nome.slice(0, 60), estado: "lendo" }]);
+      const lang = idioma === "en" ? "en" : "pt";
+      fetch("/api/conector", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, url }) })
+        .then(async (r) => {
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || typeof j.texto !== "string") throw new Error(j?.erro ?? "falhou");
+          setAnexos((a) => a.map((x) => (x.id === id ? { ...x, estado: "pronto", nome: j.nome ?? x.nome, texto: j.texto, cortado: Boolean(j.cortado) } : x)));
+        })
+        .catch((e: Error) => setAnexos((a) => a.map((x) => (x.id === id ? { ...x, estado: "erro", erro: mensagemErroConector(lang, e.message) } : x))));
+    },
+    [anexos.length, tn, idioma],
+  );
+
   const anexar = useCallback(
     (arquivos: File[]) => {
       const livres = Math.max(0, 5 - anexos.length);
@@ -102,6 +133,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       lastPromptRef.current = prompt;
       setError(null);
       setInput("");
+      const skillsAtivas = plugins.skillsParaEnviar(idioma === "en" ? "en" : "pt");
       const prontos = regenerate ? [] : anexos.filter((a) => a.estado === "pronto" && a.texto).map((a) => ({ nome: a.nome, texto: a.texto as string }));
       if (!regenerate) setAnexos([]);
       // Visitante: nada fica salvo no servidor, então a conversa vai junto (últimas 20 mensagens).
@@ -201,6 +233,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             ...(historico ? { history: historico } : {}),
             ...(logado ? { equipe } : {}),
             ...(opts?.seguir ? { seguir: true } : {}),
+            ...(skillsAtivas.length ? { skills: skillsAtivas } : {}),
           }),
           signal: controller.signal,
         });
@@ -299,7 +332,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe],
+    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe, plugins],
   );
 
   const stop = () => abortRef.current?.abort();
@@ -417,6 +450,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             autoFocus
             anexos={anexos}
             onAnexar={anexar}
+            onConectar={conectar}
             onRemoverAnexo={(id) => setAnexos((a) => a.filter((x) => x.id !== id))}
             web={web}
             onWeb={setWeb}
