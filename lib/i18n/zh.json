@@ -282,6 +282,12 @@
       "nao",
       "sim"
      ]
+    },
+    {
+     "label": "同一套餐内含 AI 图片和视频"
+    },
+    {
+     "label": "对话即可建网站和系统（Aura Code）"
     }
    ],
    "labels": {
@@ -293,8 +299,8 @@
   },
   "pricing": {
    "kicker": "价格",
-   "title": "简单的套餐",
-   "body": "免费开始。需要更多时，直接在这里用 Pix 或银行卡订阅，无需离开网站。",
+   "title": "所有 AI，不到一个的价格",
+   "body": "单是 ChatGPT Plus 每月就约 R$ 110。在 Aura，你可以使用 GPT、Claude、Gemini、Grok、Llama 和 Mistral，外加图片、视频和 Aura Code，花得更少。并享 7 天退款保障。",
    "monthly": "按月",
    "yearly": "按年",
    "save": "最高省 12%",
@@ -364,7 +370,9 @@
      "每月 Studio 点数：Nano Banana 图片和视频",
      "Pix 或银行卡，雷亚尔计价，附 7 天保障"
     ]
-   }
+   },
+   "separado": "每月（分别订阅每个 AI）",
+   "economiza": "每月省 {valor}"
   },
   "checkout": {
    "title": "订阅 Aura",
@@ -448,8 +456,8 @@
    ]
   },
   "final": {
-   "title": "问一次，得到最好的答案。",
-   "body": "立即免费开始，无需绑卡。",
+   "title": "所有顶尖 AI。一个订阅。以雷亚尔支付。",
+   "body": "免费开始，无需绑卡。订阅后 7 天内可申请退款。",
    "cta": "免费开始",
    "secondary": "查看价格"
   },
@@ -512,18 +520,20 @@
     "全球最强的 AI",
     "尽在一个订阅。"
    ],
-   "sub": "GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇聚在一场对话中。Aura 为每个问题挑选合适的 AI，对比答案，并在它们意见不一时提醒你。",
+   "sub": "GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇聚在一个对话里，价格比单订 ChatGPT 还低。Aura 会为每个请求挑选合适的 AI、对比回答、在意见不一时提醒你，还能生成图片、视频和网站。",
    "precoAntes": "低至",
    "preco": "R$ 89.90/月",
    "cta": "免费开始",
    "abaixo": "免费开始，无需绑卡 · 付费套餐享 7 天保障",
-   "janela": "Aura · 新对话"
+   "janela": "Aura · 新对话",
+   "ancora": "分别订阅每月 R$ 631"
   },
   "barra": {
    "antes": "低至",
    "preco": "R$ 89.90",
    "depois": "/月，按年付费",
-   "cta": "查看套餐"
+   "cta": "查看套餐",
+   "ancora": "分别订阅每月 R$ 631"
   },
   "economize": {
    "titulo": [
@@ -653,7 +663,8 @@
    "precos": "价格",
    "comparar": "对比",
    "studio": "Studio",
-   "verTodos": "看看各类用户如何使用"
+   "verTodos": "看看各类用户如何使用",
+   "code": "Aura Code"
   },
   "migalha": {
    "inicio": "首页"
@@ -685,7 +696,30 @@
    "planoTitulo": "适合你的套餐",
    "faqTitulo": "和你一样的人常问的问题",
    "outros": "其他用户类型",
-   "heliceLegenda": "六大 AI 家族围绕你的请求协同工作"
+   "heliceLegenda": "六大 AI 家族围绕你的请求协同工作",
+   "precoNota": "每月 R$ 89,90 起 · 7 天退款保障",
+   "inclusoTitulo": "而且全部包含在同一个套餐里",
+   "inclusoSub": "不用为每件事单独付费。Aura 订阅已经包含：",
+   "incluso": [
+    {
+     "titulo": "所有对话 AI",
+     "texto": "GPT、Claude、Gemini、Grok、Llama 和 Mistral，由 Aura 为每个请求挑选最合适的。"
+    },
+    {
+     "titulo": "Studio 图片和视频",
+     "texto": "每月赠送额度，用 Nano Banana 生成图片，用 Seedance、Kling、Veo 和 Hailuo 生成视频。"
+    },
+    {
+     "titulo": "用 Aura Code 建网站和系统",
+     "texto": "描述网站，实时预览，一键发布，无需编程。"
+    },
+    {
+     "titulo": "WhatsApp 里的 Aura",
+     "texto": "在你整天都在用的应用里，用手机继续对话。"
+    }
+   ],
+   "verStudio": "了解 Studio",
+   "verCode": "了解 Aura Code"
   },
   "chat": {
    "titulo": "随便问",

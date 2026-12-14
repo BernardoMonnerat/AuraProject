@@ -36,7 +36,7 @@ export default function Nav({
   lang: string;
   idiomas: OpcaoIdioma[];
   atual: string;
-  links: { como: string; precos: string; comparar: string; studio: string };
+  links: { como: string; precos: string; comparar: string; studio: string; code: string };
   perfis: LinkNav[];
 }) {
   const [open, setOpen] = useState(false);
@@ -69,6 +69,7 @@ export default function Nav({
     { href: links.precos, label: tp.precos },
     { href: links.comparar, label: tp.comparar },
     { href: links.studio, label: tp.studio },
+    { href: links.code, label: tp.code },
   ];
   const ehAtual = (href: string) => (href === atual ? "page" : undefined);
   const perfilAtivo = perfis.some((p) => p.href === atual);

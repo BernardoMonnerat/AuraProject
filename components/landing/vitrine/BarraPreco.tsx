@@ -36,6 +36,7 @@ export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos:
     >
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-5 py-3 pr-20 sm:pr-[250px]">
         <p className="text-sm text-muted">
+          <s className="mr-2 hidden text-xs decoration-[#f87171] decoration-2 md:inline">{t.ancora}</s>
           <span className="hidden sm:inline">{t.antes} </span>
           <span className="text-xl font-semibold text-text">{t.preco}</span>
           <span className="text-xs">{t.depois}</span>

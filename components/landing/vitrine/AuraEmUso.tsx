@@ -121,7 +121,7 @@ function ResultadoImagem({ t, itens, selo, fotos, ms, inicio }: { t: Demo["cenas
  * num iframe de 1280×720 reduzido para caber, rolado por aqui conforme a cena anda. O filme do site avança com essa
  * rolagem. A pessoa não mexe na prévia (é parte do "vídeo"); o selo avisa que é um exemplo.
  */
-function PreviaRolando({ lang, progresso }: { lang: "pt" | "en"; progresso: number }) {
+export function PreviaRolando({ lang, progresso }: { lang: "pt" | "en"; progresso: number }) {
   const caixa = useRef<HTMLDivElement>(null);
   const quadro = useRef<HTMLIFrameElement>(null);
   const [escala, setEscala] = useState(0.4);

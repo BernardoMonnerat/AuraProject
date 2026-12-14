@@ -282,6 +282,12 @@
       "nao",
       "sim"
      ]
+    },
+    {
+     "label": "KI-Bilder und -Videos im selben Tarif"
+    },
+    {
+     "label": "Baut Websites und Apps im Chat (Aura Code)"
     }
    ],
    "labels": {
@@ -293,8 +299,8 @@
   },
   "pricing": {
    "kicker": "Preise",
-   "title": "Einfache Tarife",
-   "body": "Starte kostenlos. Wenn du mehr willst, abonniere gleich hier mit Pix oder Karte, ohne die Seite zu verlassen.",
+   "title": "Alle KIs für weniger als den Preis von einer",
+   "body": "ChatGPT Plus allein kostet etwa R$ 110 im Monat. Mit Aura bekommst du GPT, Claude, Gemini, Grok, Llama und Mistral, dazu Bilder, Videos und Aura Code, für weniger. Mit 7 Tagen Geld-zurück-Garantie.",
    "monthly": "Monatlich",
    "yearly": "Jährlich",
    "save": "bis zu 12 % sparen",
@@ -364,7 +370,9 @@
      "Studio-Credits jeden Monat: Bilder und Videos mit Nano Banana",
      "Pix oder Karte, in Real, mit 7 Tagen Garantie"
     ]
-   }
+   },
+   "separado": "pro Monat, wenn du jede KI einzeln abonnierst",
+   "economiza": "spare {valor}/Monat"
   },
   "checkout": {
    "title": "Aura abonnieren",
@@ -448,8 +456,8 @@
    ]
   },
   "final": {
-   "title": "Einmal fragen. Die beste Antwort bekommen.",
-   "body": "Jetzt kostenlos starten. Keine Karte nötig.",
+   "title": "Alle Top-KIs. Ein Abo. In Reais.",
+   "body": "Starte kostenlos, ohne Karte. Nach dem Abschluss hast du 7 Tage, um dein Geld zurückzufordern.",
    "cta": "Kostenlos starten",
    "secondary": "Preise ansehen"
   },
@@ -512,18 +520,20 @@
     "Die besten KIs der Welt",
     "in einem Abo."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einer Unterhaltung. Aura wählt die passende KI für jede Frage, vergleicht Antworten und warnt dich, wenn sie sich widersprechen.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einem Chat, günstiger als ChatGPT allein. Aura wählt für jede Anfrage die passende KI, vergleicht Antworten, warnt dich bei Widersprüchen und erstellt auch Bilder, Videos und Websites.",
    "precoAntes": "ab",
    "preco": "R$ 89,90/Monat",
    "cta": "Kostenlos starten",
    "abaixo": "Kostenlos starten, ohne Karte · 7 Tage Garantie bei bezahlten Tarifen",
-   "janela": "Aura · neuer Chat"
+   "janela": "Aura · neuer Chat",
+   "ancora": "R$ 631/Monat einzeln"
   },
   "barra": {
    "antes": "Ab",
    "preco": "R$ 89,90",
    "depois": "/Monat bei jährlicher Abrechnung",
-   "cta": "Tarife ansehen"
+   "cta": "Tarife ansehen",
+   "ancora": "R$ 631/Monat einzeln"
   },
   "economize": {
    "titulo": [
@@ -653,7 +663,8 @@
    "precos": "Preise",
    "comparar": "Vergleichen",
    "studio": "Studio",
-   "verTodos": "Sieh, wie jedes Profil es nutzt"
+   "verTodos": "Sieh, wie jedes Profil es nutzt",
+   "code": "Aura Code"
   },
   "migalha": {
    "inicio": "Start"
@@ -685,7 +696,30 @@
    "planoTitulo": "Der passende Tarif für dich",
    "faqTitulo": "Fragen von Menschen wie dir",
    "outros": "Weitere Profile",
-   "heliceLegenda": "Sechs KI-Familien arbeiten an deiner Anfrage"
+   "heliceLegenda": "Sechs KI-Familien arbeiten an deiner Anfrage",
+   "precoNota": "ab R$ 89,90/Monat · 7 Tage Garantie",
+   "inclusoTitulo": "Und das alles im selben Tarif",
+   "inclusoSub": "Kein eigenes Tool für jede Aufgabe. Dein Aura-Abo enthält bereits:",
+   "incluso": [
+    {
+     "titulo": "Alle Chat-KIs",
+     "texto": "GPT, Claude, Gemini, Grok, Llama und Mistral, und Aura wählt für jede Anfrage die beste."
+    },
+    {
+     "titulo": "Bilder und Videos im Studio",
+     "texto": "Jeden Monat Credits für Bilder mit Nano Banana und Videos mit Seedance, Kling, Veo und Hailuo."
+    },
+    {
+     "titulo": "Websites und Apps mit Aura Code",
+     "texto": "Beschreibe die Website, sieh die Live-Vorschau und veröffentliche mit einem Klick, ohne Programmieren."
+    },
+    {
+     "titulo": "Aura auf WhatsApp",
+     "texto": "Führe das Gespräch auf dem Handy weiter, in der App, die du sowieso den ganzen Tag nutzt."
+    }
+   ],
+   "verStudio": "Studio ansehen",
+   "verCode": "Aura Code ansehen"
   },
   "chat": {
    "titulo": "Frag, was du willst",

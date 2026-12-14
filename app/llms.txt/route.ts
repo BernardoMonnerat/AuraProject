@@ -1,6 +1,7 @@
 import { COPY } from "@/lib/landing-copy";
 import { PACOTE_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
+import { CODE_SITE } from "@/lib/code-site-texto";
 import { CREDITOS_PLANO, PACOTE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
@@ -64,6 +65,7 @@ export function GET() {
     `- [Preços](${b}${caminho({ pagina: "precos" }, "pt")}): ${PAGINAS_COPY.pt.precos.meta.description}`,
     `- [Comparar](${b}${caminho({ pagina: "comparar" }, "pt")}): ${PAGINAS_COPY.pt.comparar.meta.description}`,
     `- [Aura Studio](${b}${caminho({ pagina: "studio" }, "pt")}): ${STUDIO_TEXTO.pt.site.meta.description}`,
+    `- [Aura Code](${b}${caminho({ pagina: "code" }, "pt")}): ${CODE_SITE.pt.meta.description}`,
     `- [Aura in English](${b}/en): ${e.meta.description}`,
     `- [Termos de uso](${b}/termos)`,
     `- [Política de privacidade](${b}/privacidade)`,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Check, Info, X } from "lucide-react";
+import { ArrowRight, Check, Clapperboard, Code2, Info, MessageCircle, MessagesSquare, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { HelixChronoMatrix } from "@/components/ui/helix-chrono-matrix";
 import { COPY, type Lang } from "@/lib/landing-copy";
@@ -7,6 +7,8 @@ import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
 import { caminho, type SegmentoId } from "@/lib/rotas";
 import Planos from "@/components/landing/Planos";
+import Tabela from "@/components/landing/Tabela";
+import { VITRINE } from "@/lib/vitrine-copy";
 import Faq from "@/components/landing/Faq";
 import { Final } from "@/components/landing/Footer";
 import Casca from "./Casca";
@@ -77,6 +79,11 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
                 </li>
               ))}
             </ul>
+            {/* Âncora de preço real: o que custariam as assinaturas separadas */}
+            <p className="fade-up fade-up-3 mt-5 text-sm text-muted">
+              <s className="decoration-[#f87171] decoration-2">{VITRINE[lang].barra.ancora}</s>{" "}
+              <span className="font-semibold text-text">{tp.segmento.precoNota}</span>
+            </p>
           </div>
 
           <figure className="fade-in m-0">
@@ -151,6 +158,34 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         </div>
       </section>
 
+      {/* Tudo no mesmo plano */}
+      <section className="border-t border-line" aria-labelledby="incluso-titulo">
+        <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
+          <div className="max-w-2xl">
+            <h2 id="incluso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{tp.segmento.inclusoTitulo}</h2>
+            <p className="mt-4 text-lg text-muted">{tp.segmento.inclusoSub}</p>
+          </div>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {tp.segmento.incluso.map((item, i) => {
+              const IconeIncluso = [MessagesSquare, Clapperboard, Code2, MessageCircle][i] ?? Check;
+              const link = i === 1 ? { href: caminho({ pagina: "studio" }, lang), rotulo: tp.segmento.verStudio } : i === 2 ? { href: caminho({ pagina: "code" }, lang), rotulo: tp.segmento.verCode } : null;
+              return (
+                <li key={item.titulo} className="card flex flex-col p-6">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><IconeIncluso size={18} aria-hidden="true" /></span>
+                  <h3 className="mt-4 font-semibold">{item.titulo}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{item.texto}</p>
+                  {link && (
+                    <Link href={link.href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-sky hover:underline">
+                      {link.rotulo} <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
       {/* Provas */}
       <section className="border-t border-line" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
         <dl className="mx-auto grid max-w-content gap-px overflow-hidden px-5 py-14 sm:grid-cols-3">
@@ -164,6 +199,9 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         </dl>
       </section>
 
+      <div className="border-t border-line">
+        <Tabela t={t.table} />
+      </div>
       <div className="border-t border-line">
         <Planos t={{ ...t.pricing, title: tp.segmento.planoTitulo }} tc={t.checkout} calc={t.calc} lang={lang} />
       </div>

@@ -76,7 +76,9 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
           <span className="text-gradient">{t.titulo[1]}</span>
         </h1>
         <p className="fade-up fade-up-3 mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-lg">
-          {t.sub} <span className="whitespace-nowrap font-medium text-text">{t.precoAntes} {t.preco}</span>
+          {t.sub}{" "}
+          <s className="whitespace-nowrap text-muted decoration-[#f87171] decoration-2">{t.ancora}</s>{" "}
+          <span className="whitespace-nowrap font-medium text-text">{t.precoAntes} {t.preco}</span>
         </p>
 
         <div className="fade-up fade-up-3 mt-9 flex flex-col items-center gap-4">

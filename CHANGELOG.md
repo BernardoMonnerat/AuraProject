@@ -14,6 +14,17 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.16.0] - 2026-12-14
+
+### Novo
+- Página do Aura Code no site (/code, e /<idioma>/code), com link "Aura Code" no menu: promessa com a prévia do site de exemplo rodando, como funciona em 4 passos, recursos, ideias de pedido, "vem no plano sem assinatura à parte" (comparando com o Bolt Pro), planos com compra no site, dúvidas e chamada final. Textos em português e inglês (components/site/PaginaCode.tsx, lib/code-site-texto.ts).
+
+### Mudou (vender mais, sem inventar nada)
+- Preço com valor riscado de verdade: em cada plano pago aparece riscado quanto custariam as assinaturas separadas da calculadora (R$ 631 por mês) e um selo "economize R$ X/mês"; no anual, o preço mensal aparece riscado ao lado. Também no topo da página inicial e na faixa de preço presa no rodapé. Não usamos "preço antigo" inventado (seria propaganda enganosa pelo CDC).
+- Textos de venda: topo ("por menos do que custa o ChatGPT sozinho", e ainda cria imagens, vídeos e sites), título dos planos ("Todas as IAs pelo preço de menos de uma"), chamada final e duas linhas novas na tabela de comparação (imagens e vídeos no mesmo plano; Aura Code).
+- Páginas "Para quem": preço riscado no topo, bloco "E tudo isso vem no mesmo plano" (IAs, Studio, Aura Code, WhatsApp, com links) e a tabela de comparação antes dos planos.
+- Tudo traduzido nos 10 idiomas.
+
 ## [1.15.0] - 2026-12-14
 
 ### Mudou

@@ -1,0 +1,123 @@
+/**
+ * Textos da página do Aura Code no site (/code). Português e inglês; os outros idiomas usam o inglês, como o Studio.
+ * Regra do site: só prometer o que o Aura Code faz hoje (components/app/code). Nada de números de clientes ou notas.
+ */
+export const CODE_SITE = {
+  pt: {
+    meta: {
+      title: "Aura Code: crie sites e sistemas conversando com a IA, sem programar",
+      description:
+        "Descreva o site ou o sistema com as suas palavras e a Aura escreve o código, mostra a prévia ao vivo e publica com um clique. Formulários que guardam dados, código seu para baixar. Incluído nos planos Pro e Business.",
+      keywords: ["criar site com IA", "site sem programar", "gerador de site com inteligência artificial", "criar sistema com IA", "Aura Code"],
+    },
+    nome: "Aura Code",
+    kicker: "Aura Code",
+    selo: "Novo",
+    titulo: ["Descreva o site.", "A Aura entrega pronto."],
+    sub: "Diga o que você precisa com as suas palavras. A Aura escreve o código, mostra a prévia ao vivo no computador e no celular e coloca no ar com um clique. Sem programar e sem contratar ninguém.",
+    cta: "Criar meu site agora",
+    ctaPlanos: "Ver planos",
+    nota: "Teste grátis, sem cartão · Incluído no Pro e no Business",
+    pedido: "Cria o site da minha casa de temporada: o vídeo do drone avança conforme a pessoa rola a página",
+    ilustrativo: "Exemplo ilustrativo",
+    comoTitulo: "Do pedido ao site no ar em quatro passos",
+    passos: [
+      ["Descreva", "Como falaria com um designer: \"um site para minha clínica com agendamento\". Pode ser curto."],
+      ["A Aura escreve o código", "Ela planeja as páginas e escreve HTML, CSS e JavaScript, usando a IA mais forte em código para o pedido."],
+      ["Ajuste conversando", "\"Deixa o botão verde\", \"põe o cardápio antes do horário\". A prévia muda na hora, no computador e no celular."],
+      ["Publique com um clique", "O site ganha um endereço próprio para mandar no WhatsApp, no Instagram ou para quem quiser."],
+    ] as [string, string][],
+    recursosTitulo: "Tudo o que você precisa para tirar a ideia do papel",
+    recursos: [
+      ["Prévia ao vivo", "Veja cada mudança na hora, no tamanho de computador e de celular, antes de publicar."],
+      ["Sites que guardam dados", "Formulários de contato, agendamentos, pedidos e listas de espera ficam salvos no Aura Dados, e você vê tudo numa tabela."],
+      ["Mudou de ideia? Volte", "Cada mudança pode ser desfeita com um clique. Nada se perde."],
+      ["Edite à mão, se quiser", "Quem sabe programar abre qualquer arquivo e mexe direto. Quem não sabe, só conversa."],
+      ["O código é seu", "Baixe o projeto inteiro em .zip quando quiser e hospede onde preferir."],
+      ["A IA certa para código", "A Aura escolhe o modelo mais forte em programação para cada pedido, e o Raio-X mostra qual foi."],
+    ] as [string, string][],
+    ideiasTitulo: "Ideias para começar hoje",
+    ideias: [
+      "Site da clínica com agendamento online",
+      "Cardápio da pizzaria com botão do WhatsApp",
+      "Página de lançamento com lista de espera",
+      "Portfólio de fotógrafo com galeria",
+      "Formulário de orçamento que guarda os pedidos",
+      "Página da casa de temporada com vídeo que anda com a rolagem",
+    ],
+    valorTitulo: "Um construtor de sites com IA, sem mensalidade à parte",
+    valorTexto:
+      "Ferramentas que criam sites com IA costumam cobrar uma assinatura só para isso (o Bolt Pro, por exemplo, sai por cerca de R$ 149 por mês). Na Aura, o Code já vem no plano, junto com todas as IAs de conversa, imagens e vídeos.",
+    valorItens: ["Aura Code incluído no Pro e no Business", "GPT, Claude, Gemini, Grok, Llama e Mistral no mesmo plano", "Créditos do Studio todo mês para imagens e vídeos", "Pix ou cartão, em reais, com 7 dias de garantia"],
+    valorCta: "Ver os planos",
+    faqTitulo: "Perguntas sobre o Aura Code",
+    faq: [
+      ["Preciso saber programar?", "Não. Você descreve o que quer e pede mudanças conversando. Quem sabe programar também pode editar os arquivos à mão."],
+      ["O código fica comigo?", "Sim. Você baixa o projeto inteiro em .zip quando quiser e pode hospedar onde preferir."],
+      ["O site funciona no celular?", "Sim. A prévia mostra o tamanho de computador e de celular, e você pede ajustes para cada um."],
+      ["Dá para guardar os dados de um formulário?", "Sim. Peça, por exemplo, \"salve os pedidos do formulário\". Os registros ficam no Aura Dados, numa tabela dentro do projeto."],
+      ["Quanto custa?", "O Aura Code está incluído nos planos Pro (a partir de R$ 89,90 por mês no anual) e Business. Dá para testar grátis, sem cartão, com até 3 projetos."],
+    ] as [string, string][],
+    finalTitulo: "A sua ideia pode estar no ar ainda hoje.",
+    finalTexto: "Descreva o site, veja a prévia e publique. Comece grátis, sem cartão.",
+  },
+  en: {
+    meta: {
+      title: "Aura Code: build websites and apps by chatting with AI, no coding",
+      description:
+        "Describe the website or app in your own words and Aura writes the code, shows a live preview and publishes it in one click. Forms that store data, code you can download. Included in Pro and Business.",
+      keywords: ["AI website builder", "build a website without coding", "AI app builder", "create a site with AI", "Aura Code"],
+    },
+    nome: "Aura Code",
+    kicker: "Aura Code",
+    selo: "New",
+    titulo: ["Describe the website.", "Aura builds it."],
+    sub: "Say what you need in your own words. Aura writes the code, shows a live preview on desktop and mobile and puts it online in one click. No coding and no one to hire.",
+    cta: "Build my website now",
+    ctaPlanos: "See plans",
+    nota: "Free to try, no card · Included in Pro and Business",
+    pedido: "Build the website for my vacation home: the drone video moves forward as people scroll the page",
+    ilustrativo: "Illustrative example",
+    comoTitulo: "From request to live website in four steps",
+    passos: [
+      ["Describe it", "Like you'd tell a designer: \"a website for my clinic with online booking\". Short is fine."],
+      ["Aura writes the code", "It plans the pages and writes HTML, CSS and JavaScript, using the strongest coding AI for the request."],
+      ["Adjust by chatting", "\"Make the button green\", \"put the menu before the opening hours\". The preview updates right away, on desktop and mobile."],
+      ["Publish in one click", "The site gets its own address to share on WhatsApp, Instagram or with anyone."],
+    ] as [string, string][],
+    recursosTitulo: "Everything you need to get the idea off the ground",
+    recursos: [
+      ["Live preview", "See every change instantly, at desktop and mobile size, before you publish."],
+      ["Sites that store data", "Contact forms, bookings, orders and waitlists are saved in Aura Data, and you see it all in a table."],
+      ["Changed your mind? Undo", "Every change can be undone in one click. Nothing gets lost."],
+      ["Edit by hand if you like", "If you code, open any file and edit it directly. If you don't, just chat."],
+      ["The code is yours", "Download the whole project as a .zip whenever you want and host it anywhere."],
+      ["The right AI for code", "Aura picks the strongest coding model for each request, and the X-ray shows which one."],
+    ] as [string, string][],
+    ideiasTitulo: "Ideas to start today",
+    ideias: [
+      "Clinic website with online booking",
+      "Pizzeria menu with a WhatsApp button",
+      "Launch page with a waitlist",
+      "Photographer portfolio with a gallery",
+      "Quote form that stores the requests",
+      "Vacation home page with a video that moves as you scroll",
+    ],
+    valorTitulo: "An AI website builder with no extra subscription",
+    valorTexto:
+      "AI website builders usually charge a subscription just for that (Bolt Pro, for example, costs about R$ 149 a month). With Aura, Code comes with the plan, together with every chat AI, images and videos.",
+    valorItens: ["Aura Code included in Pro and Business", "GPT, Claude, Gemini, Grok, Llama and Mistral in the same plan", "Studio credits every month for images and videos", "Pix or card, in reais, with a 7-day guarantee"],
+    valorCta: "See the plans",
+    faqTitulo: "Questions about Aura Code",
+    faq: [
+      ["Do I need to know how to code?", "No. You describe what you want and ask for changes by chatting. If you do code, you can also edit the files by hand."],
+      ["Do I keep the code?", "Yes. Download the whole project as a .zip whenever you want and host it anywhere."],
+      ["Does the site work on mobile?", "Yes. The preview shows desktop and mobile sizes, and you can ask for adjustments for each."],
+      ["Can it store form data?", "Yes. Ask, for example, \"save the form submissions\". The records go to Aura Data, in a table inside the project."],
+      ["How much does it cost?", "Aura Code is included in Pro (from R$ 89.90 a month billed yearly) and Business. You can try it free, no card, with up to 3 projects."],
+    ] as [string, string][],
+    finalTitulo: "Your idea can be online today.",
+    finalTexto: "Describe the site, check the preview and publish. Start free, no card.",
+  },
+};
+export type CodeSite = (typeof CODE_SITE)["pt"];

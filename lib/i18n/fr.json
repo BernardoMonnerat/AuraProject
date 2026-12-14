@@ -282,6 +282,12 @@
       "nao",
       "sim"
      ]
+    },
+    {
+     "label": "Images et vidéos IA dans le même forfait"
+    },
+    {
+     "label": "Crée des sites et des applis en discutant (Aura Code)"
     }
    ],
    "labels": {
@@ -293,8 +299,8 @@
   },
   "pricing": {
    "kicker": "Tarifs",
-   "title": "Des forfaits simples",
-   "body": "Commencez gratuitement. Quand vous en voulez plus, abonnez-vous ici même avec Pix ou carte, sans quitter le site.",
+   "title": "Toutes les IA pour moins que le prix d'une seule",
+   "body": "ChatGPT Plus seul coûte environ R$ 110 par mois. Avec Aura, vous avez GPT, Claude, Gemini, Grok, Llama et Mistral, plus des images, des vidéos et Aura Code, pour moins cher. Avec 7 jours de garantie.",
    "monthly": "Mensuel",
    "yearly": "Annuel",
    "save": "jusqu'à 12 % d'économie",
@@ -364,7 +370,9 @@
      "Crédits Studio chaque mois : images et vidéos Nano Banana",
      "Pix ou carte, en reais, avec garantie de 7 jours"
     ]
-   }
+   },
+   "separado": "par mois en payant chaque IA séparément",
+   "economiza": "économisez {valor}/mois"
   },
   "checkout": {
    "title": "S'abonner à Aura",
@@ -448,8 +456,8 @@
    ]
   },
   "final": {
-   "title": "Posez votre question une fois. Obtenez la meilleure réponse.",
-   "body": "Commencez gratuitement maintenant. Sans carte.",
+   "title": "Les meilleures IA. Un seul abonnement. En reais.",
+   "body": "Commencez gratuitement, sans carte. Une fois abonné, vous avez 7 jours pour demander un remboursement.",
    "cta": "Commencer gratuitement",
    "secondary": "Voir les tarifs"
   },
@@ -512,18 +520,20 @@
     "Les meilleures IA du monde",
     "dans un seul abonnement."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama et Mistral dans une seule conversation. Aura choisit la bonne IA pour chaque question, compare les réponses et vous prévient quand elles divergent.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama et Mistral dans une seule conversation, pour moins cher que ChatGPT seul. Aura choisit la bonne IA pour chaque demande, compare les réponses, vous prévient quand elles divergent et crée aussi des images, des vidéos et des sites.",
    "precoAntes": "dès",
    "preco": "R$ 89,90/mois",
    "cta": "Commencer gratuitement",
    "abaixo": "Gratuit pour commencer, sans carte · Garantie de 7 jours sur les forfaits payants",
-   "janela": "Aura · nouveau chat"
+   "janela": "Aura · nouveau chat",
+   "ancora": "R$ 631/mois séparément"
   },
   "barra": {
    "antes": "Dès",
    "preco": "R$ 89,90",
    "depois": "/mois en facturation annuelle",
-   "cta": "Voir les forfaits"
+   "cta": "Voir les forfaits",
+   "ancora": "R$ 631/mois séparément"
   },
   "economize": {
    "titulo": [
@@ -653,7 +663,8 @@
    "precos": "Tarifs",
    "comparar": "Comparer",
    "studio": "Studio",
-   "verTodos": "Voyez comment chaque profil l'utilise"
+   "verTodos": "Voyez comment chaque profil l'utilise",
+   "code": "Aura Code"
   },
   "migalha": {
    "inicio": "Accueil"
@@ -685,7 +696,30 @@
    "planoTitulo": "Le bon forfait pour vous",
    "faqTitulo": "Questions de personnes comme vous",
    "outros": "Autres profils",
-   "heliceLegenda": "Six familles d'IA au service de votre demande"
+   "heliceLegenda": "Six familles d'IA au service de votre demande",
+   "precoNota": "à partir de R$ 89,90/mois · garantie de 7 jours",
+   "inclusoTitulo": "Et tout cela dans le même forfait",
+   "inclusoSub": "Pas besoin de payer un outil pour chaque tâche. L'abonnement Aura comprend déjà :",
+   "incluso": [
+    {
+     "titulo": "Toutes les IA de conversation",
+     "texto": "GPT, Claude, Gemini, Grok, Llama et Mistral, et Aura choisit la meilleure pour chaque demande."
+    },
+    {
+     "titulo": "Images et vidéos dans Studio",
+     "texto": "Des crédits chaque mois pour créer des images avec Nano Banana et des vidéos avec Seedance, Kling, Veo et Hailuo."
+    },
+    {
+     "titulo": "Sites et applis avec Aura Code",
+     "texto": "Décrivez le site, voyez l'aperçu en direct et publiez en un clic, sans coder."
+    },
+    {
+     "titulo": "Aura sur WhatsApp",
+     "texto": "Continuez la conversation sur votre téléphone, dans l'appli que vous utilisez toute la journée."
+    }
+   ],
+   "verStudio": "Découvrir Studio",
+   "verCode": "Découvrir Aura Code"
   },
   "chat": {
    "titulo": "Demandez ce que vous voulez",

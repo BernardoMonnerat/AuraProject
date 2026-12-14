@@ -282,6 +282,12 @@
       "nao",
       "sim"
      ]
+    },
+    {
+     "label": "同じプランで AI の画像と動画"
+    },
+    {
+     "label": "会話でサイトやシステムを作成（Aura Code）"
     }
    ],
    "labels": {
@@ -293,8 +299,8 @@
   },
   "pricing": {
    "kicker": "料金",
-   "title": "シンプルなプラン",
-   "body": "まずは無料で。もっと使いたくなったら、サイトを離れずにPixまたはカードですぐ登録できます。",
+   "title": "すべての AI を、ひとつ分より安く",
+   "body": "ChatGPT Plus だけで月約 R$ 110。Aura なら GPT、Claude、Gemini、Grok、Llama、Mistral に加え、画像・動画・Aura Code まで、より安く使えます。7日間の返金保証つき。",
    "monthly": "月払い",
    "yearly": "年払い",
    "save": "最大12%お得",
@@ -364,7 +370,9 @@
      "毎月のStudioクレジット：Nano Bananaの画像と動画",
      "Pixまたはカード、レアル建て、7日間保証つき"
     ]
-   }
+   },
+   "separado": "（各 AI を個別に契約した場合の月額）",
+   "economiza": "月 {valor} おトク"
   },
   "checkout": {
    "title": "Auraに登録",
@@ -448,8 +456,8 @@
    ]
   },
   "final": {
-   "title": "一度聞くだけで、最良の答えを。",
-   "body": "今すぐ無料で開始。カードは不要です。",
+   "title": "最高の AI をすべて。ひとつの契約で。レアル払い。",
+   "body": "カード不要で無料スタート。契約後7日以内なら返金を申請できます。",
    "cta": "無料で始める",
    "secondary": "料金を見る"
   },
@@ -512,18 +520,20 @@
     "世界最高のAIを",
     "ひとつのサブスクで。"
    ],
-   "sub": "GPT、Claude、Gemini、Grok、Llama、Mistralをひとつの会話で。Auraは質問ごとに最適なAIを選び、回答を比較し、意見が分かれたときはお知らせします。",
+   "sub": "GPT、Claude、Gemini、Grok、Llama、Mistral をひとつの会話で。しかも ChatGPT 単体より安く。Aura は依頼ごとに最適な AI を選び、回答を比べ、意見が分かれたら知らせ、画像・動画・サイトも作ります。",
    "precoAntes": "月額",
    "preco": "R$ 89.90/月",
    "cta": "無料で始める",
    "abaixo": "無料で開始、カード不要 · 有料プランは7日間保証",
-   "janela": "Aura · 新しいチャット"
+   "janela": "Aura · 新しいチャット",
+   "ancora": "個別契約なら月 R$ 631"
   },
   "barra": {
    "antes": "月額",
    "preco": "R$ 89.90",
    "depois": "/月（年払い）",
-   "cta": "プランを見る"
+   "cta": "プランを見る",
+   "ancora": "個別契約なら月 R$ 631"
   },
   "economize": {
    "titulo": [
@@ -653,7 +663,8 @@
    "precos": "料金",
    "comparar": "比較",
    "studio": "Studio",
-   "verTodos": "プロフィール別の使い方を見る"
+   "verTodos": "プロフィール別の使い方を見る",
+   "code": "Aura Code"
   },
   "migalha": {
    "inicio": "ホーム"
@@ -685,7 +696,30 @@
    "planoTitulo": "あなたに合ったプラン",
    "faqTitulo": "あなたと同じ立場の人からの質問",
    "outros": "他のプロフィール",
-   "heliceLegenda": "6つのAIファミリーが、あなたの依頼のために働きます"
+   "heliceLegenda": "6つのAIファミリーが、あなたの依頼のために働きます",
+   "precoNota": "月 R$ 89,90 から · 7日間保証",
+   "inclusoTitulo": "しかも、すべて同じプランに",
+   "inclusoSub": "用途ごとに別のツールを契約する必要はありません。Aura の契約に含まれるもの：",
+   "incluso": [
+    {
+     "titulo": "すべての会話 AI",
+     "texto": "GPT、Claude、Gemini、Grok、Llama、Mistral。依頼ごとに Aura が最適な AI を選びます。"
+    },
+    {
+     "titulo": "Studio で画像と動画",
+     "texto": "毎月のクレジットで、Nano Banana の画像や Seedance・Kling・Veo・Hailuo の動画を作成。"
+    },
+    {
+     "titulo": "Aura Code でサイトやシステム",
+     "texto": "サイトを説明して、ライブプレビューを見て、ワンクリックで公開。プログラミング不要。"
+    },
+    {
+     "titulo": "WhatsApp で Aura",
+     "texto": "一日中使っているアプリで、スマホから会話を続けられます。"
+    }
+   ],
+   "verStudio": "Studio を見る",
+   "verCode": "Aura Code を見る"
   },
   "chat": {
    "titulo": "何でも聞いてください",

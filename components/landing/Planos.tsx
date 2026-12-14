@@ -22,6 +22,8 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
   const [aberto, setAberto] = useState<PlanoPago | null>(null);
   const chave = useRef<HTMLButtonElement>(null);
   const locale = idioma(lang).tag;
+  // Âncora de preço real (nada de "preço antigo" inventado): quanto custariam as assinaturas separadas da calculadora.
+  const separado = calc.items.reduce((soma, i) => soma + i.price, 0) * 100;
 
   function trocarCiclo(novo: Ciclo) {
     setCiclo(novo);
@@ -94,7 +96,22 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 <h3 className="text-base font-semibold text-muted">{tier.name}</h3>
                 <p className="mt-1 text-sm text-muted">{tier.desc}</p>
 
-                <div className="mt-6 flex items-baseline gap-x-1.5">
+                {pago ? (
+                  <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-muted">
+                      <s className="decoration-[#f87171] decoration-2">{reais(separado, lang)}</s> {t.separado}
+                    </span>
+                    <span className="rounded-full bg-[#16a34a]/15 px-2 py-0.5 font-semibold text-[#16a34a] dark:text-[#4ade80]">
+                      {t.economiza.replace("{valor}", reais(separado - preco * 100, lang))}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-5 h-5" aria-hidden="true" />
+                )}
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+                  {pago && ciclo === "anual" && (
+                    <s className="mr-1 text-xl font-medium text-muted decoration-[#f87171] decoration-2">{reais(PRECOS[plano].mensal, lang)}</s>
+                  )}
                   <span className="text-5xl font-semibold tracking-tight text-text">
                     <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: "BRL", minimumFractionDigits: pago ? 2 : 0 }} />
                   </span>

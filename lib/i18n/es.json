@@ -282,6 +282,12 @@
       "nao",
       "sim"
      ]
+    },
+    {
+     "label": "Imágenes y videos con IA en el mismo plan"
+    },
+    {
+     "label": "Crea sitios y sistemas conversando (Aura Code)"
     }
    ],
    "labels": {
@@ -293,8 +299,8 @@
   },
   "pricing": {
    "kicker": "Precios",
-   "title": "Planes simples",
-   "body": "Empieza gratis. Cuando quieras más, suscríbete aquí mismo con Pix o tarjeta, sin salir del sitio.",
+   "title": "Todas las IA por menos del precio de una",
+   "body": "Solo ChatGPT Plus cuesta unos R$ 110 al mes. Con Aura tienes GPT, Claude, Gemini, Grok, Llama y Mistral, además de imágenes, videos y Aura Code, por menos. Con 7 días de garantía.",
    "monthly": "Mensual",
    "yearly": "Anual",
    "save": "ahorra hasta un 12 %",
@@ -364,7 +370,9 @@
      "Créditos de Studio cada mes: imágenes y videos con Nano Banana",
      "Pix o tarjeta, en reales, con garantía de 7 días"
     ]
-   }
+   },
+   "separado": "al mes suscribiéndote a cada IA por separado",
+   "economiza": "ahorra {valor}/mes"
   },
   "checkout": {
    "title": "Suscribirse a Aura",
@@ -448,8 +456,8 @@
    ]
   },
   "final": {
-   "title": "Pregunta una vez. Recibe la mejor respuesta.",
-   "body": "Empieza gratis ahora. Sin tarjeta.",
+   "title": "Todas las mejores IA. Una suscripción. En reales.",
+   "body": "Empieza gratis, sin tarjeta. Al suscribirte, tienes 7 días para pedir tu dinero de vuelta.",
    "cta": "Empieza gratis",
    "secondary": "Ver precios"
   },
@@ -512,18 +520,20 @@
     "Las mejores IA del mundo",
     "en una sola suscripción."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama y Mistral en una sola conversación. Aura elige la IA adecuada para cada pregunta, compara respuestas y te avisa cuando no coinciden.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama y Mistral en una sola conversación, por menos de lo que cuesta ChatGPT solo. Aura elige la IA adecuada para cada pedido, compara respuestas, te avisa cuando no coinciden y además crea imágenes, videos y sitios web.",
    "precoAntes": "desde",
    "preco": "R$ 89,90/mes",
    "cta": "Empieza gratis",
    "abaixo": "Gratis para empezar, sin tarjeta · Garantía de 7 días en planes de pago",
-   "janela": "Aura · nuevo chat"
+   "janela": "Aura · nuevo chat",
+   "ancora": "R$ 631/mes por separado"
   },
   "barra": {
    "antes": "Desde",
    "preco": "R$ 89,90",
    "depois": "/mes facturado anualmente",
-   "cta": "Ver planes"
+   "cta": "Ver planes",
+   "ancora": "R$ 631/mes por separado"
   },
   "economize": {
    "titulo": [
@@ -653,7 +663,8 @@
    "precos": "Precios",
    "comparar": "Comparar",
    "studio": "Studio",
-   "verTodos": "Mira cómo lo usa cada perfil"
+   "verTodos": "Mira cómo lo usa cada perfil",
+   "code": "Aura Code"
   },
   "migalha": {
    "inicio": "Inicio"
@@ -685,7 +696,30 @@
    "planoTitulo": "El plan adecuado para ti",
    "faqTitulo": "Preguntas de personas como tú",
    "outros": "Otros perfiles",
-   "heliceLegenda": "Seis familias de IA trabajando en torno a tu petición"
+   "heliceLegenda": "Seis familias de IA trabajando en torno a tu petición",
+   "precoNota": "desde R$ 89,90/mes · 7 días de garantía",
+   "inclusoTitulo": "Y todo eso viene en el mismo plan",
+   "inclusoSub": "No pagas una herramienta para cada cosa. La suscripción de Aura ya incluye:",
+   "incluso": [
+    {
+     "titulo": "Todas las IA de conversación",
+     "texto": "GPT, Claude, Gemini, Grok, Llama y Mistral, con Aura eligiendo la mejor para cada pedido."
+    },
+    {
+     "titulo": "Imágenes y videos en Studio",
+     "texto": "Créditos cada mes para crear imágenes con Nano Banana y videos con Seedance, Kling, Veo y Hailuo."
+    },
+    {
+     "titulo": "Sitios y sistemas con Aura Code",
+     "texto": "Describe el sitio, mira la vista previa en vivo y publica con un clic, sin programar."
+    },
+    {
+     "titulo": "Aura en WhatsApp",
+     "texto": "Sigue la conversación desde el móvil, en la app que ya usas todo el día."
+    }
+   ],
+   "verStudio": "Conocer Studio",
+   "verCode": "Conocer Aura Code"
   },
   "chat": {
    "titulo": "Pregunta lo que quieras",
