@@ -14,6 +14,12 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.13.1] - 2026-12-13
+
+### Corrigido
+- Aura Code na vitrine (sem banco): a Vercel roda vários servidores e cada um tem a própria memória, então o projeto "sumia" e a prévia mostrava "Site não encontrado". Sem banco, os projetos e os registros do Aura Dados agora ficam no navegador e a prévia é montada na hora (/s/previa_local, que não guarda nada e só aceita envio da própria Aura). Publicar fica desligado nesse modo, com aviso.
+- O site de exemplo não usa mais fotos aleatórias (mostravam coisas sem relação); a IA usa artes próprias e deixa um espaço marcado para a foto real.
+
 ## [1.13.0] - 2026-12-13
 
 ### Novo

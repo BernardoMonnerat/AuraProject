@@ -25,6 +25,88 @@ const nomeDoPedido = (p: string) => {
   return (m?.[1] ?? t.split(" ").slice(0, 5).join(" ")).slice(0, 40).replace(/^./, (c) => c.toUpperCase());
 };
 
+/**
+ * Sem banco (vitrine na Vercel), os projetos e os registros do Aura Dados ficam no navegador: cada servidor da Vercel
+ * tem a própria memória, então guardar no servidor faria o projeto "sumir" entre um pedido e outro.
+ */
+const NO_NAVEGADOR = "aura-code-local";
+const navegador = {
+  todos(): Record<string, ProjetoCode> {
+    try {
+      return JSON.parse(localStorage.getItem(NO_NAVEGADOR) ?? "{}");
+    } catch {
+      return {};
+    }
+  },
+  gravar(p: ProjetoCode) {
+    const t = navegador.todos();
+    t[p.id] = { ...p, conversa: p.conversa.map(({ antes: _a, ...m }) => m) };
+    try {
+      localStorage.setItem(NO_NAVEGADOR, JSON.stringify(t));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  apagar(id: string) {
+    const t = navegador.todos();
+    delete t[id];
+    try {
+      localStorage.setItem(NO_NAVEGADOR, JSON.stringify(t));
+      localStorage.removeItem(`aura-code-dados:${id}`);
+    } catch {}
+  },
+  lista(): Resumo[] {
+    return Object.values(navegador.todos())
+      .sort((a, b) => b.atualizado.localeCompare(a.atualizado))
+      .map((p) => ({ id: p.id, nome: p.nome, atualizado: p.atualizado, slug: null }));
+  },
+  dados(id: string): Record<string, Record<string, unknown>[]> {
+    try {
+      return JSON.parse(localStorage.getItem(`aura-code-dados:${id}`) ?? "{}");
+    } catch {
+      return {};
+    }
+  },
+  gravarDados(id: string, d: Record<string, Record<string, unknown>[]>) {
+    localStorage.setItem(`aura-code-dados:${id}`, JSON.stringify(d));
+  },
+};
+
+/** Responde aos pedidos do Aura Dados da prévia quando os registros ficam no navegador. */
+function dadosNoNavegador(id: string, m: { op: string; c?: string; id?: string; d?: unknown }) {
+  const c = String(m.c ?? "");
+  if (!/^[a-z0-9_-]{1,40}$/.test(c)) throw new Error("Nome de coleção inválido");
+  const todos = navegador.dados(id);
+  const itens = todos[c] ?? [];
+  const agora = new Date().toISOString();
+  const limpo = (d: unknown) => {
+    if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("Envie um objeto");
+    if (JSON.stringify(d).length > 8000) throw new Error("Registro grande demais");
+    const { id: _i, criado: _c, atualizado: _a, ...resto } = d as Record<string, unknown>;
+    return resto;
+  };
+  if (m.op === "listar") return itens;
+  if (m.op === "adicionar") {
+    if (itens.length >= 2000) throw new Error("Coleção cheia");
+    const item = { ...limpo(m.d), id: crypto.randomUUID(), criado: agora, atualizado: agora };
+    navegador.gravarDados(id, { ...todos, [c]: [item, ...itens] });
+    return item;
+  }
+  const i = itens.findIndex((x) => x.id === m.id);
+  if (i < 0) throw new Error("Registro não encontrado");
+  if (m.op === "atualizar") {
+    const item = { ...itens[i], ...limpo(m.d), atualizado: agora };
+    navegador.gravarDados(id, { ...todos, [c]: itens.map((x, k) => (k === i ? item : x)) });
+    return item;
+  }
+  if (m.op === "apagar") {
+    navegador.gravarDados(id, { ...todos, [c]: itens.filter((_, k) => k !== i) });
+    return true;
+  }
+  throw new Error("Operação desconhecida");
+}
+
 /** Coleções do Aura Dados usadas no código (Aura.dados("pedidos")…). */
 const colecoesDe = (a: Arquivos) => [...new Set(Object.values(a).flatMap((c) => [...c.matchAll(/Aura\.dados\(\s*["'`]([a-z0-9_-]{1,40})["'`]/g)].map((m) => m[1])))].sort();
 
@@ -57,24 +139,33 @@ export default function Code() {
   const [explorador, setExplorador] = useState(true);
   const [menuProjetos, setMenuProjetos] = useState(false);
   const [publicarAberto, setPublicarAberto] = useState(false);
+  const [semBanco, setSemBanco] = useState(false);
+  const local = useRef(false);
 
   // ---------- carregar ----------
   const carregarLista = useCallback(async () => {
     try {
-      const j = (await (await fetch("/api/code/projetos", { cache: "no-store" })).json()) as { logado: boolean; demo?: boolean; projetos: Resumo[] };
+      const j = (await (await fetch("/api/code/projetos", { cache: "no-store" })).json()) as { logado: boolean; demo?: boolean; semBanco?: boolean; projetos: Resumo[] };
       setLogado(j.logado);
       setDemo(Boolean(j.demo));
-      setLista(j.projetos ?? []);
-      return j.projetos ?? [];
+      local.current = Boolean(j.semBanco);
+      setSemBanco(local.current);
+      const ps = local.current ? navegador.lista() : j.projetos ?? [];
+      setLista(ps);
+      return ps;
     } catch {
       return [];
     }
   }, []);
 
   const abrirProjeto = useCallback(async (id: string) => {
-    const r = await fetch(`/api/code/projetos/${id}`, { cache: "no-store" });
-    if (!r.ok) return;
-    const { projeto: p } = (await r.json()) as { projeto: ProjetoCode };
+    let p: ProjetoCode | undefined;
+    if (local.current) p = navegador.todos()[id];
+    else {
+      const r = await fetch(`/api/code/projetos/${id}`, { cache: "no-store" });
+      if (r.ok) p = ((await r.json()) as { projeto: ProjetoCode }).projeto;
+    }
+    if (!p) return;
     setProjeto(p);
     setArquivos(p.arquivos);
     setConversa(p.conversa);
@@ -101,6 +192,17 @@ export default function Code() {
   // ---------- salvar ----------
   const salvar = useCallback(async (id: string, mudar: { arquivos?: Arquivos; conversa?: MensagemCode[]; nome?: string }) => {
     setSalvo("salvando");
+    if (local.current) {
+      const atual = navegador.todos()[id];
+      const atualizado = new Date().toISOString();
+      const ok = Boolean(atual) && navegador.gravar({ ...atual!, ...mudar, atualizado });
+      setSalvo(ok ? "salvo" : "erro");
+      if (ok) {
+        setProjeto((p) => (p && p.id === id ? { ...p, atualizado, ...(mudar.nome ? { nome: mudar.nome } : {}) } : p));
+        setLista(navegador.lista());
+      }
+      return ok;
+    }
     const corpo = { ...mudar, conversa: mudar.conversa?.map(({ antes: _a, ...m }) => m) };
     try {
       const r = await fetch(`/api/code/projetos/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
@@ -118,9 +220,18 @@ export default function Code() {
 
   const criarProjeto = useCallback(
     async (nome: string): Promise<ProjetoCode | null> => {
-      const r = await fetch("/api/code/projetos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome }) });
-      const j = (await r.json().catch(() => ({}))) as { projeto?: ProjetoCode; erro?: string };
-      if (!r.ok || !j.projeto) {
+      let r: Response | null = null;
+      let j: { projeto?: ProjetoCode; erro?: string } = {};
+      if (local.current) {
+        const agora = new Date().toISOString();
+        j.projeto = { id: crypto.randomUUID(), nome: nome.slice(0, 80) || "Projeto", arquivos: {}, conversa: [], chave: "", slug: null, publicadoEm: null, atualizado: agora };
+        if (Object.keys(navegador.todos()).length >= 3) j = { erro: "limite_projetos" };
+        else if (!navegador.gravar(j.projeto)) j = { erro: "falha" };
+      } else {
+        r = await fetch("/api/code/projetos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome }) });
+        j = (await r.json().catch(() => ({}))) as { projeto?: ProjetoCode; erro?: string };
+      }
+      if ((r && !r.ok) || !j.projeto) {
         mostrarErro(j.erro ?? "falha");
         return null;
       }
@@ -281,7 +392,8 @@ export default function Code() {
   }
 
   async function apagarProjeto(id: string) {
-    await fetch(`/api/code/projetos/${id}`, { method: "DELETE" });
+    if (local.current) navegador.apagar(id);
+    else await fetch(`/api/code/projetos/${id}`, { method: "DELETE" });
     const resto = lista.filter((p) => p.id !== id);
     setLista(resto);
     if (projeto?.id === id) {
@@ -309,7 +421,9 @@ export default function Code() {
   const qtd = Object.keys(arquivos).length;
   const paginas = Object.keys(arquivos).filter((c) => c.endsWith(".html")).sort();
   const colecoes = useMemo(() => colecoesDe(arquivos), [arquivos]);
-  const srcPrevia = projeto && pagina && arquivos[pagina] ? `/s/r_${projeto.chave}/${pagina}?v=${versao}` : null;
+  const temPrevia = Boolean(projeto && pagina && arquivos[pagina]);
+  const srcPrevia = temPrevia && !semBanco ? `/s/r_${projeto!.chave}/${pagina}?v=${versao}` : null;
+  const [versaoDados, setVersaoDados] = useState(0);
   const desatualizado = Boolean(projeto?.publicadoEm && projeto.atualizado > projeto.publicadoEm);
   // Durante a escrita, a aba Código mostra o arquivo sendo escrito.
   const codigoAoVivo = useMemo(() => {
@@ -356,7 +470,7 @@ export default function Code() {
             {a === "previa" ? t.previa : a === "codigo" ? t.codigo : t.dados}
           </button>
         ))}
-        {aba === "previa" && srcPrevia && (
+        {aba === "previa" && temPrevia && (
           <div className="ml-auto flex items-center gap-1">
             {paginas.length > 1 && (
               <select value={pagina ?? ""} onChange={(e) => setPagina(e.target.value)} aria-label={t.pagina} className="h-7 rounded-md border border-line bg-bg px-2 text-xs">
@@ -374,23 +488,38 @@ export default function Code() {
             <IconeBotao rotulo={t.recarregar} onClick={() => setVersao((v) => v + 1)}>
               <RefreshCw size={14} />
             </IconeBotao>
-            <a href={srcPrevia} target="_blank" rel="noopener" title={t.novaAba} aria-label={t.novaAba} className="grid h-7 w-7 place-items-center rounded-md text-muted hover:bg-ink/5 hover:text-text">
-              <ExternalLink size={14} />
-            </a>
+            {srcPrevia && (
+              <a href={srcPrevia} target="_blank" rel="noopener" title={t.novaAba} aria-label={t.novaAba} className="grid h-7 w-7 place-items-center rounded-md text-muted hover:bg-ink/5 hover:text-text">
+                <ExternalLink size={14} />
+              </a>
+            )}
           </div>
         )}
       </div>
       <div className="relative min-h-0 flex-1 bg-bg">
         {aba === "previa" &&
-          (srcPrevia ? (
+          (temPrevia ? (
             <div className={`h-full ${celular ? "grid place-items-center overflow-auto p-4" : ""}`}>
+              {semBanco ? (
+                <PreviaNoNavegador
+                  titulo={t.previa}
+                  projetoId={projeto!.id}
+                  arquivos={arquivos}
+                  pagina={pagina!}
+                  versao={versao}
+                  className={celular ? "h-[700px] max-h-full w-[375px] rounded-[28px] border-[6px] border-ink/80 bg-white shadow-elev" : "h-full w-full bg-white"}
+                  mudarPagina={setPagina}
+                  mudouDados={() => setVersaoDados((v) => v + 1)}
+                />
+              ) : (
               <iframe
-                key={srcPrevia}
-                src={srcPrevia}
+                key={srcPrevia ?? ""}
+                src={srcPrevia ?? undefined}
                 title={t.previa}
                 sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"
                 className={celular ? "h-[700px] max-h-full w-[375px] rounded-[28px] border-[6px] border-ink/80 bg-white shadow-elev" : "h-full w-full bg-white"}
               />
+              )}
             </div>
           ) : (
             <Vazio icone={<Globe size={22} />} texto={gerando ? t.pensando : t.previaVazia} girando={Boolean(gerando)} />
@@ -404,7 +533,7 @@ export default function Code() {
             salvar={salvarMao}
           />
         )}
-        {aba === "dados" && <PainelDados t={t} chave={projeto?.chave ?? null} colecoes={colecoes} versao={versao} />}
+        {aba === "dados" && <PainelDados t={t} chave={semBanco ? null : projeto?.chave ?? null} localId={semBanco ? projeto?.id ?? null : null} colecoes={colecoes} versao={versao + versaoDados} />}
       </div>
     </div>
   );
@@ -459,6 +588,7 @@ export default function Code() {
                   setLista((l) => l.map((x) => (x.id === projeto.id ? { ...x, slug } : x)));
                 }}
                 erro={mostrarErro}
+                semBanco={semBanco}
               />
             )}
           </div>
@@ -935,13 +1065,14 @@ function VisorCodigo({ t, caminho, conteudo, aoVivo, salvar }: { t: TextoCode; c
   );
 }
 
-function PainelDados({ t, chave, colecoes, versao }: { t: TextoCode; chave: string | null; colecoes: string[]; versao: number }) {
+function PainelDados({ t, chave, localId, colecoes, versao }: { t: TextoCode; chave: string | null; localId: string | null; colecoes: string[]; versao: number }) {
   const [atual, setAtual] = useState<string | null>(null);
   const [itens, setItens] = useState<Record<string, unknown>[] | null>(null);
   const [carregando, setCarregando] = useState(false);
   const col = atual && colecoes.includes(atual) ? atual : colecoes[0] ?? null;
 
   const carregar = useCallback(async () => {
+    if (localId && col) return setItens(navegador.dados(localId)[col] ?? []);
     if (!chave || !col) return;
     setCarregando(true);
     try {
@@ -951,12 +1082,12 @@ function PainelDados({ t, chave, colecoes, versao }: { t: TextoCode; chave: stri
       setItens([]);
     }
     setCarregando(false);
-  }, [chave, col]);
+  }, [chave, localId, col]);
   useEffect(() => {
     carregar();
   }, [carregar, versao]);
 
-  if (!chave || !col) return <Vazio icone={<Database size={22} />} texto={t.semDados} />;
+  if ((!chave && !localId) || !col) return <Vazio icone={<Database size={22} />} texto={t.semDados} />;
   const colunas = [...new Set((itens ?? []).flatMap((i) => Object.keys(i)))].filter((k) => !["id", "atualizado"].includes(k)).slice(0, 6);
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -1003,7 +1134,8 @@ function PainelDados({ t, chave, colecoes, versao }: { t: TextoCode; chave: stri
                     <button
                       type="button"
                       onClick={async () => {
-                        await fetch(`/api/code/dados/r_${chave}/${col}/${i.id}`, { method: "DELETE" });
+                        if (localId) dadosNoNavegador(localId, { op: "apagar", c: col, id: String(i.id) });
+                        else await fetch(`/api/code/dados/r_${chave}/${col}/${i.id}`, { method: "DELETE" });
                         carregar();
                       }}
                       className="rounded-md px-2 py-1 text-muted hover:bg-red-500/10 hover:text-red-500"
@@ -1022,8 +1154,8 @@ function PainelDados({ t, chave, colecoes, versao }: { t: TextoCode; chave: stri
 }
 
 function Publicar({
-  t, projeto, desatualizado, fechar, mudou, erro,
-}: { t: TextoCode; projeto: ProjetoCode; desatualizado: boolean; fechar: () => void; mudou: (slug: string | null, publicadoEm: string | null) => void; erro: (c: string) => void }) {
+  t, projeto, desatualizado, fechar, mudou, erro, semBanco,
+}: { t: TextoCode; projeto: ProjetoCode; desatualizado: boolean; fechar: () => void; mudou: (slug: string | null, publicadoEm: string | null) => void; erro: (c: string) => void; semBanco: boolean }) {
   const [ocupado, setOcupado] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const link = projeto.slug && projeto.publicadoEm ? `${window.location.origin}/s/${projeto.slug}/` : null;
@@ -1041,7 +1173,9 @@ function Publicar({
       <div className="absolute right-0 top-10 z-40 w-[320px] rounded-2xl border border-line bg-elevated p-4 shadow-elev">
         <p className="font-semibold">{t.publicarTitulo}</p>
         <p className="mt-1 text-xs leading-relaxed text-muted">{t.publicarSub}</p>
-        {link ? (
+        {semBanco ? (
+          <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-700 dark:text-amber-200">{t.publicarSemBanco}</p>
+        ) : link ? (
           <>
             <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-line bg-bg p-1.5 pl-2.5">
               <span className="min-w-0 flex-1 truncate font-mono text-xs">{link.replace(/^https?:\/\//, "")}</span>
@@ -1068,6 +1202,67 @@ function Publicar({
           </button>
         )}
       </div>
+    </>
+  );
+}
+
+/**
+ * Prévia sem banco: manda os arquivos por um formulário para dentro da moldura (rota /s/previa_local, que não guarda
+ * nada) e responde ao Aura Dados e aos links entre páginas pelo postMessage, com os registros guardados no navegador.
+ */
+function PreviaNoNavegador({
+  titulo, projetoId, arquivos, pagina, versao, className, mudarPagina, mudouDados,
+}: {
+  titulo: string; projetoId: string; arquivos: Arquivos; pagina: string; versao: number; className: string;
+  mudarPagina: (p: string) => void; mudouDados: () => void;
+}) {
+  const moldura = useRef<HTMLIFrameElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const nome = useMemo(() => `previa-${Math.random().toString(36).slice(2)}`, []);
+  const json = useMemo(() => JSON.stringify(arquivos), [arquivos]);
+
+  useEffect(() => {
+    const f = form.current;
+    if (!f) return;
+    (f.elements.namedItem("arquivos") as HTMLInputElement).value = json;
+    (f.elements.namedItem("pagina") as HTMLInputElement).value = pagina;
+    f.submit();
+  }, [json, pagina, versao]);
+
+  useEffect(() => {
+    function ouvir(e: MessageEvent) {
+      const janela = moldura.current?.contentWindow;
+      const m = e.data as { aura?: number; op?: string; n?: number; pagina?: string; c?: string; id?: string; d?: unknown };
+      if (!janela || e.source !== janela || !m || m.aura !== 1) return;
+      if (m.op === "pagina") {
+        if (typeof m.pagina === "string") mudarPagina(m.pagina);
+        return;
+      }
+      try {
+        const valor = dadosNoNavegador(projetoId, m as { op: string });
+        janela.postMessage({ auraResposta: 1, n: m.n, valor }, "*");
+        if (m.op !== "listar") mudouDados();
+      } catch (err) {
+        janela.postMessage({ auraResposta: 1, n: m.n, erro: (err as Error).message }, "*");
+      }
+    }
+    window.addEventListener("message", ouvir);
+    return () => window.removeEventListener("message", ouvir);
+  }, [projetoId, mudarPagina, mudouDados]);
+
+  return (
+    <>
+      <form ref={form} method="post" action="/s/previa_local" target={nome} className="hidden">
+        <input type="hidden" name="arquivos" />
+        <input type="hidden" name="pagina" />
+      </form>
+      <iframe
+        ref={moldura}
+        name={nome}
+        title={titulo}
+        sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"
+        className={className}
+      />
     </>
   );
 }

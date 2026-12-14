@@ -18,7 +18,7 @@ const CAMPOS = "id, user_id, nome, arquivos, conversa, chave, slug, publicado, p
 export async function GET() {
   const admin = createAdminClient();
   if (!admin)
-    return resp({ logado: true, demo: true, projetos: [...memoria.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map((l) => ({ id: l.id, nome: l.nome, atualizado: l.updated_at, slug: l.slug })) });
+    return resp({ logado: true, demo: true, semBanco: true, projetos: [...memoria.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map((l) => ({ id: l.id, nome: l.nome, atualizado: l.updated_at, slug: l.slug })) });
   const sb = await createClient();
   const {
     data: { user },
