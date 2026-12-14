@@ -1,3 +1,4 @@
+import { base } from "@/lib/idiomas";
 import Link from "next/link";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
@@ -49,7 +50,7 @@ export function PaginaComo({ lang }: { lang: Lang }) {
       <JsonLdPagina lang={lang} caminho={aqui} nome={tp.como.meta.title} descricao={tp.como.meta.description} migalhas={migalhas(lang, tp.nav.produto, aqui)} />
       <Cabecalho lang={lang} nome={tp.nav.produto} kicker={tp.como.kicker} titulo={tp.como.titulo} sub={tp.como.sub} />
       <ComoFunciona t={t.what} />
-      <PainelRaioX t={tp.como.painel} lang={lang} />
+      <PainelRaioX t={tp.como.painel} lang={base(lang)} />
       <Diferenciais t={t.diff} />
       <Comparar t={t.compare} />
       <ParaQuem lang={lang} />

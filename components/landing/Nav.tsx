@@ -7,7 +7,8 @@ import { AuraWordmark } from "@/components/brand/AuraMark";
 import Button from "@/components/ui/Button";
 import type { Copy } from "@/lib/landing-copy";
 import type { PaginasCopy } from "@/lib/paginas-copy";
-import { BotaoIdioma, BotaoTema } from "./Preferencias";
+import { BotaoTema } from "./Preferencias";
+import SeletorIdioma, { type OpcaoIdioma } from "./SeletorIdioma";
 
 export interface LinkNav {
   href: string;
@@ -17,13 +18,14 @@ export interface LinkNav {
 
 /**
  * Menu do site: páginas principais + lista "Para quem" (landing pages por perfil).
- * `atual` marca a página aberta (aria-current); `alt` é a mesma página no outro idioma.
+ * `atual` marca a página aberta (aria-current); `idiomas` = a mesma página em cada idioma (seletor com bandeiras).
  */
 export default function Nav({
   t,
   tp,
   home,
-  alt,
+  lang,
+  idiomas,
   atual,
   links,
   perfis,
@@ -31,7 +33,8 @@ export default function Nav({
   t: Copy["nav"];
   tp: PaginasCopy["nav"];
   home: string;
-  alt: string;
+  lang: string;
+  idiomas: OpcaoIdioma[];
   atual: string;
   links: { como: string; precos: string; comparar: string; studio: string };
   perfis: LinkNav[];
@@ -120,7 +123,7 @@ export default function Nav({
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <BotaoIdioma t={t} href={alt} />
+          <SeletorIdioma t={t} atual={lang} opcoes={idiomas} />
           <BotaoTema t={t} />
           <Button variant="ghost" size="sm" href="/login">
             {t.signIn}
@@ -160,7 +163,7 @@ export default function Nav({
             ))}
           </nav>
           <div className="mt-3 flex items-center gap-2">
-            <BotaoIdioma t={t} href={alt} />
+            <SeletorIdioma t={t} atual={lang} opcoes={idiomas} compacto />
             <Button variant="secondary" href="/login" className="flex-1">
               {t.signIn}
             </Button>

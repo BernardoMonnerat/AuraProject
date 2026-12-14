@@ -8,7 +8,7 @@ import {
   type Formato, type ModeloStudioId, type OcasiaoId,
 } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
-import type { Lang } from "@/lib/landing-copy";
+import type { LangBase as Lang } from "@/lib/idiomas";
 import PainelExtras from "./PainelExtras";
 import { EXTRAS_VAZIOS, extrasApi, type CenaEd, type ExtrasEd, type Marca, type ProjetoP } from "./tipos";
 

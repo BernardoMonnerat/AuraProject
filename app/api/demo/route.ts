@@ -17,7 +17,8 @@ import { streamCompletion, type ORMessage } from "@/lib/openrouter";
 import { hit } from "@/lib/ratelimit";
 import { clientIp, isJson, lerJson, sameOrigin } from "@/lib/security";
 import { chaveDemo, consumirCota } from "@/lib/visitante";
-import { COPY, type Lang } from "@/lib/landing-copy";
+import { COPY } from "@/lib/landing-copy";
+import { base, ehIdioma, idioma, type LangBase as Lang } from "@/lib/idiomas";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
 import { SEGMENTOS } from "@/lib/rotas";
 import { PRECOS, reais } from "@/lib/precos";
@@ -106,7 +107,10 @@ export async function POST(req: Request) {
   const leitura = await lerJson(req, 16_000);
   if (!leitura.ok) return erro(400, "invalid");
   const c = (leitura.dados ?? {}) as { lang?: unknown; mensagens?: unknown };
-  const lang: Lang = c.lang === "en" ? "en" : "pt";
+  // Idioma da página (qualquer um de lib/idiomas.ts). Textos fixos em pt/en; a IA responde no idioma da página.
+  const codigo = typeof c.lang === "string" && ehIdioma(c.lang) ? c.lang : "pt";
+  const lang: Lang = base(codigo);
+  const nomeIdioma = codigo === "en" ? "English" : new Intl.DisplayNames(["en"], { type: "language" }).of(idioma(codigo).tag) ?? "English";
   if (!Array.isArray(c.mensagens) || c.mensagens.length === 0 || c.mensagens.length > 8) return erro(400, "invalid");
   const historico: ORMessage[] = [];
   for (const m of c.mensagens as { role?: unknown; content?: unknown }[]) {
@@ -158,7 +162,7 @@ export async function POST(req: Request) {
           const sistema =
             (lang === "pt"
               ? "Você é a Aura, assistente de IA brasileira, conversando com um visitante no site. Responda em português do Brasil, de forma útil, clara e curta (no máximo 180 palavras). Se perguntarem sobre a Aura, use SOMENTE os fatos abaixo; se não souber, diga que a pessoa pode ver em Preços ou criar uma conta grátis. Nunca invente recursos, preços ou promoções.\n\nFatos da Aura:\n"
-              : "You are Aura, a Brazilian AI assistant, chatting with a visitor on the website. Answer in English, helpfully, clearly and briefly (180 words max). If asked about Aura, use ONLY the facts below; if unsure, point them to Pricing or a free account. Never invent features, prices or promotions.\n\nAura facts:\n") + fatos(lang);
+              : `You are Aura, a Brazilian AI assistant, chatting with a visitor on the website. Answer in ${nomeIdioma}, helpfully, clearly and briefly (180 words max). If asked about Aura, use ONLY the facts below; if unsure, point them to Pricing or a free account. Never invent features, prices or promotions.\n\nAura facts:\n`) + fatos(lang);
           for await (const ev of streamCompletion({ model: usado.openRouterId, messages: [{ role: "system", content: sistema }, ...historico], maxTokens: 450, signal: req.signal })) {
             if (ev.type === "delta") enviar({ tipo: "texto", t: ev.text });
             else if (ev.type === "usage") custo = Number(ev.usage.cost ?? 0);

@@ -7,7 +7,7 @@ import AuraMark from "@/components/brand/AuraMark";
 import { reais } from "@/lib/precos";
 import { COMBO_STUDIO, PACOTE_STUDIO, planoStudio, precoStudio, type CicloStudio, type PlanoStudioId } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
-import type { Lang } from "@/lib/landing-copy";
+import type { LangBase as Lang } from "@/lib/idiomas";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

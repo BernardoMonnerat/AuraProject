@@ -95,7 +95,7 @@ export default function Diferenciais({ t }: { t: Copy["diff"] }) {
                 </div>
                 <div className="relative z-10 flex flex-col gap-1.5">
                   <h3 className={`text-lg font-medium tracking-tight ${destaque ? "text-white" : "text-text"}`}>{card.title}</h3>
-                  <p className={`text-sm leading-relaxed ${destaque ? "text-indigo-100/80" : "text-muted"}`}>{card.body}</p>
+                  <p className={`text-sm leading-relaxed ${destaque ? "text-blue-100/80" : "text-muted"}`}>{card.body}</p>
                 </div>
               </motion.li>
             );

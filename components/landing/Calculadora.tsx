@@ -1,5 +1,6 @@
 "use client";
 
+import { idioma } from "@/lib/idiomas";
 import { useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { Check } from "lucide-react";
@@ -13,7 +14,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
   const total = t.items.filter((i) => marcados.includes(i.id)).reduce((s, i) => s + i.price, 0);
   const economia = Math.max(0, (total - aura) * 12);
   const fmt = { style: "currency", currency: "BRL", maximumFractionDigits: 0 } as const;
-  const locale = lang === "pt" ? "pt-BR" : "en-US";
+  const locale = idioma(lang).tag;
 
   function alternar(id: string) {
     setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));

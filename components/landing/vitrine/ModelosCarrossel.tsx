@@ -3,16 +3,14 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProviderMark from "@/components/ui/ProviderMark";
-import type { Lang } from "@/lib/landing-copy";
-import { VITRINE } from "@/lib/vitrine-copy";
+import type { Vitrine } from "@/lib/vitrine-copy";
 import { PROVIDERS, type ProviderInfo } from "@/lib/providers";
 
 /**
  * Carrossel em leque com as seis famílias de IA: a do meio fica grande e acesa, as dos lados vão diminuindo.
  * Clicar num cartão ou nas setas traz ele para o meio; embaixo aparece o que aquela IA faz de melhor.
  */
-export default function ModelosCarrossel({ lang }: { lang: Lang }) {
-  const t = VITRINE[lang].modelos;
+export default function ModelosCarrossel({ t }: { t: Vitrine["modelos"] }) {
   const n = t.lista.length;
   const [meio, setMeio] = useState(1);
   const andar = (d: number) => setMeio((m) => (m + d + n) % n);
@@ -46,7 +44,7 @@ export default function ModelosCarrossel({ lang }: { lang: Lang }) {
               tabIndex={longe > 2 ? -1 : 0}
               className={`absolute left-1/2 top-1/2 flex h-[220px] w-[170px] flex-col justify-between rounded-3xl border p-4 text-left transition-all duration-500 ease-out sm:h-[250px] sm:w-[200px] ${
                 d === 0
-                  ? "border-violet-400/50 bg-gradient-to-b from-indigo-500/25 via-violet-600/15 to-surface shadow-[0_0_60px_-15px_rgba(139,92,246,0.9)]"
+                  ? "border-blue-400/50 bg-gradient-to-b from-blue-500/25 via-blue-600/15 to-surface shadow-[0_0_60px_-15px_rgba(59,130,246,0.9)]"
                   : "border-ink/10 bg-surface/80"
               }`}
               style={{

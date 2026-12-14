@@ -2,14 +2,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import LandingSegmento from "@/components/site/LandingSegmento";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
-import { SEGMENTOS, SLUG_SEGMENTO, segmentoPorSlug } from "@/lib/rotas";
+import { SEGMENTOS, slugSegmento, segmentoPorSlug } from "@/lib/rotas";
 import { metadataPagina } from "@/lib/seo";
 
 type Props = { params: Promise<{ segmento: string }> };
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return SEGMENTOS.map((s) => ({ segmento: SLUG_SEGMENTO[s].pt }));
+  return SEGMENTOS.map((s) => ({ segmento: slugSegmento(s, "pt") }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import { PRECOS, reais } from "@/lib/precos";
 import { COMBO_STUDIO, PACOTE_STUDIO, PLANOS_STUDIO, planoStudio, precoStudio, videosPorCreditos, type CicloStudio } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
-import type { Lang } from "@/lib/landing-copy";
+import type { LangBase as Lang } from "@/lib/idiomas";
 import CompraStudio, { type ProdutoStudio } from "./CompraStudio";
 
 /** Cards dos planos do Studio (mensal ou anual) + pacote avulso + combinado Chat + Studio. `compacto` = versão para dentro do app. */

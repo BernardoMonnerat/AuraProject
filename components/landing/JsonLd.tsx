@@ -1,6 +1,8 @@
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { PRECOS } from "@/lib/precos";
-import { CAMINHO, siteUrl } from "@/lib/seo";
+import { siteUrl } from "@/lib/seo";
+import { caminho } from "@/lib/rotas";
+import { idioma } from "@/lib/idiomas";
 
 /**
  * Dados estruturados (schema.org) para Google, Bing e buscadores de IA:
@@ -10,8 +12,9 @@ import { CAMINHO, siteUrl } from "@/lib/seo";
 export default function JsonLd({ lang }: { lang: Lang }) {
   const t = COPY[lang];
   const base = siteUrl();
-  const url = `${base}${CAMINHO[lang] === "/" ? "" : CAMINHO[lang]}`;
-  const inLanguage = lang === "pt" ? "pt-BR" : "en";
+  const casa = caminho({ pagina: "home" }, lang);
+  const url = `${base}${casa === "/" ? "" : casa}`;
+  const inLanguage = idioma(lang).tag;
   const preco = (c: number) => (c / 100).toFixed(2);
 
   const grafo = {

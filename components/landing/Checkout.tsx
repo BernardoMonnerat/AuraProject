@@ -188,13 +188,13 @@ export default function Checkout({
             </div>
             {plano === "business" && (
               <div className="mt-3 flex items-center justify-between text-sm">
-                <span className="text-muted">{lang === "en" ? "People on the team" : "Pessoas na equipe"}</span>
+                <span className="text-muted">{lang !== "pt" ? "People on the team" : "Pessoas na equipe"}</span>
                 <div className="inline-flex items-center gap-1 rounded-full border border-line p-0.5">
-                  <button type="button" disabled={!!pix || assentos <= 1} onClick={() => setAssentos((n) => Math.max(1, n - 1))} aria-label={lang === "en" ? "Fewer people" : "Menos pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
+                  <button type="button" disabled={!!pix || assentos <= 1} onClick={() => setAssentos((n) => Math.max(1, n - 1))} aria-label={lang !== "pt" ? "Fewer people" : "Menos pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
                     <Minus size={13} />
                   </button>
                   <span className="min-w-[2ch] text-center font-medium tabular-nums">{assentos}</span>
-                  <button type="button" disabled={!!pix || assentos >= MAX_ASSENTOS} onClick={() => setAssentos((n) => Math.min(MAX_ASSENTOS, n + 1))} aria-label={lang === "en" ? "More people" : "Mais pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
+                  <button type="button" disabled={!!pix || assentos >= MAX_ASSENTOS} onClick={() => setAssentos((n) => Math.min(MAX_ASSENTOS, n + 1))} aria-label={lang !== "pt" ? "More people" : "Mais pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
                     <Plus size={13} />
                   </button>
                 </div>

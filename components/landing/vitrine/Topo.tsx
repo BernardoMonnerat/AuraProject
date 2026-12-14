@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { ChatTopo } from "@/components/site/ChatAura";
 import ProviderMark from "@/components/ui/ProviderMark";
 import type { Lang } from "@/lib/landing-copy";
@@ -34,7 +35,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
   const t = VITRINE[lang].topo;
   return (
     <section className="relative overflow-hidden" aria-labelledby="titulo-principal">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_55%_at_50%_0%,rgba(70,92,255,0.28),transparent_70%),radial-gradient(35%_40%_at_85%_30%,rgba(192,38,211,0.14),transparent_70%)]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_55%_at_50%_0%,rgba(37,99,235,0.28),transparent_70%),radial-gradient(35%_40%_at_85%_30%,rgba(14,165,233,0.14),transparent_70%)]" aria-hidden="true" />
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-content px-5 pt-12 text-center sm:pt-16">
@@ -43,8 +44,8 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
           {LEQUE.map((i) => (
             <li key={i.id} className="shrink-0" style={{ transform: `rotate(${i.giro}deg) translateY(${i.y}px)` }}>
               <div
-                className={`aura-flutua grid place-items-center rounded-2xl shadow-[0_18px_40px_-14px_rgba(70,92,255,0.6)] ${
-                  i.id === "aura" ? "h-14 w-14 bg-[#0b0b24] ring-1 ring-violet-400/50 sm:h-20 sm:w-20" : "h-9 w-9 bg-white ring-1 ring-black/5 sm:h-14 sm:w-14"
+                className={`aura-flutua grid place-items-center rounded-2xl shadow-[0_18px_40px_-14px_rgba(37,99,235,0.6)] ${
+                  i.id === "aura" ? "h-14 w-14 bg-[#06122e] ring-1 ring-blue-400/50 sm:h-20 sm:w-20" : "h-9 w-9 bg-white ring-1 ring-black/5 sm:h-14 sm:w-14"
                 }`}
                 style={{ animationDelay: `${i.giro * 0.25}s` }}
               >
@@ -81,7 +82,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
         <div className="fade-up fade-up-3 mt-9 flex flex-col items-center gap-4">
           <Link
             href="/app"
-            className="inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-gradient-to-r from-[#2f5bff] via-[#6d5bff] to-[#c044f0] px-8 text-base font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_50px_-8px_rgba(109,91,255,0.9)] transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110"
+            className="inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-8 text-base font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_50px_-8px_rgba(37,99,235,0.9)] transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110"
           >
             {t.cta}
           </Link>
@@ -91,7 +92,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
 
       {/* O app numa janela */}
       <div id="topo-fim" className="relative mx-auto mt-14 max-w-[1000px] px-5 pb-20 sm:mt-16 lg:pb-28">
-        <div className="pointer-events-none absolute inset-x-10 -top-10 bottom-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(109,91,255,0.45),transparent)] blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-10 -top-10 bottom-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),transparent)] blur-3xl" aria-hidden="true" />
         <div className="relative overflow-hidden rounded-[1.75rem] border border-ink/15 bg-elevated/80 p-2 shadow-elev backdrop-blur-xl sm:p-3">
           <div className="flex items-center gap-2 px-3 pb-2.5 pt-1" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
@@ -99,11 +100,11 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
             <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />
             <span className="ml-3 text-xs text-muted">{t.janela}</span>
           </div>
-          <ChatTopo lang={lang} />
+          <ChatTopo lang={lang} t={PAGINAS_COPY[lang].chat} />
         </div>
       </div>
 
-      <BarraPreco lang={lang} planos={planos} />
+      <BarraPreco t={VITRINE[lang].barra} planos={planos} />
     </section>
   );
 }

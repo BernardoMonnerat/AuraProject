@@ -3,7 +3,7 @@
 import { BadgeCheck, Captions, Mic, Music } from "lucide-react";
 import { EXTRAS_STUDIO, VOZES_NARRACAO, type VozId } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
-import type { Lang } from "@/lib/landing-copy";
+import type { LangBase as Lang } from "@/lib/idiomas";
 import type { ExtrasEd, Marca } from "./tipos";
 
 /** Acabamento: legenda, narração, música e tela final da marca. Usado no vídeo completo e no acabamento de um clipe. */

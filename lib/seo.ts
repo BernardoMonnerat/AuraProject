@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { COPY, type Lang } from "./landing-copy";
 import { caminho, type Onde } from "./rotas";
+import { idioma } from "./idiomas";
+import { idiomaPronto, idiomasProntos } from "./i18n";
 
 /** Endereço público do site. Defina NEXT_PUBLIC_SITE_URL na Vercel (ex.: https://aura.app.br). */
 export function siteUrl(): string {
@@ -14,54 +16,40 @@ export function siteUrl(): string {
   }
 }
 
-export const CAMINHO: Record<Lang, string> = { pt: "/", en: "/en" };
-const LOCALE: Record<Lang, string> = { pt: "pt_BR", en: "en_US" };
+const ROBOS = { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } as const;
+
+/** hreflang de uma página: só os idiomas já traduzidos, mais o x-default (português). */
+function alternativas(onde: Onde) {
+  const languages: Record<string, string> = {};
+  for (const c of idiomasProntos()) languages[idioma(c).tag] = caminho(onde, c);
+  languages["x-default"] = caminho(onde, "pt");
+  return languages;
+}
 
 /** Título, descrição, canônico, hreflang, Open Graph e Twitter de cada idioma. */
 export function metadataDe(lang: Lang): Metadata {
-  const m = COPY[lang].meta;
-  return {
-    title: { absolute: m.title },
-    description: m.description,
-    keywords: m.keywords,
-    alternates: {
-      canonical: CAMINHO[lang],
-      languages: { "pt-BR": "/", en: "/en", "x-default": "/" },
-    },
-    openGraph: {
-      type: "website",
-      siteName: "Aura",
-      title: m.title,
-      description: m.description,
-      url: CAMINHO[lang],
-      locale: LOCALE[lang],
-      alternateLocale: LOCALE[lang === "pt" ? "en" : "pt"],
-    },
-    twitter: { card: "summary_large_image", title: m.title, description: m.description },
-    robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
-  };
+  return metadataPagina({ pagina: "home" }, lang, COPY[lang].meta);
 }
 
 /** Título, descrição, canônico e hreflang de qualquer página do mapa (lib/rotas.ts). */
-export function metadataPagina(onde: Onde, lang: Lang, m: { title: string; description: string; keywords?: string[] }): Metadata {
-  const pt = caminho(onde, "pt");
-  const en = caminho(onde, "en");
-  const aqui = lang === "pt" ? pt : en;
+export function metadataPagina(onde: Onde, lang: Lang, m: { title: string; description: string; keywords?: readonly string[] }): Metadata {
+  const aqui = caminho(onde, lang);
   return {
     title: { absolute: m.title },
     description: m.description,
-    keywords: m.keywords,
-    alternates: { canonical: aqui, languages: { "pt-BR": pt, en, "x-default": pt } },
+    keywords: m.keywords ? [...m.keywords] : undefined,
+    alternates: { canonical: aqui, languages: alternativas(onde) },
     openGraph: {
       type: "website",
       siteName: "Aura",
       title: m.title,
       description: m.description,
       url: aqui,
-      locale: LOCALE[lang],
-      alternateLocale: LOCALE[lang === "pt" ? "en" : "pt"],
+      locale: idioma(lang).og,
+      alternateLocale: idiomasProntos().filter((c) => c !== lang).map((c) => idioma(c).og),
     },
     twitter: { card: "summary_large_image", title: m.title, description: m.description },
-    robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    // Idioma ainda sem tradução mostra o inglês: fica fora dos buscadores até ser traduzido.
+    robots: idiomaPronto(lang) ? ROBOS : { index: false, follow: true },
   };
 }

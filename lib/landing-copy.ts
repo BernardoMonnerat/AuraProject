@@ -3,7 +3,9 @@
  * O site em português fica em "/" e o inglês em "/en". Para trocar um texto, troque aqui nos dois idiomas.
  * Regra: só anunciar como pronto o que funciona hoje.
  */
-export type Lang = "pt" | "en";
+import type { Lang } from "./idiomas";
+import { traduzir } from "./i18n";
+export type { Lang } from "./idiomas";
 
 const pt = {
   meta: {
@@ -23,7 +25,7 @@ const pt = {
     signIn: "Entrar",
     cta: "Começar grátis",
     theme: { dark: "Tema escuro", light: "Tema claro", label: "Mudar tema" },
-    lang: { label: "Idioma", other: "English", otherShort: "EN", href: "/en" },
+    lang: { label: "Idioma", escolher: "Escolha o idioma", busca: "Buscar idioma ou país", nada: "Nenhum idioma encontrado", emIngles: "Em inglês por enquanto" },
     menuOpen: "Abrir menu",
     menuClose: "Fechar menu",
   },
@@ -231,7 +233,7 @@ const en: Copy = {
     signIn: "Sign in",
     cta: "Start free",
     theme: { dark: "Dark theme", light: "Light theme", label: "Change theme" },
-    lang: { label: "Language", other: "Português", otherShort: "PT", href: "/" },
+    lang: { label: "Language", escolher: "Choose your language", busca: "Search language or country", nada: "No language found", emIngles: "In English for now" },
     menuOpen: "Open menu",
     menuClose: "Close menu",
   },
@@ -419,4 +421,5 @@ const en: Copy = {
   },
 };
 
-export const COPY: Record<Lang, Copy> = { pt, en };
+/** pt e en escritos aqui; os outros idiomas vêm de lib/i18n (bloco "landing"). */
+export const COPY: Record<Lang, Copy> = traduzir("landing", { pt, en });

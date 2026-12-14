@@ -14,7 +14,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#060716",
+          background: "#040a18",
           color: "#F8FAFC",
           fontFamily: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
           textAlign: "center",
@@ -29,7 +29,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
               height: 44,
               margin: "0 auto",
               borderRadius: "50%",
-              background: "conic-gradient(#3B5BFF, #8B5CF6, #D946EF, #22D3EE, #3B5BFF)",
+              background: "conic-gradient(#2563eb, #3b82f6, #38bdf8, #7dd3fc, #2563eb)",
               WebkitMask: "radial-gradient(circle, transparent 55%, #000 57%)",
               mask: "radial-gradient(circle, transparent 55%, #000 57%)",
             }}
@@ -49,7 +49,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
               color: "#fff",
               fontWeight: 500,
               cursor: "pointer",
-              background: "linear-gradient(135deg, #2F5BFF 0%, #6D5BFF 50%, #C044F0 100%)",
+              background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #38bdf8 100%)",
             }}
           >
             Try again

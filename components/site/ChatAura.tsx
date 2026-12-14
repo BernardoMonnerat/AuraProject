@@ -11,15 +11,18 @@ import Link from "next/link";
 import { ArrowUp, Check, Loader2, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import Markdown from "@/components/ui/Markdown";
-import type { Lang } from "@/lib/landing-copy";
-import { PAGINAS_COPY } from "@/lib/paginas-copy";
+import { idioma, type Lang } from "@/lib/idiomas";
+import { caminho } from "@/lib/rotas";
+import type { PaginasCopy } from "@/lib/paginas-copy";
+
+type TextoChat = PaginasCopy["chat"];
 
 type Rota = { motivo: string; ideal: { nome: string; empresa: string }; usado: { nome: string; empresa: string } | null; fonte: "faq" | "ia" | "demo" };
 type Msg = { role: "user" | "assistant"; content: string; rota?: Rota; ms?: number; passo?: number; erro?: boolean };
 
 const CHAVE_RESTANTES = "aura-demo-restantes";
 
-function useChat(lang: Lang) {
+function useChat(lang: Lang, erro: string) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [ocupado, setOcupado] = useState(false);
   const [restantes, setRestantes] = useState<number | null>(null);
@@ -81,7 +84,7 @@ function useChat(lang: Lang) {
         }
       }
     } catch {
-      atualizar((m) => ({ ...m, erro: true, passo: 3, content: PAGINAS_COPY[lang].chat.erro }));
+      atualizar((m) => ({ ...m, erro: true, passo: 3, content: erro }));
     } finally {
       clearTimeout(passo1);
       setOcupado(false);
@@ -91,8 +94,7 @@ function useChat(lang: Lang) {
   return { msgs, ocupado, restantes, limite, enviar, limpar: () => setMsgs([]) };
 }
 
-function Passos({ m, lang }: { m: Msg; lang: Lang }) {
-  const t = PAGINAS_COPY[lang].chat;
+function Passos({ m, t }: { m: Msg; t: TextoChat }) {
   const passo = m.passo ?? 0;
   const itens = [t.passos[0], t.passos[1], m.rota ? (m.rota.fonte === "faq" ? t.fonteFaq : `${t.passos[2]} ${m.rota.ideal.nome}`) : t.passos[2]];
   if (passo >= 3 && m.content) return null;
@@ -110,8 +112,7 @@ function Passos({ m, lang }: { m: Msg; lang: Lang }) {
   );
 }
 
-function RaioX({ m, lang }: { m: Msg; lang: Lang }) {
-  const t = PAGINAS_COPY[lang].chat;
+function RaioX({ m, lang, t }: { m: Msg; lang: Lang; t: TextoChat }) {
   if (!m.rota || m.ms === undefined) return null;
   const r = m.rota;
   return (
@@ -126,7 +127,7 @@ function RaioX({ m, lang }: { m: Msg; lang: Lang }) {
             <span aria-hidden="true">·</span>
           </>
         )}
-        <span>{(m.ms / 1000).toLocaleString(lang === "pt" ? "pt-BR" : "en-US", { maximumFractionDigits: 1 })} s</span>
+        <span>{(m.ms / 1000).toLocaleString(idioma(lang).tag, { maximumFractionDigits: 1 })} s</span>
       </p>
       <p className="mt-1">{r.motivo}</p>
       {r.usado && r.usado.nome !== r.ideal.nome && (
@@ -138,12 +139,11 @@ function RaioX({ m, lang }: { m: Msg; lang: Lang }) {
   );
 }
 
-function Conversa({ lang, chat, compacto }: { lang: Lang; chat: ReturnType<typeof useChat>; compacto?: boolean }) {
-  const t = PAGINAS_COPY[lang].chat;
+function Conversa({ lang, t, chat, compacto }: { lang: Lang; t: TextoChat; chat: ReturnType<typeof useChat>; compacto?: boolean }) {
   const [texto, setTexto] = useState("");
   const fim = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
-  const precos = lang === "pt" ? "/precos" : "/en/pricing";
+  const precos = caminho({ pagina: "precos" }, lang);
 
   useEffect(() => {
     const caixa = fim.current?.parentElement;
@@ -187,13 +187,13 @@ function Conversa({ lang, chat, compacto }: { lang: Lang; chat: ReturnType<typeo
             <div key={i} className="flex gap-2.5">
               <AuraMark size={22} spinning={chat.ocupado && i === chat.msgs.length - 1} className="mt-0.5" />
               <div className="min-w-0 flex-1 text-sm">
-                <Passos m={m} lang={lang} />
+                <Passos m={m} t={t} />
                 {m.content && (
                   <div className={`md leading-relaxed ${m.erro ? "text-muted" : "text-text"}`}>
                     <Markdown>{m.content}</Markdown>
                   </div>
                 )}
-                <RaioX m={m} lang={lang} />
+                <RaioX m={m} lang={lang} t={t} />
               </div>
             </div>
           ),
@@ -245,7 +245,7 @@ function Conversa({ lang, chat, compacto }: { lang: Lang; chat: ReturnType<typeo
         </div>
         <p className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-muted">
           <span>{t.aviso}</span>
-          {chat.restantes !== null && <span className="font-medium text-sky">{t.restantes(chat.restantes)}</span>}
+          {chat.restantes !== null && <span className="font-medium text-sky">{chat.restantes === 1 ? t.restante1 : t.restantesN.replace("{n}", String(chat.restantes))}</span>}
         </p>
       </form>
     </div>
@@ -253,9 +253,9 @@ function Conversa({ lang, chat, compacto }: { lang: Lang; chat: ReturnType<typeo
 }
 
 /** Caixa de chat da primeira dobra. */
-export function ChatTopo({ lang }: { lang: Lang }) {
-  const chat = useChat(lang);
-  const t = PAGINAS_COPY[lang].chat;
+/** `t` vem do servidor (PAGINAS_COPY[lang].chat): assim o navegador não baixa os textos de todos os idiomas. */
+export function ChatTopo({ lang, t }: { lang: Lang; t: TextoChat }) {
+  const chat = useChat(lang, t.erro);
   return (
     <section aria-label={t.titulo} className="relative overflow-hidden rounded-4xl border border-line bg-surface/80 shadow-elev backdrop-blur-xl">
       <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/25 blur-3xl" aria-hidden="true" />
@@ -274,16 +274,15 @@ export function ChatTopo({ lang }: { lang: Lang }) {
         )}
       </header>
       <div className="relative flex min-h-[360px] flex-col">
-        <Conversa lang={lang} chat={chat} />
+        <Conversa lang={lang} t={t} chat={chat} />
       </div>
     </section>
   );
 }
 
 /** Botão flutuante no canto da tela, em todas as páginas. `depoisDe` = só aparece depois de rolar X px. */
-export function ChatFlutuante({ lang, depoisDe = 0 }: { lang: Lang; depoisDe?: number }) {
-  const chat = useChat(lang);
-  const t = PAGINAS_COPY[lang].chat;
+export function ChatFlutuante({ lang, t, depoisDe = 0 }: { lang: Lang; t: TextoChat; depoisDe?: number }) {
+  const chat = useChat(lang, t.erro);
   const [aberto, setAberto] = useState(false);
   const [visivel, setVisivel] = useState(depoisDe === 0);
 
@@ -319,21 +318,21 @@ export function ChatFlutuante({ lang, depoisDe = 0 }: { lang: Lang; depoisDe?: n
               </span>
               <div>
                 <p className="text-sm font-semibold">Aura</p>
-                <p className="text-xs text-indigo-100">{t.sub}</p>
+                <p className="text-xs text-blue-100">{t.sub}</p>
               </div>
             </div>
             <div className="flex items-center">
               {chat.msgs.length > 0 && (
-                <button type="button" onClick={chat.limpar} aria-label={t.nova} title={t.nova} className="rounded-lg p-2 text-indigo-100 hover:bg-white/10 hover:text-white">
+                <button type="button" onClick={chat.limpar} aria-label={t.nova} title={t.nova} className="rounded-lg p-2 text-blue-100 hover:bg-white/10 hover:text-white">
                   <RotateCcw size={16} aria-hidden="true" />
                 </button>
               )}
-              <button type="button" onClick={() => setAberto(false)} aria-label={t.fechar} className="rounded-lg p-2 text-indigo-100 hover:bg-white/10 hover:text-white">
+              <button type="button" onClick={() => setAberto(false)} aria-label={t.fechar} className="rounded-lg p-2 text-blue-100 hover:bg-white/10 hover:text-white">
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
           </header>
-          <Conversa lang={lang} chat={chat} compacto />
+          <Conversa lang={lang} t={t} chat={chat} compacto />
         </div>
       )}
       <button

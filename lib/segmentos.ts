@@ -4,7 +4,8 @@
  * e ganham com a escolha automática da IA, o Comparar e o alerta de divergência.
  * Regra: só prometer o que o app faz hoje. Números de uso vêm de lib/plans.ts (scripts/precificacao.mjs).
  */
-import type { Lang } from "./landing-copy";
+import type { Lang } from "./idiomas";
+import { traduzir } from "./i18n";
 import type { SegmentoId } from "./rotas";
 
 export interface Segmento {
@@ -484,4 +485,4 @@ const en: Record<SegmentoId, Segmento> = {
   },
 };
 
-export const SEGMENTO_COPY: Record<Lang, Record<SegmentoId, Segmento>> = { pt, en };
+export const SEGMENTO_COPY: Record<Lang, Record<SegmentoId, Segmento>> = traduzir("segmentos", { pt, en });

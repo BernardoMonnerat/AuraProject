@@ -1,5 +1,5 @@
 /** Textos do Aura Studio (site e app), em português e inglês. */
-import type { Lang } from "./landing-copy";
+import type { LangBase as Lang } from "./idiomas";
 
 const PT = {
   nome: "Aura Studio",

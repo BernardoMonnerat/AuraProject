@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import Button from "@/components/ui/Button";
 import { ChatTopo } from "@/components/site/ChatAura";
 import type { Copy, Lang } from "@/lib/landing-copy";
@@ -50,7 +51,7 @@ export default function Hero({ t, lang, planos }: { t: Copy["hero"]; lang: Lang;
         </div>
 
         <div className="fade-in relative">
-          <ChatTopo lang={lang} />
+          <ChatTopo lang={lang} t={PAGINAS_COPY[lang].chat} />
         </div>
       </div>
     </section>

@@ -197,7 +197,7 @@ export default function LinhaDoTempo({
         </div>
 
         {linha(t.trilhas.textos, Type, nTxt, txt.map(({ x, faixa }) => (
-          <div key={x.id} onPointerDown={(ev) => arrastarItem(ev, "textos", x.id, "meio")} className={bloco(sel?.id === x.id, "bg-violet-600/80")} style={{ left: x.inicio * pxs, width: Math.max(8, x.duracao * pxs), top: faixa * ALT + 2, height: ALT - 4 }}>
+          <div key={x.id} onPointerDown={(ev) => arrastarItem(ev, "textos", x.id, "meio")} className={bloco(sel?.id === x.id, "bg-sky-600/80")} style={{ left: x.inicio * pxs, width: Math.max(8, x.duracao * pxs), top: faixa * ALT + 2, height: ALT - 4 }}>
             <span className="block truncate px-2 pt-1 font-medium">{x.texto}</span>
             {pontas((ev, l) => arrastarItem(ev, "textos", x.id, l), x.id)}
           </div>

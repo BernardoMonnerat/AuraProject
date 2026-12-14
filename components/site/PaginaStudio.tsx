@@ -9,13 +9,15 @@ import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { caminho } from "@/lib/rotas";
 import { creditosDoVideo, MODELOS_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
-import type { Lang } from "@/lib/landing-copy";
+import { base, type Lang } from "@/lib/idiomas";
 
 const ICONES = [Sparkles, Clapperboard, Coins, Download];
 
 /** Página do Aura Studio no site: o que é, como funciona, as IAs de vídeo, planos e perguntas. */
 export function PaginaStudio({ lang }: { lang: Lang }) {
-  const T = STUDIO_TEXTO[lang];
+  // O Studio por dentro (textos, modelos) existe em português e inglês; os outros idiomas usam o inglês.
+  const lb = base(lang);
+  const T = STUDIO_TEXTO[lb];
   const s = T.site;
   const tp = PAGINAS_COPY[lang];
   const aqui = caminho({ pagina: "studio" }, lang);
@@ -92,14 +94,14 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
                 <li key={m.id} className="card flex flex-col p-5">
                   <div className="flex items-center justify-between">
                     <p className="font-semibold">{m.nome}</p>
-                    {m.selo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{m.selo[lang]}</span>}
+                    {m.selo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{m.selo[lb]}</span>}
                   </div>
                   <p className="text-xs text-muted">{m.empresa} · {m.resolucao}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">{m.desc[lang]}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{m.desc[lb]}</p>
                   <div className="mt-auto flex flex-wrap gap-2 pt-4 text-[11px] text-muted">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Coins size={11} /> {d} s = {creditosDoVideo(m, d, m.som)} {lang === "en" ? "credits" : "créditos"}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><ImageIcon size={11} /> {lang === "en" ? "text or photo" : "texto ou foto"}</span>
-                    {m.som && <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Volume2 size={11} /> {lang === "en" ? "sound" : "som"}</span>}
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Coins size={11} /> {d} s = {creditosDoVideo(m, d, m.som)} {lb === "en" ? "credits" : "créditos"}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><ImageIcon size={11} /> {lb === "en" ? "text or photo" : "texto ou foto"}</span>
+                    {m.som && <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Volume2 size={11} /> {lb === "en" ? "sound" : "som"}</span>}
                   </div>
                 </li>
               );
@@ -110,7 +112,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
 
       <section id="planos-studio" className="scroll-mt-20 border-t border-line" aria-label={T.planos.titulo}>
         <div className="mx-auto max-w-content px-5 py-20">
-          <PlanosStudio lang={lang} />
+          <PlanosStudio lang={lb} />
         </div>
       </section>
 

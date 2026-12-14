@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
-import { SEGMENTOS, caminho, outroIdioma, type Onde } from "@/lib/rotas";
+import { SEGMENTOS, caminho, emTodos, type Onde } from "@/lib/rotas";
+import { IDIOMAS, base } from "@/lib/idiomas";
+import { idiomaPronto } from "@/lib/i18n";
 import Nav from "@/components/landing/Nav";
 import Footer from "@/components/landing/Footer";
 import { ChatFlutuante } from "./ChatAura";
@@ -17,6 +19,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
     label: SEGMENTO_COPY[lang][s].menu,
     desc: SEGMENTO_COPY[lang][s].menuDesc,
   }));
+  const enderecos = emTodos(onde);
   const links = {
     como: caminho({ pagina: "como" }, lang),
     precos: caminho({ pagina: "precos" }, lang),
@@ -26,21 +29,22 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
   return (
     <>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-white">
-        {lang === "pt" ? "Pular para o conteúdo" : "Skip to content"}
+        {tp.pular}
       </a>
       <Nav
         t={t.nav}
         tp={tp.nav}
         home={caminho({ pagina: "home" }, lang)}
-        alt={caminho(onde, outroIdioma(lang))}
+        lang={lang}
+        idiomas={IDIOMAS.map((i) => ({ codigo: i.codigo, nome: i.nome, tag: i.tag, href: enderecos[i.codigo], paises: i.paises, pronto: idiomaPronto(i.codigo) }))}
         atual={caminho(onde, lang)}
         links={links}
         perfis={perfis}
       />
       <main id="conteudo">{children}</main>
       {/* Na página inicial o chat já está no topo: o botão só aparece depois de rolar a primeira dobra */}
-      <GravarIdioma lang={lang} />
-      <ChatFlutuante lang={lang} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />
+      <GravarIdioma lang={base(lang)} />
+      <ChatFlutuante lang={lang} t={tp.chat} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />
       <Footer
         t={t.footer}
         updated={t.meta.updated}

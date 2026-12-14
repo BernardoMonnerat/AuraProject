@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun, Languages } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import type { Copy } from "@/lib/landing-copy";
 
 /** Chave do tema no navegador. O script em app/layout.tsx aplica antes da página aparecer (sem piscar). */
@@ -38,22 +38,5 @@ export function BotaoTema({ t }: { t: Copy["nav"] }) {
     >
       {tema === "dark" ? <Sun size={16} /> : <Moon size={16} />}
     </button>
-  );
-}
-
-/** `href` = a mesma página no outro idioma (lib/rotas.ts). */
-export function BotaoIdioma({ t, href }: { t: Copy["nav"]; href?: string }) {
-  return (
-    // <a> comum (recarrega a página): o idioma do documento e o histórico ficam certos para leitores de tela e robôs.
-    <a
-      href={href ?? t.lang.href}
-      hrefLang={t.lang.otherShort === "EN" ? "en" : "pt-BR"}
-      aria-label={`${t.lang.label}: ${t.lang.other}`}
-      title={t.lang.other}
-      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line px-2.5 text-xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-text"
-    >
-      <Languages size={15} />
-      {t.lang.otherShort}
-    </a>
   );
 }

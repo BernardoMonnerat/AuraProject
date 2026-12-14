@@ -2,9 +2,11 @@
  * Texto das páginas internas (Como funciona, Preços, Comparar), do menu e das seções novas da página inicial.
  * O texto da página inicial e dos planos continua em lib/landing-copy.ts; o das landing pages em lib/segmentos.ts.
  */
-import type { Lang } from "./landing-copy";
+import type { Lang } from "./idiomas";
+import { traduzir } from "./i18n";
 
 const pt = {
+  pular: "Pular para o conteúdo",
   nav: {
     produto: "Como funciona",
     paraQuem: "Para quem",
@@ -56,7 +58,8 @@ const pt = {
     idealPro: "No plano Pro, responderia",
     respondeuAgora: "Na demonstração respondeu a versão rápida",
     fonteFaq: "Resposta da central de dúvidas",
-    restantes: (n: number) => (n === 1 ? "1 pergunta grátis restante" : `${n} perguntas grátis restantes`),
+    restante1: "1 pergunta grátis restante",
+    restantesN: "{n} perguntas grátis restantes",
     limite: "Você usou as perguntas desta prévia. Continue no chat completo da Aura: sem conta você tem 15 perguntas por dia, e com a conta grátis, 30.",
     continuar: "Abrir o chat completo",
     erro: "Não consegui responder agora. Tente de novo em instantes.",
@@ -124,6 +127,7 @@ const pt = {
 export type PaginasCopy = typeof pt;
 
 const en: PaginasCopy = {
+  pular: "Skip to content",
   nav: {
     produto: "How it works",
     paraQuem: "Who it's for",
@@ -175,7 +179,8 @@ const en: PaginasCopy = {
     idealPro: "On Pro, it would be answered by",
     respondeuAgora: "In the demo, the fast version answered",
     fonteFaq: "Answer from our help center",
-    restantes: (n: number) => (n === 1 ? "1 free question left" : `${n} free questions left`),
+    restante1: "1 free question left",
+    restantesN: "{n} free questions left",
     limite: "You've used this preview's questions. Keep going in Aura's full chat: 15 questions a day without an account, 30 with a free account.",
     continuar: "Open the full chat",
     erro: "I couldn't answer right now. Try again in a moment.",
@@ -240,4 +245,4 @@ const en: PaginasCopy = {
   },
 };
 
-export const PAGINAS_COPY: Record<Lang, PaginasCopy> = { pt, en };
+export const PAGINAS_COPY: Record<Lang, PaginasCopy> = traduzir("paginas", { pt, en });

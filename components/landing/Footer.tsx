@@ -15,9 +15,9 @@ export function Final({ t, planos, titulo, texto }: { t: Copy["final"]; planos: 
           <h2 id="final-titulo" className="mx-auto max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl lg:mx-0">
             {titulo ?? t.title}
           </h2>
-          <p className="mt-4 text-lg text-indigo-100/80">{texto ?? t.body}</p>
+          <p className="mt-4 text-lg text-blue-100/80">{texto ?? t.body}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-          <Link href="/app" className="inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-medium text-[#1E1B4B] shadow-[0_0_40px_-8px_rgba(139,92,246,0.8)] transition-colors hover:bg-indigo-50">
+          <Link href="/app" className="inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-medium text-[#0b1b45] shadow-[0_0_40px_-8px_rgba(59,130,246,0.8)] transition-colors hover:bg-blue-50">
             {t.cta}
           </Link>
           <Link href={planos} className="inline-flex h-12 items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 font-medium text-white transition-colors hover:bg-white/20">

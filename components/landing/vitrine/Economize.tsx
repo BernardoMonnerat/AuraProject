@@ -1,10 +1,11 @@
 import ProviderMark from "@/components/ui/ProviderMark";
+import { idioma } from "@/lib/idiomas";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { VITRINE } from "@/lib/vitrine-copy";
 import { CONSTELLATION } from "@/lib/providers";
 
 const PROVEDOR: Record<string, string> = { gpt: "openai", claude: "anthropic", gemini: "google", grok: "xai" };
-const brl = (v: number, lang: Lang) => v.toLocaleString(lang === "pt" ? "pt-BR" : "en-US", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const brl = (v: number, lang: Lang) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 /** "Economize": as assinaturas separadas riscadas, lado a lado com a Aura Pro e todas as IAs dentro dela. */
 export default function Economize({ lang }: { lang: Lang }) {
@@ -42,7 +43,7 @@ export default function Economize({ lang }: { lang: Lang }) {
           <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line text-xs font-medium text-muted">vs</span>
 
           {/* Aura */}
-          <div className="relative overflow-hidden rounded-3xl border border-violet-400/40 bg-gradient-to-b from-indigo-500/15 via-violet-500/10 to-transparent p-6 shadow-[0_0_70px_-25px_rgba(139,92,246,0.9)]">
+          <div className="relative overflow-hidden rounded-3xl border border-blue-400/40 bg-gradient-to-b from-blue-500/15 via-blue-500/10 to-transparent p-6 shadow-[0_0_70px_-25px_rgba(59,130,246,0.9)]">
             <div className="grid grid-cols-3 gap-3 sm:gap-4">
               {CONSTELLATION.map((p) => (
                 <span key={p} className="grid aspect-square place-items-center rounded-2xl border border-ink/10 bg-ink/[0.04]">

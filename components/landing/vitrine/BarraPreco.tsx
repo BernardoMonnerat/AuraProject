@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { Lang } from "@/lib/landing-copy";
-import { VITRINE } from "@/lib/vitrine-copy";
+import type { Vitrine } from "@/lib/vitrine-copy";
 
 /**
  * Faixa com o preço que aparece presa no rodapé da tela depois que a pessoa passa do botão principal
  * e some quando chega nos planos (para não ficar em cima deles).
  */
-export default function BarraPreco({ lang, planos }: { lang: Lang; planos: string }) {
-  const t = VITRINE[lang].barra;
+export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos: string }) {
   const [ver, setVer] = useState(false);
 
   useEffect(() => {
@@ -45,7 +43,7 @@ export default function BarraPreco({ lang, planos }: { lang: Lang; planos: strin
         <Link
           href={planos}
           tabIndex={ver ? 0 : -1}
-          className="inline-flex h-11 items-center rounded-full bg-gradient-to-r from-[#2f5bff] via-[#6d5bff] to-[#c044f0] px-6 text-sm font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_30px_-8px_rgba(109,91,255,0.9)] hover:brightness-110"
+          className="inline-flex h-11 items-center rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-6 text-sm font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_30px_-8px_rgba(37,99,235,0.9)] hover:brightness-110"
         >
           {t.cta}
         </Link>

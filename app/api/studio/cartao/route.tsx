@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     const dominio = siteUrl().replace(/^https?:\/\//, "");
     return new ImageResponse(
       (
-        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,#0B0B2E 0%,#3730A3 55%,#86198F 100%)", color: "white" }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,#06122e 0%,#1e3a8a 55%,#0e7490 100%)", color: "white" }}>
           <div style={{ width: base * 0.16, height: base * 0.16, borderRadius: 9999, border: `${base * 0.02}px solid white`, display: "flex" }} />
           <div style={{ marginTop: base * 0.05, fontSize: base * 0.06, opacity: 0.85, display: "flex" }}>Feito com</div>
           <div style={{ fontSize: base * 0.11, fontWeight: 700, letterSpacing: -2, display: "flex" }}>Aura Studio</div>

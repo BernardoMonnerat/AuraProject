@@ -1,21 +1,24 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/seo";
 import { TODAS, caminho } from "@/lib/rotas";
+import { idioma } from "@/lib/idiomas";
+import { idiomasProntos } from "@/lib/i18n";
 
-/** Mapa do site: todas as páginas nos dois idiomas, cada uma apontando para a sua tradução. */
+/** Mapa do site: todas as páginas em cada idioma já traduzido, cada uma apontando para as suas traduções. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const b = siteUrl();
   const atualizado = new Date("2026-12-10");
   const url = (c: string) => `${b}${c === "/" ? "/" : c}`;
+  const prontos = idiomasProntos();
   const paginas = TODAS.flatMap((onde) => {
-    const idiomas = { languages: { "pt-BR": url(caminho(onde, "pt")), en: url(caminho(onde, "en")) } };
+    const languages: Record<string, string> = Object.fromEntries(prontos.map((c) => [idioma(c).tag, url(caminho(onde, c))]));
     const home = "pagina" in onde && onde.pagina === "home";
-    return (["pt", "en"] as const).map((lang) => ({
+    return prontos.map((lang) => ({
       url: url(caminho(onde, lang)),
       lastModified: atualizado,
       changeFrequency: "weekly" as const,
       priority: home ? (lang === "pt" ? 1 : 0.9) : lang === "pt" ? 0.8 : 0.7,
-      alternates: idiomas,
+      alternates: { languages },
     }));
   });
   return [

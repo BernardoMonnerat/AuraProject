@@ -1,3 +1,4 @@
+import { IDIOMAS } from "./idiomas";
 /**
  * Preços dos planos, em centavos de real. Fonte única: site, checkout e servidor usam este arquivo.
  * Para mudar um preço, mude só aqui. O servidor nunca aceita o valor vindo do navegador.
@@ -27,8 +28,10 @@ export function valorCobrado(plano: PlanoPago, ciclo: Ciclo, assentos = 1): numb
   return unidade * (plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1);
 }
 
-export function reais(centavos: number, lang: "pt" | "en" = "pt"): string {
-  return new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-US", { style: "currency", currency: "BRL" }).format(centavos / 100);
+/** Valor em reais escrito do jeito de cada idioma (lib/idiomas.ts): "R$ 79,90", "R$79.90", "79,90 R$"… */
+export function reais(centavos: number, lang: string = "pt"): string {
+  const tag = lang === "pt" ? "pt-BR" : lang === "en" ? "en-US" : (IDIOMAS.find((i) => i.codigo === lang)?.tag ?? "en-US");
+  return new Intl.NumberFormat(tag, { style: "currency", currency: "BRL" }).format(centavos / 100);
 }
 
 export const GARANTIA_DIAS = 7;

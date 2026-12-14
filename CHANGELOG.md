@@ -14,6 +14,18 @@ Como lançar uma versão nova:
 
 ---
 
+## [1.9.0] - 2026-12-13
+
+### Tudo em tons de azul
+- As cores voltaram para a paleta azul (fundo azul-noite, botões e destaques em azul e azul-céu), no tema escuro e no claro. Os tons violeta e magenta saíram do site, do app, das imagens de compartilhamento e do ícone.
+
+### Idiomas com bandeiras
+- O botão PT/EN virou um seletor com bandeiras: 46 idiomas e as bandeiras de 132 países, com busca por idioma ou país (ex.: "México" acha o espanhol).
+- Cada idioma tem o seu endereço (/es, /fr, /ja, /ar…), com a direção da escrita certa no árabe, hebraico, persa e urdu.
+- Os textos de outros idiomas ficam em lib/i18n/<código>.json. Enquanto um idioma não é traduzido, ele mostra o inglês, aparece marcado "Em inglês por enquanto" e fica fora do Google (para não contar como conteúdo repetido).
+- O chat de demonstração responde no idioma da página.
+- Preços aparecem no formato de cada idioma (sempre em reais).
+
 ## [1.8.0] - 2026-12-13
 
 ### Página inicial em formato de vitrine

@@ -5,38 +5,38 @@
 :root,
 .dark {
   color-scheme: dark;
-  --bg: 6 7 22;
-  --surface: 14 15 40;
-  --surface-2: 21 21 56;
-  --elevated: 11 12 32;
-  --primary: 70 92 255;
-  --secondary: 55 48 163;
-  --accent: 139 92 246;
-  --sky: 167 139 250;
-  --navy: 22 20 60;
+  --bg: 4 10 24;
+  --surface: 10 22 46;
+  --surface-2: 13 29 58;
+  --elevated: 8 18 38;
+  --primary: 37 99 235;
+  --secondary: 30 64 175;
+  --accent: 59 130 246;
+  --sky: 56 189 248;
+  --navy: 15 31 74;
   --success: 34 197 94;
-  --text: 244 243 255;
-  --muted: 160 158 200;
+  --text: 241 246 255;
+  --muted: 148 167 199;
   --ink: 255 255 255;
-  --shadow: 2 2 12;
-  --node-bg: 11 12 32;
+  --shadow: 0 4 16;
+  --node-bg: 8 18 38;
 }
 .light {
   color-scheme: light;
-  --bg: 248 247 255;
+  --bg: 246 249 255;
   --surface: 255 255 255;
-  --surface-2: 240 238 255;
+  --surface-2: 236 243 255;
   --elevated: 255 255 255;
-  --primary: 67 56 202;
-  --secondary: 55 48 163;
-  --accent: 124 58 237;
-  --sky: 126 34 206;
-  --navy: 30 27 75;
+  --primary: 29 78 216;
+  --secondary: 30 64 175;
+  --accent: 37 99 235;
+  --sky: 2 132 199;
+  --navy: 15 31 74;
   --success: 22 163 74;
-  --text: 14 12 40;
-  --muted: 88 84 130;
-  --ink: 24 20 70;
-  --shadow: 67 56 202;
+  --text: 8 22 51;
+  --muted: 71 89 122;
+  --ink: 10 30 70;
+  --shadow: 30 64 175;
   --node-bg: 255 255 255;
 }
 html {
@@ -49,7 +49,7 @@ body {
   transition: background-color .25s ease, color .25s ease;
 }
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
+  background: rgba(37, 99, 235, 0.35);
 }
 * {
   scrollbar-width: thin;
@@ -76,10 +76,10 @@ body {
 
 /* ---------- Aura mark ---------- */
 .aura-ring {
-  background: conic-gradient(from 0deg, #3b5bff, #8b5cf6, #d946ef, #22d3ee, #3b5bff);
+  background: conic-gradient(from 0deg, #2563eb, #3b82f6, #38bdf8, #7dd3fc, #2563eb);
 }
 .aura-glow {
-  background: radial-gradient(closest-side, rgba(99, 102, 241, 0.6), rgba(168, 85, 247, 0.28), transparent);
+  background: radial-gradient(closest-side, rgba(37, 99, 235, 0.6), rgba(56, 189, 248, 0.28), transparent);
   filter: blur(16px);
 }
 @keyframes aura-spin {
@@ -119,7 +119,7 @@ body {
 /* Each pulse path has pathLength="100", so one dash of 8 travels the whole link in one cycle whatever its real length. */
 .orbit-pulse {
   fill: none;
-  stroke: #a78bfa;
+  stroke: #60a5fa;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-dasharray: 8 100;
@@ -154,9 +154,9 @@ body {
 /* ---------- Surfaces ---------- */
 .mesh {
   background:
-    radial-gradient(60% 50% at 20% 0%, rgba(59, 91, 255, 0.18), transparent 60%),
-    radial-gradient(45% 45% at 85% 15%, rgba(168, 85, 247, 0.18), transparent 60%),
-    radial-gradient(40% 40% at 50% 100%, rgba(217, 70, 239, 0.08), transparent 60%);
+    radial-gradient(60% 50% at 20% 0%, rgba(37, 99, 235, 0.18), transparent 60%),
+    radial-gradient(45% 45% at 85% 15%, rgba(56, 189, 248, 0.18), transparent 60%),
+    radial-gradient(40% 40% at 50% 100%, rgba(56, 189, 248, 0.08), transparent 60%);
 }
 .hairline-x {
   background: linear-gradient(90deg, transparent, rgb(var(--ink) / 0.16), transparent);
@@ -199,7 +199,7 @@ body {
   margin-left: 2px;
   vertical-align: -0.15em;
   border-radius: 2px;
-  background: linear-gradient(135deg, #3b5bff, #d946ef);
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
   animation: caret-blink 1s steps(2, start) infinite;
 }
 @keyframes caret-blink {
@@ -229,7 +229,7 @@ body {
 .md ol { list-style: decimal; padding-left: 1.4em; }
 .md li + li { margin-top: 0.25em; }
 .md a {
-  color: #a5b4fc;
+  color: #93c5fd;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -302,13 +302,13 @@ body {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
 }
 .text-gradient {
-  background: linear-gradient(110deg, #38bdf8 0%, #6d6bff 42%, #b05cf6 72%, #e049e6 100%);
+  background: linear-gradient(110deg, #38bdf8 0%, #6d6bff 42%, #60a5fa 72%, #7dd3fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .light .text-gradient {
-  background: linear-gradient(110deg, #1d4ed8 0%, #4338ca 45%, #7e22ce 75%, #c026d3 100%);
+  background: linear-gradient(110deg, #1d4ed8 0%, #4338ca 45%, #7e22ce 75%, #0ea5e9 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -318,7 +318,7 @@ body {
   border-radius: 1.25rem;
 }
 .light .card {
-  box-shadow: 0 1px 2px rgb(67 56 202 / 0.05), 0 10px 30px -18px rgb(67 56 202 / 0.25);
+  box-shadow: 0 1px 2px rgb(30 64 175 / 0.05), 0 10px 30px -18px rgb(30 64 175 / 0.25);
 }
 @keyframes marquee {
   to { transform: translateX(-50%); }
@@ -334,17 +334,17 @@ body {
 :root, .dark {
   --color-background: rgb(var(--bg));
   --color-foreground: rgb(var(--text));
-  --helice-rgb: 196, 181, 253;
+  --helice-rgb: 125, 211, 252;
 }
 .light {
   --color-background: rgb(var(--bg));
   --color-foreground: rgb(var(--text));
-  --helice-rgb: 79, 70, 229;
+  --helice-rgb: 37, 99, 235;
 }
 
 /* Aura Studio: fundo animado enquanto o vídeo é gerado */
 .studio-espera {
-  background: linear-gradient(120deg, #0b0b2e, #3730a3, #7c3aed, #1e1b4b);
+  background: linear-gradient(120deg, #06122e, #1e3a8a, #1d4ed8, #0b1b45);
   background-size: 300% 300%;
   animation: studio-espera 6s ease-in-out infinite;
 }
@@ -358,11 +358,11 @@ body {
 
 /* ---------- Marca nova (designer do Guilherme): símbolo "A" com brilho ---------- */
 .aura-a-brilho {
-  filter: drop-shadow(0 0 18px rgba(99, 102, 241, 0.55)) drop-shadow(0 0 42px rgba(192, 38, 211, 0.25));
+  filter: drop-shadow(0 0 18px rgba(37, 99, 235, 0.55)) drop-shadow(0 0 42px rgba(14, 165, 233, 0.25));
 }
 @keyframes aura-pulso {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.5)); }
-  50% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.9)); }
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.5)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.9)); }
 }
 .aura-pulso { animation: aura-pulso 1.6s ease-in-out infinite; }
 @keyframes aura-flutua {
@@ -378,10 +378,10 @@ body {
 /* Fundo das seções da marca: noite com brilho azul e magenta, como nas artes. */
 .noite-aura {
   background:
-    radial-gradient(55% 60% at 15% 20%, rgba(59, 91, 255, 0.28), transparent 65%),
-    radial-gradient(50% 55% at 90% 80%, rgba(192, 38, 211, 0.26), transparent 65%),
-    #07071a;
-  color: #f4f3ff;
+    radial-gradient(55% 60% at 15% 20%, rgba(37, 99, 235, 0.28), transparent 65%),
+    radial-gradient(50% 55% at 90% 80%, rgba(14, 165, 233, 0.26), transparent 65%),
+    #040a18;
+  color: #f1f6ff;
 }
 /* Barrinha de progresso dos stories (seção "Por dentro da Aura"). */
 @keyframes barra-story {

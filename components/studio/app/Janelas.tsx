@@ -5,7 +5,7 @@ import { Check, Copy, Gift, Loader2, Palette, Trash2, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { CREDITOS_INDICACAO, MODELOS_STUDIO, VERSAO_FINAL, creditosDoVideo, creditosProjeto, creditosReformatar, modeloStudio, type Formato } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
-import type { Lang } from "@/lib/landing-copy";
+import type { LangBase as Lang } from "@/lib/idiomas";
 import PainelExtras from "./PainelExtras";
 import { EXTRAS_VAZIOS, extrasApi, type ExtrasEd, type Marca, type Video } from "./tipos";
 

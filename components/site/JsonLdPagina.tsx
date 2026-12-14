@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/landing-copy";
+import { idioma } from "@/lib/idiomas";
 import { siteUrl } from "@/lib/seo";
 
 /**
@@ -33,7 +34,7 @@ export default function JsonLdPagina({
         url,
         name: nome,
         description: descricao,
-        inLanguage: lang === "pt" ? "pt-BR" : "en",
+        inLanguage: idioma(lang).tag,
         isPartOf: { "@id": `${base}/#site` },
         about: { "@id": `${base}/#app` },
         breadcrumb: { "@id": `${url}#migalhas` },

@@ -1,4 +1,5 @@
-import type { Lang } from "./landing-copy";
+import type { Lang } from "./idiomas";
+import { traduzir } from "./i18n";
 
 /**
  * Textos das seções novas da página inicial (layout em vitrine, 1.8.0): topo com as IAs flutuando,
@@ -155,4 +156,5 @@ const en: typeof pt = {
   },
 };
 
-export const VITRINE: Record<Lang, typeof pt> = { pt, en };
+export type Vitrine = typeof pt;
+export const VITRINE: Record<Lang, Vitrine> = traduzir("vitrine", { pt, en });

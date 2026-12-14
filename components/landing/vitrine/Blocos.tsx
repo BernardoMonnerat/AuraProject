@@ -24,10 +24,10 @@ export function StudioChamada({ lang }: { lang: Lang }) {
     <section className="relative overflow-hidden px-5 py-20 sm:py-28" aria-labelledby="studio-titulo">
       <Titulo rotulo={t.rotulo} titulo={t.titulo} sub={t.sub} id="studio-titulo" />
       <div className="relative mx-auto mt-12 max-w-3xl">
-        <div className="pointer-events-none absolute -inset-8 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(192,38,211,0.35),transparent)] blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -inset-8 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(14,165,233,0.35),transparent)] blur-3xl" aria-hidden="true" />
         <div className="noite-aura relative overflow-hidden rounded-3xl border border-white/10 p-3 shadow-elev">
           {/* "Tela" do vídeo */}
-          <div className="relative grid aspect-video place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(60%_70%_at_50%_40%,rgba(109,91,255,0.45),transparent_70%),linear-gradient(160deg,#120a2e,#05050f)]">
+          <div className="relative grid aspect-video place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(60%_70%_at_50%_40%,rgba(37,99,235,0.45),transparent_70%),linear-gradient(160deg,#0a1530,#030816)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/marca/aura-a-512.png" alt="" width={160} height={160} className="aura-flutua aura-a-brilho w-28 sm:w-40" />
             <ul className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-2">
@@ -39,16 +39,16 @@ export function StudioChamada({ lang }: { lang: Lang }) {
           {/* Caixa do pedido */}
           <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left">
             <p className="flex items-start gap-2 text-sm text-white/90">
-              <Sparkles size={16} className="mt-0.5 shrink-0 text-violet-300" aria-hidden="true" />
+              <Sparkles size={16} className="mt-0.5 shrink-0 text-blue-300" aria-hidden="true" />
               {t.pedido}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <ul className="flex flex-wrap gap-1.5">
                 {t.chips.map((c, i) => (
-                  <li key={c} className={`rounded-full px-2.5 py-1 text-xs ${i === 0 ? "bg-violet-500/25 text-white ring-1 ring-violet-400/50" : "bg-white/5 text-white/60"}`}>{c}</li>
+                  <li key={c} className={`rounded-full px-2.5 py-1 text-xs ${i === 0 ? "bg-blue-500/25 text-white ring-1 ring-blue-400/50" : "bg-white/5 text-white/60"}`}>{c}</li>
                 ))}
               </ul>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1E1B4B]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0b1b45]">
                 {t.gerar} <ArrowUp size={14} aria-hidden="true" />
               </span>
             </div>
@@ -68,7 +68,7 @@ export function Garantia({ lang }: { lang: Lang }) {
   const t = VITRINE[lang].garantia;
   return (
     <section className="px-5 py-10" aria-labelledby="garantia-titulo">
-      <div className="relative mx-auto max-w-xl overflow-hidden rounded-3xl border border-violet-400/30 bg-gradient-to-b from-indigo-500/15 to-transparent px-6 py-12 text-center shadow-[0_0_80px_-30px_rgba(139,92,246,0.9)]">
+      <div className="relative mx-auto max-w-xl overflow-hidden rounded-3xl border border-blue-400/30 bg-gradient-to-b from-blue-500/15 to-transparent px-6 py-12 text-center shadow-[0_0_80px_-30px_rgba(59,130,246,0.9)]">
         <div className="flex items-center justify-center gap-3">
           <span className="text-6xl font-extralight text-muted/50" aria-hidden="true">(</span>
           <div>
@@ -144,7 +144,7 @@ export function Seguranca({ lang }: { lang: Lang }) {
           const Icone = ICONES[i];
           return (
             <li key={c.titulo} className="rounded-3xl border border-dashed border-ink/15 bg-surface/50 p-6">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500/25 to-fuchsia-500/20 text-sky ring-1 ring-violet-400/30">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-500/25 to-sky-500/20 text-sky ring-1 ring-blue-400/30">
                 <Icone size={24} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-lg font-medium tracking-tight">{c.titulo}</h3>

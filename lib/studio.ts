@@ -9,7 +9,7 @@
  * - Preços dos modelos conferidos nos arquivos oficiais do fal.ai (fal.ai/models/<id>/llms.txt) em 10/12/2026.
  *   Se o fal.ai mudar um preço, mude só `usdPorSegundo` aqui: os créditos se ajustam sozinhos.
  */
-import type { Lang } from "./landing-copy";
+import type { LangBase as Lang } from "./idiomas";
 
 export const USD_POR_CREDITO = 0.1;
 

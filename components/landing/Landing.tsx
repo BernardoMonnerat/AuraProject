@@ -1,4 +1,6 @@
 import { COPY, type Lang } from "@/lib/landing-copy";
+import { VITRINE } from "@/lib/vitrine-copy";
+import { GALERIA } from "@/lib/galeria-copy";
 import { caminho } from "@/lib/rotas";
 import Casca from "@/components/site/Casca";
 import ParaQuem from "@/components/site/ParaQuem";
@@ -29,9 +31,9 @@ export default function Landing({ lang }: { lang: Lang }) {
       <JsonLd lang={lang} />
       <Topo lang={lang} planos="#planos" />
       <Economize lang={lang} />
-      <ModelosCarrossel lang={lang} />
+      <ModelosCarrossel t={VITRINE[lang].modelos} />
       <ComoFunciona t={t.what} />
-      <Galeria lang={lang} />
+      <Galeria t={GALERIA[lang]} />
       <Diferenciais t={t.diff} />
       <StudioChamada lang={lang} />
       <ParaQuem lang={lang} />

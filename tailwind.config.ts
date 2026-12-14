@@ -36,18 +36,18 @@ export default {
         "card-foreground": v("text"),
         border: "rgb(var(--ink) / 0.12)",
         ring: v("primary"),
-        "chart-1": "#465CFF",
-        "chart-2": "#A855F7",
-        "chart-3": "#D946EF",
+        "chart-1": "#2563eb",
+        "chart-2": "#3b82f6",
+        "chart-3": "#38bdf8",
         "chart-4": "#38BDF8",
-        "chart-5": "#6366F1",
+        "chart-5": "#3b82f6",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       backgroundImage: {
-        "aura-gradient": "linear-gradient(135deg,#2F5BFF 0%,#6D5BFF 45%,#C044F0 100%)",
+        "aura-gradient": "linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#38bdf8 100%)",
         "aura-soft": "linear-gradient(135deg,rgb(var(--primary) / .16) 0%,rgb(var(--accent) / .10) 60%,rgb(var(--sky) / .06) 100%)",
       },
       boxShadow: {
