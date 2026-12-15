@@ -348,6 +348,8 @@ grant execute on function public.admin_lucro_chat(date, integer, integer, intege
 -- 7. Receita do Studio por mês ('AAAA-MM'), de p_de a p_ate (dias inteiros). Desde a 2.2.0 a linha de créditos do plano
 --    do chat guarda o valor pago pelo chat: por isso receita_centavos só soma linhas cuja ref é 'mp:<id>' de um pagamento
 --    aprovado de produto do Studio (pagamentos_mp.produto <> 'plano': plano antigo do Studio, pacote avulso, combo).
+--    O estorno ou chargeback desse pagamento (linha 'estorno:mp:<id>', com valor_centavos negativo) desconta no mês em
+--    que aconteceu, como no painel do dono; o bônus de indicação desfeito ('estorno:mp:<id>:...') não tem valor.
 --    creditos_do_plano: créditos que entraram com Pro e Business (pagamento do chat ou recarga mensal do anual).
 create or replace function public.admin_receita_studio(p_de date, p_ate date)
 returns table (mes text, receita_centavos bigint, creditos_do_plano bigint)
@@ -361,7 +363,9 @@ as $$
          coalesce(sum(c.delta) filter (where c.motivo = 'plano' and (pg.produto = 'plano' or left(c.ref, 11) = 'anual-chat:')), 0)::bigint
   from public.studio_creditos c
   left join public.pagamentos_mp pg
-    on left(c.ref, 3) = 'mp:' and pg.payment_id = substr(c.ref, 4) and pg.status = 'approved'
+    on pg.status = 'approved'
+   and pg.payment_id = case when left(c.ref, 3) = 'mp:' then substr(c.ref, 4)
+                            when left(c.ref, 11) = 'estorno:mp:' then split_part(c.ref, ':', 3) end
   where c.created_at >= p_de::timestamp at time zone 'utc'
     and c.created_at < (p_ate + 1)::timestamp at time zone 'utc'
   group by 1
@@ -370,7 +374,8 @@ $$;
 revoke execute on function public.admin_receita_studio(date, date) from anon, authenticated, public;
 grant execute on function public.admin_receita_studio(date, date) to service_role;
 
--- 8. Uso de IA por tipo (model_requests.kind), só pedidos 'ok', de p_de a p_ate.
+-- 8. Uso de IA por tipo (model_requests.kind), de p_de a p_ate, com a mesma regra da função por modelo: pedidos = 'ok';
+--    custo soma todas as linhas (um pedido parado ou que falhou depois de gastar também custa).
 create or replace function public.admin_uso_por_tipo(p_de date, p_ate date)
 returns table (tipo text, pedidos bigint, custo_usd numeric)
 language sql
@@ -378,10 +383,9 @@ stable
 security definer
 set search_path = public
 as $$
-  select r.kind, count(*)::bigint, coalesce(sum(r.estimated_cost), 0)
+  select r.kind, count(*) filter (where r.status = 'ok')::bigint, coalesce(sum(r.estimated_cost), 0)
   from public.model_requests r
-  where r.status = 'ok'
-    and r.created_at >= p_de::timestamp at time zone 'utc'
+  where r.created_at >= p_de::timestamp at time zone 'utc'
     and r.created_at < (p_ate + 1)::timestamp at time zone 'utc'
   group by r.kind;
 $$;

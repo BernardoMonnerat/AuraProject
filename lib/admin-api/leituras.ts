@@ -361,6 +361,9 @@ export async function usoPorIa(c: Contexto): Promise<Uso> {
       return { tipo, rotulo: ROTULOS_TIPO[tipo] ?? tipo, pedidos: num(t.pedidos), custoUsd, custoCentavos: custoEmCentavos(custoUsd, dolar) };
     })
     .sort((a, b) => b.custoUsd - a.custoUsd || b.pedidos - a.pedidos);
+  // Definições: em modelos, tipos e total, pedidos = model_requests 'ok' e o custo soma todas as linhas (inclusive
+  // 'parado' e 'error' que gastaram), então tipos e modelos fecham com o total. dias vem do usage (o rollup diário):
+  // pedidos = 'ok' + 'parado', custo de todas as linhas; por isso a soma de dias[].pedidos pode passar de total.pedidos.
   const custoUsd = porModelo.reduce((t, m) => t + m.custoUsd, 0);
   return {
     de, ate, dolar,

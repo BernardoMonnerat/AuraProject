@@ -273,11 +273,38 @@ t.cenario("lucro: o pagamento do chat não vira receita do Studio, e o Studio de
   conferir(perto(st.custoStudioUsd - st0.custoStudioUsd, 0.6) && st.custoUsd === 0, `imagem 4K no Nano Banana Pro: 2 × US$ 0,15 × 2 = US$ 0,60, na linha Studio → +${st.custoStudioUsd - st0.custoStudioUsd}`);
 });
 
+t.cenario("lucro: estorno do pacote do Studio sai da receita do Studio; estorno do chat não mexe nela", async () => {
+  const mes = hoje().slice(0, 7);
+  const receitaStudio = async () => {
+    const l = await linhaDoLucro("studio");
+    const m = (await json(await adminApi("/studio"))).dados.meses.find((x) => x.mes === mes);
+    return { lucro: l.receitaCentavos, studio: m.receitaCentavos };
+  };
+  const r0 = await receitaStudio();
+  const u = await novaConta("Estorno Pacote Admin");
+  const pac = await checkoutPix(u, { produto: "studio", plano: "studio-pacote" });
+  const r1 = await receitaStudio();
+  conferir(r1.lucro - r0.lucro === 3990 && r1.studio - r0.studio === 3990, `pacote aprovado: +R$ 39,90 → +${r1.lucro - r0.lucro} (lucro), +${r1.studio - r0.studio} (Studio)`);
+  await sim.mudarPagamento(pac.id, "estornar");
+  await sim.mudarPagamento(pac.id, "estornar"); // aviso repetido não desconta duas vezes
+  const r2 = await receitaStudio();
+  conferir(r2.lucro === r0.lucro && r2.studio === r0.studio, `pacote estornado: a receita do Studio volta → ${r2.lucro - r0.lucro} (lucro), ${r2.studio - r0.studio} (Studio)`);
+  const pro = await novaConta("Estorno Pro Admin");
+  const pp = await checkoutPix(pro, { plano: "pro", ciclo: "mensal" });
+  await sim.mudarPagamento(pp.id, "estornar");
+  const r3 = await receitaStudio();
+  conferir(r3.lucro === r0.lucro && r3.studio === r0.studio, `Pro estornado: a receita do Studio não muda → ${r3.lucro - r0.lucro}`);
+});
+
 t.cenario("uso e custo por IA: por modelo e por dia, com período", async () => {
   const u = await novaConta("Uso IA");
   await chat(u, { prompt: "Diga oi" });
   await sim.sql(
     "insert into model_requests (user_id, kind, requested_mode, provider, model, status, estimated_cost, prompt_tokens, completion_tokens) values ($1, 'code', 'auto', 'teste', 'teste/modelo-fora-do-catalogo', 'ok', 0.01, 10, 20), ($1, 'tarefas', 'auto', 'teste', 'teste/modelo-fora-do-catalogo', 'ok', 0.002, 5, 5)",
+    [u.id],
+  );
+  await sim.sql(
+    "insert into model_requests (user_id, kind, requested_mode, provider, model, status, estimated_cost) values ($1, 'code', 'auto', 'teste', 'teste/modelo-fora-do-catalogo', 'error', 0.003)",
     [u.id],
   );
   const r = await adminApi("/uso");
@@ -287,7 +314,7 @@ t.cenario("uso e custo por IA: por modelo e por dia, com período", async () => 
   conferir(d.de === ha29 && d.ate === hoje() && d.dolar === 5.78, `padrão: os últimos 30 dias (${d.de} a ${d.ate})`);
   conferir(d.modelos.length >= 1 && d.modelos.every((m) => m.rotulo && m.pedidos + m.erros >= 1) && d.total.pedidos === d.modelos.reduce((s, m) => s + m.pedidos, 0), "linhas por modelo, com rótulo e total");
   conferir(d.modelos.every((m, i) => i === 0 || d.modelos[i - 1].custoUsd >= m.custoUsd), "modelos do mais caro para o mais barato");
-  conferir(d.modelos.some((m) => m.model === "teste/modelo-fora-do-catalogo" && m.rotulo === "teste/modelo-fora-do-catalogo" && m.promptTokens >= 15), "modelo fora do catálogo usa o próprio id como rótulo");
+  conferir(d.modelos.some((m) => m.model === "teste/modelo-fora-do-catalogo" && m.rotulo === "teste/modelo-fora-do-catalogo" && m.promptTokens >= 15 && m.erros >= 1), "modelo fora do catálogo usa o próprio id como rótulo; o pedido com erro conta em erros");
   conferir(d.total.custoCentavos === Math.round(d.total.custoUsd * d.dolar * 1.14 * 100), "custo total em reais pela conta do painel");
   conferir((await adminApi("/uso?de=2026-01-01&ate=2026-12-31")).status === 400, "período maior que 92 dias → 400");
   conferir((await adminApi("/uso?de=2026-12-10&ate=2026-12-01")).status === 400, "fim antes do começo → 400");
@@ -297,6 +324,7 @@ t.cenario("uso e custo por IA: por modelo e por dia, com período", async () => 
     d.tipos.some((x) => x.tipo === "chat" && x.rotulo === "Chat" && x.pedidos >= 1) && d.tipos.reduce((s, x) => s + x.pedidos, 0) === d.total.pedidos,
     "custo por tipo de uso, somando o total",
   );
+  conferir(perto(d.tipos.reduce((s, x) => s + x.custoUsd, 0), d.total.custoUsd), "custo por tipo soma o custo total (todas as linhas, como por modelo)");
   conferir(d.tipos.some((x) => x.tipo === "code" && x.rotulo === "Aura Code") && d.tipos.some((x) => x.tipo === "tarefas" && x.rotulo === "Tarefas"), "Aura Code e Tarefas aparecem nos tipos");
   conferir(d.dias.some((x) => x.dia === hoje() && x.pedidos >= 1), "uso de hoje na lista por dia");
   const curto = (await json(await adminApi(`/uso?de=${hoje()}&ate=${hoje()}`))).dados;
@@ -335,7 +363,8 @@ t.cenario("Studio: bate com o painel do dono no que não mudou, e corrige a rece
   const [soma] = await sim.sql(
     `select coalesce(sum(c.valor_centavos), 0)::int v from studio_creditos c
      where c.created_at >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'
-       and not exists (select 1 from pagamentos_mp p where c.ref = 'mp:' || p.payment_id and p.status = 'approved' and p.produto <> 'plano')`,
+       and not exists (select 1 from pagamentos_mp p where p.status = 'approved' and p.produto <> 'plano'
+                         and (c.ref = 'mp:' || p.payment_id or (left(c.ref, 11) = 'estorno:mp:' and split_part(c.ref, ':', 3) = p.payment_id)))`,
   );
   conferir(b.pm.receitaCentavos - b.am.receitaCentavos === soma.v, `diferença para o painel = o que entrou pelo chat no mês (${soma.v})`);
   conferir(b.am.creditosDoPlano - a.am.creditosDoPlano === 30, `créditos do plano: +30 do Pro → +${b.am.creditosDoPlano - a.am.creditosDoPlano}`);
