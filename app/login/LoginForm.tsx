@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
-import { Loader2, Mail } from "lucide-react";
+import { ArrowRight, Loader2, Mail } from "lucide-react";
 import { NEXT_COOKIE, safeNext, tipoFalhaAuth } from "@/lib/auth";
 import { useIdioma, useT } from "@/components/app/Idioma";
 import { TEXTO_SEGURANCA } from "@/lib/seguranca-texto";
@@ -152,55 +152,58 @@ export default function LoginForm() {
         </p>
       )}
 
-      <Button variant="secondary" size="lg" onClick={withGoogle} disabled={busy} className="w-full">
-        {state === "google" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <GoogleGlyph />}
-        {t.login.google}
-      </Button>
-      <Button variant="secondary" size="lg" disabled className="w-full" title={t.login.emBreve}>
-        {t.login.apple}
-        <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-[10px] text-muted">{t.login.emBreve}</span>
-      </Button>
-
+      <form onSubmit={withEmail} className="grid gap-3" noValidate>
+        <label htmlFor="email" className="sr-only">
+          {t.login.email}
+        </label>
+        <div className="relative">
+          <Mail size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t.login.emailPlaceholder}
+            autoComplete="email"
+            inputMode="email"
+            disabled={busy}
+            className="h-12 w-full rounded-xl border border-ink/15 bg-surface/90 pl-11 pr-3.5 text-[15px] text-text placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+          />
+        </div>
+        <Button type="submit" size="lg" disabled={busy || !email.trim()} className="w-full">
+          {state === "email" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : null}
+          {state === "email" ? t.login.enviando : t.login.continuarEmail}
+          {state !== "email" && <ArrowRight size={17} aria-hidden="true" />}
+        </Button>
+      </form>
+      <p className="text-center text-xs text-muted">{ts.login.semSenha}</p>
       <div className="my-1 flex items-center gap-3 text-xs text-muted">
         <span className="h-px flex-1 bg-ink/10" />
         {t.login.ou}
         <span className="h-px flex-1 bg-ink/10" />
       </div>
 
-      <form onSubmit={withEmail} className="grid gap-3" noValidate>
-        <label htmlFor="email" className="sr-only">
-          {t.login.email}
-        </label>
-        <input
-          id="email"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={t.login.emailPlaceholder}
-          autoComplete="email"
-          inputMode="email"
-          disabled={busy}
-          className="h-12 w-full rounded-xl border border-ink/15 bg-bg px-3.5 text-sm text-text placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
-        />
-        <Button type="submit" size="lg" disabled={busy || !email.trim()} className="w-full">
-          {state === "email" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : null}
-          {state === "email" ? t.login.enviando : t.login.continuarEmail}
-        </Button>
-      </form>
-      <p className="text-center text-xs text-muted/70">{ts.login.semSenha}</p>
+      <Button variant="secondary" size="lg" onClick={withGoogle} disabled={busy} className="w-full bg-surface/90">
+        {state === "google" ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <GoogleGlyph />}
+        {t.login.google}
+      </Button>
+      <Button variant="secondary" size="lg" disabled className="w-full bg-surface/90" title={t.login.emBreve}>
+        {t.login.apple}
+        <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-[10px] text-muted">{t.login.emBreve}</span>
+      </Button>
     </div>
   );
 }
 
+/** "G" do Google, como pedem as regras do botão de entrar com Google. */
 function GoogleGlyph() {
-  // Neutral "G" glyph drawn inline; not the official logo asset.
   return (
-    <span
-      className="flex h-5 w-5 items-center justify-center rounded-full border border-ink/20 text-[11px] font-semibold"
-      aria-hidden="true"
-    >
-      G
-    </span>
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.5Z" />
+      <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.6c-.9.6-2.1 1-3.4 1a5.9 5.9 0 0 1-5.5-4.1H3.1v2.7A10 10 0 0 0 12 22Z" />
+      <path fill="#FBBC05" d="M6.5 13.9a6 6 0 0 1 0-3.8V7.4H3.1a10 10 0 0 0 0 9.2l3.4-2.7Z" />
+      <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.8 9.8 0 0 0 3.1 7.4l3.4 2.7A5.9 5.9 0 0 1 12 6Z" />
+    </svg>
   );
 }

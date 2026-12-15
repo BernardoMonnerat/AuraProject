@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import Moldura from "../Moldura";
 import AuraMark from "@/components/brand/AuraMark";
 import { ProvedorIdioma } from "@/components/app/Idioma";
 import { createClientDoLogin } from "@/lib/supabase/server";
@@ -23,9 +24,8 @@ export default async function VerificarPage({ searchParams }: { searchParams: Pr
   if (!faltaSegundoFator(user, (await supabase.auth.getSession()).data.session?.access_token)) redirect(next);
 
   return (
-    <main className="mesh relative flex min-h-dvh items-center overflow-hidden justify-center px-5">
-      <div className="natal-luzes pointer-events-none !absolute inset-x-0 top-0 h-11" aria-hidden="true" />
-      <div className="w-full max-w-md rounded-3xl border border-line bg-surface/70 p-7 shadow-elev">
+    <Moldura>
+      <div className="w-full rounded-3xl border border-line bg-surface/80 p-6 sm:p-7 shadow-elev">
         <div className="flex justify-center">
           <AuraMark size={48} glow />
         </div>
@@ -33,6 +33,6 @@ export default async function VerificarPage({ searchParams }: { searchParams: Pr
           <VerificarForm next={next} />
         </ProvedorIdioma>
       </div>
-    </main>
+    </Moldura>
   );
 }
