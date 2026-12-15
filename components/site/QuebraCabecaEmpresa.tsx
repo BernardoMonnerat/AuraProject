@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 import { Clapperboard, Code2, ListChecks, Megaphone, Sparkles, TrendingUp, Users } from "lucide-react";
 import LegoOnboarding, { type PecaLego, type TextosLego } from "@/components/ui/interactive-tech-stack-builder";
 
@@ -60,7 +61,19 @@ const DADOS = {
 
 /** Seção "quebra-cabeça" da página de Empresas: as partes da Aura como peças de montar. */
 export default function QuebraCabecaEmpresa({ lang }: { lang: "pt" | "en" }) {
-  const d = DADOS[lang];
+  const trd = useTr();
+  const en = trd(DADOS.en);
+  const d = lang === "pt"
+    ? DADOS.pt
+    : {
+        ...en,
+        textos: {
+          ...en.textos,
+          progresso: (n: number, t: number) => trd.f("{0} of {1} pieces", n, t),
+          encaixar: (n: string) => trd.f("Snap {0} onto your company", n),
+          soltar: (n: string) => trd.f("Remove {0}", n),
+        },
+      };
   return (
     <section className="relative overflow-hidden border-t border-line bg-[radial-gradient(60%_60%_at_70%_60%,rgba(37,99,235,0.18),transparent)]" aria-labelledby="quebra-cabeca">
       <div className="mx-auto max-w-content px-5 py-20 sm:py-24" data-sem-revelar>

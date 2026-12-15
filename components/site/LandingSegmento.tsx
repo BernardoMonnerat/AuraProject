@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowRight, Check, Clapperboard, Code2, Info, MessageCircle, MessagesSquare, X } from "lucide-react";
@@ -66,7 +67,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
         <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-24">
           <div className="max-w-xl">
-            <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="fade-up text-sm text-muted">
+            <nav aria-label={lang === "pt" ? "Trilha" : tr(lang, "Breadcrumb")} className="fade-up text-sm text-muted">
               <Link href={home} className="hover:text-text">{tp.migalha.inicio}</Link>
               <span aria-hidden="true"> / </span>
               <span aria-current="page">{s.menu}</span>
@@ -208,7 +209,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       {!Especial && (
         <>
       {/* Provas */}
-      <section className="border-t border-line" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
+      <section className="border-t border-line" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <dl className="mx-auto grid max-w-content gap-px overflow-hidden px-5 py-14 sm:grid-cols-3">
           {s.provas.map((p) => (
             <div key={p.rotulo} className="px-4 py-4 text-center">

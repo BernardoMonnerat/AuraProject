@@ -14,6 +14,20 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.2.0] - 2026-12-14
+
+### Adicionado
+- Site inteiro traduzido para espanhol, francês, alemão, italiano, russo, árabe, chinês e japonês. As seções que antes apareciam em inglês nesses idiomas agora estão traduzidas:
+  - coruja da Aura, Aura no WhatsApp, roteador ao vivo, painel do "Como funciona", arena de comparação;
+  - páginas Studio e Aura Code (exemplos de sites, perguntas, modelos de vídeo, compra de créditos);
+  - quebra-cabeça e painel de Empresas, páginas por profissão (advogados, marketing, programadores, estudantes, empresas);
+  - textos de equipe e garantia no checkout.
+- Dicionário de frases (lib/i18n/frases/*.json): o texto em inglês é a chave; no navegador só vão as frases usadas lá.
+
+### Corrigido
+- Link "Ver planos" do Studio levava sempre ao /en/pricing; agora vai para o idioma da página.
+- Título "Aura no WhatsApp" quebrava a frase em idiomas sem ". " no meio.
+
 ## [2.1.1] - 2026-12-14
 
 ### Corrigido

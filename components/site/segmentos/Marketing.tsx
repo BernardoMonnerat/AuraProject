@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { Check, Megaphone, PenLine, Repeat2, Shuffle, Sparkles, Wallet } from "lucide-react";
 import { WordRotate } from "@/components/ui/magicui/word-rotate";
 import { Marquee } from "@/components/ui/magicui/marquee";
@@ -74,7 +75,7 @@ const CORES_IA: Record<string, string> = {
 
 export default function Marketing({ lang, segmento }: PropsSegmento) {
   const { s } = textos(lang, segmento);
-  const t = lang === "pt" ? TXT.pt : TXT.en;
+  const t = lang === "pt" ? TXT.pt : tr(lang, TXT.en);
   const iconesDor = [Repeat2, Shuffle, Wallet];
   const metade = Math.ceil(t.ideias.length / 2);
 
@@ -222,7 +223,7 @@ export default function Marketing({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas em formato de adesivo */}
-      <section className="border-t border-white/5 bg-[#0d0718]" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
+      <section className="border-t border-white/5 bg-[#0d0718]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <dl className="mx-auto flex max-w-content flex-wrap items-center justify-center gap-6 px-5 py-16">
           {s.provas.map((p, i) => (
             <div

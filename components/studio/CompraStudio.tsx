@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -15,11 +16,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export type ProdutoStudio = PlanoStudioId | "studio-pacote" | "combo";
 
 export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose, voltar = "/app/studio" }: { produto: ProdutoStudio; ciclo?: CicloStudio; lang: Lang; onClose: () => void; voltar?: string }) {
-  const t = STUDIO_TEXTO[lang].compra;
+  const trd = useTr();
+  const t = lang === "pt" ? STUDIO_TEXTO.pt.compra : trd(STUDIO_TEXTO.en.compra);
   const combo = produto === "combo";
   const plano = produto === "studio-pacote" ? null : planoStudio(combo ? COMBO_STUDIO.studio : produto)!;
   const anual = !combo && !!plano && ciclo === "anual";
-  const nomeProduto = combo ? COMBO_STUDIO.nome : plano ? `${plano.nome}${anual ? (lang === "en" ? " (yearly)" : " (anual)") : ""}` : PACOTE_STUDIO.nome;
+  const nomeProduto = combo ? COMBO_STUDIO.nome : plano ? `${plano.nome}${anual ? (lang === "en" ? trd(" (yearly)") : " (anual)") : ""}` : PACOTE_STUDIO.nome;
   const creditos = plano ? plano.creditos : PACOTE_STUDIO.creditos;
   const valor = combo ? COMBO_STUDIO.centavos : plano ? precoStudio(plano, anual ? "anual" : "mensal") : PACOTE_STUDIO.centavos;
   // Recarga rápida: nome e e-mail da última compra ficam salvos neste navegador.
@@ -125,13 +127,13 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
         <div className="mt-5 rounded-2xl border border-line bg-bg/60 p-4 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-muted">{t.produto}</span>
-            <span className="font-medium">{nomeProduto} · {creditos} {lang === "en" ? "credits" : "créditos"}</span>
+            <span className="font-medium">{nomeProduto} · {creditos} {lang === "en" ? trd("credits") : "créditos"}</span>
           </div>
           <div className="mt-2 flex items-center justify-between">
             <span className="text-muted">{t.total}</span>
             <span className="text-right">
               <span className="text-lg font-semibold">{reais(valor, lang)}</span>
-              <span className="block text-xs text-muted">{anual ? (lang === "en" ? "one-time, 12 months" : "pagamento único, 12 meses") : plano ? t.mensal : t.unico}</span>
+              <span className="block text-xs text-muted">{anual ? (lang === "en" ? trd("one-time, 12 months") : "pagamento único, 12 meses") : plano ? t.mensal : t.unico}</span>
             </span>
           </div>
         </div>
@@ -139,7 +141,7 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
         {pago ? (
           <div className="mt-6 text-center">
             <Check className="mx-auto text-emerald-500" size={36} />
-            <p className="mt-2 font-medium">{lang === "en" ? "Payment approved. Your credits are in." : "Pagamento aprovado. Seus créditos já entraram."}</p>
+            <p className="mt-2 font-medium">{lang === "en" ? trd("Payment approved. Your credits are in.") : "Pagamento aprovado. Seus créditos já entraram."}</p>
             <Button className="mt-4 w-full" onClick={onClose}>{t.fechar}</Button>
           </div>
         ) : login ? (

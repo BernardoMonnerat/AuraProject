@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { GitCommitHorizontal, TerminalSquare, TriangleAlert } from "lucide-react";
 import { RetroGrid } from "@/components/ui/magicui/retro-grid";
 import { HyperText } from "@/components/ui/magicui/hyper-text";
@@ -58,7 +59,7 @@ const HORAS = ["14:02", "15:37", "16:50"];
 
 export default function Programadores({ lang, segmento }: PropsSegmento) {
   const { s } = textos(lang, segmento);
-  const t = lang === "pt" ? TXT.pt : TXT.en;
+  const t = lang === "pt" ? TXT.pt : tr(lang, TXT.en);
 
   return (
     <>
@@ -140,7 +141,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas como arquivo de configuração */}
-      <section className="border-t border-[#4ade80]/10 bg-[#04100b]" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
+      <section className="border-t border-[#4ade80]/10 bg-[#04100b]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <div className="mx-auto max-w-content px-5 py-16">
           <div className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-white/10 bg-black/50 font-mono text-sm">
             <p className="border-b border-white/10 px-4 py-2 text-xs text-white/40">{t.config}</p>

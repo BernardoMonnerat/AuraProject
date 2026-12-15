@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowRight, Building2, Check, Code2, ListChecks, Megaphone, ShieldCheck, Users } from "lucide-react";
@@ -45,7 +46,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
         <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-content items-center gap-10 px-5 pb-16 pt-10 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
-          <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="fade-up text-sm text-muted">
+          <nav aria-label={lang === "pt" ? "Trilha" : tr(lang, "Breadcrumb")} className="fade-up text-sm text-muted">
             <Link href={migalhas[0].caminho} className="hover:text-text">{migalhas[0].nome}</Link>
             <span aria-hidden="true"> / </span>
             <span aria-current="page">{s.nome}</span>

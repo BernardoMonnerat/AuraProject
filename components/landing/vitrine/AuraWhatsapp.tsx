@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CalendarDays, CheckCheck, ChevronLeft, FileText, Forward, Mic, Phone, Play, Plus, Camera, Video } from "lucide-react";
 import type { Lang } from "@/lib/landing-copy";
+import { useTr } from "@/components/site/Frases";
 
 /**
  * "Aura no WhatsApp": lista de pedidos à esquerda e um celular à direita mostrando a conversa do pedido escolhido.
@@ -285,7 +286,8 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
 }
 
 export default function AuraWhatsapp({ lang }: { lang: Lang }) {
-  const t = lang === "pt" ? TXT.pt : TXT.en;
+  const trd = useTr();
+  const t = lang === "pt" ? TXT.pt : trd(TXT.en);
   const [ativo, setAtivo] = useState(0);
   const [pausado, setPausado] = useState(false);
   const [visivel, setVisivel] = useState(false);
@@ -317,7 +319,11 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
           <h2 id="whatsapp-titulo" className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
             {t.titulo[0]}
             <br />
-            {t.titulo[1].split(". ")[0]}. <span className="text-gradient">{t.titulo[1].split(". ").slice(1).join(". ")}</span>
+            {(() => {
+              // Primeira parte normal, o resto em degradê ("você pede. A Aura faz."). Sem pontuação no meio, tudo em degradê.
+              const m = t.titulo[1].match(/^(.+?(?:[.,،]\s|[，、]))(.+)$/);
+              return m ? <>{m[1]} <span className="text-gradient">{m[2]}</span></> : <span className="text-gradient">{t.titulo[1]}</span>;
+            })()}
           </h2>
           <p className="mt-4 text-muted sm:text-lg">{t.sub}</p>
         </div>

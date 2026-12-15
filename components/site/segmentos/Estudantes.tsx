@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { BookOpenCheck, CalendarDays, GraduationCap } from "lucide-react";
 import { SparklesText } from "@/components/ui/magicui/sparkles-text";
 import { destacar } from "@/components/ui/Destaque";
@@ -55,7 +56,7 @@ const PAUTA = "bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent
 
 export default function Estudantes({ lang, segmento }: PropsSegmento) {
   const { s } = textos(lang, segmento);
-  const t = lang === "pt" ? TXT.pt : TXT.en;
+  const t = lang === "pt" ? TXT.pt : tr(lang, TXT.en);
   const giros = ["-rotate-2", "rotate-1", "-rotate-1"];
   const cores = ["bg-[#fde68a]", "bg-[#fbcfe8]", "bg-[#c7d2fe]"];
 
@@ -132,7 +133,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas em fichas com carimbo */}
-      <section className="border-t border-white/5 bg-[#0f0a1c]" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
+      <section className="border-t border-white/5 bg-[#0f0a1c]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <dl className="mx-auto grid max-w-content gap-5 px-5 py-16 sm:grid-cols-3">
           {s.provas.map((p) => (
             <div key={p.rotulo} className="relative overflow-hidden rounded-2xl border border-dashed border-[#f5b14c]/40 bg-[#1a1230] p-6 text-center">

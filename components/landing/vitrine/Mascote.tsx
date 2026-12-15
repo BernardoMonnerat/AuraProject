@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import Image from "next/image";
 import { Code2, Columns3, FileText, Clapperboard, ListChecks, Sparkles, Wand2 } from "lucide-react";
 import type { Lang } from "@/lib/landing-copy";
@@ -51,7 +52,7 @@ const TXT = {
 const POS = ["lg:left-[-58%] lg:top-[12%]", "lg:right-[-62%] lg:top-[38%]", "lg:left-[-54%] lg:top-[68%]", "lg:right-[-50%] lg:top-[84%]"];
 
 export default function Mascote({ lang }: { lang: Lang }) {
-  const t = TXT[lang === "pt" ? "pt" : "en"];
+  const t = lang === "pt" ? TXT.pt : tr(lang, TXT.en);
   return (
     <section className="relative overflow-hidden px-5 py-20 sm:py-28" aria-labelledby="mascote-titulo">
       <div className="mx-auto max-w-3xl text-center">

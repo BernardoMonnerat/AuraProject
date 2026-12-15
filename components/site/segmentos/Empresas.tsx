@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { Building2, CheckCircle2, Headphones, Landmark, ShoppingBag, XCircle } from "lucide-react";
 import { AnimatedGridPattern } from "@/components/ui/magicui/animated-grid-pattern";
 import { ShineBorder } from "@/components/ui/magicui/shine-border";
@@ -51,7 +52,7 @@ const ICONES_SETOR = [Headphones, ShoppingBag, Landmark];
 
 export default function Empresas({ lang, segmento }: PropsSegmento) {
   const { s } = textos(lang, segmento);
-  const t = lang === "pt" ? TXT.pt : TXT.en;
+  const t = lang === "pt" ? TXT.pt : tr(lang, TXT.en);
 
   return (
     <>
@@ -137,7 +138,7 @@ export default function Empresas({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Números com brilho na borda */}
-      <section className="border-t border-white/5 bg-[#081a1c]" aria-label={lang === "pt" ? "Em números" : "In numbers"}>
+      <section className="border-t border-white/5 bg-[#081a1c]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <dl className="mx-auto grid max-w-content gap-5 px-5 py-16 sm:grid-cols-3">
           {s.provas.map((p, i) => (
             <div key={p.rotulo} className="relative overflow-hidden rounded-2xl bg-[#0b1d1f] p-7">

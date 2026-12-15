@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { Clapperboard, Coins, Download, Sparkles, Volume2, Image as ImageIcon } from "lucide-react";
@@ -30,7 +31,7 @@ const ICONES = [Sparkles, Clapperboard, Coins, Download];
 export function PaginaStudio({ lang }: { lang: Lang }) {
   // O Studio por dentro (textos, modelos) existe em português e inglês; os outros idiomas usam o inglês.
   const lb = base(lang);
-  const T = STUDIO_TEXTO[lb];
+  const T = lb === "pt" ? STUDIO_TEXTO.pt : tr(lang, STUDIO_TEXTO.en);
   const s = T.site;
   const tp = PAGINAS_COPY[lang];
   const aqui = caminho({ pagina: "studio" }, lang);
@@ -55,7 +56,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
         topo={
           <div className="mx-auto grid max-w-content items-end gap-8 px-5 pb-12 sm:pb-16 lg:grid-cols-[1.35fr_1fr]">
             <div>
-              <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="glaze-entra text-sm text-muted">
+              <nav aria-label={lang === "pt" ? "Trilha" : tr(lang, "Breadcrumb")} className="glaze-entra text-sm text-muted">
                 <Link href={migalhas[0].caminho} className="hover:text-text">{migalhas[0].nome}</Link>
                 <span aria-hidden="true"> / </span>
                 <span aria-current="page">{s.nome}</span>
@@ -122,14 +123,14 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
                 <li key={m.id} className="card flex flex-col p-5">
                   <div className="flex items-center justify-between">
                     <p className="font-semibold">{m.nome}</p>
-                    {m.selo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{m.selo[lb]}</span>}
+                    {m.selo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{lb === "pt" ? m.selo.pt : tr(lang, m.selo.en)}</span>}
                   </div>
                   <p className="text-xs text-muted">{m.empresa} · {m.resolucao}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">{m.desc[lb]}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{lb === "pt" ? m.desc.pt : tr(lang, m.desc.en)}</p>
                   <div className="mt-auto flex flex-wrap gap-2 pt-4 text-[11px] text-muted">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Coins size={11} /> {d} s = {creditosDoVideo(m, d, m.som)} {lb === "en" ? "credits" : "créditos"}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><ImageIcon size={11} /> {lb === "en" ? "text or photo" : "texto ou foto"}</span>
-                    {m.som && <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Volume2 size={11} /> {lb === "en" ? "sound" : "som"}</span>}
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Coins size={11} /> {d} s = {creditosDoVideo(m, d, m.som)} {lb === "en" ? tr(lang, "credits") : "créditos"}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><ImageIcon size={11} /> {lb === "en" ? tr(lang, "text or photo") : "texto ou foto"}</span>
+                    {m.som && <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Volume2 size={11} /> {lb === "en" ? tr(lang, "sound") : "som"}</span>}
                   </div>
                 </li>
               );

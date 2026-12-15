@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 import { useEffect, useState } from "react";
 import { ListChecks, Megaphone, Sparkles, TrendingUp } from "lucide-react";
 
@@ -32,7 +33,8 @@ const CORES = ["bg-sky-500", "bg-blue-600", "bg-indigo-500", "bg-cyan-500", "bg-
  * e uma campanha com barras que crescem e a sugestão da Aura. É uma demonstração, sem dados reais.
  */
 export default function PainelEmpresaVivo({ lang }: { lang: "pt" | "en" }) {
-  const t = TXT[lang];
+  const trd = useTr();
+  const t = lang === "pt" ? TXT.pt : trd(TXT.en);
   const [passo, setPasso] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setPasso(4); return; }

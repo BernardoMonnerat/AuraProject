@@ -44,10 +44,11 @@ const EN: Texto[] = [
   { tipo: "Pet shop", titulo: "Grooming", pedido: "\"Make the pet shop's site with services and prices, photos and a form to book grooming.\"", s1: ["4", "services"], s2: ["1", "grooming booking"], monta: "Services, prices and booking", recursos: "Aura Data · WhatsApp" },
 ];
 
-export function exemplosCode(lang: "pt" | "en"): OrbitCase[] {
-  const t = lang === "pt" ? PT : EN;
-  const ex = lang === "pt" ? "Exemplo" : "Example";
-  const ilustr = lang === "pt" ? "Foto ilustrativa" : "Illustrative photo";
+/** `trad` traduz os textos em inglês para os outros idiomas (lib/i18n/frases). */
+export function exemplosCode(lang: "pt" | "en", trad: <T>(x: T) => T = (x) => x): OrbitCase[] {
+  const t = lang === "pt" ? PT : trad(EN);
+  const ex = lang === "pt" ? "Exemplo" : trad("Example");
+  const ilustr = lang === "pt" ? "Foto ilustrativa" : trad("Illustrative photo");
   return BASE.map((b, i) => ({
     client: t[i].tipo,
     head: t[i].titulo,

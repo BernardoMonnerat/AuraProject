@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 /**
  * Painel de uso do assinante, no visual "glassy-dashboard" do 21st.dev (o mesmo do EvoLens), em azul.
  * Dados de EXEMPLO (avisado na tela): mostra o que o cliente acompanha, mensagens, cota das IAs top e quem respondeu.
@@ -22,6 +23,7 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
   }, []);
 
   const pt = lang === "pt";
+  const trd = useTr();
   const partes = [
     { label: "Grok", valor: 290, tom: "ink" as const },
     { label: "Claude", valor: 190, tom: "coral" as const },
@@ -30,7 +32,7 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
   ];
   const tarefas = pt
     ? [["Perguntas rápidas", 210], ["Escrita", 190], ["Análise", 140], ["Código", 100]]
-    : [["Quick questions", 210], ["Writing", 190], ["Analysis", 140], ["Code", 100]];
+    : [[trd("Quick questions"), 210], [trd("Writing"), 190], [trd("Analysis"), 140], [trd("Code"), 100]];
 
   return (
     <section className="border-t border-line" aria-labelledby="painel-titulo">
@@ -45,8 +47,8 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
           <div className="grid gap-3">
             <div className="grid gap-3 sm:grid-cols-3">
               <Metrica titulo={t.mensagens} icone={<MessageSquare />} valor={640} detalhe={t.detalhe} />
-              <Metrica titulo={t.cota} icone={<Gauge />} valor={78} formato="pct" detalhe={pt ? "renova dia 1º" : "renews on the 1st"} />
-              <Metrica titulo={t.economia} icone={<Coins />} valor={237} detalhe={pt ? "reais no mês" : "reais this month"} tom="teal" />
+              <Metrica titulo={t.cota} icone={<Gauge />} valor={78} formato="pct" detalhe={pt ? "renova dia 1º" : trd("renews on the 1st")} />
+              <Metrica titulo={t.economia} icone={<Coins />} valor={237} detalhe={pt ? "reais no mês" : trd("reais this month")} tom="teal" />
             </div>
             <div className="grid gap-3 lg:grid-cols-[1.1fr_0.9fr]">
               <Painel titulo={t.porIa} subtitulo={t.detalhe}>

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import { base } from "@/lib/idiomas";
 import Link from "next/link";
@@ -31,7 +32,7 @@ function Cabecalho({ lang, nome, kicker, titulo, sub, visual }: { lang: Lang; no
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className={`relative mx-auto grid max-w-content items-center gap-10 px-5 pb-14 pt-10 sm:pb-20 sm:pt-16 ${visual ? "lg:grid-cols-[1fr_1fr]" : ""}`}>
         <div>
-        <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="text-sm text-muted">
+        <nav aria-label={lang === "pt" ? "Trilha" : tr(lang, "Breadcrumb")} className="text-sm text-muted">
           <Link href={caminho({ pagina: "home" }, lang)} className="hover:text-text">{tp.migalha.inicio}</Link>
           <span aria-hidden="true"> / </span>
           <span aria-current="page">{nome}</span>

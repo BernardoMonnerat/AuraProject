@@ -259,7 +259,7 @@ const CSS =
   ".kc-brand span{font-size:calc(var(--kc-s)*11px);color:var(--kc-dim);line-height:1.2}" +
   ".kc-nav{display:flex;gap:calc(var(--kc-s)*8px);align-items:center;transition:opacity .45s ease,transform .45s ease;pointer-events:auto}" +
   ".kc-open-on .kc-nav{opacity:0;transform:translateY(-8px);pointer-events:none}" +
-  ".kc-pill{height:calc(var(--kc-s)*34px);min-height:32px;padding:0 calc(var(--kc-s)*14px);border-radius:99em;border:0;background:var(--kc-pill);color:inherit;font:inherit;font-size:calc(var(--kc-s)*12.5px);font-weight:700;display:inline-flex;align-items:center;gap:.35em;cursor:pointer;text-decoration:none;box-shadow:inset 0 0 0 1px var(--kc-pillb);transition:background-color .3s ease,transform .3s ease}" +
+  ".kc-pill{height:calc(var(--kc-s)*34px);min-height:32px;padding:0 calc(var(--kc-s)*14px);border-radius:99em;border:0;background:var(--kc-pill);color:inherit;font:inherit;font-size:calc(var(--kc-s)*12.5px);font-weight:700;display:inline-flex;align-items:center;gap:.35em;white-space:nowrap;flex-shrink:0;cursor:pointer;text-decoration:none;box-shadow:inset 0 0 0 1px var(--kc-pillb);transition:background-color .3s ease,transform .3s ease}" +
   ".kc-pill:hover{transform:translateY(-1px)}" +
   ".kc-pill sup{font-size:.62em;opacity:.6;margin-top:-.5em}" +
   ".kc-round{width:calc(var(--kc-s)*34px);min-width:32px;padding:0;justify-content:center}" +

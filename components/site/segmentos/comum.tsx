@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import Link from "next/link";
 import Image from "next/image";
 import { Check } from "lucide-react";
@@ -22,7 +23,7 @@ export const textos = (lang: Lang, segmento: SegmentoId) => ({
 export function Trilha({ lang, segmento, className = "" }: PropsSegmento & { className?: string }) {
   const { s, tp, home } = textos(lang, segmento);
   return (
-    <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className={`text-sm text-muted ${className}`}>
+    <nav aria-label={lang === "pt" ? "Trilha" : tr(lang, "Breadcrumb")} className={`text-sm text-muted ${className}`}>
       <Link href={home} className="hover:text-text">{tp.migalha.inicio}</Link>
       <span aria-hidden="true"> / </span>
       <span aria-current="page">{s.menu}</span>
@@ -61,7 +62,7 @@ export function FotoIlustrativa({ src, alt, lang, className = "", prioridade = f
     <figure className={`relative m-0 overflow-hidden ${className}`}>
       <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" priority={prioridade} />
       <figcaption className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] text-white/85 backdrop-blur">
-        {lang === "pt" ? "Imagem ilustrativa" : "Illustrative image"}
+        {lang === "pt" ? "Imagem ilustrativa" : tr(lang, "Illustrative image")}
       </figcaption>
     </figure>
   );

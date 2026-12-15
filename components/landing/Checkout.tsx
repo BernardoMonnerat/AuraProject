@@ -2,6 +2,7 @@
 
 import ComparaPreco from "./ComparaPreco";
 import { useEffect, useRef, useState } from "react";
+import { useTr } from "@/components/site/Frases";
 import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
@@ -39,6 +40,7 @@ export default function Checkout({
   /** Business: quantas pessoas já vêm marcadas (a página de empresas abre com 2 ou 10). */
   assentosIniciais?: number;
 }) {
+  const trd = useTr();
   const [etapa, setEtapa] = useState<Etapa>(0);
   const [ciclo, setCiclo] = useState<Ciclo>(cicloInicial);
   /** Business: quantas pessoas da equipe (cada lugar é um usuário). */
@@ -194,13 +196,13 @@ export default function Checkout({
             </div>
             {plano === "business" && (
               <div className="mt-3 flex items-center justify-between text-sm">
-                <span className="text-muted">{lang !== "pt" ? "People on the team" : "Pessoas na equipe"}</span>
+                <span className="text-muted">{lang !== "pt" ? trd("People on the team") : "Pessoas na equipe"}</span>
                 <div className="inline-flex items-center gap-1 rounded-full border border-line p-0.5">
-                  <button type="button" disabled={!!pix || assentos <= 1} onClick={() => setAssentos((n) => Math.max(1, n - 1))} aria-label={lang !== "pt" ? "Fewer people" : "Menos pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
+                  <button type="button" disabled={!!pix || assentos <= 1} onClick={() => setAssentos((n) => Math.max(1, n - 1))} aria-label={lang !== "pt" ? trd("Fewer people") : "Menos pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
                     <Minus size={13} />
                   </button>
                   <span className="min-w-[2ch] text-center font-medium tabular-nums">{assentos}</span>
-                  <button type="button" disabled={!!pix || assentos >= MAX_ASSENTOS} onClick={() => setAssentos((n) => Math.min(MAX_ASSENTOS, n + 1))} aria-label={lang !== "pt" ? "More people" : "Mais pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
+                  <button type="button" disabled={!!pix || assentos >= MAX_ASSENTOS} onClick={() => setAssentos((n) => Math.min(MAX_ASSENTOS, n + 1))} aria-label={lang !== "pt" ? trd("More people") : "Mais pessoas"} className="rounded-full p-1.5 text-muted hover:text-text disabled:opacity-30">
                     <Plus size={13} />
                   </button>
                 </div>
@@ -210,10 +212,10 @@ export default function Checkout({
               <p className={`mt-2 text-xs ${assentos >= EMPRESA_MIN_ASSENTOS ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-muted"}`}>
                 {assentos >= EMPRESA_MIN_ASSENTOS
                   ? lang !== "pt"
-                    ? `Business price for ${EMPRESA_MIN_ASSENTOS}+ people: ${reais(precoPorPessoa(plano, ciclo, assentos), lang)} per person a month`
+                    ? trd.f("Business price for {0}+ people: {1} per person a month", EMPRESA_MIN_ASSENTOS, reais(precoPorPessoa(plano, ciclo, assentos), lang))
                     : `Preço Empresa (${EMPRESA_MIN_ASSENTOS} pessoas ou mais): ${reais(precoPorPessoa(plano, ciclo, assentos), lang)} por pessoa ao mês`
                   : lang !== "pt"
-                    ? `From ${EMPRESA_MIN_ASSENTOS} people, the price per person drops to ${reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang)}`
+                    ? trd.f("From {0} people, the price per person drops to {1}", EMPRESA_MIN_ASSENTOS, reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang))
                     : `A partir de ${EMPRESA_MIN_ASSENTOS} pessoas, o preço por pessoa cai para ${reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang)}`}
               </p>
             )}
@@ -362,7 +364,7 @@ export default function Checkout({
               <Lock size={12} className="mt-0.5 shrink-0" /> {t.secure}
             </p>
             <p>
-              {GARANTIA_DIAS} {lang === "pt" ? "dias de garantia." : "-day guarantee."} {t.terms}
+              {GARANTIA_DIAS} {lang === "pt" ? "dias de garantia." : trd("-day guarantee.")} {t.terms}
             </p>
           </div>
         )}

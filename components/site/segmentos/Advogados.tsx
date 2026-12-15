@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { Clock3, FileSearch, Gavel, Scale, ScrollText } from "lucide-react";
 import ContratoEmRevisao from "./AdvogadosContrato";
 import { NumberTicker } from "@/components/ui/magicui/number-ticker";
@@ -44,7 +45,7 @@ export const TXT = {
 
 export default function Advogados({ lang, segmento }: PropsSegmento) {
   const { s } = textos(lang, segmento);
-  const t = lang === "pt" ? TXT.pt : TXT.en;
+  const t = lang === "pt" ? TXT.pt : tr(lang, TXT.en);
   const icones = [Scale, ScrollText, Gavel];
 
   return (

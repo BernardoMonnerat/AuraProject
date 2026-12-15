@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
 import { ArrowRight, Check, Code2, Eye, MessageSquareText, Rocket, Sparkles } from "lucide-react";
@@ -23,7 +24,7 @@ const ICONES = [MessageSquareText, Code2, Eye, Rocket];
  */
 export function PaginaCode({ lang }: { lang: Lang }) {
   const lb = base(lang);
-  const s = CODE_SITE[lb];
+  const s = lb === "pt" ? CODE_SITE.pt : tr(lang, CODE_SITE.en);
   const t = COPY[lang];
   const tp = PAGINAS_COPY[lang];
   const aqui = caminho({ pagina: "code" }, lang);
@@ -40,7 +41,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-16 pt-10 sm:pb-24 sm:pt-16 lg:grid-cols-[0.95fr_1.05fr]">
           <div>
-            <nav aria-label={lang === "pt" ? "Trilha" : "Breadcrumb"} className="fade-up text-sm text-muted">
+            <nav aria-label={lang === "pt" ? "Trilha" : tr(lang, "Breadcrumb")} className="fade-up text-sm text-muted">
               <Link href={migalhas[0].caminho} className="hover:text-text">{migalhas[0].nome}</Link>
               <span aria-hidden="true"> / </span>
               <span aria-current="page">{s.nome}</span>
@@ -102,13 +103,13 @@ export function PaginaCode({ lang }: { lang: Lang }) {
       <section className="mesh overflow-x-clip border-t border-line" aria-labelledby="ideias-code">
         <div className="mx-auto max-w-content px-5 pb-10 pt-20">
           <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.ideiasTitulo)}</h2>
-          <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : "Pick a kind of site, see the sample request and what Aura builds from it."}</p>
+          <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : tr(lang, "Pick a kind of site, see the sample request and what Aura builds from it.")}</p>
         </div>
         <div className="mx-auto max-w-[1400px] px-3 sm:px-5">
           <div className="overflow-hidden rounded-4xl border border-sky/20 shadow-[0_30px_80px_-30px_rgba(37,99,235,.55)]">
-            <LightwellCaseOrbit height="clamp(640px, 86svh, 780px)" cases={exemplosCode(lb)} labels={ROTULOS_ORBITA[lb]} ctaHref="/app/code" />
+            <LightwellCaseOrbit height="clamp(640px, 86svh, 780px)" cases={exemplosCode(lb, (x) => tr(lang, x))} labels={lb === "pt" ? ROTULOS_ORBITA.pt : tr(lang, ROTULOS_ORBITA.en)} ctaHref="/app/code" />
           </div>
-          <p className="mt-3 text-center text-xs text-muted">{lb === "pt" ? "Fotos ilustrativas (Unsplash). Os pedidos são exemplos do que você pode escrever." : "Illustrative photos (Unsplash). The requests are examples of what you can write."}</p>
+          <p className="mt-3 text-center text-xs text-muted">{lb === "pt" ? "Fotos ilustrativas (Unsplash). Os pedidos são exemplos do que você pode escrever." : tr(lang, "Illustrative photos (Unsplash). The requests are examples of what you can write.")}</p>
         </div>
         <div className="mx-auto max-w-content px-5 pb-20 pt-10">
           <ul className="flex flex-wrap gap-3">

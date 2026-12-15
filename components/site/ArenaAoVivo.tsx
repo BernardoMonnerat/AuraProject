@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 import { useEffect, useState } from "react";
 import { AlertTriangle, RotateCcw, Sparkles } from "lucide-react";
 import ProviderMark from "@/components/ui/ProviderMark";
@@ -14,9 +15,10 @@ import type { Copy } from "@/lib/landing-copy";
 export default function ArenaAoVivo({ t, lang }: { t: Copy["compare"]; lang: "pt" | "en" }) {
   const [tempo, setTempo] = useState(0);
   const [rodada, setRodada] = useState(0);
-  const ilustrativo = lang === "pt" ? "Exemplo ilustrativo" : "Illustrative example";
-  const pensando = lang === "pt" ? "pensando…" : "thinking…";
-  const repetir = lang === "pt" ? "Ver de novo" : "Replay";
+  const trd = useTr();
+  const ilustrativo = lang === "pt" ? "Exemplo ilustrativo" : trd("Illustrative example");
+  const pensando = lang === "pt" ? "pensando…" : trd("thinking…");
+  const repetir = lang === "pt" ? "Ver de novo" : trd("Replay");
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setTempo(999); return; }

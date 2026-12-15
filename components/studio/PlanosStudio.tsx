@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 import { destacar } from "@/components/ui/Destaque";
 import { useState } from "react";
 import { Check, Package, Star } from "lucide-react";
@@ -63,9 +64,19 @@ function exemplos(creditos: number, t: (typeof TEXTO)["pt"]) {
  * O nome do arquivo ficou o mesmo para não mudar quem já usa o componente.
  */
 export default function PlanosStudio({ lang, compacto = false, inicial }: { lang: Lang; compacto?: boolean; atual?: string | null; inicial?: ProdutoStudio | null }) {
-  const t = TEXTO[lang];
+  const trd = useTr();
+  const t = lang === "pt"
+    ? TEXTO.pt
+    : {
+        ...trd(TEXTO.en),
+        creditos: (n: number) => trd.f("{0} Studio credits a month", n),
+        creditosPessoa: (n: number) => trd.f("{0} Studio credits per person, a month", n),
+        imagens: (n: number, m: string) => trd.f("{0} images with {1}", n, m),
+        videos: (n: number, m: string, d: number) => trd.f(n === 1 ? "{0} {2}-second video with {1}" : "{0} {2}-second videos with {1}", n, m, d),
+        pacoteSub: (n: number) => trd.f("{0} credits that never expire. For any account.", n),
+      };
   const [comprando, setComprando] = useState<ProdutoStudio | null>(inicial === "studio-pacote" ? inicial : null);
-  const planos = compacto ? "/app/upgrade" : lang === "en" ? "/en/pricing#planos" : "/precos#planos";
+  const planos = compacto ? "/app/upgrade" : lang === "en" ? `/${trd.lang === "pt" ? "en" : trd.lang}/pricing#planos` : "/precos#planos";
   const cards = [
     { id: "pro", nome: "Pro", preco: PRECOS.pro.mensal, sufixo: t.porMes, creditos: t.creditos(CREDITOS_PLANO.pro), n: CREDITOS_PLANO.pro, destaque: true },
     { id: "business", nome: "Business", preco: PRECOS.business.mensal, sufixo: t.porPessoa, creditos: t.creditosPessoa(CREDITOS_PLANO.business), n: CREDITOS_PLANO.business, destaque: false },

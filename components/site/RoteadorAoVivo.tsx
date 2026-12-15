@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/site/Frases";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkles, Zap } from "lucide-react";
 import ProviderMark from "@/components/ui/ProviderMark";
@@ -32,7 +33,8 @@ const TXT = {
  * qual IA o roteador real da Aura (lib/router.ts) escolheria e por quê. Os exemplos se alternam sozinhos até a pessoa mexer.
  */
 export default function RoteadorAoVivo({ lang }: { lang: "pt" | "en" }) {
-  const t = TXT[lang];
+  const trd = useTr();
+  const t = lang === "pt" ? TXT.pt : trd(TXT.en);
   const [texto, setTexto] = useState(t.exemplos[0]);
   const [mexeu, setMexeu] = useState(false);
   const i = useRef(0);
@@ -46,7 +48,7 @@ export default function RoteadorAoVivo({ lang }: { lang: "pt" | "en" }) {
     return () => window.clearInterval(id);
   }, [mexeu, t.exemplos]);
 
-  const d = useMemo(() => routeTask({ prompt: texto || " ", requestedMode: "auto" }), [texto]);
+  const d = useMemo(() => routeTask({ prompt: (t.exemplos.indexOf(texto) >= 0 && lang !== "pt" ? TXT.en.exemplos[t.exemplos.indexOf(texto)] : texto) || " ", requestedMode: "auto" }), [texto, t, lang]);
 
   return (
     <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(37,99,235,.6)] sm:p-6" data-sem-revelar>
