@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { EmailOtpType } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
+import type { EmailOtpType, User } from "@supabase/supabase-js";
+import { createClientDoLogin } from "@/lib/supabase/server";
 import { NEXT_COOKIE, safeNext } from "@/lib/auth";
 import { log } from "@/lib/log";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { clientIp, lerCorpo, sameOriginStrict } from "@/lib/security";
+import { registrarAcesso } from "@/lib/acesso";
+import { faltaSegundoFator, TELA_SEGUNDO_FATOR } from "@/lib/segundo-fator";
+import { lerCorpo, sameOriginStrict } from "@/lib/security";
 import { simulacaoLocal } from "@/lib/simulacao";
 
 /**
@@ -46,24 +47,9 @@ function reasonFor(message: string, supabaseCode?: string | null): string {
   return "auth";
 }
 
-/**
- * Marco Civil, art. 15: guarda IP, data e hora de cada entrada por 6 meses (tabela registros_acesso, só servidor).
- * Nunca impede o login: se a chave de serviço faltar ou a gravação falhar, só registra o erro.
- */
-async function registrarAcesso(request: NextRequest, userId: string | undefined) {
-  if (!userId) return;
-  try {
-    const admin = createAdminClient();
-    if (!admin) return;
-    const { error } = await admin.from("registros_acesso").insert({
-      user_id: userId,
-      ip: clientIp(request),
-      navegador: request.headers.get("user-agent")?.slice(0, 300) ?? null,
-    });
-    if (error) log.error("registro_acesso_falhou", { message: error.message });
-  } catch (err) {
-    log.error("registro_acesso_falhou", { err });
-  }
+/** Destino depois de entrar: quem ligou a verificação em duas etapas passa antes pela tela do código. */
+function destinoFinal(user: User | null, token: string | undefined, next: string): string {
+  return faltaSegundoFator(user, token) ? `${TELA_SEGUNDO_FATOR}?next=${encodeURIComponent(next)}` : next;
 }
 
 export async function GET(request: NextRequest) {
@@ -77,7 +63,6 @@ export async function GET(request: NextRequest) {
     return res;
   };
   const fail = (reason: string) => redirectAndClear(`${base}/login?error=${encodeURIComponent(reason)}`);
-  const ok = () => redirectAndClear(`${base}${next}`);
 
   // Supabase forwards link errors (expired, already used) as query params.
   if (params.get("error") || params.get("error_code")) {
@@ -102,13 +87,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = await createClientDoLogin();
 
     if (code) {
       const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) return fail(reasonFor(error.message, (error as { code?: string }).code));
       await registrarAcesso(request, data.user?.id);
-      return ok();
+      return redirectAndClear(`${base}${destinoFinal(data.user, data.session?.access_token, next)}`);
     }
   } catch (err) {
     log.error("auth_callback_failed", { err }); // never logs the URL: it can carry one-time tokens
@@ -145,11 +130,11 @@ export async function POST(request: NextRequest) {
   if (!tokenHash || tokenHash.length > 512 || !type || !OTP_TYPES.includes(type)) return fail("invalid");
 
   try {
-    const supabase = await createClient();
+    const supabase = await createClientDoLogin();
     const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (error) return fail(reasonFor(error.message, (error as { code?: string }).code));
     await registrarAcesso(request, data.user?.id);
-    return redirectAndClear(`${base}${next}`);
+    return redirectAndClear(`${base}${destinoFinal(data.user, data.session?.access_token, next)}`);
   } catch (err) {
     log.error("auth_confirm_failed", { err }); // nunca loga o corpo: tem o token do link
     return fail("auth");

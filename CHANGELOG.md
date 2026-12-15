@@ -14,6 +14,29 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.3.0] - 2026-12-15
+
+### Adicionado
+- Verificação em duas etapas com aplicativo autenticador (Configurações → Segurança), com 8 códigos de recuperação de uso único. Sem o código, nenhuma tela, rota ou tabela do banco entrega dados da conta.
+- Entrar com o código de 6 números do e-mail, na mesma tela. O link continua valendo.
+- Configurações → Segurança: últimas entradas e "Sair dos outros aparelhos".
+- Apagar a conta, baixar os dados, gerar novos códigos e desligar a verificação pedem para confirmar que é a própria pessoa.
+
+### Mudado
+- Pagamentos assíncronos: o aviso do Mercado Pago é guardado numa fila e respondido na hora; se algo falha, é tentado de novo sozinho.
+- Pagamentos atômicos: plano, créditos, equipe, bônus e registro entram juntos ou não entram (aplicar_pagamento, estornar_pagamento, entregar_recarga e falhar_video no banco).
+- Se o aviso do Pix se perder, a própria tela do Pix ativa o plano.
+
+### Corrigido
+- Clique duplo ou conexão que caiu não cria dois Pix nem duas assinaturas.
+- Créditos debitados quando o servidor cai antes de entregar o vídeo ou a imagem são devolvidos pela rotina diária.
+- supabase/schema.sql (instalação do zero) não tinha as migrações de imagens, créditos no plano e tarefas: numa instalação nova, os pagamentos falhariam.
+- Renovação da sessão se perdia em alguns redirecionamentos.
+- Endereço de retorno do login com caracteres invisíveis podia levar a outro site.
+
+### Banco
+- Rodar supabase/migrations/2026-12-23_seguranca_2fa_pagamentos.sql antes de publicar.
+
 ## [2.2.0] - 2026-12-14
 
 ### Adicionado

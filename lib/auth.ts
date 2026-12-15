@@ -7,7 +7,7 @@ export const NEXT_COOKIE = "aura_next";
 export function safeNext(value: string | null | undefined): string {
   if (!value) return "/app";
   const v = value.trim();
-  if (!v.startsWith("/") || v.startsWith("//") || v.includes("://") || v.includes("\\")) return "/app";
+  if (!v.startsWith("/") || v.startsWith("//") || v.includes("://") || v.includes("\\") || /[\x00-\x20\x7f]/.test(v)) return "/app"; // espaço e tab no meio: o navegador os ignora e "/<tab>/site" viraria outro site
   return v;
 }
 

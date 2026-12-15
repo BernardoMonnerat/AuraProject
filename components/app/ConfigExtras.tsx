@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Copy, CreditCard, Loader2, MessageCircle, QrCode, Users } from "lucide-react";
@@ -65,6 +65,8 @@ function Pacote({ nome, email, lang, ok }: { nome: string; email: string; lang: 
   const t = useT().novo.config;
   const { uso } = usePlano();
   const [estado, setEstado] = useState<"idle" | "carregando" | "pix" | "demo" | "erro">("idle");
+  /** Número desta tentativa de compra: repetir o mesmo pedido (clique duplo, conexão que caiu) não cria outra cobrança. */
+  const tentativa = useRef("");
   const [pix, setPix] = useState<{ copiaECola: string; qr: string | null } | null>(null);
   const [erro, setErro] = useState("");
   const [copiado, setCopiado] = useState(false);
@@ -74,13 +76,15 @@ function Pacote({ nome, email, lang, ok }: { nome: string; email: string; lang: 
     setEstado("carregando");
     setErro("");
     try {
+      tentativa.current ||= crypto.randomUUID();
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ produto: "pacote", metodo, nome: nome || email.split("@")[0], email, lang }),
+        body: JSON.stringify({ produto: "pacote", metodo, nome: nome || email.split("@")[0], email, lang, tentativa: tentativa.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j?.erro ?? "");
+      tentativa.current = ""; // cobrança criada: a próxima compra é outra
       if (j.modo === "demo") {
         setPix({ copiaECola: j.copiaECola, qr: null });
         setEstado("demo");

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { contaComIdentidadeRecente, pedirConfirmacao } from "@/lib/conta-segura";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
@@ -96,11 +96,10 @@ export async function POST(req: Request) {
       return reply({ error: "Cross-site requests are not allowed." }, 403);
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return reply({ error: "Unauthorized" }, 401);
+    // Sessão esquecida aberta não apaga a conta: a pessoa precisa ter se identificado nos últimos minutos.
+    const { falta, user } = await contaComIdentidadeRecente();
+    if (falta === "entrar") return reply({ error: "Unauthorized" }, 401);
+    if (falta) return pedirConfirmacao();
 
     const limit = hit(`delete:${user.id}`, 3, 60 * 60_000);
     if (!limit.ok) return reply({ error: "Too many attempts. Try again later." }, 429);

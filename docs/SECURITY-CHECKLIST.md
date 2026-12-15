@@ -96,3 +96,14 @@ Needs a lawyer's eyes before you serve users in the EU/US and before charging:
 - [ ] `docs/REVISAO-BETA.md` "Falhas simuladas" section executed on production.
 - [ ] Someone owns `[aura][ALERT]` and knows the two things to do (add OpenRouter credits / rotate key).
 - [ ] Privacy policy and terms linked from the landing footer (even a v1).
+
+## Segurança 2.3.0 (login, duas etapas e pagamentos)
+
+- [ ] Banco existente: rodar `supabase/migrations/2026-12-23_seguranca_2fa_pagamentos.sql` **antes** de publicar a 2.3.0 (sem ela os avisos de pagamento respondem 500 e o Mercado Pago repete).
+- [ ] Supabase → Authentication → Multi-Factor: TOTP ligado.
+- [ ] Supabase → Email Templates: `{{ .Token }}` em *Magic Link* e em *Confirm signup*; código de 6 números.
+- [ ] Supabase → Authentication → SMTP próprio (o de teste manda poucos e-mails por hora).
+- [ ] Mercado Pago → Webhooks: "Pagamentos" e "Planos e assinaturas" para `/api/pagamentos/aviso`, com a assinatura secreta em `MERCADOPAGO_WEBHOOK_SECRET`.
+- [ ] Vercel: `CRON_SECRET` definido (a rotina diária entrega recargas, devolve débitos sem entrega e esvazia a fila).
+- [ ] Testar com uma conta real: entrar com o código, ligar a verificação, sair, entrar de novo, usar um código de recuperação.
+- [ ] Ligar a verificação em duas etapas nas contas do próprio dono em Supabase, Vercel, GitHub e Mercado Pago.

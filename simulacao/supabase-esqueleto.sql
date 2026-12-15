@@ -82,7 +82,9 @@ create table if not exists auth.sessions (
   updated_at timestamptz default now(),
   not_after timestamptz,
   user_agent text,
-  ip text
+  ip text,
+  aal text not null default 'aal1',
+  amr jsonb not null default '[]'::jsonb
 );
 create table if not exists auth.refresh_tokens (
   id bigserial primary key,
@@ -95,6 +97,20 @@ create table if not exists auth.refresh_tokens (
   updated_at timestamptz default now()
 );
 -- Links mágicos pendentes (o GoTrue de verdade usa esta mesma tabela): token_hash de uso único.
+-- Verificação em duas etapas (MFA por aplicativo), como no GoTrue.
+do $$ begin create type auth.factor_status as enum ('unverified', 'verified'); exception when duplicate_object then null; end $$;
+create table if not exists auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  friendly_name text,
+  factor_type text not null default 'totp',
+  status auth.factor_status not null default 'unverified',
+  secret text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_challenged_at timestamptz
+);
+
 create table if not exists auth.one_time_tokens (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,

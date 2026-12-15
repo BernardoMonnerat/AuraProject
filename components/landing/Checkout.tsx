@@ -55,6 +55,8 @@ export default function Checkout({
   const [pix, setPix] = useState<Pix | null>(null);
   const [copiado, setCopiado] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  /** Número desta tentativa de compra: repetir o mesmo pedido (clique duplo, conexão que caiu) não cria outra cobrança. */
+  const tentativa = useRef("");
 
   const tier = tp.tiers.find((x) => x.id === plano)!;
   const total = reais(valorCobrado(plano, ciclo, assentos), lang);
@@ -101,10 +103,11 @@ export default function Checkout({
     setErro(null);
     setCarregando(true);
     try {
+      tentativa.current ||= crypto.randomUUID();
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, ...(plano === "business" ? { assentos } : {}) }),
+        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, tentativa: tentativa.current, ...(plano === "business" ? { assentos } : {}) }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) {
@@ -114,6 +117,7 @@ export default function Checkout({
       // 409: já tem outro plano valendo; o servidor explica o que fazer.
       if (r.status === 409 && typeof j.erro === "string") return setErro(j.erro);
       if (!r.ok) throw new Error(j.erro || "erro");
+      tentativa.current = ""; // cobrança criada: a próxima compra é outra
       if (j.modo === "demo") {
         setDemo(true);
         if (metodo === "pix") setPix({ id: "demo", qr: null, copiaECola: j.copiaECola });

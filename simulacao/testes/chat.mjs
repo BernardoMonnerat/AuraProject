@@ -261,7 +261,9 @@ t.cenario("modelos top: recusados na escolha manual do grátis, liberados no Pro
 async function enviarArquivo(u, nome, bytes, tipo = "application/octet-stream") {
   const fd = new FormData();
   fd.append("arquivo", new Blob([bytes], { type: tipo }), nome);
-  const r = await pedir(u, "/api/arquivo", { metodo: "POST", corpo: fd });
+  const enviar = () => pedir(u, "/api/arquivo", { metodo: "POST", corpo: fd });
+  // Depois de recusar um arquivo grande o servidor fecha a conexão; se o Node a reaproveitar, o envio cai: tenta numa nova.
+  const r = await enviar().catch(enviar);
   return { status: r.status, j: await json(r) };
 }
 /** Zip com uma entrada de `mb` MB de zeros e, se `mentir`, o tamanho descompactado declarado trocado por 1000 bytes. */

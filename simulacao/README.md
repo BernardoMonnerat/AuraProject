@@ -43,6 +43,16 @@ O banco é o `supabase/schema.sql` do projeto, aplicado sobre um esqueleto do Su
 
 Por isso as políticas RLS, os gatilhos (`handle_new_user`) e as funções (`saldo_studio`, `abrir_ledger`...) rodam como na nuvem.
 
+### Sem instalar o Postgres (PGlite)
+
+Com o pacote `@electric-sql/pglite` em qualquer pasta, o banco e o REST rodam dentro do Node, sem baixar nada:
+
+```bash
+AURA_SIM_PGLITE=/caminho/node_modules/@electric-sql/pglite node simulacao/subir.mjs
+```
+
+É um Postgres de verdade, mas com **uma conexão só**: disputas simultâneas de trava não acontecem nele. Para isso, use o modo com Postgres.
+
 ## Comandos
 
 Na raiz do projeto:
@@ -350,7 +360,7 @@ Um cuidado da bateria: o Studio grava `pronto` antes de copiar o MP4 para o arma
 
 ## Limitações
 
-- **Auth:** não tem Google (OAuth), MFA, troca de e-mail nem envio de e-mail de verdade (os e-mails ficam na caixa falsa).
+- **Auth:** não tem Google (OAuth), troca de e-mail nem envio de e-mail de verdade (os e-mails ficam na caixa falsa).
 - **Storage:** não aplica as políticas RLS de `storage.objects`. Só a chave de serviço e os links assinados passam, que é o que o app usa.
 - **Realtime e Edge Functions:** não existem; o app não usa.
 - **Respostas da IA:** são textos fixos e determinísticos; não há tokenização real. O custo é uma conta simples sobre os caracteres.

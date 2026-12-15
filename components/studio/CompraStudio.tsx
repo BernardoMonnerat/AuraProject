@@ -43,6 +43,8 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
   const [pago, setPago] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  /** Número desta tentativa de compra: repetir o mesmo pedido (clique duplo, conexão que caiu) não cria outra cobrança. */
+  const tentativa = useRef("");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -84,16 +86,18 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
       /* navegador sem armazenamento: segue sem salvar */
     }
     try {
+      tentativa.current ||= crypto.randomUUID();
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: anual ? "anual" : "mensal", metodo, nome: nome.trim(), email: email.trim(), lang }),
+        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: anual ? "anual" : "mensal", metodo, nome: nome.trim(), email: email.trim(), lang, tentativa: tentativa.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) return setLogin(true);
       // 409: já tem outro plano valendo; o servidor explica o que fazer.
       if (r.status === 409 && typeof j.erro === "string") return setErro(j.erro);
       if (!r.ok) throw new Error();
+      tentativa.current = ""; // cobrança criada: a próxima compra é outra
       if (j.modo === "demo") {
         setDemo(true);
         setPix({ id: "demo", qr: null, codigo: j.copiaECola });

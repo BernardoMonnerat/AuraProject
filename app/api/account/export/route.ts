@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { contaComIdentidadeRecente, pedirConfirmacao } from "@/lib/conta-segura";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
@@ -10,11 +10,9 @@ export const dynamic = "force-dynamic";
 /** LGPD/GDPR: everything Aura stores about the signed-in user, as a JSON download. RLS scopes every query. */
 export async function GET() {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    const { falta, user, supabase } = await contaComIdentidadeRecente();
+    if (falta === "entrar") return Response.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    if (falta) return pedirConfirmacao();
 
     const limit = hit(`export:${user.id}`, 5, 60 * 60_000);
     if (!limit.ok) return Response.json({ error: "Too many exports. Try again later." }, { status: 429, headers: { "Cache-Control": "no-store" } });

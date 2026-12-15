@@ -12,7 +12,7 @@ import {
   VOZES_NARRACAO, type ExtrasProjeto, type Formato, type ModeloStudioId, type OcasiaoId, type VozId,
 } from "@/lib/studio";
 import {
-  CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, duracaoConfiavel, gastarCreditos, guardarImagem, saldoStudio, urlAssinada, type VideoLinha,
+  CAMPOS_VIDEO, concederCreditos, confirmarDebito, contaGratis, criarTrabalho, duracaoConfiavel, gastarCreditos, guardarImagem, saldoStudio, urlAssinada, type VideoLinha,
 } from "@/lib/studio-servidor";
 import { avancarProjeto, CAMPOS_PROJETO, projetoPublico, type CenaSalva, type Projeto } from "@/lib/studio-fluxo";
 import { duracaoValida, melhorarEConferir } from "@/lib/studio-ia";
@@ -173,6 +173,7 @@ export async function POST(req: Request) {
         ? criarTrabalho(admin!, { ...base, tipo: "musica", modelo: "stable-audio", endpoint: EXTRAS_STUDIO.musica.endpoint, pedido: extras.musica, duracao: segundos, passo: "musica", creditos: EXTRAS_STUDIO.musica.creditos, entrada: entradaMusica(extras.musica, segundos + 3), custoUsd: 0.2 })
         : null,
     ]);
+    await confirmarDebito(admin!, `projeto:${id}`);
     log.info("studio_projeto_criado", { user: user.id, projeto: id, cenas: cenas.length, creditos });
     // Acabamento de clipe pronto: já pode montar.
     const p = clipePronto ? await avancarProjeto(admin!, novo as Projeto) : (novo as Projeto);

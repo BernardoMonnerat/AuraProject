@@ -70,8 +70,10 @@ export type PagamentoMp = {
   point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } };
 };
 
-export async function criarPix(p: { valorCentavos: number; descricao: string; email: string; nome: string; ref: string; avisoUrl: string; chave: string }) {
-  const expira = new Date(Date.now() + 30 * 60_000).toISOString();
+/** O Pix vale de 30 a 35 minutos: hora redonda de 5 em 5, para o mesmo pedido repetido ter exatamente o mesmo conteúdo. */
+export const vencimentoPix = () => new Date(Math.ceil(Date.now() / 300_000) * 300_000 + 30 * 60_000);
+
+export async function criarPix(p: { valorCentavos: number; descricao: string; email: string; nome: string; ref: string; avisoUrl: string; chave: string; vence: Date }) {
   return mp<PagamentoMp>("/v1/payments", {
     method: "POST",
     idempotencia: p.chave,
@@ -82,15 +84,16 @@ export async function criarPix(p: { valorCentavos: number; descricao: string; em
       payer: { email: p.email, first_name: p.nome.split(" ")[0] },
       external_reference: p.ref,
       notification_url: p.avisoUrl,
-      date_of_expiration: expira,
+      date_of_expiration: p.vence.toISOString(),
     }),
   });
 }
 
 /** Assinatura no cartão com renovação automática (preapproval). Devolve o link do ambiente seguro do MP. */
-export async function criarAssinaturaCartao(p: { valorCentavos: number; meses: number; motivo: string; email: string; ref: string; voltaUrl: string }) {
+export async function criarAssinaturaCartao(p: { valorCentavos: number; meses: number; motivo: string; email: string; ref: string; voltaUrl: string; chave: string }) {
   return mp<{ id: string; init_point: string }>("/preapproval", {
     method: "POST",
+    idempotencia: p.chave,
     body: JSON.stringify({
       reason: p.motivo,
       external_reference: p.ref,

@@ -5,7 +5,7 @@ import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
 import { chaveFal, rodarFal } from "@/lib/fal";
-import { concederCreditos, gastarCreditos, saldoStudio } from "@/lib/studio-servidor";
+import { concederCreditos, confirmarDebito, gastarCreditos, saldoStudio } from "@/lib/studio-servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,6 +51,7 @@ export async function POST(req: Request) {
       await concederCreditos(admin, user.id, CREDITOS_LEGENDA_EDITOR, "devolucao", `devolucao:${ref}`);
       return resp({ palavras: [], saldo: await saldoStudio(admin, user.id) });
     }
+    await confirmarDebito(admin, ref);
     return resp({ palavras, saldo: await saldoStudio(admin, user.id) });
   } catch (err) {
     log.error("studio_legenda_editor_falhou", { err });

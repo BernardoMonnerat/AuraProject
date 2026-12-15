@@ -163,7 +163,7 @@ t.cenario("funções internas (SECURITY DEFINER) não rodam para anon nem para c
   const a = await novaConta("Ana RPC");
   await pedir(a, "/api/studio");
   const fns = await sim.sql(
-    "select p.proname nome, pg_get_function_identity_arguments(p.oid) args, p.prorettype::regtype::text ret from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef order by 1",
+    "select p.proname nome, pg_get_function_identity_arguments(p.oid) args, p.prorettype::regtype::text ret from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef and p.proname <> 'segundo_fator_ok' order by 1", // segundo_fator_ok: só responde se a PRÓPRIA sessão passou pelo app; as regras das tabelas a chamam
   );
   // Argumentos plausíveis para cada função (as que mexem em dinheiro, créditos, cotas e equipe).
   const eq = await linha("select id from equipes limit 1");

@@ -1,9 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
-import { planoStudio } from "@/lib/studio";
+import { planoStudio, VALIDADE_CREDITOS_DIAS } from "@/lib/studio";
+import { processarFila } from "@/lib/pagamentos";
 import { CREDITOS_PLANO, isPlanoPago } from "@/lib/precos";
-import { atualizarVideo, CAMPOS_VIDEO, concederCreditos, falhou, type VideoLinha } from "@/lib/studio-servidor";
+import { atualizarVideo, CAMPOS_VIDEO, falhou, type VideoLinha } from "@/lib/studio-servidor";
 import { avancarProjeto, CAMPOS_PROJETO, type Projeto } from "@/lib/studio-fluxo";
 
 export const runtime = "nodejs";
@@ -18,11 +19,20 @@ function autorizado(req: Request) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** Crédito do mês e data da próxima recarga mudam juntos no banco. Rodar duas vezes não entrega em dobro. */
+async function recarregar(admin: NonNullable<ReturnType<typeof createAdminClient>>, onde: "chat" | "studio", user: string, marcada: string, creditos: number, ref: string) {
+  const expira = new Date(Date.now() + VALIDADE_CREDITOS_DIAS * 86_400_000).toISOString();
+  const { data, error } = await admin.rpc("entregar_recarga", { p_user: user, p_onde: onde, p_marcada: marcada, p_creditos: creditos, p_ref: ref, p_expira: expira });
+  if (error) log.error("rotina_recarga_falhou", { user, onde, message: error.message });
+  return data === true;
+}
+
 /**
  * Rotina diária do Studio (Vercel Cron, vercel.json). Precisa de CRON_SECRET nas variáveis da Vercel.
  * 1) Plano anual (do Studio e do chat, que inclui créditos): entrega os créditos do mês.
  * 2) Créditos de plano com mais de 60 dias: o que sobrou deles vence.
  * 3) Vídeos e vídeos completos parados (o aviso do fal não chegou e ninguém abriu a tela): confere e segue a montagem.
+ *    Débito de créditos que ficou sem entrega confirmada (o servidor caiu no meio): devolve. E a fila de pagamentos que sobrou.
  * 4) Registros de acesso com mais de 6 meses são apagados (Marco Civil, art. 15); contagem de visitantes, com mais de 30 dias.
  */
 export async function GET(req: Request) {
@@ -30,7 +40,10 @@ export async function GET(req: Request) {
   const admin = createAdminClient();
   if (!admin) return new Response(null, { status: 500 });
   const agora = new Date();
-  const r = { anual: 0, vencidos: 0, projetos: 0, clipes: 0 };
+  const r = { pagamentos: 0, devolvidos: 0, anual: 0, vencidos: 0, projetos: 0, clipes: 0 };
+
+  // 0) Pagamentos que ficaram na fila (novas tentativas)
+  r.pagamentos = await processarFila(admin, 15_000);
 
   // 1) Anual: créditos do mês
   const { data: anuais } = await admin
@@ -45,11 +58,7 @@ export async function GET(req: Request) {
     const p = planoStudio(a.plano);
     if (!p || !a.proxima_recarga) continue;
     const mes = String(a.proxima_recarga).slice(0, 7);
-    await concederCreditos(admin, a.user_id, p.creditos, "plano", `anual:${a.user_id}:${mes}`);
-    const prox = new Date(a.proxima_recarga);
-    prox.setMonth(prox.getMonth() + 1);
-    await admin.from("studio_assinaturas").update({ proxima_recarga: prox.toISOString() }).eq("user_id", a.user_id);
-    r.anual++;
+    if (await recarregar(admin, "studio", a.user_id, a.proxima_recarga, p.creditos, `anual:${a.user_id}:${mes}`)) r.anual++;
   }
 
   // 1b) Planos do chat no anual (Pro e Business): créditos do Studio inclusos, um mês por vez.
@@ -69,11 +78,7 @@ export async function GET(req: Request) {
       lugares = Math.max(1, Number(eq?.assentos) || 1);
     }
     const mes = String(a.proxima_recarga).slice(0, 7);
-    await concederCreditos(admin, a.user_id, CREDITOS_PLANO[a.plan] * lugares, "plano", `anual-chat:${a.user_id}:${mes}`);
-    const prox = new Date(a.proxima_recarga);
-    prox.setMonth(prox.getMonth() + 1);
-    await admin.from("subscriptions").update({ proxima_recarga: prox.toISOString() }).eq("user_id", a.user_id);
-    r.anual++;
+    if (await recarregar(admin, "chat", a.user_id, a.proxima_recarga, CREDITOS_PLANO[a.plan] * lugares, `anual-chat:${a.user_id}:${mes}`)) r.anual++;
   }
 
   // 2) Vencimento: o que sobrou de cada entrega de plano com mais de 60 dias.
@@ -96,6 +101,10 @@ export async function GET(req: Request) {
     }
     if (Number(sobra) > 0) r.vencidos += Number(sobra);
   }
+
+  const { data: devolvidos, error: erroDevolver } = await admin.rpc("devolver_debitos_sem_entrega");
+  if (erroDevolver) log.error("rotina_devolucao_falhou", { message: erroDevolver.message });
+  r.devolvidos = Number(devolvidos) || 0;
 
   // 3) Parados
   const antes = new Date(agora.getTime() - 3 * 60_000).toISOString();

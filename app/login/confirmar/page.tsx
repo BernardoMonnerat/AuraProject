@@ -47,7 +47,7 @@ export default async function ConfirmarEntradaPage({ searchParams }: { searchPar
   const idioma = await idiomaServidor();
   const t = TEXTO_APP[idioma].login.confirmar;
   return (
-    <main className="mesh flex min-h-dvh items-center justify-center px-5">
+    <main className="mesh relative flex min-h-dvh overflow-hidden items-center justify-center px-5">
       <div className="w-full max-w-md rounded-3xl border border-line bg-surface/70 p-7 text-center shadow-elev">
         <div className="flex justify-center">
           <AuraMark size={48} glow />

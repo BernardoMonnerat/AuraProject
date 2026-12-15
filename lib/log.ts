@@ -20,7 +20,8 @@ export function redact(input: unknown): string {
   else if (input instanceof Error) s = `${input.name}: ${input.message}`;
   else {
     try {
-      s = JSON.stringify(input);
+      // Um Error dentro do objeto vira {} no JSON: escreve o nome e a mensagem.
+      s = JSON.stringify(input, (_k, v) => (v instanceof Error ? `${v.name}: ${v.message}` : v));
     } catch {
       s = String(input);
     }

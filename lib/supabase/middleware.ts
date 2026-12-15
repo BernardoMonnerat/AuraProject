@@ -1,5 +1,8 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { User } from "@supabase/supabase-js";
+import { safeNext } from "@/lib/auth";
+import { faltaSegundoFator, TELA_SEGUNDO_FATOR } from "@/lib/segundo-fator";
 
 /** Paths that require a signed-in user. */
 // /app e /api/chat são abertos: sem conta, a pessoa usa a Aura como visitante (plano "visitante").
@@ -18,6 +21,12 @@ function redirectTo(request: NextRequest, pathname: string, search = "") {
   url.pathname = pathname;
   url.search = search;
   return NextResponse.redirect(url);
+}
+
+/** A sessão pode ter sido renovada neste pedido: sem copiar os cookies novos, o redirecionamento os perderia. */
+function levarCookies(de: NextResponse, para: NextResponse) {
+  de.cookies.getAll().forEach((c) => para.cookies.set(c));
+  return para;
 }
 
 /**
@@ -54,15 +63,24 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  let user: { id: string } | null = null;
+  let user: User | null = null;
+  let faltaCodigo = false;
   try {
     const { data } = await supabase.auth.getUser();
     user = data.user;
+    // Segunda etapa ligada e código ainda não digitado: a sessão só serve para a tela do código.
+    if (user?.factors?.length) faltaCodigo = faltaSegundoFator(user, (await supabase.auth.getSession()).data.session?.access_token);
   } catch (err) {
     console.error("[aura] session check failed", err);
     if (isApi && isProtected) return apiError("service_unavailable", "Could not verify your session.", 503);
     if (isProtected) return redirectTo(request, "/login", "?error=unavailable");
     return response;
+  }
+
+  if (faltaCodigo) {
+    if (path === TELA_SEGUNDO_FATOR || path.startsWith("/auth/") || path === "/login/confirmar") return response;
+    if (isApi) return isProtected ? apiError("second_factor_required", "Enter your verification code to continue.", 401) : response;
+    return levarCookies(response, redirectTo(request, TELA_SEGUNDO_FATOR, `?next=${encodeURIComponent(path === "/login" ? safeNext(request.nextUrl.searchParams.get("next")) : path)}`));
   }
 
   if (!user && isProtected) {
@@ -71,7 +89,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && path === "/login") {
-    return redirectTo(request, "/app");
+    return levarCookies(response, redirectTo(request, "/app"));
   }
 
   return response;

@@ -11,6 +11,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes, randomUUID, randomInt } from "node:crypto";
+import { codigoTotp, segredoTotp } from "./totp.mjs";
 import {
   CHAVE_ANON, CHAVE_SERVICO, HOST, PASTA_STORAGE, PORTAS, URL_APP, URL_POSTGREST, URL_SUPABASE,
   assinarJwt, lerCorpo, lerJson, lerJwt, registrar, responderJson,
@@ -37,6 +38,8 @@ const config = {
 const caixa = [];
 /** Desafios PKCE do link mágico (token_hash → { desafio, metodo }) e códigos de troca (auth_code → ...). */
 const desafiosPkce = new Map();
+/** Desafios da segunda etapa (challenge_id → { fator, em }). */
+const desafiosMfa = new Map();
 const codigosPkce = new Map();
 
 // ---------------------------------------------------------------- utilidades
@@ -115,8 +118,9 @@ function repassarRest(req, res, url) {
 const CAMPOS_USUARIO =
   "id, aud, role, email, phone, email_confirmed_at, phone_confirmed_at, confirmed_at, confirmation_sent_at, last_sign_in_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, is_anonymous, banned_until";
 
-function usuarioPublico(u, identidades = []) {
+function usuarioPublico(u, identidades = [], fatores = []) {
   return {
+    ...(fatores.length ? { factors: fatores.map((f) => ({ id: f.id, friendly_name: f.friendly_name ?? undefined, factor_type: f.factor_type, status: f.status, created_at: iso(f.created_at), updated_at: iso(f.updated_at) })) } : {}),
     id: u.id,
     aud: u.aud ?? "authenticated",
     role: u.role ?? "authenticated",
@@ -150,7 +154,8 @@ async function buscarUsuario(id) {
   const { rows } = await db.query(`select ${CAMPOS_USUARIO} from auth.users where id = $1`, [id]);
   if (!rows[0]) return null;
   const { rows: ids } = await db.query("select * from auth.identities where user_id = $1 order by created_at", [id]);
-  return usuarioPublico(rows[0], ids);
+  const { rows: fatores } = await db.query("select id, friendly_name, factor_type, status::text as status, created_at, updated_at from auth.mfa_factors where user_id = $1 order by created_at", [id]);
+  return usuarioPublico(rows[0], ids, fatores);
 }
 
 async function usuarioPorEmail(email) {
@@ -177,7 +182,7 @@ async function criarUsuario({ email, senha = null, confirmado = false, metadados
 }
 
 /** Sessão nova: linha em auth.sessions, refresh token e o access token (JWT HS256 como o do Supabase). */
-async function novaSessao(userId, metodo = "otp", sessaoId = null) {
+async function novaSessao(userId, metodo = "otp", sessaoId = null, aal = null) {
   const u = await buscarUsuario(userId);
   if (!u) throw new Error("usuario_sumiu");
   let sid = sessaoId;
@@ -191,6 +196,11 @@ async function novaSessao(userId, metodo = "otp", sessaoId = null) {
   await db.query("insert into auth.refresh_tokens (token, user_id, session_id) values ($1, $2, $3)", [refresh, userId, sid]);
   const agora = Math.floor(Date.now() / 1000);
   const exp = agora + config.validadeJwt;
+  // Métodos usados na sessão (amr): cada um guarda a hora em que foi usado; renovar o token não muda nenhuma.
+  const { rows: atual } = await db.query("select aal, amr from auth.sessions where id = $1", [sid]);
+  const amr = metodo === "token_refresh" ? atual[0].amr : [{ method: metodo, timestamp: agora }, ...atual[0].amr.filter((m) => m.method !== metodo)];
+  const nivel = aal ?? atual[0].aal;
+  await db.query("update auth.sessions set aal = $2, amr = $3::jsonb where id = $1", [sid, nivel, JSON.stringify(amr)]);
   const access = assinarJwt({
     aud: "authenticated",
     exp,
@@ -202,8 +212,8 @@ async function novaSessao(userId, metodo = "otp", sessaoId = null) {
     app_metadata: u.app_metadata,
     user_metadata: u.user_metadata,
     role: "authenticated",
-    aal: "aal1",
-    amr: [{ method: metodo, timestamp: agora }],
+    aal: nivel,
+    amr,
     session_id: sid,
     is_anonymous: false,
   });
@@ -436,6 +446,49 @@ async function tratarAuth(req, res, url) {
     return responderJson(res, 200, r.usuario, { "X-Supabase-Api-Version": "2024-01-01" });
   }
 
+  // ---------- Segunda etapa (MFA por aplicativo): cadastrar, desafiar, conferir e remover, com as regras do GoTrue
+  const mf = /^\/factors(?:\/([0-9a-f-]{36})(?:\/(challenge|verify))?)?$/i.exec(rota);
+  if (mf) {
+    const r = await usuarioDoToken(portador(req));
+    if (r.erro) return erroAuth(res, ...r.erro);
+    const [, fid, acao] = mf;
+    const verificados = (r.usuario.factors ?? []).filter((f) => f.status === "verified");
+    if (!fid && metodo === "POST") {
+      const b = await lerJson(req);
+      if (b.factor_type !== "totp") return erroAuth(res, 400, "validation_failed", "factor_type needs to be totp");
+      if (verificados.length && r.claims.aal !== "aal2") return erroAuth(res, 403, "insufficient_aal", "AAL2 required to enroll a new factor");
+      if ((r.usuario.factors ?? []).some((f) => (f.friendly_name ?? "") === (b.friendly_name ?? "") && f.friendly_name)) return erroAuth(res, 422, "mfa_factor_name_conflict", "A factor with the friendly name already exists");
+      const secret = segredoTotp();
+      const { rows } = await db.query("insert into auth.mfa_factors (user_id, friendly_name, factor_type, secret) values ($1, $2, 'totp', $3) returning id", [r.usuario.id, b.friendly_name ?? null, secret]);
+      const uri = `otpauth://totp/${encodeURIComponent(b.issuer ?? "Aura")}:${encodeURIComponent(r.usuario.email)}?secret=${secret}&issuer=${encodeURIComponent(b.issuer ?? "Aura")}&algorithm=SHA1&digits=6&period=30`;
+      const qr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="21" height="21" fill="white"/><path d="M1 1h6v6H1zM14 1h6v6h-6zM1 14h6v6H1zM9 9h3v3H9z" fill="black"/></svg>`;
+      return responderJson(res, 200, { id: rows[0].id, type: "totp", friendly_name: b.friendly_name ?? "", totp: { qr_code: qr, secret, uri } });
+    }
+    const { rows: fs1 } = fid ? await db.query("select id, secret, status::text as status from auth.mfa_factors where id = $1 and user_id = $2", [fid, r.usuario.id]) : { rows: [] };
+    if (!fs1[0]) return erroAuth(res, 404, "mfa_factor_not_found", "Factor not found");
+    if (!acao && metodo === "DELETE") {
+      if (fs1[0].status === "verified" && r.claims.aal !== "aal2") return erroAuth(res, 403, "insufficient_aal", "AAL2 required to unenroll verified factor");
+      await db.query("delete from auth.mfa_factors where id = $1", [fid]);
+      await db.query("update auth.sessions set aal = 'aal1' where user_id = $1", [r.usuario.id]);
+      return responderJson(res, 200, { id: fid });
+    }
+    if (acao === "challenge" && metodo === "POST") {
+      const id = randomUUID();
+      desafiosMfa.set(id, { fator: fid, em: Date.now() });
+      return responderJson(res, 200, { id, type: "totp", expires_at: Math.floor(Date.now() / 1000) + 300 });
+    }
+    if (acao === "verify" && metodo === "POST") {
+      const b = await lerJson(req);
+      const d = desafiosMfa.get(b.challenge_id);
+      if (!d || d.fator !== fid || Date.now() - d.em > 300_000) return erroAuth(res, 422, "mfa_challenge_expired", "MFA challenge has expired, verify against another challenge or create a new challenge.");
+      if (![-1, 0, 1].some((j) => codigoTotp(fs1[0].secret, Date.now() + j * 30_000) === String(b.code))) return erroAuth(res, 422, "mfa_verification_failed", "Invalid TOTP code entered");
+      desafiosMfa.delete(b.challenge_id);
+      await db.query("update auth.mfa_factors set status = 'verified', updated_at = now() where id = $1", [fid]);
+      await db.query("delete from auth.sessions where user_id = $1 and aal = 'aal1' and id <> $2", [r.usuario.id, r.claims.session_id]); // as sessões sem a segunda etapa caem
+      return responderJson(res, 200, await novaSessao(r.usuario.id, "totp", r.claims.session_id, "aal2"));
+    }
+  }
+
   if (rota === "/logout" && metodo === "POST") {
     const r = await usuarioDoToken(portador(req));
     if (r.erro) return erroAuth(res, ...r.erro);
@@ -498,6 +551,15 @@ async function tratarAuth(req, res, url) {
         redirect_to: g.retorno,
         verification_type: novo ? "signup" : "magiclink",
       });
+    }
+    const mfAdmin = /^\/admin\/users\/([0-9a-f-]{36})\/factors(?:\/([0-9a-f-]{36}))?$/i.exec(rota);
+    if (mfAdmin) {
+      if (metodo === "GET" && !mfAdmin[2]) return responderJson(res, 200, (await buscarUsuario(mfAdmin[1]))?.factors ?? []);
+      if (metodo === "DELETE" && mfAdmin[2]) {
+        await db.query("delete from auth.mfa_factors where id = $1 and user_id = $2", [mfAdmin[2], mfAdmin[1]]);
+        await db.query("update auth.sessions set aal = 'aal1' where user_id = $1", [mfAdmin[1]]);
+        return responderJson(res, 200, { id: mfAdmin[2] });
+      }
     }
     const m = /^\/admin\/users\/([0-9a-f-]{36})$/i.exec(rota);
     if (m) {

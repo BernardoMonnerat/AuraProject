@@ -148,10 +148,23 @@ export async function ultimoEmail(para, ms = 10_000) {
   return esperarAte(async () => (await emails(para))[0] ?? null, { ms });
 }
 
-export const aprovarPagamento = (id, opcoes = {}) => controle(`/mp/pagamentos/${id}/aprovar`, opcoes);
-export const mudarPagamento = (id, acao, opcoes = {}) => controle(`/mp/pagamentos/${id}/${acao}`, opcoes); // recusar|estornar|chargeback|cancelar|mediacao
-export const mudarAssinatura = (id, acao, opcoes = {}) => controle(`/mp/assinaturas/${id}/${acao}`, opcoes); // autorizar|pausar|cancelar|cobrar
-export const repetirAviso = (n) => controle(`/mp/avisos/${n}/repetir`, {});
+/**
+ * O aviso do MP só entra na fila e responde; o efeito vem logo depois. Espera a fila esvaziar (itens agendados para daqui a
+ * mais de 1 s são novas tentativas de algo que falhou: não espera por eles).
+ */
+export const esperarFila = (ms = 20_000) =>
+  esperarAte(async () => (await sql("select count(*)::int n from fila_pagamentos where estado = 'processando' or (estado = 'pendente' and proxima_em < now() + interval '1 second')"))[0].n === 0, { ms, intervalo: 60 });
+const comFila = async (p) => {
+  const r = await p;
+  await esperarFila();
+  return r;
+};
+export const aprovarPagamento = (id, opcoes = {}) => comFila(controle(`/mp/pagamentos/${id}/aprovar`, opcoes));
+export const mudarPagamento = (id, acao, opcoes = {}) => comFila(controle(`/mp/pagamentos/${id}/${acao}`, opcoes)); // recusar|estornar|chargeback|cancelar|mediacao
+export const mudarAssinatura = (id, acao, opcoes = {}) => comFila(controle(`/mp/assinaturas/${id}/${acao}`, opcoes)); // autorizar|pausar|cancelar|cobrar
+export const repetirAviso = (n) => comFila(controle(`/mp/avisos/${n}/repetir`, {}));
+/** Aviso avulso do MP (assinatura: "certa" | "errada" | "sem"). */
+export const avisoMp = (opcoes) => comFila(controle("/mp/aviso", opcoes));
 export const modoOpenRouter = (opcoes) => controle("/openrouter/modo", opcoes);
 export const chamadasOpenRouter = () => controle("/openrouter/chamadas");
 export const modoFal = (modo, segundos) => controle("/fal/modo", { modo, segundos });

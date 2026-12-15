@@ -11,7 +11,7 @@ import {
   creditosDaImagem, modeloImagem, FORMATOS_IMAGEM, LIMITE_IMAGEM_BYTES, LIMITE_PEDIDO, MAX_IMAGENS_POR_PEDIDO, MAX_REFERENCIAS, MODELOS_IMAGEM,
   type FormatoImagem, type Resolucao,
 } from "@/lib/studio";
-import { BUCKET, concederCreditos, gastarCreditos, guardarImagem, linksAssinados, saldoStudio, urlAssinada } from "@/lib/studio-servidor";
+import { BUCKET, concederCreditos, confirmarDebito, gastarCreditos, guardarImagem, linksAssinados, saldoStudio, urlAssinada } from "@/lib/studio-servidor";
 import { conferirPedido, respostaBloqueio } from "@/lib/studio-moderacao";
 
 /**
@@ -145,14 +145,15 @@ export async function POST(req: Request) {
     // Se o fal devolveu menos imagens do que o pedido, devolve a diferença.
     const usadas = creditosDaImagem(m, arquivos.length, resolucao);
     const cobradas = creditosNoDolar(usadas, await fatorDolar());
-    if (cobradas < creditos) await concederCreditos(admin, user.id, creditos - cobradas, "devolucao", `devolucao-parcial:${ref}`);
 
     const { data, error } = await admin
       .from("studio_imagens")
       .insert({ id, user_id: user.id, modelo: m.id, acao: editar ? "editar" : "criar", pedido, formato, resolucao, quantidade: arquivos.length, creditos: cobradas, arquivos, referencias })
       .select(CAMPOS)
       .single();
-    if (error) throw error;
+    if (error) throw error; // antes da devolução parcial: no erro, volta o valor inteiro (e só ele)
+    await confirmarDebito(admin, ref);
+    if (cobradas < creditos) await concederCreditos(admin, user.id, creditos - cobradas, "devolucao", `devolucao-parcial:${ref}`);
     log.info("studio_imagem_pronta", { user: user.id, modelo: m.id, n: arquivos.length, creditos: cobradas });
     const [pub] = await publicas(admin, [data as Linha]);
     return resp({ pedido: pub, saldo: await saldoStudio(admin, user.id) });

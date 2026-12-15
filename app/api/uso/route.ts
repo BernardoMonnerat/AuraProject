@@ -1,8 +1,13 @@
+import { after } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { processarFila } from "@/lib/pagamentos";
+import { hit } from "@/lib/ratelimit";
 import { createClient } from "@/lib/supabase/server";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { planoDaConta } from "@/lib/plano-conta";
 import { clientIp } from "@/lib/security";
 import { situacaoVisitante } from "@/lib/visitante";
+import { tokenMp } from "@/lib/mercadopago";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -38,6 +43,11 @@ export async function GET(req: Request) {
       const corpo: UsoPlano = { plano: "visitante", logado: false, hoje: { usadas: s.usadas, limite: s.limite, restantes: s.restantes }, mesPct: 0, premium: false, premiumEsgotado: false };
       return Response.json(corpo, semCache);
     }
+
+    // Pagamento que falhou e espera nova tentativa não precisa aguardar a rotina diária: o uso do app também empurra a fila
+    // (no máximo uma vez por minuto em cada servidor, depois da resposta).
+    const admin = tokenMp() ? createAdminClient() : null;
+    if (admin && hit("fila-pagamentos", 1, 60_000).ok) after(() => processarFila(admin, 8_000));
 
     const conta = await planoDaConta(supabase, user.id);
     const id = conta.id;

@@ -32,7 +32,7 @@ async function abrirStudio(u, indicacao) {
 
 // ------------------------------------------------------------------------------------------------
 t.cenario("Pix do Pro mensal e anual: plano, vencimento e status do pagamento", async () => {
-  for (const [ciclo, meses, valor] of [["mensal", 1, 79.9], ["anual", 12, 838.8]]) {
+  for (const [ciclo, meses, valor] of [["mensal", 1, 109.9], ["anual", 12, 1198.8]]) {
     const u = await novaConta(`Pro ${ciclo}`);
     const p = await checkoutPix(u, { plano: "pro", ciclo }, { aprovar: false });
     const mpPag = (await sim.controle("/mp/pagamentos")).find((x) => String(x.id) === p.id);
@@ -57,7 +57,7 @@ t.cenario("Business com 3 lugares: valor, equipe criada e gestor ativo", async (
   const u = await novaConta("Bruna Business");
   const p = await checkoutPix(u, { plano: "business", ciclo: "mensal", assentos: 3 });
   const mpPag = (await sim.controle("/mp/pagamentos")).find((x) => String(x.id) === p.id);
-  conferir(mpPag.transaction_amount === 389.7, `R$ ${mpPag.transaction_amount} (3 × 129,90)`);
+  conferir(mpPag.transaction_amount === 509.7, `R$ ${mpPag.transaction_amount} (3 × 169,90)`);
   const s = await sub(u.id);
   conferir(s.plan === "business" && perto(s.current_period_end, mais(1)), `subscriptions: ${s.plan}, ${diasAte(s.current_period_end).toFixed(1)} dias`);
   const eq = await linha("select id, assentos from equipes where dono = $1", [u.id]);
@@ -66,9 +66,9 @@ t.cenario("Business com 3 lugares: valor, equipe criada e gestor ativo", async (
   const menos = await novaConta("Business Barato");
   const pr = await pedir(menos, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "X", email: menos.email, plano: "business", ciclo: "mensal", assentos: 3 } });
   const id = (await json(pr)).id;
-  await sim.aprovarPagamento(id, { transaction_amount: 129.9 });
+  await sim.aprovarPagamento(id, { transaction_amount: 169.9 });
   const s2 = await sub(menos.id);
-  conferir(s2.plan === "free", `pago só 1 lugar (R$ 129,90) para 3 → plano continua ${s2.plan} (valor divergente)`);
+  conferir(s2.plan === "free", `pago só 1 lugar (R$ 169,90) para 3 → plano continua ${s2.plan} (valor divergente)`);
 });
 
 // ------------------------------------------------------------------------------------------------
@@ -140,7 +140,7 @@ t.cenario("outro plano com um valendo: 409 com a mensagem; e se o aviso chegar a
   await checkoutPix(s, { produto: "studio", plano: "studio-start", ciclo: "mensal" });
   const rs = await pedir(s, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "S", email: s.email, produto: "studio", plano: "studio-agencia", ciclo: "mensal", lang: "en" } });
   const js = await json(rs);
-  conferir(rs.status === 409 && /^You already have Studio Start until .+\. To switch plans before it ends, contact us\.$/.test(js.erro), `Studio Start → Agência (en): ${rs.status} "${js.erro}"`);
+  conferir(rs.status === 400 && /nos planos Pro e Business/.test(js.erro), `plano só do Studio não é mais vendido: ${rs.status} "${js.erro}"`);
   const pac = await pedir(s, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "S", email: s.email, produto: "studio", plano: "studio-pacote" } });
   conferir(pac.status === 200, `pacote avulso com plano do Studio valendo → ${pac.status} (permitido)`);
   // Dois Pix criados antes de ter plano; o primeiro aprovado vale mais tempo: o segundo não muda a conta.
@@ -174,26 +174,90 @@ t.cenario("aviso repetido (replay, também ao mesmo tempo) não duplica nada", a
 });
 
 // ------------------------------------------------------------------------------------------------
-t.cenario("assinatura do aviso: errada e sem → 401; pagamento que a API não acha → 500; outros avisos → 200", async () => {
+t.cenario("assinatura do aviso: errada e sem → 401; pagamento que a API não acha fica na fila; outros avisos → 200", async () => {
   const u = await novaConta("Sílvio Assina");
   const p = await checkoutPix(u, { plano: "pro", ciclo: "mensal" }, { aprovar: false });
   await sim.aprovarPagamento(p.id, { avisar: false });
-  const errada = await sim.controle("/mp/aviso", { tipo: "payment", dataId: p.id, assinatura: "errada" });
-  const sem = await sim.controle("/mp/aviso", { tipo: "payment", dataId: p.id, assinatura: "sem" });
+  const errada = await sim.avisoMp({ tipo: "payment", dataId: p.id, assinatura: "errada" });
+  const sem = await sim.avisoMp({ tipo: "payment", dataId: p.id, assinatura: "sem" });
   conferir(errada.status === 401 && sem.status === 401, `assinatura errada → ${errada.status}, sem assinatura → ${sem.status}`);
   conferir((await sub(u.id)).plan === "free", "e o plano não mudou");
-  const certa = await sim.controle("/mp/aviso", { tipo: "payment", dataId: p.id, assinatura: "certa" });
+  const certa = await sim.avisoMp({ tipo: "payment", dataId: p.id, assinatura: "certa" });
   conferir(certa.status === 200 && (await sub(u.id)).plan === "pro", `com a assinatura certa → ${certa.status}, plano pro`);
-  const n404 = await sim.controle("/mp/aviso", { tipo: "payment", dataId: "999999999", assinatura: "certa" });
-  conferir(n404.status === 500, `pagamento que a API devolve 404 → ${n404.status} (o MP tenta de novo)`);
-  await sim.falhasMp({ "GET /v1/payments": 503 });
-  const fora = await sim.controle("/mp/aviso", { tipo: "payment", dataId: p.id, assinatura: "certa" });
-  conferir(fora.status === 500, `API do MP fora do ar → ${fora.status}`);
-  await sim.falhasMp({});
-  const pre = await sim.controle("/mp/aviso", { tipo: "subscription_preapproval", dataId: "naoexiste123", assinatura: "certa" });
+  const n404 = await sim.avisoMp({ tipo: "payment", dataId: "999999999", assinatura: "certa" });
+  const naFila = await linha("select estado, tentativas from fila_pagamentos where ref_id = '999999999'");
+  conferir(n404.status === 200 && naFila?.estado === "pendente", `pagamento que a API devolve 404 → ${n404.status}, gravado e ${naFila?.estado} (tentativa ${naFila?.tentativas})`);
+  await sim.sql("delete from fila_pagamentos where ref_id = '999999999'");
+  const pre = await sim.avisoMp({ tipo: "subscription_preapproval", dataId: "naoexiste123", assinatura: "certa" });
   conferir(pre.status === 200, `assinatura que o MP não conhece → ${pre.status} (não adianta repetir)`);
-  const outro = await sim.controle("/mp/aviso", { tipo: "merchant_order", dataId: "123", assinatura: "certa" });
+  const outro = await sim.avisoMp({ tipo: "merchant_order", dataId: "123", assinatura: "certa" });
   conferir(outro.status === 200, `tipo que não interessa → ${outro.status}`);
+});
+
+// ------------------------------------------------------------------------------------------------
+t.cenario("clique duplo: a mesma tentativa devolve o mesmo Pix e a mesma assinatura; outra tentativa cria outra", async () => {
+  const u = await novaConta("Duda Duplo");
+  const tentativa = crypto.randomUUID();
+  const pedirPix = (extra) => pedir(u, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "Duda", email: u.email, plano: "pro", ciclo: "mensal", tentativa, ...extra } }).then(json);
+  const [a, b] = await Promise.all([pedirPix(), pedirPix()]);
+  conferir(a.id && a.id === b.id, "dois pedidos ao mesmo tempo → um Pix só");
+  conferir((await pedirPix({ tentativa: crypto.randomUUID() })).id !== a.id, "nova tentativa → outro Pix");
+  conferir((await pedirPix({ ciclo: "anual" })).id !== a.id, "mudou o plano → outro Pix");
+  const [c, d] = [await pedirPix({ metodo: "cartao" }), await pedirPix({ metodo: "cartao" })];
+  conferir(c.url && c.url === d.url, "no cartão, uma assinatura só");
+  const v = await novaConta("Vizinha Tentativa");
+  const e = await pedir(v, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "Duda", email: u.email, plano: "pro", ciclo: "mensal", tentativa } }).then(json);
+  conferir(e.id !== a.id, "outra conta com o mesmo número de tentativa não recebe o Pix alheio");
+});
+
+t.cenario("API do MP fora do ar: o aviso é guardado e o plano entra sozinho quando ela volta", async () => {
+  const u = await novaConta("Fiona Fila");
+  const p = await checkoutPix(u, { plano: "pro", ciclo: "mensal" }, { aprovar: false });
+  await sim.falhasMp({ "GET /v1/payments": 503 });
+  const r = await sim.aprovarPagamento(p.id);
+  conferir(r.aviso.status === 200 && (await sub(u.id)).plan === "free", `API fora: aviso → ${r.aviso.status}, plano ainda ${(await sub(u.id)).plan}`);
+  await sim.falhasMp({});
+  await sim.esperarAte(async () => (await sub(u.id)).plan === "pro", { ms: 15_000 });
+  const f = await linha("select estado, tentativas from fila_pagamentos where ref_id = $1", [p.id]);
+  conferir(f.tentativas >= 2, `API de volta: plano pro sem novo aviso (${f.tentativas} tentativas)`);
+});
+
+t.cenario("aviso que nunca chegou: a tela do Pix aplica o plano; depois o aviso atrasado não dobra", async () => {
+  const u = await novaConta("Perdida Aviso");
+  const p = await checkoutPix(u, { plano: "pro", ciclo: "mensal" }, { aprovar: false });
+  await sim.aprovarPagamento(p.id, { avisar: false });
+  const st = await json(await pedir(u, `/api/checkout/status?id=${p.id}`));
+  const s1 = await sub(u.id);
+  conferir(st.status === "approved" && s1.plan === "pro", `status ${st.status} e plano ${s1.plan} na mesma hora`);
+  const antes = await saldoStudio(u.id);
+  await sim.avisoMp({ tipo: "payment", dataId: p.id, assinatura: "certa" });
+  const s2 = await sub(u.id);
+  conferir(s2.current_period_end === s1.current_period_end && (await saldoStudio(u.id)) === antes, "o aviso atrasado não muda vencimento nem créditos");
+});
+
+t.cenario("tudo ou nada: um erro no meio da gravação não deixa meio pagamento", async () => {
+  const u = await novaConta("Tina Tudo");
+  const base = await linha("select updated_at::text t from subscriptions where user_id = $1", [u.id]);
+  const lote = (extra) => sim.sql("select aplicar_pagamento($1::jsonb) r", [JSON.stringify({ user: u.id, base: { chat: base.t, studio: null }, pagamento: { id: `t-${u.id.slice(0, 8)}`, status: "approved", produto: "plano" }, chat: { plan: "business", status: "active" }, credito: { delta: 50, motivo: "plano", ref: `mp:t-${u.id.slice(0, 8)}` }, ...extra })]);
+  const erro = await lote({ equipe: { assentos: 9999, email: u.email } }).then(() => null, (e) => e); // 9999 lugares: o banco recusa, depois de já ter mudado plano e créditos
+  conferir(erro && (await sub(u.id)).plan === "free" && (await saldoStudio(u.id)) === 0 && !(await pagamentos(u.id)).length, "erro na equipe desfez plano, créditos e registro");
+  await sim.sql("update subscriptions set updated_at = now() where user_id = $1", [u.id]);
+  conferir((await lote({}))[0].r === "conflito" && (await sub(u.id)).plan === "free", "conta mudou entre ler e gravar → conflito, nada gravado");
+});
+
+t.cenario("crédito debitado sem entrega volta na rotina; vídeo apagado depois de pronto não devolve", async () => {
+  const u = await novaConta("Dora Débito");
+  await sim.sql("insert into studio_creditos (user_id, delta, motivo, ref) values ($1, 40, 'pacote', $2)", [u.id, `teste-pacote:${u.id}`]);
+  const [orfao, apagado] = [crypto.randomUUID(), crypto.randomUUID()];
+  await sim.sql("select gastar_creditos_studio($1, 10, $2)", [u.id, `video:${orfao}`]);
+  await sim.sql("select gastar_creditos_studio($1, 10, $2)", [u.id, `video:${apagado}`]);
+  await sim.sql("update studio_creditos set a_confirmar = false where ref = $1", [`video:${apagado}`]); // entregue e depois apagado pela pessoa
+  await sim.sql("update studio_creditos set created_at = now() - interval '2 hours' where user_id = $1 and delta < 0", [u.id]);
+  const rotina = () => fetch(`${sim.URL_APP}/api/studio/rotina`, { headers: { Authorization: `Bearer ${CRON}` } });
+  await rotina();
+  conferir((await saldoStudio(u.id)) === 30, `saldo ${await saldoStudio(u.id)}: voltou só o que não foi entregue`);
+  await rotina();
+  conferir((await saldoStudio(u.id)) === 30, "rodar de novo não devolve outra vez");
 });
 
 // ------------------------------------------------------------------------------------------------
@@ -258,7 +322,7 @@ t.cenario("assinatura no cartão: autorizar, renovar sem somar meses, pausar, ca
   const c = await checkoutCartao(u, { plano: "pro", ciclo: "mensal" });
   const reg = await linha("select status, produto from assinaturas_mp where preapproval_id = $1", [c.id]);
   conferir(c.status === 200 && reg?.status === "pending", `checkout no cartão → assinatura ${c.id.slice(0, 8)}… guardada como ${reg?.status}`);
-  const pend = await sim.controle("/mp/aviso", { tipo: "subscription_preapproval", dataId: c.id });
+  const pend = await sim.avisoMp({ tipo: "subscription_preapproval", dataId: c.id });
   conferir(pend.status === 200 && (await sub(u.id)).plan === "free", "aviso de assinatura ainda pendente não muda nada");
   const aut = await sim.mudarAssinatura(c.id, "autorizar");
   let s = await sub(u.id);
@@ -317,7 +381,7 @@ t.cenario("segunda assinatura no cartão do mesmo plano com uma ativa é recusad
   await sim.mudarAssinatura(cy.id, "autorizar");
   const ry = await pedir(y, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "cartao", nome: "Y", email: y.email, produto: "studio", plano: "studio-start", ciclo: "mensal" } });
   const abertas = await sim.controle("/mp/assinaturas").then((l) => l.filter((a) => a.external_reference?.startsWith(u.id) || a.external_reference?.startsWith(y.id)).length);
-  conferir(r.status === 409 && ry.status === 409, `segunda assinatura no cartão: chat Pro → ${r.status}${j?.erro ? ` "${j.erro}"` : ""}, Studio Start → ${ry.status} (${abertas} assinaturas criadas no MP para as 2 contas)`);
+  conferir(r.status === 409 && ry.status === 400, `segunda assinatura no cartão: chat Pro → ${r.status}${j?.erro ? ` "${j.erro}"` : ""}, Studio Start → ${ry.status} (${abertas} assinaturas criadas no MP para as 2 contas)`);
 });
 
 // ------------------------------------------------------------------------------------------------

@@ -64,10 +64,13 @@ docs/PROMPT-MELHORADO.md  o prompt revisado (decisões, escopo, critérios de ac
    - Redirect URLs: `http://localhost:3000/auth/callback` e, para produção, `https://seu-dominio.com/auth/callback`. Para os previews da Vercel, adicione também o padrão `https://*-<seu-time>.vercel.app/auth/callback`.
 6. **Authentication → Email Templates → Magic Link** — troque o link do template por:
    ```html
-   <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Sign in to Aura</a>
+   <p>Seu código da Aura: <strong>{{ .Token }}</strong></p>
+   <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Ou toque aqui para entrar</a></p>
    ```
+   Faça o mesmo em **Confirm signup** (é o e-mail de quem entra pela primeira vez). **Sem `{{ .Token }}` nos dois, o código não chega** e só o link funciona.
    Por quê: com o template padrão o link só funciona **no mesmo navegador** que pediu o e-mail (fluxo PKCE). Com `token_hash`, o link funciona em qualquer dispositivo — pedir no computador e abrir no celular. O callback aceita os dois formatos, então nada quebra se você esquecer; só fica menos confiável.
-   Recomendado também: **Authentication → Providers → Email → "Email OTP Expiration"** em 3600 s (1 h) e desabilitar "Confirm email" se quiser entrada sem passo extra.
+7. **Authentication → Sign In / Providers → Multi-Factor → TOTP (App Authenticator)**: deixe *Enabled* (cadastrar e verificar). É a verificação em duas etapas de Configurações → Segurança.
+8. Recomendado também: **Authentication → Providers → Email → "Email OTP Expiration"** em 3600 s (1 h), **código de 6 números** (*Email OTP Length*) e desabilitar "Confirm email" se quiser entrada sem passo extra.
 
 **Variáveis:** `Project Settings → API`
 
@@ -151,7 +154,11 @@ Detalhes, portas e limitações (o que a imitação não prova sobre os serviço
 
 ## Segurança
 
-Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Revisão mais recente: `docs/AUDITORIA-SEGURANCA-2026-12.md` (versões 1.6.1 e 1.6.2, esta com os defeitos achados pela simulação local). Banco que já existe precisa das migrações `2026-12-15` a `2026-12-18` (`supabase/migrations/`). Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor): a lista de espera, a exclusão de conta, os limites, o Studio e os pagamentos dependem dela.
+Leia antes do beta público: `docs/SECURITY-AUDIT.md` (achados e correções), `docs/THREAT-MODEL.md` e `docs/SECURITY-CHECKLIST.md` (configuração manual Supabase/Vercel/OpenRouter/GitHub, chave exposta, lançamento). Revisão mais recente: `docs/AUDITORIA-SEGURANCA-2026-12.md` (versões 1.6.1 e 1.6.2, esta com os defeitos achados pela simulação local). Banco que já existe precisa das migrações `2026-12-15` a `2026-12-23` (`supabase/migrations/`). Em produção, defina `SUPABASE_SERVICE_ROLE_KEY` (só no servidor): a lista de espera, a exclusão de conta, os limites, o Studio e os pagamentos dependem dela.
+
+Contas com verificação em duas etapas: sem o código do aplicativo, nenhuma rota (`createClient`) nem o próprio banco (regra `exige_segundo_fator`) entrega dados. Quem perde o celular usa um código de recuperação; perdeu os dois, o dono do projeto confirma a identidade da pessoa e apaga o fator em *Supabase → Authentication → Users*.
+
+**Pagamentos:** o aviso do Mercado Pago entra em `fila_pagamentos` e é respondido na hora; `lib/pagamentos.ts` processa depois e grava tudo numa transação só (`aplicar_pagamento`). Para ver o que ficou preso: `select * from fila_pagamentos where estado <> 'feito'`. Estado `falhou` (14 tentativas) também aparece no log como `[aura][ALERT] pagamento_desistiu`; para tentar de novo, `select enfileirar_pagamento(tipo, ref_id)`.
 
 ## Logos dos provedores
 

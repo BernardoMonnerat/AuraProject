@@ -16,12 +16,12 @@ import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { randomBytes } from "node:crypto";
-import { PASTA_DADOS, URL_SUPABASE, URL_APP, CHAVE_ANON, esperar } from "../comum.mjs";
+import { PASTA_DADOS, SEGREDOS, URL_SERVICOS, URL_SUPABASE, URL_APP, CHAVE_ANON, esperar } from "../comum.mjs";
 import * as sim from "../cliente.mjs";
 
 export { sim, esperar };
 
-export const PLAYWRIGHT = process.env.AURA_SIM_PLAYWRIGHT || "C:/Users/User/AppData/Local/npm-cache/_npx/705bc6b22212b352/node_modules/playwright-core";
+export const PLAYWRIGHT = process.env.AURA_SIM_PLAYWRIGHT || "playwright-core";
 /** Onde ficam as capturas de tela das telas com problema (área "paginas"). */
 export const PASTA_FOTOS = process.env.AURA_SIM_FOTOS || path.join(PASTA_DADOS, "fotos");
 const PASTA_RESULTADOS = path.join(PASTA_DADOS, "testes");
@@ -162,7 +162,29 @@ export async function chat(u, corpo, opcoes = {}) {
 }
 
 /** Pix: cria pelo /api/checkout (corpo extra: plano, ciclo, produto, assentos) e, se `aprovar`, aprova no MP falso. */
+/**
+ * Planos só do Studio e combinado saíram de venda (VENDE_PLANOS_STUDIO), mas quem já tem continua pagando e recebendo.
+ * Para testar essas contas, a cobrança nasce direto no Mercado Pago falso, como as de uma assinatura antiga.
+ */
+const FORA_DE_VENDA = { combo: 209.9, "studio-start": 59.9, "studio-criador": 149.9, "studio-agencia": 399.9 };
+async function cobrarForaDeVenda(u, extra, caminho, corpo) {
+  const ciclo = extra.ciclo === "anual" ? "anual" : "mensal";
+  const valor = Math.round(FORA_DE_VENDA[extra.plano] * (ciclo === "anual" ? 10 : 1) * 100) / 100;
+  const r = await fetch(`${URL_SERVICOS}/mercadopago${caminho}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${SEGREDOS.mercadopagoToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ external_reference: `${u.id}|${extra.plano}|${ciclo}|1`, ...corpo(valor) }),
+  });
+  return r.json();
+}
+const foraDeVenda = (extra) => extra.produto === "studio" && extra.plano in FORA_DE_VENDA;
+
 export async function checkoutPix(u, extra, { aprovar = true, ip } = {}) {
+  if (foraDeVenda(extra)) {
+    const p = await cobrarForaDeVenda(u, extra, "/v1/payments", (valor) => ({ transaction_amount: valor, payment_method_id: "pix", payer: { email: u.email, first_name: "Pessoa" } }));
+    const ap = aprovar ? await sim.aprovarPagamento(p.id) : null;
+    return { status: 200, corpo: p, id: String(p.id), aviso: ap?.aviso ?? null };
+  }
   const r = await pedir(u, "/api/checkout", { ip: ip ?? sim.novoIp(), json: { metodo: "pix", nome: "Pessoa Teste", email: u.email, lang: "pt", ...extra } });
   const j = await json(r);
   if (r.status !== 200) return { status: r.status, corpo: j };
@@ -172,6 +194,11 @@ export async function checkoutPix(u, extra, { aprovar = true, ip } = {}) {
 
 /** Cartão (assinatura preapproval): cria pelo /api/checkout e devolve o id da assinatura no MP falso. */
 export async function checkoutCartao(u, extra) {
+  if (foraDeVenda(extra)) {
+    const a = await cobrarForaDeVenda(u, extra, "/preapproval", (valor) => ({ payer_email: u.email, auto_recurring: { frequency: 1, frequency_type: "months", transaction_amount: valor, currency_id: "BRL" } }));
+    await sim.sql("insert into assinaturas_mp (preapproval_id, user_id, produto, status) values ($1, $2, $3, 'pending')", [a.id, u.id, extra.plano === "combo" ? "combo" : "studio"]);
+    return { status: 200, corpo: a, id: a.id };
+  }
   const r = await pedir(u, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "cartao", nome: "Pessoa Teste", email: u.email, lang: "pt", ...extra } });
   const j = await json(r);
   const id = j?.url ? j.url.split("/").pop() : null;

@@ -6,7 +6,10 @@ import { createClient } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
 import { Loader2, Mail } from "lucide-react";
 import { NEXT_COOKIE, safeNext, tipoFalhaAuth } from "@/lib/auth";
-import { useT } from "@/components/app/Idioma";
+import { useIdioma, useT } from "@/components/app/Idioma";
+import { TEXTO_SEGURANCA } from "@/lib/seguranca-texto";
+import CampoCodigo from "@/components/seguranca/CampoCodigo";
+import { conferirCodigoDoEmail } from "@/components/seguranca/conferir-app";
 
 const RESEND_SECONDS = 60;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -16,11 +19,14 @@ export default function LoginForm() {
   const next = safeNext(params.get("next"));
   const reason = params.get("error");
   const t = useT();
+  const ts = TEXTO_SEGURANCA[useIdioma()];
 
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "google" | "email" | "sent">("idle");
   const [error, setError] = useState<string | null>(reason ? (t.login.erros[reason] ?? t.login.erros.auth) : null);
   const [cooldown, setCooldown] = useState(0);
+  const [codigo, setCodigo] = useState("");
+  const [entrando, setEntrando] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -76,12 +82,27 @@ export default function LoginForm() {
         return;
       }
       setEmail(address);
+      setCodigo("");
       setCooldown(RESEND_SECONDS);
       setState("sent");
     } catch (err) {
       setError(t.login.falhas[tipoFalhaAuth((err as Error)?.message ?? "")]);
       setState("idle");
     }
+  }
+
+  async function comCodigo(v: string) {
+    if (entrando) return;
+    setEntrando(true);
+    setError(null);
+    const r = await conferirCodigoDoEmail(email, v, next);
+    if (r.destino) {
+      window.location.assign(safeNext(r.destino)); // página inteira: o servidor já responde com a conta conectada
+      return;
+    }
+    setError(ts.erros[r.erro ?? "rede"] ?? ts.erros.rede);
+    setCodigo("");
+    setEntrando(false);
   }
 
   function withEmail(e: React.FormEvent) {
@@ -95,10 +116,16 @@ export default function LoginForm() {
         <Mail className="mx-auto text-primary" size={22} aria-hidden="true" />
         <p className="mt-3 font-medium">{t.login.confiraEmail}</p>
         <p className="mt-1 text-sm text-muted">
-          {t.login.enviamosPara} <span className="text-text">{email}</span>. {t.login.enviamosDepois}
+          {ts.login.texto} <span className="break-words text-text">{email}</span>.
         </p>
-        <p className="mt-3 text-xs text-muted/80">{t.login.nadaLa}</p>
-        {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
+        <form className="mt-5 grid gap-3" onSubmit={(e) => { e.preventDefault(); if (codigo.length >= 6) void comCodigo(codigo); }}>
+          <CampoCodigo rotulo={ts.login.campo} valor={codigo} mudar={setCodigo} completar={(v) => void comCodigo(v)} ocupado={entrando} erro={error} max={10} />
+          <Button type="submit" size="lg" disabled={entrando || codigo.length < 6} className="w-full">
+            {entrando && <Loader2 className="animate-spin" size={18} aria-hidden="true" />}
+            {entrando ? ts.login.entrando : ts.login.entrar}
+          </Button>
+        </form>
+        <p className="mt-4 text-xs text-muted">{ts.login.ouLink} {t.login.nadaLa}</p>
         <div className="mt-4 flex flex-col items-center gap-2 text-sm">
           <button
             onClick={() => void sendLink()}
@@ -120,7 +147,7 @@ export default function LoginForm() {
   return (
     <div className="grid gap-3">
       {error && (
-        <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/[0.06] px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/[0.06] px-3 py-2 text-sm text-red-700 dark:text-red-200">
           {error}
         </p>
       )}
@@ -161,7 +188,7 @@ export default function LoginForm() {
           {state === "email" ? t.login.enviando : t.login.continuarEmail}
         </Button>
       </form>
-      <p className="text-center text-xs text-muted/70">{t.login.semSenha}</p>
+      <p className="text-center text-xs text-muted/70">{ts.login.semSenha}</p>
     </div>
   );
 }

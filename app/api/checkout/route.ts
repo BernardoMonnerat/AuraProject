@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { log } from "@/lib/log";
@@ -7,7 +7,7 @@ import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib
 import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
 import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/precos";
 import { planoDaConta } from "@/lib/plano-conta";
-import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp } from "@/lib/mercadopago";
+import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp, vencimentoPix } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
 import { COMBO_STUDIO, PACOTE_STUDIO, VENDE_PLANOS_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
 import { assinaturaVale } from "@/lib/plans";
@@ -68,7 +68,17 @@ async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise
 export const dynamic = "force-dynamic";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto"] as const;
+const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto", "tentativa"] as const;
+
+/**
+ * Chave que impede cobrança em dobro no Mercado Pago: o mesmo toque repetido (clique duplo, conexão que caiu e tentou de
+ * novo) devolve o mesmo Pix. Junta conta, produto, valor, forma e o número da tentativa que a tela criou; a janela de
+ * tempo faz um Pix perto de vencer dar lugar a um novo. Sem tentativa (tela antiga aberta): cada pedido é um.
+ */
+function chaveUnica(tentativa: unknown, janela: number, ...partes: (string | number)[]): string {
+  if (typeof tentativa !== "string" || !/^[0-9a-f-]{36}$/i.test(tentativa)) return randomUUID();
+  return createHash("sha256").update([tentativa, janela, ...partes].join("|")).digest("hex");
+}
 
 function resp(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -116,6 +126,8 @@ export async function POST(req: Request) {
       throw err;
     }
     if (!EMAIL.test(email)) return resp({ erro: "E-mail inválido." }, 400);
+    const vence = vencimentoPix();
+    const chaveDe = (ref: string, centavos: number) => chaveUnica(raw.tentativa, vence.getTime(), ref, centavos, String(raw.metodo), email);
     const metodoOk = raw.metodo === "pix" || raw.metodo === "cartao";
 
     // ---------- Aura Studio: plano do Studio (mensal ou anual), pacote avulso ou combinado Pro + Studio (qualquer conta) ----------
@@ -148,7 +160,7 @@ export async function POST(req: Request) {
           ? `Aura ${ps.nome}${ciclo === "anual" ? " anual" : ""}: ${ps.creditos} créditos por mês`
           : `Aura Studio: pacote de ${PACOTE_STUDIO.creditos} créditos`;
       if (raw.metodo === "pix") {
-        const p = await criarPix({ valorCentavos: valor, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: randomUUID() });
+        const p = await criarPix({ valorCentavos: valor, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: chaveDe(ref, valor), vence });
         const td = p.point_of_interaction?.transaction_data;
         if (!td?.qr_code) throw new Error("pix_sem_qr");
         log.info("checkout_studio_pix", { user: u.id, produto: id, ciclo, pagamento: p.id });
@@ -156,7 +168,7 @@ export async function POST(req: Request) {
       }
       // Cartão: mensal (plano ou combinado) vira assinatura que renova sozinha; anual e pacote são pagamento único.
       if ((ps && ciclo === "mensal") || combo) {
-        const a = await criarAssinaturaCartao({ valorCentavos: valor, meses: 1, motivo: titulo, email, ref, voltaUrl: `${base}/app/studio?assinatura=ok` });
+        const a = await criarAssinaturaCartao({ valorCentavos: valor, meses: 1, motivo: titulo, email, ref, voltaUrl: `${base}/app/studio?assinatura=ok`, chave: chaveDe(ref, valor) });
         await guardarAssinatura(u.id, a.id, combo ? "combo" : "studio");
         return resp({ modo: "real", tipo: "cartao", url: a.init_point });
       }
@@ -179,7 +191,7 @@ export async function POST(req: Request) {
       const base = siteUrl();
       const titulo = `Aura: pacote de mensagens extras (${PACOTE.mensagensTop} com IAs top)`;
       if (raw.metodo === "pix") {
-        const p = await criarPix({ valorCentavos: PACOTE.centavos, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: randomUUID() });
+        const p = await criarPix({ valorCentavos: PACOTE.centavos, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: chaveDe(ref, PACOTE.centavos), vence });
         const td = p.point_of_interaction?.transaction_data;
         if (!td?.qr_code) throw new Error("pix_sem_qr");
         return resp({ modo: "real", tipo: "pix", id: String(p.id), qr: td.qr_code_base64 ?? null, copiaECola: td.qr_code });
@@ -220,7 +232,8 @@ export async function POST(req: Request) {
         nome,
         ref,
         avisoUrl: `${base}/api/pagamentos/aviso`,
-        chave: randomUUID(),
+        chave: chaveDe(ref, valor),
+        vence,
       });
       const td = p.point_of_interaction?.transaction_data;
       if (!td?.qr_code) throw new Error("pix_sem_qr");
@@ -235,6 +248,7 @@ export async function POST(req: Request) {
       email,
       ref,
       voltaUrl: `${base}/app/settings?assinatura=ok`,
+      chave: chaveDe(ref, valor),
     });
     await guardarAssinatura(user.id, a.id, "plano");
     log.info("checkout_cartao_criado", { user: user.id, plano, ciclo, assinatura: a.id });

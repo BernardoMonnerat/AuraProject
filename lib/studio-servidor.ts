@@ -177,6 +177,15 @@ export async function gastarCreditos(admin: SupabaseClient, userId: string, qtd:
   return Number(data) < 0 ? null : Number(data);
 }
 
+/**
+ * O trabalho pago foi criado: confirma o débito. Débito sem confirmação por mais de 1 hora (o servidor caiu entre cobrar e
+ * criar) é devolvido pela rotina diária. Falhar aqui não derruba o pedido: a rotina também vê que o trabalho existe.
+ */
+export async function confirmarDebito(admin: SupabaseClient, ref: string) {
+  const { error } = await admin.from("studio_creditos").update({ a_confirmar: false }).eq("ref", ref).eq("a_confirmar", true);
+  if (error) log.error("studio_confirmar_debito_falhou", { ref, err: error });
+}
+
 /** Conta que nunca pagou o Studio (só créditos de teste): os vídeos saem com a tela final "Feito com Aura Studio". */
 export async function contaGratis(admin: SupabaseClient, userId: string): Promise<boolean> {
   const { count } = await admin.from("studio_creditos").select("id", { count: "exact", head: true }).eq("user_id", userId).in("motivo", ["plano", "pacote"]);
@@ -333,11 +342,12 @@ async function concluir(admin: SupabaseClient, v: VideoLinha, url: string): Prom
 /** Marca como erro e devolve os créditos (uma vez só: ref "devolucao:<id>"). No vídeo completo, quem devolve é o projeto. */
 export async function falhou(admin: SupabaseClient, v: VideoLinha, motivo: string, conferirVez = false): Promise<VideoLinha> {
   const erro = String(motivo).slice(0, 200);
-  // Vindo de uma consulta ao fal: só marca erro se ninguém já tiver levado o trabalho para a etapa seguinte.
-  if (conferirVez) {
-    if (!(await tomarVez(admin, v, { status: "erro", erro }))) return reler(admin, v);
-  } else await admin.from("studio_videos").update({ status: "erro", erro, updated_at: agoraIso() }).eq("id", v.id).eq("user_id", v.user_id);
-  if (v.creditos > 0 && !v.projeto_id) await concederCreditos(admin, v.user_id, v.creditos, "devolucao", `devolucao:${v.id}`);
+  // Erro e devolução na mesma transação (falhar_video). Vindo de uma consulta ao fal (conferirVez), só marca erro se ninguém
+  // já tiver levado o trabalho para a etapa seguinte.
+  if (conferirVez && !v.status_url) return reler(admin, v);
+  const { data: marcou, error } = await admin.rpc("falhar_video", { p_id: v.id, p_user: v.user_id, p_erro: erro, p_status_url: conferirVez ? v.status_url : null });
+  if (error) throw error; // a próxima consulta ou a rotina diária tenta de novo
+  if (!marcou) return reler(admin, v);
   log.info("studio_trabalho_falhou", { id: v.id, tipo: v.tipo, motivo: erro });
   return { ...v, status: "erro", erro };
 }

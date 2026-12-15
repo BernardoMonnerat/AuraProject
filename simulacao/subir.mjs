@@ -187,17 +187,24 @@ async function principal() {
   podeParar = true;
 
   fs.mkdirSync(PASTA_DADOS, { recursive: true });
-  garantirCluster();
-  iniciarPg();
-  if (zerar || !bancoExiste()) {
-    recriarBanco();
-    fs.rmSync(PASTA_STORAGE, { recursive: true, force: true });
+  const embutido = !!process.env.AURA_SIM_PGLITE; // Postgres embutido, sem instalar nada (sem-postgres.mjs)
+  if (embutido) fs.rmSync(PASTA_STORAGE, { recursive: true, force: true });
+  else {
+    garantirCluster();
+    iniciarPg();
+    if (zerar || !bancoExiste()) {
+      recriarBanco();
+      fs.rmSync(PASTA_STORAGE, { recursive: true, force: true });
+    }
   }
   fs.mkdirSync(PASTA_STORAGE, { recursive: true });
 
-  await garantirPostgrest();
-  const conf = escreverConfPostgrest();
-  const pgrst = subirFilho("postgrest", POSTGREST_EXE, [conf]);
+  let pgrst;
+  if (embutido) pgrst = subirFilho("banco", process.execPath, [path.join(PASTA_SIM, "sem-postgres.mjs")]);
+  else {
+    await garantirPostgrest();
+    pgrst = subirFilho("postgrest", POSTGREST_EXE, [escreverConfPostgrest()]);
+  }
   await esperarNoAr("PostgREST", `${URL_POSTGREST}/`);
   const supa = subirFilho("supabase", process.execPath, [path.join(PASTA_SIM, "supabase-falso.mjs")]);
   const serv = subirFilho("servicos", process.execPath, [path.join(PASTA_SIM, "servicos-falsos.mjs")]);

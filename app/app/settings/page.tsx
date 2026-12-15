@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import SettingsActions from "./SettingsActions";
+import Seguranca from "@/components/seguranca/Seguranca";
+import { temSegundoFator } from "@/lib/segundo-fator";
 import ConfigExtras from "@/components/app/ConfigExtras";
 import { Suspense } from "react";
 import { TEXTO_APP } from "@/lib/app-texto";
@@ -32,12 +34,14 @@ export default async function SettingsPage() {
         <ConfigExtras nome={String(user!.user_metadata?.full_name ?? user!.user_metadata?.name ?? "")} email={user!.email ?? ""} />
       </Suspense>
 
+      <Seguranca email={user!.email ?? ""} ligadaInicial={temSegundoFator(user)} />
+
       <section className="mt-4 rounded-3xl border border-line bg-surface/40 p-5">
         <h2 className="text-sm font-medium text-muted">{t.config.seusDados}</h2>
         <p className="mt-2 text-sm text-muted">
           {t.config.seusDadosTexto}
         </p>
-        <SettingsActions />
+        <SettingsActions email={user!.email ?? ""} />
       </section>
     </div>
   );

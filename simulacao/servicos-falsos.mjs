@@ -377,6 +377,8 @@ document.getElementById('ok').onclick=()=>ir('approved');document.getElementById
     return responderJson(res, 201, pref);
   }
   if (rota === "/preapproval" && metodo === "POST") {
+    const chave = req.headers["x-idempotency-key"];
+    if (chave && mp.idempotencia.has(chave)) return responderJson(res, 200, mp.assinaturas.get(mp.idempotencia.get(chave)));
     const id = randomBytes(16).toString("hex");
     const a = {
       id,
@@ -396,6 +398,7 @@ document.getElementById('ok').onclick=()=>ir('approved');document.getElementById
       payment_method_id: null,
     };
     mp.assinaturas.set(id, a);
+    if (chave) mp.idempotencia.set(chave, id);
     registrar(SERVICO, `MP: assinatura ${id} criada (pending) ref=${a.external_reference}`);
     return responderJson(res, 201, a);
   }

@@ -14,7 +14,7 @@ import {
   MODELOS_STUDIO, VERSAO_FINAL, COMBO_STUDIO, type Formato, type ModeloStudio,
 } from "@/lib/studio";
 import {
-  CAMPOS_VIDEO, concederCreditos, contaGratis, criarTrabalho, darCreditosTeste, duracaoConfiavel, gastarCreditos, guardarImagem, linksAssinados, saldoStudio,
+  CAMPOS_VIDEO, concederCreditos, confirmarDebito, contaGratis, criarTrabalho, darCreditosTeste, duracaoConfiavel, gastarCreditos, guardarImagem, linksAssinados, saldoStudio,
   urlAssinada, videosPublicos, limiteDeMarcas, type VideoLinha,
 } from "@/lib/studio-servidor";
 import { CAMPOS_PROJETO, projetoPublico, type Projeto } from "@/lib/studio-fluxo";
@@ -275,6 +275,7 @@ async function cobrarEEnviar(admin: NonNullable<ReturnType<typeof createAdminCli
   if (saldo === null) return resp({ erro: "sem_creditos", precisa: creditos, saldo: await saldoStudio(admin, userId) }, 402);
   try {
     const vs = await criar();
+    await confirmarDebito(admin, ref);
     log.info("studio_enviado", { user: userId, ref, creditos });
     const publicos = await videosPublicos(admin, vs);
     return resp({ video: publicos[0], videos: publicos, saldo: await saldoStudio(admin, userId), erro: vs.some((v) => v.status === "erro") ? "envio" : undefined });

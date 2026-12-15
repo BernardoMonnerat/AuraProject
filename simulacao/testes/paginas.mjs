@@ -61,7 +61,7 @@ async function visitar(ctx, caminho, combo, rotulo) {
     if (ruim) problemas.push(`texto na tela: "${info.texto.slice(Math.max(0, ruim.index - 40), ruim.index + 30).replace(/\s+/g, " ")}"`);
     if (!info.texto.trim()) problemas.push("tela vazia");
     // Idioma: páginas do app e as sem /en seguem o cookie aura-idioma; /en/* é sempre inglês.
-    const ingles = caminho.startsWith("/en") || (combo.idioma === "en" && !/^\/(precos|como-funciona|comparar|para|termos|privacidade|studio$|$)/.test(caminho.replace(/^\/$/, "/")));
+    const ingles = caminho.startsWith("/en") || (combo.idioma === "en" && !/^\/(precos|como-funciona|comparar|para|termos|privacidade|studio$|code$|empresas$|$)/.test(caminho.replace(/^\/$/, "/")));
     if (ingles && /\b(Entrar|Configurações|Sair da conta)\b/.test(info.texto) && !/\b(Sign in|Settings|Log in|Pricing)\b/.test(info.texto)) problemas.push("idioma: esperado inglês, veio português");
     if (problemas.length) {
       fs.mkdirSync(PASTA_FOTOS, { recursive: true });
