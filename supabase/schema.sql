@@ -1002,6 +1002,69 @@ alter table public.model_requests drop constraint if exists model_requests_kind_
 alter table public.model_requests add constraint model_requests_kind_check
   check (kind in ('chat','compare','synthesis','divergencia','whatsapp','code'));
 
+-- ===== Imagens do Studio (igual a migrations/2026-12-19_studio_imagens.sql) =====
+-- Imagens do Studio (Nano Banana Pro e Nano Banana, pelo fal.ai). Rodar depois de 2026-12-11_aura_studio.sql.
+-- Só o servidor (chave de serviço) grava; cada pessoa lê só as próprias. Os arquivos ficam no balde "studio",
+-- em <user_id>/imagens/<id>-<n>.png, e saem por link assinado.
+create table if not exists public.studio_imagens (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  modelo text not null check (modelo in ('nano-banana-pro','nano-banana')),
+  acao text not null default 'criar' check (acao in ('criar','editar')),
+  pedido text not null check (char_length(pedido) <= 1500),
+  formato text not null,
+  resolucao text not null default '1K' check (resolucao in ('1K','2K','4K')),
+  quantidade integer not null check (quantidade between 1 and 4),
+  creditos integer not null check (creditos > 0),
+  arquivos text[] not null default '{}',
+  referencias text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+create index if not exists studio_imagens_user_idx on public.studio_imagens (user_id, created_at desc);
+alter table public.studio_imagens enable row level security;
+drop policy if exists "studio_imagens_select_own" on public.studio_imagens;
+create policy "studio_imagens_select_own" on public.studio_imagens for select using (auth.uid() = user_id);
+revoke insert, update, delete on public.studio_imagens from anon, authenticated;
+
+-- ===== Créditos do Studio no plano (igual a migrations/2026-12-20_creditos_no_plano.sql) =====
+-- Créditos do Studio inclusos nos planos Pro e Business (1.11.0).
+-- No plano anual, os créditos do mês seguinte entram em proxima_recarga (rotina diária /api/studio/rotina).
+alter table public.subscriptions add column if not exists proxima_recarga timestamptz;
+create index if not exists subscriptions_recarga_idx on public.subscriptions (proxima_recarga) where proxima_recarga is not null;
+
+-- ===== Recursos para empresas (igual a migrations/2026-12-22_empresas.sql) =====
+-- Recursos para empresas (1.18.0): instruções da empresa, quadro de tarefas e IA que transforma texto em tarefas.
+-- Tudo é lido e gravado só pelo servidor (chave de serviço), como a equipe.
+
+-- Instruções da empresa: tom de voz e regras que valem em todas as conversas de quem está na equipe.
+alter table public.equipes add column if not exists instrucoes text check (instrucoes is null or char_length(instrucoes) <= 4000);
+
+-- Quadro de tarefas. Com equipe: equipe_id preenchido e todos da equipe veem. Sem equipe: só o dono vê.
+create table if not exists public.tarefas (
+  id uuid primary key default gen_random_uuid(),
+  equipe_id uuid references public.equipes(id) on delete cascade,
+  dono uuid not null references auth.users(id) on delete cascade,      -- quem criou
+  titulo text not null check (char_length(titulo) between 1 and 200),
+  descricao text check (descricao is null or char_length(descricao) <= 2000),
+  responsavel text check (responsavel is null or char_length(responsavel) <= 200),
+  status text not null default 'a_fazer' check (status in ('a_fazer','fazendo','feito')),
+  prioridade text not null default 'media' check (prioridade in ('baixa','media','alta')),
+  area text check (area is null or char_length(area) <= 40),             -- ex.: tráfego pago, conteúdo, comercial
+  prazo date,
+  origem text not null default 'manual' check (origem in ('manual','ia')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists tarefas_equipe_idx on public.tarefas (equipe_id, status, created_at desc);
+create index if not exists tarefas_dono_idx on public.tarefas (dono, created_at desc) where equipe_id is null;
+alter table public.tarefas enable row level security;
+revoke select, insert, update, delete on public.tarefas from anon, authenticated;
+
+-- Custo da IA que lê um texto e sugere tarefas entra na mesma cota do chat.
+alter table public.model_requests drop constraint if exists model_requests_kind_check;
+alter table public.model_requests add constraint model_requests_kind_check
+  check (kind in ('chat','compare','synthesis','divergencia','whatsapp','code','tarefas'));
+
 -- =====================================================================
 -- Da migração 2026-12-23_admin_api.sql
 -- =====================================================================
