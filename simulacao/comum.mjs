@@ -55,6 +55,10 @@ export const SEGREDOS = {
   resendFrom: "Aura <aura@simulacao.local>",
   cron: "segredo-cron-simulacao",
   salVisitante: "sal-visitante-simulacao-0123456789abcdef",
+  // API administrativa (app/api/admin/v1): três chaves de mentira; o .env.simulacao só leva o SHA-256 de cada uma.
+  adminChave: "aak_51a0a7a10000000000000000000000000000000000000001",
+  adminChaveAnterior: "aak_51a0a7a10000000000000000000000000000000000000002",
+  adminChaveLimite: "aak_51a0a7a10000000000000000000000000000000000000003",
 };
 
 export const ADMIN_STUDIO = "admin@simulacao.local";

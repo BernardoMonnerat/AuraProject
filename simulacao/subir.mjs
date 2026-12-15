@@ -9,6 +9,7 @@
  *   node simulacao/subir.mjs --zerar    recria o banco e apaga o armazenamento antes de subir
  */
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -140,6 +141,8 @@ function escreverEnv() {
     `AURA_SAL_VISITANTE=${SEGREDOS.salVisitante}`,
     "# Os testes mandam x-forwarded-for (um IP por teste): o app só lê o cabeçalho com isto ligado.",
     "AURA_CONFIAR_PROXY=1",
+    "# API administrativa: só o SHA-256 das chaves (id:hash). A chave em claro fica com quem chama (SEGREDOS.adminChave...).",
+    `AURA_ADMIN_CHAVES=${[["atual", SEGREDOS.adminChave], ["anterior", SEGREDOS.adminChaveAnterior], ["limite", SEGREDOS.adminChaveLimite]].map(([id, chave]) => `${id}:${createHash("sha256").update(chave).digest("hex")}`).join(",")}`,
     "",
     "# Ganchos da simulação (lib/simulacao.ts): só valem com AURA_SIMULACAO=1 e fora da produção da Vercel",
     "AURA_SIMULACAO=1",
