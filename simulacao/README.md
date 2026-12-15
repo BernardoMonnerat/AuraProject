@@ -53,7 +53,7 @@ node simulacao/subir.mjs             # sobe mantendo os dados (cria o banco só 
 node simulacao/app.mjs build         # next build com as variáveis da simulação (outro terminal)
 node simulacao/app.mjs start         # next start -p 3200 (o PID fica em simulacao/.dados/app.pid)
 node simulacao/prova-de-vida.mjs     # confere (a)..(e) de ponta a ponta; ou só alguns: ... a c
-node simulacao/testes/rodar.mjs      # a bateria inteira (8 áreas); ou só algumas: ... chat pagamentos
+node simulacao/testes/rodar.mjs      # a bateria inteira (9 áreas); ou só algumas: ... chat pagamentos
 node simulacao/testes/chat.mjs paralelos   # uma área, só os cenários cujo título contém o texto
 node simulacao/descer.mjs            # para tudo que a simulação subiu (app incluído), pelos PIDs guardados
 node simulacao/banco.mjs recriar     # só recria o banco (com o Postgres da simulação no ar)
@@ -106,6 +106,7 @@ Todas são escritas pelo `subir.mjs`, com valores de mentira fixos (`comum.mjs` 
   - `STUDIO_ADMINS=admin@simulacao.local`;
   - `DOLAR_REAIS`, e `AURA_DOLAR=5.74`, para não buscar a cotação na internet;
   - `AURA_TETO_*` e `AURA_SAL_VISITANTE`;
+  - `AURA_ADMIN_CHAVES`, com três chaves de mentira (`atual`, `anterior` e `limite`, as `aak_...` de `comum.mjs` → `SEGREDOS`; na lista entra só o SHA-256 de cada uma). A `limite` é a que os testes usam para estourar os limites sem atrapalhar as outras;
   - `AURA_CONFIAR_PROXY=1`, para o app aceitar o `x-forwarded-for` dos testes: um IP por teste, cada um com os próprios limites.
 - **Ganchos:** `AURA_SIMULACAO=1` e os endereços:
   - `AURA_SIM_OPENROUTER_URL=http://127.0.0.1:54400/openrouter/api/v1`
@@ -306,6 +307,7 @@ Regras de todos os cenários (em `testes/base.mjs`):
 | `equipe` | convidar, lugares, aceitar (e-mail certo, dois cliques), herdar o Business, 6 convites ao mesmo tempo, convite vencido e reconvite, remover, gestor vencido ou estornado |
 | `whatsapp` | ligar com código (hífen, minúsculas), reuso, conversa no histórico e em `usage`, imagem, desligar; 5 erros bloqueiam só aquele número; assinatura errada/sem → 401; limite do dia, do mês e teto `__gratis__` |
 | `rls` | todas as tabelas do `public` com o JWT de outra conta e anon; colunas internas de `studio_videos`; escrever plano, créditos, uso e dados de outra conta; anon na lista de espera; todas as funções `SECURITY DEFINER` (lidas do `pg_proc`) via `/rpc` |
+| `admin` | API administrativa: chave (certa, errada, sem, as 3 da rotação), limites, auditoria, leituras, ações com idempotência e Mercado Pago falso |
 | `paginas` | todas as páginas do sitemap, `/login` e um convite inexistente sem conta; todas as do app numa conta grátis e numa Pro; temas claro/escuro × pt/en; sem erro de JavaScript nem no console, sem `undefined`/`NaN` na tela, tema certo no `<html>` |
 
 Para rodar do zero:

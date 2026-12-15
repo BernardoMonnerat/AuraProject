@@ -42,6 +42,7 @@ Everything here is outside the code. Do it in order; §1 and §4 block the beta.
 
 ## §3. Vercel
 - [ ] Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` (with `https://`), `OPENROUTER_API_KEY` (Sensitive), `SUPABASE_SERVICE_ROLE_KEY` (Sensitive). Production / Preview / Development kept separate; previews may use a separate OpenRouter key with a tiny limit.
+- [ ] Admin API (`/api/admin/v1`, see `docs/API-ADMIN.md`): `AURA_ADMIN_CHAVES` set (Sensitive) with `id:sha256` entries, at most 3; optional `AURA_ADMIN_LIMITE_LEITURAS_MIN`, `AURA_ADMIN_LIMITE_ACOES_HORA`, `AURA_ADMIN_LIMITE_ACOES_DIA`. Rotate the key every 90 days (`node scripts/admin-chave.mjs`, steps in the guide). The plaintext key never goes to Vercel, only the hash; it lives only in the admin server's `.env`. Check `GET /saude` after each rotation.
 - [ ] Deployment Protection: enable for Preview deployments (Vercel Authentication) so unfinished builds aren't public.
 - [ ] Domain: production domain attached; HTTPS enforced (Vercel does this); `www` → apex redirect as you prefer.
 - [ ] **Firewall → Rate limiting** (Vercel WAF): rules for `/api/chat` (e.g., 30 req / 60 s per IP), `/api/waitlist` (5 / 10 min per IP), `/auth/*` and `/login` (20 / min per IP). This is the global layer the in-code limiter can't provide across instances.

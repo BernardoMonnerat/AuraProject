@@ -35,8 +35,10 @@ app/                  rotas (landing, login, /app, /api)
   api/chat            POST — streaming NDJSON (meta → delta → done | error)
   api/waitlist        POST — early access
   api/account/*       export (JSON) e delete
+  api/admin/v1/*      API administrativa da admin da Koda (docs/API-ADMIN.md)
 components/           landing/, app/ (chat, compare, sidebar…), ui/, brand/
 lib/
+  admin-api/          guarda (chave, limites, auditoria), leituras e ações da API administrativa
   models.catalog.json ÚNICA fonte de verdade dos modelos e ids OpenRouter
   router.ts           routeTask(): classifica a tarefa e escolhe o modelo
   openrouter.ts       cliente server-only + mapeamento de erros
@@ -44,6 +46,7 @@ lib/
   plans.ts            limites por plano
 supabase/schema.sql   tabelas, triggers e RLS
 scripts/check-models  valida os ids do catálogo contra a API pública do OpenRouter
+scripts/admin-chave.mjs  gera uma chave nova da API administrativa (só imprime)
 docs/PROMPT-MELHORADO.md  o prompt revisado (decisões, escopo, critérios de aceite)
 ```
 
@@ -148,6 +151,15 @@ Detalhes, portas e limitações (o que a imitação não prova sobre os serviço
 6. Em *Logs* da Vercel, filtre por `[aura][ALERT]`: é o que aparece quando a chave do OpenRouter falha ou os créditos acabam. Configure um alerta (ou olhe todo dia durante o beta).
 
 ---
+
+## API administrativa (admin da Koda)
+
+A admin da Koda (servidor para servidor) lê da Aura o lucro por plano, o uso por IA, os clientes, o Studio, a lista de espera, as indicações, as avaliações e as equipes, e faz três ações de cobrança: estender vencimento, ajustar créditos do Studio e cancelar o cartão. Fica em `/api/admin/v1`, com chave por cabeçalho, limite por chave e uma linha de auditoria por chamada. Guia completo (rotas, erros, limites, auditoria, rotação da chave): [docs/API-ADMIN.md](docs/API-ADMIN.md).
+
+Variáveis (Vercel):
+
+- `AURA_ADMIN_CHAVES`: `id:sha256`, separadas por vírgula, até 3. Gere com `node scripts/admin-chave.mjs`. Só o hash vai para a Vercel; a chave em claro fica no `.env` da admin. Sem ela, a API responde 503.
+- `AURA_ADMIN_LIMITE_LEITURAS_MIN`, `AURA_ADMIN_LIMITE_ACOES_HORA`, `AURA_ADMIN_LIMITE_ACOES_DIA`: opcionais (padrão 120, 20 e 100 por chave).
 
 ## Segurança
 

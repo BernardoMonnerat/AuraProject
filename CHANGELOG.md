@@ -14,6 +14,30 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.3.0] - 2026-12-15
+
+**Antes de subir o código:** rode `supabase/migrations/2026-12-23_admin_api.sql` no SQL Editor do Supabase (quem cria um projeto novo usa só o `supabase/schema.sql`, que já a inclui).
+
+### API administrativa
+- Nova API em `/api/admin/v1`, só para o servidor da admin da Koda. Guia completo em `docs/API-ADMIN.md`.
+- Leituras: `/saude`, `/lucro` (por plano e mês), `/clientes` e `/clientes/{id}` (ficha), `/uso`, `/studio`, `/lista-de-espera` (WhatsApp mascarado), `/indicacoes`, `/avaliacoes` e `/equipes`. Nunca devolvem conversa, IP, telefone inteiro nem token.
+- Ações: estender o vencimento, ajustar créditos do Studio e cancelar o cartão no Mercado Pago. Cada uma exige `Idempotency-Key`, `X-Koda-Operador` e motivo, e é idempotente.
+- Auditoria: toda chamada com chave válida vira uma linha em `admin_auditoria` (chave usada, operador, rota, alvo, pedido, status, resultado das ações, IP). Leitura guarda só os parâmetros, não os dados.
+- Limites por chave, contados no banco: 120 leituras por minuto, 20 ações por hora e 100 por dia. Chave errada: 10 por minuto por IP, depois 429.
+- Chaves: `AURA_ADMIN_CHAVES` (`id:sha256`, até 3) na Vercel, só o hash. Gere com `node scripts/admin-chave.mjs`. Rotação em 5 passos (a cada 90 dias), no guia. Limites ajustáveis por `AURA_ADMIN_LIMITE_LEITURAS_MIN`, `AURA_ADMIN_LIMITE_ACOES_HORA` e `AURA_ADMIN_LIMITE_ACOES_DIA`.
+- O painel do Studio (`/app/studio/painel`) soma na receita os pagamentos dos planos Pro e Business desde a 1.11.0, porque os créditos do plano levam o valor pago; a API administrativa separa os dois. O painel não foi alterado.
+- A simulação ganhou a área `admin` e três chaves de mentira.
+
+### Para o Bernardo
+- `supabase/schema.sql` passou a repetir as migrações 2026-12-19, 2026-12-20 e 2026-12-22, que faltavam nele (commit 8c89c41), além da 2026-12-23 desta versão.
+- Extras de banco desta versão: tabelas `admin_auditoria` e `admin_cartoes_cancelados`; funções `admin_api_abrir` (com `for update`), `admin_api_fechar`, `admin_acao_travar`, `admin_marcar_cartao_cancelado`, `admin_plano_efetivo`, `admin_clientes` e as leituras de lucro, uso, Studio e avaliações; dois índices por data (`model_requests(created_at)` e `usage(day)`).
+- O índice `model_requests_created_idx` é criado sem `concurrently`: em produção, rode a migração em hora calma (ou crie o índice com `create index concurrently` à parte, fora de transação).
+- O painel do dono (`/api/studio/painel`) tem três diferenças para a API administrativa: soma a receita do chat (Pro e Business) como receita do Studio; não conta o custo das imagens; lê linha a linha com `.limit(50_000)`, mas o PostgREST corta em 1000 linhas, então num mês movimentado pode somar só parte. A API soma no banco (`admin_studio_meses`, `admin_studio_modelos`).
+- Sugestão: `lib/log.ts` não mascara chaves `aak_`. A API nunca loga a chave, mas a máscara protege contra um log futuro.
+- A bateria da simulação tem 11 falhas que já existiam antes desta versão, e não são dela: preços antigos de Pro e Business nos testes; os planos do Studio fora de venda (`VENDE_PLANOS_STUDIO=false`) quebram 7 cenários de pagamento e 1 de conta; `/code` e `/empresas` sem tradução em inglês. A área `admin` passa inteira.
+
+---
+
 ## [2.2.0] - 2026-12-14
 
 ### Adicionado
