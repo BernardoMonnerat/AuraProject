@@ -399,6 +399,14 @@ t.cenario("lista de espera: paginada, mais novos primeiro", async () => {
   const item = topo.find((i) => i.email === emails[1]);
   conferir(item.nome === "Pessoa da Fila" && item.usoPrincipal === "estudar" && item.origem === "landing" && item.whatsapp === null && !!item.em && !!item.id, "nome, e-mail, origem, uso e data");
   conferir((await adminApi("/lista-de-espera?pagina=0")).status === 400, "página inválida → 400");
+  const inteiro = "+55 21 98765-" + String(sufixo).slice(-4);
+  const emailZap = `espera.zap.${sufixo}@simulacao.local`;
+  await sim.sql("insert into waitlist (name, email, whatsapp) values ('Com Zap', $1, $2)", [emailZap, inteiro]);
+  const resp = await json(await adminApi("/lista-de-espera"));
+  const comZap = resp.dados.itens.find((i) => i.email === emailZap);
+  conferir(comZap?.whatsapp === `•••• ${String(sufixo).slice(-4)}`, `whatsapp mascarado: ${comZap?.whatsapp}`);
+  conferir(!JSON.stringify(resp).includes("98765"), "o número inteiro não sai");
+  conferir(item.whatsapp === null, "sem número → null");
 });
 
 t.cenario("indicações: quem indicou, quem foi indicado, se pagou e os créditos", async () => {
@@ -410,8 +418,18 @@ t.cenario("indicações: quem indicou, quem foi indicado, se pagou e os crédito
     [b.id, codigo, a.id],
   );
   await sim.sql("insert into studio_creditos (user_id, delta, motivo, ref) values ($1, 10, 'indicacao', $2)", [a.id, `indicacao:${b.id}:quem-indicou`]);
+  const b2 = await novaConta("Indicado B2");
+  await sim.sql(
+    "insert into studio_perfil (user_id, codigo, indicado_por, indicacao_paga) values ($1, $2, $3, false) on conflict (user_id) do update set codigo = $2, indicado_por = $3, indicacao_paga = false",
+    [b2.id, "j" + String(Date.now()).slice(-8), a.id],
+  );
+  await sim.sql("insert into studio_creditos (user_id, delta, motivo, ref) values ($1, 7, 'indicacao', $2), ($3, 3, 'indicacao', $4)", [a.id, `indicacao:${b2.id}:quem-indicou`, b2.id, `indicacao:${b2.id}:indicado`]);
   const d = (await json(await adminApi("/indicacoes"))).dados;
   const item = d.itens.find((i) => i.indicado.id === b.id);
+  const item2 = d.itens.find((i) => i.indicado.id === b2.id);
+  conferir(item2 && item2.quemIndicou.id === a.id && item2.paga === false && item2.creditos === 10, "segunda indicação da mesma pessoa: créditos das duas pontas só dela");
+  const pos = (id) => d.itens.findIndex((i) => i.indicado.id === id);
+  conferir(pos(b2.id) < pos(b.id) && d.itens.length <= 200, "mais nova primeiro, até 200");
   conferir(
     item && item.quemIndicou.id === a.id && item.quemIndicou.email === a.email && item.indicado.email === b.email && item.paga === true && item.creditos === 10 && !!item.em,
     "item com indicado, quem indicou, paga e créditos",
@@ -427,6 +445,12 @@ t.cenario("avaliações: totais por IA e comentários, sem o texto da conversa",
   const d = (await json(await adminApi("/avaliacoes?nota=dislike"))).dados;
   conferir(d.comentarios.some((x) => x.comentario === "resposta fraca" && x.conta.id === u.id && x.conta.email === u.email && x.nota === "dislike") && d.total.dislikes >= 1, "comentário com a conta e a IA");
   conferir(d.comentarios.every((x) => x.nota === "dislike"), "filtro por nota");
+  const [m2] = await sim.sql("select id from messages where user_id = $1 and role = 'user' order by created_at desc limit 1", [u.id]);
+  await sim.sql("insert into feedback (user_id, message_id, rating, comment) values ($1, $2, 'like', 'gostei')", [u.id, m2.id]);
+  const todas = (await json(await adminApi("/avaliacoes"))).dados;
+  const soLike = (await json(await adminApi("/avaliacoes?nota=like"))).dados;
+  conferir(soLike.comentarios.length > 0 && soLike.comentarios.every((x) => x.nota === "like") && soLike.comentarios.some((x) => x.comentario === "gostei"), "?nota=like traz só likes");
+  conferir(JSON.stringify(soLike.total) === JSON.stringify(todas.total) && soLike.total.likes >= 1 && soLike.total.dislikes >= 1, "total ignora o filtro nota");
   conferir(d.modelos.reduce((t2, x) => t2 + x.dislikes, 0) === d.total.dislikes, "totais por IA fecham com o total");
   conferir(d.porPagina === 50 && d.pagina === 1 && d.de <= d.ate, "período e paginação");
   conferir(!JSON.stringify(d).includes("texto-secreto-da-pergunta"), "nunca o texto da conversa");

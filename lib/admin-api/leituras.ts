@@ -431,6 +431,7 @@ export async function painelDoStudio(c: Contexto): Promise<Studio> {
 
 export type Espera = {
   total: number; pagina: number; porPagina: 50;
+  /** `whatsapp`: só os 4 últimos dígitos ("•••• 4321"); o número inteiro fica na Aura. */
   itens: { id: string; nome: string; email: string; whatsapp: string | null; usoPrincipal: string | null; origem: string; em: string }[];
 };
 export type Indicacoes = {
@@ -466,6 +467,12 @@ async function contasPorId(admin: SupabaseClient, ids: string[]): Promise<Map<st
   return mapa;
 }
 
+/** Só os 4 últimos dígitos do telefone ("•••• 4321"); nulo se não houver dígitos. */
+function mascararWhatsapp(v: unknown): string | null {
+  const digitos = String(v ?? "").replace(/\D/g, "");
+  return digitos ? `•••• ${digitos.slice(-4)}` : null;
+}
+
 /** Lista de espera da landing: mais novos primeiro, 50 por página. */
 export async function listaDeEspera(c: Contexto): Promise<Espera> {
   const pagina = paginaDe(c.url);
@@ -479,7 +486,7 @@ export async function listaDeEspera(c: Contexto): Promise<Espera> {
   return {
     total: r.count ?? 0, pagina, porPagina: POR_PAGINA,
     itens: lista(r, "waitlist").map((w) => ({
-      id: w.id as string, nome: w.name as string, email: w.email as string, whatsapp: (w.whatsapp as string | null) ?? null,
+      id: w.id as string, nome: w.name as string, email: w.email as string, whatsapp: mascararWhatsapp(w.whatsapp),
       usoPrincipal: (w.main_use as string | null) ?? null, origem: w.source as string, em: w.created_at as string,
     })),
   };
@@ -496,14 +503,14 @@ export async function indicacoes(c: Contexto): Promise<Indicacoes> {
   const linhas = lista(recentes, "studio_perfil");
   const ids = linhas.flatMap((l) => [l.user_id as string, l.indicado_por as string]);
   const contas = await contasPorId(a, ids);
-  // Créditos de motivo 'indicacao', ref 'indicacao:<indicado>:<ponta>': soma por indicado, buscada pelos donos dos créditos.
+  // Créditos pelas refs de cada indicado (as mesmas de app/api/pagamentos/aviso): no máximo 2 linhas por indicado.
   const porIndicado = new Map<string, number>();
-  const unicos = [...new Set(ids)];
-  for (let i = 0; i < unicos.length; i += LOTE) {
-    const creditos = lista(await a.from("studio_creditos").select("delta, ref").eq("motivo", "indicacao").in("user_id", unicos.slice(i, i + LOTE)), "studio_creditos");
-    for (const cr of creditos) {
-      const [, indicado] = String(cr.ref).split(":");
-      if (String(cr.ref).startsWith("indicacao:") && indicado) porIndicado.set(indicado, (porIndicado.get(indicado) ?? 0) + Number(cr.delta));
+  const indicados = linhas.map((l) => l.user_id as string);
+  for (let i = 0; i < indicados.length; i += 50) {
+    const refs = indicados.slice(i, i + 50).flatMap((id) => [`indicacao:${id}:indicado`, `indicacao:${id}:quem-indicou`]);
+    for (const cr of lista(await a.from("studio_creditos").select("delta, ref").in("ref", refs), "studio_creditos")) {
+      const indicado = String(cr.ref).split(":")[1];
+      porIndicado.set(indicado, (porIndicado.get(indicado) ?? 0) + Number(cr.delta));
     }
   }
   return {
