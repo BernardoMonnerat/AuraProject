@@ -5,7 +5,7 @@ import { CODIGOS, type Lang } from "./idiomas";
  * os outros idiomas usam o código na frente e os caminhos em inglês ("/es/pricing", "/ja/for/lawyers").
  * O seletor de idioma e o hreflang usam este mapa para apontar sempre para a página equivalente.
  */
-export type Pagina = "home" | "precos" | "como" | "comparar" | "studio" | "code" | "empresas";
+export type Pagina = "home" | "precos" | "como" | "comparar" | "studio" | "code" | "empresas" | "afiliados";
 export type SegmentoId = "advogados" | "marketing" | "programadores" | "estudantes" | "empresas";
 
 export const SEGMENTOS: SegmentoId[] = ["advogados", "marketing", "programadores", "estudantes", "empresas"];
@@ -18,6 +18,7 @@ const PAGINAS: Record<Pagina, { pt: string; outros: string }> = {
   studio: { pt: "/studio", outros: "/studio" },
   code: { pt: "/code", outros: "/code" },
   empresas: { pt: "/empresas", outros: "/business" },
+  afiliados: { pt: "/afiliados", outros: "/affiliates" },
 };
 
 /** Endereço do segmento em cada idioma (o "slug" fica no idioma da página, melhor para busca). */
@@ -58,5 +59,6 @@ export const TODAS: Onde[] = [
   { pagina: "studio" },
   { pagina: "code" },
   { pagina: "empresas" },
+  { pagina: "afiliados" },
   ...SEGMENTOS.map((segmento) => ({ segmento })),
 ];

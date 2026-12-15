@@ -27,7 +27,7 @@ import { cn, groupLabel } from "@/lib/utils";
 import type { AppUser, ChatRow } from "@/lib/types";
 import { useIdioma, useT } from "./Idioma";
 import { usePlano } from "./Plano";
-import { Users, LogIn } from "lucide-react";
+import { Users, LogIn, HandCoins } from "lucide-react";
 
 const GROUP_ORDER = ["Today", "Yesterday", "Previous 7 days", "Previous 30 days", "Older"];
 
@@ -211,7 +211,9 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         </label>
       </div>
 
-      <nav className="mt-3 space-y-0.5 px-3" aria-label={t.sidebar.navApp}>
+      {/* Menu e conversas rolam juntos: em tela baixa o plano e a conta continuam visíveis embaixo. */}
+      <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
+      <nav className="space-y-0.5 px-3" aria-label={t.sidebar.navApp}>
         {navItem("/app", t.sidebar.chats, MessageSquare)}
         {navItem("/app/compare", t.sidebar.comparar, Columns3)}
         {navItem("/app/models", t.sidebar.ias, Layers)}
@@ -222,10 +224,11 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {navItem("/app/tarefas", idioma === "en" ? "Tasks" : "Tarefas", ListChecks, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/plugins", idioma === "en" ? "Connectors & skills" : "Conectores e skills", Puzzle, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
+        {user && navItem("/app/afiliados", idioma === "en" ? "Affiliates" : "Afiliados", HandCoins, idioma === "en" ? "New" : "Novo")}
         {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
       </nav>
 
-      <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+      <div className="mt-3 px-3 pb-2">
         {!user ? (
           <div className="mt-2 rounded-2xl border border-line bg-aura-soft p-3.5">
             <p className="text-[13px] font-medium text-text">{t.novo.sidebar.visitanteTitulo}</p>
@@ -305,8 +308,9 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
           ))
         )}
       </div>
+      </div>
 
-      <div className="border-t border-line px-3 py-3">
+      <div className="shrink-0 border-t border-line px-3 py-3">
         <Link
           href={user ? "/app/upgrade" : "/precos"}
           onClick={onNavigate}

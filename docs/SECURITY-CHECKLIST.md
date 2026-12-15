@@ -100,6 +100,7 @@ Needs a lawyer's eyes before you serve users in the EU/US and before charging:
 ## Segurança 2.3.0 (login, duas etapas e pagamentos)
 
 - [ ] Banco existente: rodar `supabase/migrations/2026-12-23_seguranca_2fa_pagamentos.sql` **antes** de publicar a 2.3.0 (sem ela os avisos de pagamento respondem 500 e o Mercado Pago repete).
+- [ ] Banco existente: depois dela, rodar `supabase/migrations/2026-12-24_afiliados.sql` **antes** de publicar a 2.4.0 (sem ela os pagamentos de planos falham ao procurar o afiliado).
 - [ ] Supabase → Authentication → Multi-Factor: TOTP ligado.
 - [ ] Supabase → Email Templates: `{{ .Token }}` em *Magic Link* e em *Confirm signup*; código de 6 números.
 - [ ] Supabase → Authentication → SMTP próprio (o de teste manda poucos e-mails por hora).

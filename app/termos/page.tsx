@@ -93,10 +93,17 @@ export default function Termos() {
         você.
       </p>
 
-      <h2>11. Mudanças nestes termos</h2>
+      <h2>11. Programa de afiliados</h2>
+      <p>
+        A participação é gratuita e não cria vínculo de emprego, sociedade ou representação. As comissões, os prazos e o que não é permitido estão na{" "}
+        <a href="/afiliados#regras">página do programa</a> e fazem parte destes termos. Impostos sobre o que você receber são por sua conta. Se as regras
+        mudarem, as comissões já geradas seguem a regra antiga. Se você apagar a conta, as comissões ainda não pagas são perdidas.
+      </p>
+
+      <h2>12. Mudanças nestes termos</h2>
       <p>Se mudarmos algo importante, avisaremos por e-mail ou no site pelo menos 15 dias antes. Se não concordar, você pode cancelar sem custo.</p>
 
-      <h2>12. Lei e foro</h2>
+      <h2>13. Lei e foro</h2>
       <p>
         Estes termos seguem as leis do Brasil. Qualquer disputa pode ser levada ao foro da cidade onde você mora, como garante o Código de Defesa do
         Consumidor. Antes disso, fale com a gente pelo {email}: quase tudo se resolve por lá.

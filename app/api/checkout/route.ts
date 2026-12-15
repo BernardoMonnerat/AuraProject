@@ -9,6 +9,7 @@ import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp, vencimentoPix } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
+import { ligarAoAfiliado } from "@/lib/afiliados-servidor";
 import { COMBO_STUDIO, PACOTE_STUDIO, VENDE_PLANOS_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
 import { assinaturaVale } from "@/lib/plans";
 
@@ -220,6 +221,9 @@ export async function POST(req: Request) {
     if (!user) return resp({ precisaLogin: true }, 401);
     const conflito = await conflitoDePlano(user.id, { chat: { plano, assentos } }, raw.lang === "en");
     if (conflito) return resp({ erro: conflito }, 409);
+
+    const adminAfiliado = createAdminClient();
+    if (adminAfiliado) await ligarAoAfiliado(adminAfiliado, user);
 
     const ref = referencia(user.id, plano, ciclo, assentos);
     const base = siteUrl();

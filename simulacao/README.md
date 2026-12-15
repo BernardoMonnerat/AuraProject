@@ -316,6 +316,7 @@ Regras de todos os cenários (em `testes/base.mjs`):
 | `equipe` | convidar, lugares, aceitar (e-mail certo, dois cliques), herdar o Business, 6 convites ao mesmo tempo, convite vencido e reconvite, remover, gestor vencido ou estornado |
 | `whatsapp` | ligar com código (hífen, minúsculas), reuso, conversa no histórico e em `usage`, imagem, desligar; 5 erros bloqueiam só aquele número; assinatura errada/sem → 401; limite do dia, do mês e teto `__gratis__` |
 | `rls` | todas as tabelas do `public` com o JWT de outra conta e anon; colunas internas de `studio_videos`; escrever plano, créditos, uso e dados de outra conta; anon na lista de espera; todas as funções `SECURITY DEFINER` (lidas do `pg_proc`) via `/rpc` |
+| `afiliados` | entrar no programa, link, comissão na mesma transação, prazo, repasse, estorno antes e depois de pagar, autoindicação, equipe grande, chave Pix, painel só do dono |
 | `paginas` | todas as páginas do sitemap, `/login` e um convite inexistente sem conta; todas as do app numa conta grátis e numa Pro; temas claro/escuro × pt/en; sem erro de JavaScript nem no console, sem `undefined`/`NaN` na tela, tema certo no `<html>` |
 
 Para rodar do zero:

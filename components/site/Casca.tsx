@@ -10,6 +10,8 @@ import Nav from "@/components/landing/Nav";
 import Footer from "@/components/landing/Footer";
 import { ChatFlutuante } from "./ChatAura";
 import GravarIdioma from "./GravarIdioma";
+import GuardarRef from "./GuardarRef";
+import { textoAfiliados } from "@/lib/afiliados-texto";
 
 /** Menu + conteúdo + rodapé, iguais em todas as páginas públicas. `onde` = página atual (para idioma e destaque). */
 export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde; children: ReactNode }) {
@@ -46,6 +48,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
       />
       <main id="conteudo" className="site-ceu">{children}</main>
       <EfeitosSite />
+      <GuardarRef />
       {/* Na página inicial o chat já está no topo: o botão só aparece depois de rolar a primeira dobra */}
       <GravarIdioma lang={base(lang)} />
       <ChatFlutuante lang={lang} t={tp.chat} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />
@@ -56,6 +59,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
           { href: links.como, label: tp.nav.produto },
           { href: links.precos, label: tp.nav.precos },
           { href: links.comparar, label: tp.nav.comparar },
+          { href: caminho({ pagina: "afiliados" }, lang), label: textoAfiliados(lang).nome },
         ]}
         perfis={perfis}
         tituloPerfis={tp.nav.paraQuem}

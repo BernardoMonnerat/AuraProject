@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, Plus, X } from "lucide-react";
 import { AuraWordmark } from "@/components/brand/AuraMark";
 import Sidebar from "./Sidebar";
+import LigarAfiliado from "./LigarAfiliado";
 import { useT } from "./Idioma";
 import type { AppUser } from "@/lib/types";
 
@@ -36,6 +37,7 @@ export default function AppShell({ user, children }: { user: AppUser | null; chi
 
   return (
     <div className="flex h-dvh overflow-hidden bg-bg">
+      {user && <LigarAfiliado />}
       {/* Desktop sidebar */}
       <aside className="hidden w-[276px] shrink-0 flex-col border-r border-line bg-elevated md:flex">
         <Sidebar user={user} />

@@ -6,7 +6,7 @@ import { faltaSegundoFator, TELA_SEGUNDO_FATOR } from "@/lib/segundo-fator";
 
 /** Paths that require a signed-in user. */
 // /app e /api/chat são abertos: sem conta, a pessoa usa a Aura como visitante (plano "visitante").
-const PROTECTED = ["/app/c", "/app/settings", "/app/projects", "/app/equipe", "/api/account", "/api/equipe"];
+const PROTECTED = ["/app/c", "/app/settings", "/app/projects", "/app/equipe", "/app/afiliados", "/api/account", "/api/equipe", "/api/afiliados"];
 
 function isProtectedPath(path: string) {
   return PROTECTED.some((p) => path === p || path.startsWith(p + "/"));

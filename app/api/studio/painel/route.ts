@@ -2,16 +2,11 @@ import { createClient } from "@/lib/supabase/server";
 import { assinaturaVale } from "@/lib/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLANOS_STUDIO } from "@/lib/studio";
+import { ehAdmin } from "@/lib/afiliados-servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
-
-/** Quem pode ver o painel: e-mails em STUDIO_ADMINS (separados por vírgula). */
-function ehAdmin(email: string | undefined | null) {
-  const lista = (process.env.STUDIO_ADMINS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-  return !!email && lista.includes(email.toLowerCase());
-}
 
 /**
  * Painel de custos do Studio (só para o dono): por mês, quanto entrou, quanto a IA custou e o lucro estimado.
