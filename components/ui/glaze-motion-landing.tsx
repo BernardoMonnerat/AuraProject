@@ -108,7 +108,7 @@ export function GlazeLanding({ topo, ias, faixa, chaveiro, frase, clipes, pausar
 
       let rafId = 0;
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.setClearColor(0x000000, 0);
@@ -142,7 +142,7 @@ export function GlazeLanding({ topo, ias, faixa, chaveiro, frase, clipes, pausar
         else camera.position.set(0, -0.2, 1.4);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       };
       updateHeroSize();
       window.addEventListener("resize", updateHeroSize);
@@ -466,19 +466,14 @@ export function GlazeLanding({ topo, ias, faixa, chaveiro, frase, clipes, pausar
       };
 
       let heroVisible = true;
-      heroObserver = new IntersectionObserver((entries) => (heroVisible = entries[0]?.isIntersecting ?? true), { threshold: 0 });
-      heroObserver.observe(heroEl);
 
       let lastTime = performance.now();
       let accumulator = 0;
       const FIXED_DT = 1 / 60;
       const animateHero = (now: number) => {
         if (disposed) return;
+        if (!heroVisible) return; // fora da tela o laço para; o observador abaixo religa
         rafId = requestAnimationFrame(animateHero);
-        if (!heroVisible) {
-          lastTime = now;
-          return;
-        }
         const dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
         accumulator += dt;
@@ -491,6 +486,16 @@ export function GlazeLanding({ topo, ias, faixa, chaveiro, frase, clipes, pausar
         renderer.render(scene, camera);
       };
       rafId = requestAnimationFrame(animateHero);
+      heroObserver = new IntersectionObserver((entries) => {
+        const agora = entries[0]?.isIntersecting ?? true;
+        if (agora === heroVisible) return;
+        heroVisible = agora;
+        cancelAnimationFrame(rafId);
+        if (!agora) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animateHero);
+      });
+      heroObserver.observe(heroEl);
     })().catch(() => {
       // Sem WebGL (ou sem WebAssembly), a abertura fica só com o texto.
     });
@@ -548,6 +553,9 @@ export function GlazeLanding({ topo, ias, faixa, chaveiro, frase, clipes, pausar
     const playhead = playheadRef.current;
     const playheadPill = playheadPillRef.current;
     let t = 2.4;
+    let naTela = true;
+    const obs = new IntersectionObserver((e) => (naTela = e[0]?.isIntersecting ?? true));
+    if (playhead) obs.observe(playhead);
     const render = () => {
       if (playhead) playhead.style.left = `${8 + 89.6 * (t / 6)}%`;
       const sec = Math.floor(t);
@@ -566,13 +574,16 @@ export function GlazeLanding({ topo, ias, faixa, chaveiro, frase, clipes, pausar
       rafId = requestAnimationFrame(tick);
       const dt = Math.min((now - lastT) / 1000, 0.1);
       lastT = now;
-      if (isPlayingRef.current) {
+      if (isPlayingRef.current && naTela) {
         t = (t + dt) % 6;
         render();
       }
     };
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      obs.disconnect();
+    };
   }, []);
 
   // Os clipes saem da linha do tempo e entram na frase quando a pessoa rola para baixo (e voltam ao subir).

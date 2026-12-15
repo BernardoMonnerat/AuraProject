@@ -12,7 +12,7 @@ interface Props {
  * "spinning" virou um pulso suave, para indicar que a Aura está pensando.
  */
 export default function AuraMark({ size = 32, glow = false, spinning = false, className }: Props) {
-  const arquivo = size > 96 ? "/marca/aura-a-512.png" : size > 32 ? "/marca/aura-a-192.png" : "/marca/aura-a-64.png";
+  const arquivo = size > 96 ? "/marca/aura-a-512.webp" : size > 32 ? "/marca/aura-a-192.webp" : "/marca/aura-a-64.png";
   return (
     <span
       className={cn("relative inline-flex shrink-0 items-center justify-center", className)}

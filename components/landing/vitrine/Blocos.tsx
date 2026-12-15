@@ -30,7 +30,7 @@ export function StudioChamada({ lang }: { lang: Lang }) {
           {/* "Tela" do vídeo */}
           <div className="relative grid aspect-video place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(60%_70%_at_50%_40%,rgba(37,99,235,0.45),transparent_70%),linear-gradient(160deg,#0a1530,#030816)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/marca/aura-a-512.png" alt="" width={160} height={160} className="aura-flutua aura-a-brilho w-28 sm:w-40" />
+            <img src="/marca/aura-a-512.webp" alt="" loading="lazy" decoding="async" width={160} height={160} className="aura-flutua aura-a-brilho w-28 sm:w-40" />
             <ul className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-2">
               {t.usos.map((u) => (
                 <li key={u} className="rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs text-white/85 backdrop-blur">{u}</li>

@@ -69,6 +69,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 2678400 },
   // O Mediabunny roda no servidor (medirDuracao, lib/studio-servidor.ts, com await import): fica fora do bundle e é
   // carregado do node_modules como está, para o empacotador não quebrar o pacote ESM dele.
   serverExternalPackages: ["mediabunny"],
@@ -81,6 +82,11 @@ const nextConfig: NextConfig = {
     return [
       { source: "/((?!s/|exemplos/).*)", headers: securityHeaders },
       { source: "/exemplos/:path*", headers: exemplo },
+      // Imagens do site: o navegador guarda por uma semana e atualiza por trás. Mudou a imagem? Use um nome novo.
+      ...["marca", "posts", "providers", "segmentos", "code/exemplos"].map((pasta) => ({
+        source: `/${pasta}/:arquivo*`,
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      })),
     ];
   },
 };

@@ -328,7 +328,9 @@ export function CoinRackSelector({
       setFailed(true);
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Começa em no máximo 1,5x e baixa sozinho se o aparelho não acompanhar (ver "quality" no laço).
+    let quality = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(quality);
     renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;
@@ -350,7 +352,7 @@ export function CoinRackSelector({
     const key = new THREE.DirectionalLight(0xffffff, 2.4);
     key.position.set(-3.5, 9, -4.5);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = -13;
     key.shadow.camera.right = 13;
     key.shadow.camera.top = 7;
@@ -513,6 +515,7 @@ export function CoinRackSelector({
     }
 
     /* state */
+    let settled = false;
     const start = Math.min(Math.max(initial, 0), n - 1);
     let target = start;
     let pos = start;
@@ -537,6 +540,7 @@ export function CoinRackSelector({
     const setTarget = (t: number) => {
       if (mod(t, M) !== mod(target, M)) prevSlot = mod(target, M);
       target = t;
+      settled = false;
       idleMs = 0;
     };
     live.current.selectItem = (index: number) =>
@@ -647,8 +651,28 @@ export function CoinRackSelector({
     /* loop */
     let raf = 0;
     let last = performance.now();
+    let slow = 0;
+    let ready = false;
+    let gone = false;
+    renderer.shadowMap.autoUpdate = false; // a sombra só é refeita enquanto alguma moeda se move
+    renderer.shadowMap.needsUpdate = true;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
+      if (!ready) {
+        last = now;
+        return;
+      }
+      // Parada, só o balanço lento: 30 quadros por segundo bastam. Em movimento, no máximo 60.
+      const gap = now - last;
+      if (gap < (settled && !hovering ? 30 : 14)) return;
+      if (!settled && gap < 250) {
+        slow = gap > 24 ? slow + 1 : Math.max(0, slow - 0.5);
+        if (slow > 18 && quality > 0.75) {
+          quality = Math.max(0.75, quality - 0.25);
+          renderer.setPixelRatio(quality);
+          slow = 0;
+        }
+      }
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
       const t = now / 1000;
@@ -725,8 +749,17 @@ export function CoinRackSelector({
 
       camera.position.set(CAM.x * zoom + ptrS.x * 0.5, CAM.y * zoom + ptrS.y * 0.2, CAM.z * zoom);
       camera.lookAt(LOOK.x * zoom, LOOK.y * zoom, 0);
+      let moving = dragging || intro < 1 || !risen || Math.abs(target - pos) > 0.002 || Math.abs(posV) > 0.01;
+      for (let j = 0; j < M && !moving; j++) moving = Math.abs(liftV[j]) > 0.01;
+      if (moving || !settled) renderer.shadowMap.needsUpdate = true;
+      settled = !moving;
       renderer.render(scene, camera);
     };
+    // Prepara os materiais sem travar a página; a primeira imagem sai quando estiver tudo pronto.
+    const begin = () => {
+      if (!gone) ready = true;
+    };
+    renderer.compileAsync(scene, camera).then(begin, begin);
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !raf) {
         last = performance.now();
@@ -739,6 +772,7 @@ export function CoinRackSelector({
     io.observe(mount);
 
     return () => {
+      gone = true;
       if (raf) cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();

@@ -77,7 +77,7 @@ export default function TopoLeque() {
             >
               {aura ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src="/marca/aura-a-192.png" alt="" width={56} height={56} className="aura-a-brilho h-10 w-10 sm:h-14 sm:w-14" />
+                <img src="/marca/aura-a-192.webp" alt="" width={56} height={56} className="aura-a-brilho h-10 w-10 sm:h-14 sm:w-14" />
               ) : (
                 <ProviderMark provider={i.id} size={40} logo className="!bg-transparent !ring-0 scale-[0.8] sm:scale-110" />
               )}

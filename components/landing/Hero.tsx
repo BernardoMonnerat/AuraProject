@@ -12,7 +12,7 @@ export default function Hero({ t, lang, planos }: { t: Copy["hero"]; lang: Lang;
       {/* Símbolo da marca (designer do Guilherme), grande e desfocado atrás do chat. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/marca/aura-a-512.png"
+        src="/marca/aura-a-512.webp"
         alt=""
         aria-hidden="true"
         width={512}

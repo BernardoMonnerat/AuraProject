@@ -16,11 +16,12 @@ export default function OndasAzuis({ className = "" }: { className?: string }) {
     if (!ctx) return;
     const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    let visivel = true;
+    let visivel = false;
+    let antes = 0;
     let t = 0;
 
     const ajustar = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -49,19 +50,24 @@ export default function OndasAzuis({ className = "" }: { className?: string }) {
       });
     };
 
-    const loop = () => {
-      if (visivel) {
-        t += 0.012;
-        desenhar();
-      }
+    // 30 quadros por segundo bastam para ondas lentas; fora da tela o laço para de vez.
+    const loop = (agora: number) => {
       raf = requestAnimationFrame(loop);
+      if (agora - antes < 30) return;
+      t += 0.00072 * Math.min(50, agora - antes);
+      antes = agora;
+      desenhar();
     };
 
     ajustar();
     desenhar();
-    if (!parado) raf = requestAnimationFrame(loop);
 
-    const obs = new IntersectionObserver(([e]) => (visivel = e.isIntersecting));
+    const obs = new IntersectionObserver(([e]) => {
+      if (parado || visivel === e.isIntersecting) return;
+      visivel = e.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visivel) raf = requestAnimationFrame(loop);
+    });
     obs.observe(canvas);
     window.addEventListener("resize", ajustar);
     return () => {

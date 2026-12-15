@@ -12,7 +12,7 @@ export function Final({ t, planos, titulo, texto }: { t: Copy["final"]; planos: 
       <div className="noite-aura relative mx-auto grid max-w-content items-center gap-10 overflow-hidden rounded-4xl border border-white/10 px-6 py-14 text-center sm:px-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:text-left">
         <div className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/aura-a-192.png" alt="" width={72} height={72} className="aura-a-brilho mx-auto mb-6 h-16 w-16 lg:mx-0" />
+          <img src="/marca/aura-a-192.webp" alt="" width={72} height={72} className="aura-a-brilho mx-auto mb-6 h-16 w-16 lg:mx-0" />
           <h2 id="final-titulo" className="mx-auto max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl lg:mx-0">
             {destacar(titulo ?? t.title)}
           </h2>

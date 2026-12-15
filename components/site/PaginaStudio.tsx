@@ -23,7 +23,7 @@ const IAS_DO_STUDIO: ChaveiroIa[] = [
   { nome: "Nano Banana", logo: "/providers/studio/nanobanana-color.svg" },
 ];
 /** Clipes da linha do tempo: as fotos de exemplo (ilustrativas) e o símbolo da Aura. */
-const CLIPES = ["/exemplos/imagem-1.webp", "/exemplos/imagem-2.webp", "/exemplos/imagem-3.webp", "/exemplos/imagem-4.webp", "/marca/aura-a-512.png"];
+const CLIPES = ["/exemplos/imagem-1.webp", "/exemplos/imagem-2.webp", "/exemplos/imagem-3.webp", "/exemplos/imagem-4.webp", "/marca/aura-a-512.webp"];
 
 const ICONES = [Sparkles, Clapperboard, Coins, Download];
 

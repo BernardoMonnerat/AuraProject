@@ -14,6 +14,14 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.3.1] - 2026-12-15
+
+### Mudado (só desempenho, o visual é o mesmo)
+- Animações param quando a seção sai da tela (EfeitosSite marca data-fora). As moedas 3D, o chaveiro do Studio, as ondas e a espiral do Code param ou desenham menos quando não há o que mostrar.
+- Moedas 3D: só baixam quando estão chegando na tela e diminuem a nitidez sozinhas em aparelho fraco.
+- Janela de pagamento, confete e leitor de formatação do chat só baixam quando são usados.
+- Símbolo da Aura em WebP, fotos em AVIF, artes e fonte de código sem pré-carregar, e imagens guardadas por uma semana no navegador.
+
 ## [2.3.0] - 2026-12-15
 
 ### Adicionado

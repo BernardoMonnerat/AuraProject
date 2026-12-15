@@ -393,11 +393,12 @@ body {
 }
 /* Barrinha de progresso dos stories (seção "Por dentro da Aura"). */
 @keyframes barra-story {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 .barra-story {
-  width: 0%;
+  transform: scaleX(0);
+  transform-origin: left;
   animation-name: barra-story;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
@@ -466,7 +467,8 @@ body {
   100% { transform: translate3d(-3%, 6%, 0) rotate(-6deg); }
 }
 /* Títulos em degradê ganham um brilho que passa devagar. */
-.text-gradient { background-size: 140% 100%; animation: brilho-titulo 7s ease-in-out infinite; }
+/* O brilho passa duas vezes quando o título aparece e para: mexer no fundo do texto redesenha a página a cada quadro. */
+.text-gradient { background-size: 140% 100%; animation: brilho-titulo 7s ease-in-out 2; }
 @keyframes brilho-titulo { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) {
   .mesh::after, .text-gradient { animation: none; }
@@ -541,6 +543,11 @@ body {
   .topo-palavra, .topo-linha2, .topo-varredura, .topo-onda, .topo-halo { animation: none !important; }
   .topo-varredura, .topo-onda { display: none; }
 }
+
+/* ---------- Desempenho ----------
+   EfeitosSite marca com data-fora as seções que estão fora da tela: nada nelas fica se mexendo à toa. */
+[data-fora], [data-fora]::before, [data-fora]::after,
+[data-fora] *, [data-fora] *::before, [data-fora] *::after { animation-play-state: paused !important; }
 
 /* ---------- Textos em outros idiomas ----------
    Alemão, russo, francês… têm palavras bem mais longas que o português: sem isto elas estouram cartões e colunas

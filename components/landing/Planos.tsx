@@ -10,13 +10,15 @@ import ComparaPreco from "./ComparaPreco";
 import { idioma } from "@/lib/idiomas";
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import confetti from "canvas-confetti";
 import NumberFlow from "@number-flow/react";
 import { Check, ShieldCheck, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { PRECOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
 import type { Copy, Lang } from "@/lib/landing-copy";
-import Checkout from "./Checkout";
+import dynamic from "next/dynamic";
+
+/** A janela de pagamento só baixa quando a pessoa clica em assinar. */
+const Checkout = dynamic(() => import("@/components/landing/Checkout"), { ssr: false });
 
 export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: Copy["checkout"]; calc: Copy["calc"]; lang: Lang }) {
   const [ciclo, setCiclo] = useState<Ciclo>("mensal");
@@ -30,7 +32,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
     setCiclo(novo);
     if (novo === "anual" && chave.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const r = chave.current.getBoundingClientRect();
-      confetti({
+      void import("canvas-confetti").then(({ default: confetti }) => confetti({
         particleCount: 50,
         spread: 60,
         origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
@@ -40,7 +42,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
         decay: 0.94,
         startVelocity: 30,
         shapes: ["circle"],
-      });
+      }));
     }
   }
 
