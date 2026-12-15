@@ -1563,3 +1563,23 @@ as $$
 $$;
 revoke execute on function public.admin_studio_modelos(date, date) from anon, authenticated, public;
 grant execute on function public.admin_studio_modelos(date, date) to service_role;
+
+-- 13. Avaliações (like e dislike) por IA, de p_de a p_ate (UTC): conta no banco para não passar do corte de 1000 linhas do
+--     PostgREST. Só a IA da resposta (messages.provider e model); o texto da conversa nunca sai.
+create or replace function public.admin_avaliacoes_por_modelo(p_de date, p_ate date)
+returns table (provider text, model text, likes bigint, dislikes bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select m.provider, m.model,
+         count(*) filter (where f.rating = 'like')::bigint,
+         count(*) filter (where f.rating = 'dislike')::bigint
+  from public.feedback f
+  join public.messages m on m.id = f.message_id
+  where f.created_at >= p_de::timestamp at time zone 'utc' and f.created_at < (p_ate + 1)::timestamp at time zone 'utc'
+  group by m.provider, m.model;
+$$;
+revoke execute on function public.admin_avaliacoes_por_modelo(date, date) from anon, authenticated, public;
+grant execute on function public.admin_avaliacoes_por_modelo(date, date) to service_role;

@@ -383,6 +383,84 @@ t.cenario("Studio: bate com o painel do dono no que não mudou, e corrige a rece
   );
 });
 
+t.cenario("lista de espera: paginada, mais novos primeiro", async () => {
+  const sufixo = Date.now();
+  const emails = [`espera.um.${sufixo}@simulacao.local`, `espera.dois.${sufixo}@simulacao.local`];
+  for (const email of emails) {
+    const r = await fetch(`${URL_APP}/api/waitlist`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": sim.novoIp() }, body: JSON.stringify({ name: "Pessoa da Fila", email, main_use: "estudar" }),
+    });
+    conferir(r.status === 200, `POST /api/waitlist → ${r.status}`);
+  }
+  const d = (await json(await adminApi("/lista-de-espera"))).dados;
+  conferir(d.porPagina === 50 && d.pagina === 1 && d.total >= 2, "paginação: 50 por página, total >= 2");
+  const topo = d.itens.slice(0, 2);
+  conferir(emails.every((e) => topo.some((i) => i.email === e)), "os dois mais novos vêm no topo");
+  const item = topo.find((i) => i.email === emails[1]);
+  conferir(item.nome === "Pessoa da Fila" && item.usoPrincipal === "estudar" && item.origem === "landing" && item.whatsapp === null && !!item.em && !!item.id, "nome, e-mail, origem, uso e data");
+  conferir((await adminApi("/lista-de-espera?pagina=0")).status === 400, "página inválida → 400");
+});
+
+t.cenario("indicações: quem indicou, quem foi indicado, se pagou e os créditos", async () => {
+  const a = await novaConta("Indica A");
+  const b = await novaConta("Indicado B");
+  const codigo = "i" + String(Date.now()).slice(-8);
+  await sim.sql(
+    "insert into studio_perfil (user_id, codigo, indicado_por, indicacao_paga) values ($1, $2, $3, true) on conflict (user_id) do update set codigo = $2, indicado_por = $3, indicacao_paga = true",
+    [b.id, codigo, a.id],
+  );
+  await sim.sql("insert into studio_creditos (user_id, delta, motivo, ref) values ($1, 10, 'indicacao', $2)", [a.id, `indicacao:${b.id}:quem-indicou`]);
+  const d = (await json(await adminApi("/indicacoes"))).dados;
+  const item = d.itens.find((i) => i.indicado.id === b.id);
+  conferir(
+    item && item.quemIndicou.id === a.id && item.quemIndicou.email === a.email && item.indicado.email === b.email && item.paga === true && item.creditos === 10 && !!item.em,
+    "item com indicado, quem indicou, paga e créditos",
+  );
+  conferir(d.pagas >= 1 && d.total >= 1, "totais: pagas >= 1");
+});
+
+t.cenario("avaliações: totais por IA e comentários, sem o texto da conversa", async () => {
+  const u = await novaConta("Avalia");
+  await chat(u, { prompt: "texto-secreto-da-pergunta" });
+  const [m] = await sim.sql("select id from messages where user_id = $1 and role = 'assistant' order by created_at desc limit 1", [u.id]);
+  await sim.sql("insert into feedback (user_id, message_id, rating, comment) values ($1, $2, 'dislike', 'resposta fraca')", [u.id, m.id]);
+  const d = (await json(await adminApi("/avaliacoes?nota=dislike"))).dados;
+  conferir(d.comentarios.some((x) => x.comentario === "resposta fraca" && x.conta.id === u.id && x.conta.email === u.email && x.nota === "dislike") && d.total.dislikes >= 1, "comentário com a conta e a IA");
+  conferir(d.comentarios.every((x) => x.nota === "dislike"), "filtro por nota");
+  conferir(d.modelos.reduce((t2, x) => t2 + x.dislikes, 0) === d.total.dislikes, "totais por IA fecham com o total");
+  conferir(d.porPagina === 50 && d.pagina === 1 && d.de <= d.ate, "período e paginação");
+  conferir(!JSON.stringify(d).includes("texto-secreto-da-pergunta"), "nunca o texto da conversa");
+  conferir((await adminApi("/avaliacoes?nota=odeio")).status === 400, "nota inválida → 400");
+});
+
+t.cenario("equipes: lugares, membros e papéis", async () => {
+  const sufixo = Date.now();
+  const tokenSecreto = `token-secreto-do-convite-${sufixo}`;
+  const tokenVencido = `token-vencido-${sufixo}`;
+  const g = await novaConta("Gestora Lista");
+  const conv = await novaConta("Convidada Lista");
+  const velha = await novaConta("Vencida Lista");
+  await definirPlano(g.id, "business", { dias: 20 });
+  const [eq] = await sim.sql("insert into equipes (dono, nome, assentos, instrucoes) values ($1, 'Time Lista', 3, 'instrucao-secreta-da-empresa') returning id", [g.id]);
+  await sim.sql(
+    "insert into equipe_membros (equipe_id, user_id, email, papel, status, convite_token) values ($1, $2, $3, 'gestor', 'ativo', null), ($1, null, $4, 'membro', 'convidado', $5)",
+    [eq.id, g.id, g.email, conv.email, tokenSecreto],
+  );
+  await sim.sql("insert into equipe_membros (equipe_id, user_id, email, papel, status, convite_token, convite_expira) values ($1, null, $2, 'membro', 'convidado', $3, now() - interval '1 day')", [eq.id, velha.email, tokenVencido]);
+  const grande = await novaConta("Gestora Grande");
+  const [eq2] = await sim.sql("insert into equipes (dono, nome, assentos) values ($1, 'Time Grande', 10) returning id", [grande.id]);
+  const d = (await json(await adminApi("/equipes"))).dados;
+  const x = d.itens.find((i) => i.id === eq.id);
+  conferir(x && x.assentos === 3 && x.usados === 2 && x.valendo === true && x.empresa === false && x.nome === "Time Lista" && x.dono.id === g.id && x.dono.email === g.email, "assentos 3, usados 2 (gestor + convite), valendo, sem Empresa");
+  conferir(x.membros.length === 3 && x.membros.some((m) => m.email === g.email && m.papel === "gestor" && m.status === "ativo") && x.membros.some((m) => m.email === conv.email && m.status === "convidado"), "membros com papel e status");
+  conferir(x.membros.some((m) => m.email === velha.email), "convite vencido continua na lista de membros (mas não conta em usados)");
+  const y = d.itens.find((i) => i.id === eq2.id);
+  conferir(y && y.empresa === true && y.valendo === false, "10 lugares → Empresa; dono sem Business não vale");
+  const texto = JSON.stringify(d);
+  conferir(!texto.includes(tokenSecreto) && !texto.includes(tokenVencido) && !texto.includes("instrucao-secreta-da-empresa") && !texto.includes("convite_token") && !texto.includes("instrucoes"), "nunca convite_token nem instrucoes");
+  conferir(d.total >= 2, "total de equipes");
+});
+
 t.cenario("lucro, uso e Studio: navegador não chama as funções novas", async () => {
   const u = await novaConta("Sem dinheiro");
   const chamadas = [
@@ -393,6 +471,7 @@ t.cenario("lucro, uso e Studio: navegador não chama as funções novas", async 
     ["admin_uso_por_dia", { p_de: hoje(), p_ate: hoje() }],
     ["admin_studio_meses", { p_de: hoje(), p_ate: hoje(), p_usd_imagem: {} }],
     ["admin_studio_modelos", { p_de: hoje(), p_ate: hoje() }],
+    ["admin_avaliacoes_por_modelo", { p_de: hoje(), p_ate: hoje() }],
   ];
   for (const [quem, jwt] of [["anon", undefined], ["conta", u.jwt]]) {
     for (const [fn, corpo] of chamadas) {

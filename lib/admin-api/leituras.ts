@@ -114,11 +114,13 @@ async function contaPorId(admin: SupabaseClient, id: string): Promise<Conta | nu
   return p ? { id: p.id as string, email: (p.email as string | null) ?? null } : null;
 }
 
-async function equipeDaConta(admin: SupabaseClient, id: string): Promise<Ficha["equipe"]> {
+/** Lugares usados: membros ativos mais convites ainda não vencidos (a mesma regra de /api/equipe; o gestor conta). */
+function usadosDe(ms: { status: string; convite_expira: string | null }[]): number {
   const agora = Date.now();
-  const usadosDe = (ms: { status: string; convite_expira: string | null }[]) =>
-    ms.filter((m) => m.status === "ativo" || (m.convite_expira && new Date(m.convite_expira).getTime() > agora)).length;
+  return ms.filter((m) => m.status === "ativo" || (m.convite_expira && new Date(m.convite_expira).getTime() > agora)).length;
+}
 
+async function equipeDaConta(admin: SupabaseClient, id: string): Promise<Ficha["equipe"]> {
   const dona = ler(await admin.from("equipes").select("id, nome, assentos").eq("dono", id).maybeSingle(), "equipes");
   let equipe = dona;
   let papel: "gestor" | "membro" = "gestor";
@@ -422,5 +424,160 @@ export async function painelDoStudio(c: Contexto): Promise<Studio> {
     })),
     porModelo: doTipo("video").map((m) => ({ modelo: m.modelo, videos: m.n })),
     porModeloDeImagem: doTipo("imagem").map((m) => ({ modelo: m.modelo, imagens: m.n })),
+  };
+}
+
+// ---------------------------------------------------------------- lista de espera, indicações, avaliações e equipes
+
+export type Espera = {
+  total: number; pagina: number; porPagina: 50;
+  itens: { id: string; nome: string; email: string; whatsapp: string | null; usoPrincipal: string | null; origem: string; em: string }[];
+};
+export type Indicacoes = {
+  total: number; pagas: number;
+  itens: { indicado: Conta; quemIndicou: Conta; paga: boolean; em: string; creditos: number }[];
+};
+export type Avaliacoes = {
+  de: string; ate: string; total: { likes: number; dislikes: number };
+  modelos: { provider: string | null; model: string | null; likes: number; dislikes: number }[];
+  pagina: number; porPagina: 50;
+  comentarios: { id: string; nota: "like" | "dislike"; comentario: string | null; provider: string | null; model: string | null; categoria: string | null; em: string; conta: Conta }[];
+};
+export type Equipes = {
+  total: number;
+  itens: { id: string; nome: string; dono: Conta; assentos: number; usados: number; valendo: boolean; empresa: boolean; membros: Membro[] }[];
+};
+
+const MAX_INDICACOES = 200;
+const MAX_EQUIPES = 100;
+const MAX_DIAS_AVALIACOES = 92;
+const PADRAO_DIAS_AVALIACOES = 30;
+const LOTE = 100;
+
+/** E-mails por id (profiles), em lotes para a URL não estourar. Id sem perfil fica com e-mail nulo. */
+async function contasPorId(admin: SupabaseClient, ids: string[]): Promise<Map<string, Conta>> {
+  const unicos = [...new Set(ids)];
+  const mapa = new Map<string, Conta>(unicos.map((id) => [id, { id, email: null }]));
+  for (let i = 0; i < unicos.length; i += LOTE) {
+    for (const p of lista(await admin.from("profiles").select("id, email").in("id", unicos.slice(i, i + LOTE)), "profiles")) {
+      mapa.set(p.id as string, { id: p.id as string, email: (p.email as string | null) ?? null });
+    }
+  }
+  return mapa;
+}
+
+/** Lista de espera da landing: mais novos primeiro, 50 por página. */
+export async function listaDeEspera(c: Contexto): Promise<Espera> {
+  const pagina = paginaDe(c.url);
+  const ini = (pagina - 1) * POR_PAGINA;
+  const r = await c.admin
+    .from("waitlist")
+    .select("id, name, email, whatsapp, main_use, source, created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(ini, ini + POR_PAGINA - 1);
+  return {
+    total: r.count ?? 0, pagina, porPagina: POR_PAGINA,
+    itens: lista(r, "waitlist").map((w) => ({
+      id: w.id as string, nome: w.name as string, email: w.email as string, whatsapp: (w.whatsapp as string | null) ?? null,
+      usoPrincipal: (w.main_use as string | null) ?? null, origem: w.source as string, em: w.created_at as string,
+    })),
+  };
+}
+
+/** Indicações do Studio (as 200 mais novas): quem indicou, quem foi indicado, se pagou e os créditos das duas pontas. */
+export async function indicacoes(c: Contexto): Promise<Indicacoes> {
+  const a = c.admin;
+  const [recentes, total, pagas] = await Promise.all([
+    a.from("studio_perfil").select("user_id, indicado_por, indicacao_paga, created_at").not("indicado_por", "is", null).order("created_at", { ascending: false }).limit(MAX_INDICACOES),
+    a.from("studio_perfil").select("user_id", { count: "exact", head: true }).not("indicado_por", "is", null),
+    a.from("studio_perfil").select("user_id", { count: "exact", head: true }).not("indicado_por", "is", null).eq("indicacao_paga", true),
+  ]);
+  const linhas = lista(recentes, "studio_perfil");
+  const ids = linhas.flatMap((l) => [l.user_id as string, l.indicado_por as string]);
+  const contas = await contasPorId(a, ids);
+  // Créditos de motivo 'indicacao', ref 'indicacao:<indicado>:<ponta>': soma por indicado, buscada pelos donos dos créditos.
+  const porIndicado = new Map<string, number>();
+  const unicos = [...new Set(ids)];
+  for (let i = 0; i < unicos.length; i += LOTE) {
+    const creditos = lista(await a.from("studio_creditos").select("delta, ref").eq("motivo", "indicacao").in("user_id", unicos.slice(i, i + LOTE)), "studio_creditos");
+    for (const cr of creditos) {
+      const [, indicado] = String(cr.ref).split(":");
+      if (String(cr.ref).startsWith("indicacao:") && indicado) porIndicado.set(indicado, (porIndicado.get(indicado) ?? 0) + Number(cr.delta));
+    }
+  }
+  return {
+    total: total.count ?? 0, pagas: pagas.count ?? 0,
+    itens: linhas.map((l) => ({
+      indicado: contas.get(l.user_id as string)!, quemIndicou: contas.get(l.indicado_por as string)!,
+      paga: !!l.indicacao_paga, em: l.created_at as string, creditos: porIndicado.get(l.user_id as string) ?? 0,
+    })),
+  };
+}
+
+/** Avaliações das respostas no período: totais por IA (agregados no banco) e a página de comentários. Nunca a conversa. */
+export async function avaliacoes(c: Contexto): Promise<Avaliacoes> {
+  const { de, ate } = periodo(c.url, MAX_DIAS_AVALIACOES, PADRAO_DIAS_AVALIACOES);
+  const nota = (c.url.searchParams.get("nota") ?? "").trim();
+  if (nota && nota !== "like" && nota !== "dislike") throw new ErroAdmin(400, "invalido", "Nota inválida. Use like ou dislike.");
+  const pagina = paginaDe(c.url);
+  const ini = (pagina - 1) * POR_PAGINA;
+  let q = c.admin
+    .from("feedback")
+    .select("id, user_id, rating, comment, created_at, messages(provider, model, route_category)")
+    .gte("created_at", `${de}T00:00:00Z`)
+    .lt("created_at", new Date(Date.parse(`${ate}T00:00:00Z`) + 86_400_000).toISOString());
+  if (nota) q = q.eq("rating", nota);
+  const [porModelo, pagina_] = await Promise.all([
+    c.admin.rpc("admin_avaliacoes_por_modelo", { p_de: de, p_ate: ate }),
+    q.order("created_at", { ascending: false }).order("id", { ascending: false }).range(ini, ini + POR_PAGINA - 1),
+  ]);
+  const modelos = lista(porModelo, "admin_avaliacoes_por_modelo")
+    .map((m) => ({ provider: (m.provider as string | null) ?? null, model: (m.model as string | null) ?? null, likes: num(m.likes), dislikes: num(m.dislikes) }))
+    .sort((x, y) => y.likes + y.dislikes - (x.likes + x.dislikes));
+  const linhas = lista(pagina_, "feedback");
+  const contas = await contasPorId(c.admin, linhas.map((l) => l.user_id as string));
+  return {
+    de, ate,
+    total: { likes: modelos.reduce((t, m) => t + m.likes, 0), dislikes: modelos.reduce((t, m) => t + m.dislikes, 0) },
+    modelos, pagina, porPagina: POR_PAGINA,
+    comentarios: linhas.map((l) => {
+      const msg = (Array.isArray(l.messages) ? l.messages[0] : l.messages) as Linha | null;
+      return {
+        id: l.id as string, nota: l.rating === "like" ? "like" : "dislike", comentario: (l.comment as string | null) ?? null,
+        provider: (msg?.provider as string | null) ?? null, model: (msg?.model as string | null) ?? null, categoria: (msg?.route_category as string | null) ?? null,
+        em: l.created_at as string, conta: contas.get(l.user_id as string)!,
+      };
+    }),
+  };
+}
+
+/** Equipes do Business (as 100 mais novas): lugares, lugares usados, se o plano do dono vale e todos os membros. */
+export async function equipes(c: Contexto): Promise<Equipes> {
+  const a = c.admin;
+  const r = await a.from("equipes").select("id, nome, dono, assentos", { count: "exact" }).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(MAX_EQUIPES);
+  const eqs = lista(r, "equipes");
+  const donos = eqs.map((e) => e.dono as string);
+  const [contas, assinaturas, membrosPorEquipe] = await Promise.all([
+    contasPorId(a, donos),
+    donos.length ? a.from("subscriptions").select("user_id, plan, status, current_period_end, provider_subscription_id").in("user_id", donos) : Promise.resolve({ data: [], error: null }),
+    // Uma consulta por equipe: o corte de 1000 linhas do PostgREST não pega equipe nenhuma (no máximo 500 lugares).
+    Promise.all(eqs.map(async (e) => lista(await a.from("equipe_membros").select("email, papel, status, convite_expira").eq("equipe_id", e.id as string).order("created_at"), "equipe_membros") as {
+      email: string; papel: "gestor" | "membro"; status: "convidado" | "ativo"; convite_expira: string | null;
+    }[])),
+  ]);
+  const subs = new Map(lista(assinaturas as Resposta, "subscriptions").map((s) => [s.user_id as string, s]));
+  return {
+    total: r.count ?? 0,
+    itens: eqs.map((e, i) => {
+      const s = subs.get(e.dono as string);
+      const assentos = Number(e.assentos ?? 1);
+      const ms = membrosPorEquipe[i];
+      return {
+        id: e.id as string, nome: String(e.nome ?? ""), dono: contas.get(e.dono as string)!, assentos, usados: usadosDe(ms),
+        valendo: planoDe(s?.plan) === "business" && assinaturaVale(s), empresa: assentos >= EMPRESA_MIN_ASSENTOS,
+        membros: ms.map((m) => ({ email: m.email, papel: m.papel, status: m.status })),
+      };
+    }),
   };
 }
