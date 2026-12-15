@@ -106,6 +106,10 @@ t.cenario("clientes: lista, busca, filtro por plano e ficha", async () => {
   conferir(soPro.dados.total === 1 && soPro.dados.itens[0].id === bia.id, "filtro por plano e busca por e-mail");
   const f = (await json(await adminApi(`/clientes/${bia.id}`))).dados;
   conferir(f.conta.email === bia.email && f.chat.plano === "pro" && f.chat.efetivo === "pro" && f.studio.saldo === (await saldoStudio(bia.id)) && Array.isArray(f.acoes), "ficha: conta, chat, Studio e ações");
+  // Sem linha em subscriptions o status do chat é null (não "active").
+  await sim.sql("delete from subscriptions where user_id = $1", [ana.id]);
+  const fa = (await json(await adminApi(`/clientes/${ana.id}`))).dados;
+  conferir(fa.chat.plano === "free" && fa.chat.status === null && fa.chat.cartao === false, `ficha sem subscriptions: status ${JSON.stringify(fa.chat.status)}`);
 });
 
 t.cenario("clientes: plano vencido volta a free; membro de equipe herda o Business", async () => {
@@ -662,6 +666,11 @@ t.cenario("estender vencimento: plano sem vencimento é recusado; cartão cancel
   await checkoutPix(u, { plano: "pro", ciclo: "mensal" });
   const s = await linha("select plan, status, provider_subscription_id p, current_period_end::text v from subscriptions where user_id = $1", [u.id]);
   conferir(s.plan === "pro" && s.status === "active" && s.p === c.id && (await linha("select status from assinaturas_mp where preapproval_id = $1", [c.id])).status === "cancelled", "Pro por Pix, com o cartão cancelado ainda na coluna");
+  // "Cartão" na ficha e na lista: a coluna preenchida não basta, a assinatura cancelada não conta (a regra do vencimento).
+  const fu = (await json(await adminApi(`/clientes/${u.id}`))).dados;
+  conferir(fu.chat.cartao === false, `ficha: cartão cancelado não é cartão (cartao = ${fu.chat.cartao})`);
+  const lu = await json(await adminApi(`/clientes?busca=${encodeURIComponent(u.email)}`));
+  conferir(lu.dados.itens[0]?.id === u.id && lu.dados.itens[0].cartao === false, `lista: cartão cancelado não é cartão (cartao = ${lu.dados.itens[0]?.cartao})`);
   const r = await agir(u.id, "vencimento", { produto: "chat", dias: 10, motivo });
   const j = (await json(r)).dados;
   conferir(r.status === 200 && Math.abs(diasAte(j.depois) - diasAte(s.v) - 10) < 0.01, `estende: ${diasAte(s.v).toFixed(1)} + 10 → ${diasAte(j.depois).toFixed(1)} dias`);

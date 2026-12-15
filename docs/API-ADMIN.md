@@ -123,8 +123,8 @@ A ficha da conta. `id` é o UUID da conta. 404 se não existe.
 ```ts
 type Ficha = {
   conta: { id: string; email: string | null; nome: string | null; criadoEm: string };
-  chat: { plano: Plano; efetivo: Plano; status: string; vence: string | null; cartao: boolean; viaEquipe: boolean;
-    proximaRecarga: string | null };   // preenchida = plano anual, com créditos do Studio todo mês
+  chat: { plano: Plano; efetivo: Plano; status: string | null; vence: string | null; cartao: boolean; viaEquipe: boolean;
+    proximaRecarga: string | null };   // status null: a conta não tem linha em subscriptions; proximaRecarga preenchida = plano anual, com créditos do Studio todo mês
   studio: { plano: string | null; status: string | null; ciclo: "mensal" | "anual" | null; combo: boolean; vence: string | null;
     cartao: boolean; saldo: number;
     extrato: { id: number; delta: number; motivo: string; ref: string; valorCentavos: number | null; em: string; expiraEm: string | null }[] };  // 50 mais novos
@@ -141,6 +141,8 @@ type Ficha = {
 ```
 
 `chat.efetivo` é o plano que vale hoje (com tolerância de vencimento e herdando o Business da equipe); `viaEquipe` é verdadeiro quando o Business vem da equipe e não do pagamento próprio.
+
+`cartao` (na ficha, no chat e no Studio, e na lista) é verdadeiro só com `provider_subscription_id` preenchido **e** sem essa assinatura cancelada em `assinaturas_mp`: depois de cancelar, a coluna continua com o id até o aviso do Mercado Pago chegar (e fica nela quando a pessoa passa a pagar por Pix). É a mesma regra do estender vencimento.
 
 ### `GET /uso?de=AAAA-MM-DD&ate=AAAA-MM-DD`
 
@@ -163,7 +165,7 @@ Como ler:
 
 ### `GET /studio`
 
-O Studio de todas as contas nos últimos 6 meses (o mês corrente e os 5 anteriores; **o código limita a 6 meses, o contrato inicial dizia "inteiro"**). Base no painel do dono, com receita e custo corrigidos.
+O Studio de todas as contas nos últimos 6 meses (o mês corrente e os 5 anteriores). Base no painel do dono, com receita e custo corrigidos.
 
 ```ts
 type Studio = { dolar: number;
@@ -304,13 +306,13 @@ Faça a cada 90 dias, ou na hora se a chave vazar. Até 3 chaves valem ao mesmo 
 1. Gere a chave nova: `node scripts/admin-chave.mjs koda-AAAA-MM`. O script só imprime a chave, o hash e a linha pronta; não grava nada.
 2. Acrescente a entrada `koda-AAAA-MM:<hash>` em `AURA_ADMIN_CHAVES` na Vercel (separada por vírgula, mantendo a antiga) e publique.
 3. Troque `AURA_ADMIN_CHAVE` no `.env` da admin pela chave nova e reinicie a admin.
-4. Confira `GET /saude`: o campo `chave` tem de mostrar o id novo.
+4. Confira na admin da Koda (logado, `GET /api/ia/situacao`) que o campo `chave` mostra o id novo: é o id que a Aura devolveu em `GET /saude` para a chave em uso.
 5. Tire a entrada antiga de `AURA_ADMIN_CHAVES` e publique.
 
 A chave em claro fica só no `.env` da admin; na Vercel entra o hash.
 
 ## Banco
 
-A migração `supabase/migrations/2026-12-23_admin_api.sql` (também no fim de `supabase/schema.sql`) cria: as tabelas `admin_auditoria` e `admin_cartoes_cancelados`; as funções `admin_api_abrir`, `admin_api_fechar`, `admin_acao_travar`, `admin_estender_vencimento`, `admin_ajustar_creditos_studio`, `admin_marcar_cartao_cancelado`, `admin_plano_efetivo`, `admin_clientes` e as leituras de lucro, uso, Studio e avaliações; e dois índices por data (`model_requests(created_at)` e `usage(day)`). Todas as funções são `security definer`, com `execute` só para o `service_role`.
+A migração `supabase/migrations/2026-12-23_admin_api.sql` (também no fim de `supabase/schema.sql`) cria: as tabelas `admin_auditoria` e `admin_cartoes_cancelados`; as funções `admin_api_abrir`, `admin_api_fechar`, `admin_acao_travar`, `admin_estender_vencimento`, `admin_ajustar_creditos_studio`, `admin_marcar_cartao_cancelado`, `admin_plano_efetivo`, `admin_clientes` e as leituras de lucro, uso, Studio e avaliações; e dois índices por data (`model_requests(created_at)` e `usage(day)`). Todas as funções são `security definer`, com `execute` só para o `service_role`, menos `admin_acao_travar`, que não tem `execute` para ninguém: só é chamada por dentro das funções de ação.
 
 O índice `model_requests_created_idx` é criado sem `concurrently`. Em produção, rode a migração em hora calma, ou crie o índice à parte com `create index concurrently`, fora de transação.

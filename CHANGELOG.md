@@ -27,6 +27,7 @@ Como lançar uma versão nova:
 - Chaves: `AURA_ADMIN_CHAVES` (`id:sha256`, até 3) na Vercel, só o hash. Gere com `node scripts/admin-chave.mjs`. Rotação em 5 passos (a cada 90 dias), no guia. Limites ajustáveis por `AURA_ADMIN_LIMITE_LEITURAS_MIN`, `AURA_ADMIN_LIMITE_ACOES_HORA` e `AURA_ADMIN_LIMITE_ACOES_DIA`.
 - O painel do Studio (`/app/studio/painel`) soma na receita os pagamentos dos planos Pro e Business desde a 1.11.0, porque os créditos do plano levam o valor pago; a API administrativa separa os dois. O painel não foi alterado.
 - A simulação ganhou a área `admin` e três chaves de mentira.
+- "Cartão" na ficha e na lista: só com `provider_subscription_id` preenchido e a assinatura não cancelada em `assinaturas_mp` (a regra do estender vencimento); antes, o cartão cancelado que ficava na coluna aparecia como cartão. Na ficha, `chat.status` é `null` quando a conta não tem linha em `subscriptions` (antes vinha "active"). As refs de créditos das indicações vão em lotes de 25 na URL.
 
 ### Para o Bernardo
 - `supabase/schema.sql` passou a repetir as migrações 2026-12-19, 2026-12-20 e 2026-12-22, que faltavam nele (commit 8c89c41), além da 2026-12-23 desta versão.

@@ -219,7 +219,9 @@ as $$
   select g.id, g.email, g.nome, g.criado_em,
          coalesce(g.plano_filtro, public.admin_plano_efetivo(g.id, p_tol, p_tol_cartao)) as plano,
          case when g.plano_chat is not null then g.vence_chat end as vence,
-         (g.plano_chat is not null and g.cartao_chat is not null) as cartao,
+         -- cartão: a coluna preenchida e a assinatura não cancelada em assinaturas_mp (a regra de admin_estender_vencimento)
+         (g.plano_chat is not null and g.cartao_chat is not null
+          and not exists (select 1 from public.assinaturas_mp m where m.preapproval_id = g.cartao_chat and m.status = 'cancelled')) as cartao,
          g.studio_plano,
          public.saldo_studio(g.id) as saldo_studio,
          g.total

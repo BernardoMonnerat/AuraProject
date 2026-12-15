@@ -25,7 +25,7 @@ export type Clientes = { total: number; pagina: number; porPagina: 50; itens: Cl
 type Membro = { email: string; papel: "gestor" | "membro"; status: "convidado" | "ativo" };
 export type Ficha = {
   conta: { id: string; email: string | null; nome: string | null; criadoEm: string };
-  chat: { plano: Plano; efetivo: Plano; status: string; vence: string | null; cartao: boolean; viaEquipe: boolean; proximaRecarga: string | null };
+  chat: { plano: Plano; efetivo: Plano; status: string | null; vence: string | null; cartao: boolean; viaEquipe: boolean; proximaRecarga: string | null };
   studio: {
     plano: string | null; status: string | null; ciclo: "mensal" | "anual" | null; combo: boolean; vence: string | null; cartao: boolean; saldo: number;
     extrato: { id: number; delta: number; motivo: string; ref: string; valorCentavos: number | null; em: string; expiraEm: string | null }[];
@@ -181,20 +181,31 @@ export async function fichaDoCliente(c: Contexto, id: string): Promise<Ficha> {
   const ps = ler(perfilStudio, "studio_perfil");
   const indicador = ps?.indicado_por ? await contaPorId(a, ps.indicado_por as string) : null;
 
+  // Cartão = provider_subscription_id preenchido e sem a assinatura cancelada em assinaturas_mp (a regra de
+  // admin_estender_vencimento e de admin_clientes): depois de cancelar, a coluna segue com o id até o aviso do MP chegar.
+  const preapprovals = [s?.provider_subscription_id, sa?.provider_subscription_id].filter((x): x is string => typeof x === "string" && x !== "");
+  const canceladas = new Set(
+    preapprovals.length === 0
+      ? []
+      : lista(await a.from("assinaturas_mp").select("preapproval_id").in("preapproval_id", preapprovals).eq("status", "cancelled"), "assinaturas_mp").map((m) => m.preapproval_id as string),
+  );
+  const noCartao = (id: unknown) => typeof id === "string" && id !== "" && !canceladas.has(id);
+
   const dias = lista(usos, "usage").map((u) => ({ dia: String(u.day), pedidos: Number(u.requests ?? 0), custoUsd: Number(u.estimated_cost ?? 0) }));
   const doMes = dias.filter((d) => d.dia >= inicioMes);
 
   return {
     conta: { id: perfil.id as string, email: (perfil.email as string | null) ?? null, nome: (perfil.full_name as string | null) ?? null, criadoEm: perfil.created_at as string },
     chat: {
-      plano: planoProprio, efetivo: ef, status: s?.status ?? "active", vence: (s?.current_period_end as string | null) ?? null,
-      cartao: planoProprio !== "free" && !!s?.provider_subscription_id, viaEquipe: ef === "business" && !propriaVale,
+      // sem linha em subscriptions o status é null (nada a inventar)
+      plano: planoProprio, efetivo: ef, status: (s?.status as string | null) ?? null, vence: (s?.current_period_end as string | null) ?? null,
+      cartao: planoProprio !== "free" && noCartao(s?.provider_subscription_id), viaEquipe: ef === "business" && !propriaVale,
       proximaRecarga: (s?.proxima_recarga as string | null) ?? null,
     },
     studio: {
       plano: (sa?.plano as string | null) ?? null, status: (sa?.status as string | null) ?? null,
       ciclo: sa ? (sa.ciclo === "anual" ? "anual" : "mensal") : null, combo: !!sa?.combo,
-      vence: (sa?.current_period_end as string | null) ?? null, cartao: !!sa?.provider_subscription_id, saldo,
+      vence: (sa?.current_period_end as string | null) ?? null, cartao: noCartao(sa?.provider_subscription_id), saldo,
       extrato: lista(extrato, "studio_creditos").map((e) => ({
         id: Number(e.id), delta: Number(e.delta), motivo: e.motivo as string, ref: e.ref as string,
         valorCentavos: e.valor_centavos === null || e.valor_centavos === undefined ? null : Number(e.valor_centavos),
@@ -450,6 +461,7 @@ export type Equipes = {
 };
 
 const MAX_INDICACOES = 200;
+const LOTE_REFS = 25;
 const MAX_EQUIPES = 100;
 const MAX_DIAS_AVALIACOES = 92;
 const PADRAO_DIAS_AVALIACOES = 30;
@@ -506,8 +518,10 @@ export async function indicacoes(c: Contexto): Promise<Indicacoes> {
   // Créditos pelas refs de cada indicado (as mesmas de app/api/pagamentos/aviso): no máximo 2 linhas por indicado.
   const porIndicado = new Map<string, number>();
   const indicados = linhas.map((l) => l.user_id as string);
-  for (let i = 0; i < indicados.length; i += 50) {
-    const refs = indicados.slice(i, i + 50).flatMap((id) => [`indicacao:${id}:indicado`, `indicacao:${id}:quem-indicou`]);
+  const todasAsRefs = indicados.flatMap((id) => [`indicacao:${id}:indicado`, `indicacao:${id}:quem-indicou`]);
+  // Lotes de 25 refs: cada ref vai inteira na URL do PostgREST, e o lote pequeno a mantém curta.
+  for (let i = 0; i < todasAsRefs.length; i += LOTE_REFS) {
+    const refs = todasAsRefs.slice(i, i + LOTE_REFS);
     for (const cr of lista(await a.from("studio_creditos").select("delta, ref").in("ref", refs), "studio_creditos")) {
       const indicado = String(cr.ref).split(":")[1];
       porIndicado.set(indicado, (porIndicado.get(indicado) ?? 0) + Number(cr.delta));
