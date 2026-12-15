@@ -49,6 +49,13 @@ export async function GET() {
         .eq("user_id", user.id);
       payload.studio_videos = videos ?? [];
       payload.assinaturas_mp = as.data ?? [];
+      // Programa de afiliados: o cadastro e as comissões da pessoa, sem dizer quem são os indicados.
+      const [af, co] = await Promise.all([
+        admin.from("afiliados").select("codigo, status, pix_tipo, pix_chave, cliques, regras_aceitas_em, created_at").eq("user_id", user.id),
+        admin.from("afiliado_comissoes").select("pago_centavos, centavos, status, libera_em, paga_em, created_at").eq("afiliado", user.id),
+      ]);
+      payload.afiliados = af.data ?? [];
+      payload.afiliado_comissoes = co.data ?? [];
     }
 
     const date = String(payload.exported_at).slice(0, 10);

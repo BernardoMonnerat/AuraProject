@@ -34,6 +34,7 @@ export default function Privacidade() {
         <li><strong>Aura Studio:</strong> os pedidos de vídeo, as fotos e logos que você envia, os vídeos gerados, o kit da marca e os projetos salvos no editor.</li>
         <li><strong>Pagamento:</strong> plano, valor e situação do pagamento. Os dados do cartão ficam só com o Mercado Pago.</li>
         <li><strong>WhatsApp:</strong> se você ligar a Aura ao WhatsApp, o seu número e as mensagens trocadas com ela.</li>
+        <li><strong>Afiliados:</strong> se você entrar no programa, o seu código, a chave Pix para o repasse e as comissões. Quem indica vê só quantas pessoas chegaram e os valores, nunca quem são.</li>
         <li><strong>Equipe (plano Business):</strong> o e-mail das pessoas convidadas e o uso de cada uma.</li>
         <li><strong>Registros de acesso:</strong> endereço IP, data, hora e navegador de cada entrada na conta, como exige o Marco Civil da Internet.</li>
         <li><strong>Visitantes sem conta:</strong> não guardamos o seu IP. Guardamos só um código feito a partir dele, para contar o uso gratuito do dia.</li>

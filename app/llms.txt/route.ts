@@ -5,6 +5,7 @@ import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { CODE_SITE } from "@/lib/code-site-texto";
 import { CREDITOS_PLANO, PACOTE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
+import { COMISSAO } from "@/lib/afiliados";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
 import { SEGMENTOS, caminho } from "@/lib/rotas";
@@ -43,6 +44,7 @@ export function GET() {
     `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 400 mensagens por mês com as IAs top e 600 no total, Aura Code e ${CREDITOS_PLANO.pro} créditos do Studio por mês.`,
     `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês, ou ${reais(PRECOS.business.anualPorMes)} no anual. Mais uso que o Pro, painel da equipe, Aura Code com servidor e ${CREDITOS_PLANO.business} créditos do Studio por pessoa, por mês.`,
     "- Pagamento com Pix ou cartão, dentro do site. Garantia de 7 dias.",
+    `- Programa de afiliados: ${COMISSAO.pct}% de cada pagamento do plano por até ${COMISSAO.meses} meses por cliente, por Pix (${b}/afiliados).`,
     "",
     "## Aura Code (sites e sistemas pela conversa)",
     "- Tela no estilo do VS Code em que, no lugar do editor, fica a conversa com a IA: a pessoa descreve o site ou sistema e a Aura escreve os arquivos (HTML, CSS e JavaScript), com prévia ao vivo, explorador de arquivos e histórico de versões.",

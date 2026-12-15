@@ -23,6 +23,7 @@ import {
   type Referencia,
 } from "./mercadopago";
 import { CREDITOS_PLANO, PACOTE, PACOTE_MINIMO, PACOTE_STUDIO_MINIMO, valorMinimoAceito, type PlanoPago } from "./precos";
+import { CARENCIA_DIAS, COMISSAO, comissaoDe } from "./afiliados";
 import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, VALIDADE_CREDITOS_DIAS, planoStudio, precoStudio } from "./studio";
 import { log } from "./log";
 
@@ -134,6 +135,7 @@ type Mudanca = {
   equipe?: { assentos: number; email: string };
   pacote?: { usd: number; mes: string };
   indicacao?: { quem: string; creditos: number; vale: boolean };
+  comissao?: { afiliado: string; pago: number; centavos: number; libera_em: string };
   assinatura?: { id: string; produto: string; status: string };
   cancelar?: string[];
 };
@@ -184,7 +186,11 @@ export async function tratarPagamento(admin: Admin, p: PagamentoMp, refReserva?:
 
   // Cobrança de uma assinatura no cartão: o vencimento segue a próxima cobrança, não soma ao atual.
   const cartao = p.operation_type === "recurring_payment" || refReserva !== undefined;
-  const r = await gravar(admin, ref.userId, { id, status: p.status, produto: ref.produto, payer }, (conta) => calcularPagamento(admin, ref, p, cartao, conta));
+  const r = await gravar(admin, ref.userId, { id, status: p.status, produto: ref.produto, payer }, async (conta) => {
+    const m = await calcularPagamento(admin, ref, p, cartao, conta);
+    if (m && ref.produto === "plano") m.comissao = await comissaoAfiliado(admin, ref, p);
+    return m;
+  });
   if (r === "aplicado") log.info("pagamento_aplicado", { user: ref.userId, produto: ref.produto, pagamento: p.id });
 }
 
@@ -407,6 +413,24 @@ async function equipeDe(admin: Admin, dono: string, assentos: number): Promise<M
   const { data, error } = await admin.auth.admin.getUserById(dono);
   if (error) throw error;
   return { assentos, email: (data.user?.email ?? "").toLowerCase() };
+}
+
+/** Comissão do afiliado que trouxe esta pessoa, nos primeiros COMISSAO.meses meses a contar do primeiro pagamento dela. */
+async function comissaoAfiliado(admin: Admin, ref: Extract<Referencia, { produto: "plano" }>, p: PagamentoMp): Promise<Mudanca["comissao"]> {
+  const { data: ind } = ok(await admin.from("afiliado_indicacoes").select("afiliado").eq("indicado", ref.userId).maybeSingle());
+  if (!ind) return undefined;
+  const aprovado = dataValida(p.date_approved) ?? new Date();
+  const { data: primeira } = ok(await admin.from("afiliado_comissoes").select("created_at").eq("indicado", ref.userId).order("created_at").limit(1).maybeSingle());
+  const inicio = dataValida(primeira?.created_at);
+  if (inicio && aprovado >= somaMeses(inicio, COMISSAO.meses)) return undefined;
+  if (await mesmaPessoa(admin, ref.userId, ind.afiliado, p)) {
+    log.security("comissao_recusada", { indicado: ref.userId, motivo: "autoindicacao" });
+    return undefined;
+  }
+  const pago = Math.round(p.transaction_amount * 100);
+  const centavos = comissaoDe(pago, ref.assentos);
+  if (centavos <= 0) return undefined;
+  return { afiliado: ind.afiliado, pago, centavos, libera_em: new Date(aprovado.getTime() + CARENCIA_DIAS * 86_400_000).toISOString() };
 }
 
 /** A conta nova e quem indicou são a mesma pessoa? Compara contas, e-mails e o pagador no Mercado Pago. */

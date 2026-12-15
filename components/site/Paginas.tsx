@@ -26,7 +26,7 @@ import { VITRINE } from "@/lib/vitrine-copy";
 import type { ReactNode } from "react";
 
 /** Cabeçalho das páginas internas: trilha + título (o único h1 da página) + resumo. */
-function Cabecalho({ lang, nome, kicker, titulo, sub, visual }: { lang: Lang; nome: string; kicker: string; titulo: string; sub: string; visual?: ReactNode }) {
+export function Cabecalho({ lang, nome, kicker, titulo, sub, visual }: { lang: Lang; nome: string; kicker: string; titulo: string; sub: string; visual?: ReactNode }) {
   const tp = PAGINAS_COPY[lang];
   return (
     <section className="mesh relative overflow-hidden" aria-labelledby="titulo-pagina">
@@ -48,7 +48,7 @@ function Cabecalho({ lang, nome, kicker, titulo, sub, visual }: { lang: Lang; no
   );
 }
 
-const migalhas = (lang: Lang, nome: string, aqui: string) => [
+export const migalhas = (lang: Lang, nome: string, aqui: string) => [
   { nome: PAGINAS_COPY[lang].migalha.inicio, caminho: caminho({ pagina: "home" }, lang) },
   { nome, caminho: aqui },
 ];

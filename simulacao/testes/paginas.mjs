@@ -25,7 +25,7 @@ const IGNORAR = [
   /Failed to fetch RSC payload for http:\/\/localhost:\d+\/login/,
 ];
 /** Erros esperados por página: o painel de custos responde 403 para quem não está em STUDIO_ADMINS (a tela avisa). */
-const ESPERADOS = { "/app/studio/painel": [/status of 403/] };
+const ESPERADOS = { "/app/studio/painel": [/status of 403/], "/app/afiliados/painel": [/status of 403/] };
 
 async function paginasPublicas() {
   const xml = await (await fetch(`${sim.URL_APP}/sitemap.xml`)).text();
@@ -112,7 +112,7 @@ t.cenario("páginas públicas (sitemap e login), sem conta", async () => {
   }
 }, { tempo: 600_000 });
 
-const PAGINAS_APP = ["/app", "/app/compare", "/app/creative", "/app/equipe", "/app/models", "/app/projects", "/app/settings", "/app/studio", "/app/studio/editor", "/app/studio/painel", "/app/upgrade"];
+const PAGINAS_APP = ["/app", "/app/afiliados", "/app/afiliados/painel", "/app/compare", "/app/creative", "/app/equipe", "/app/models", "/app/projects", "/app/settings", "/app/studio", "/app/studio/editor", "/app/studio/painel", "/app/upgrade"];
 
 for (const plano of ["free", "pro"]) {
   t.cenario(`páginas do app numa conta ${plano === "free" ? "grátis" : "Pro"}`, async () => {

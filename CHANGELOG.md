@@ -14,6 +14,19 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.4.0] - 2026-12-15
+
+### Adicionado
+- Programa de afiliados: 10% de cada pagamento do Pro e do Business (5% em equipes de 10 ou mais) por até 12 meses por cliente. Regras num lugar só, em lib/afiliados.ts.
+- Página pública /afiliados (nos 10 idiomas), tela Afiliados no app (link, chave Pix, comissões) e painel de repasses em /app/afiliados/painel, só para os e-mails em STUDIO_ADMINS.
+- A comissão entra na mesma transação do pagamento, é liberada depois de 15 dias e é desfeita se o pagamento for devolvido. O repasse é feito por Pix pelo dono e marcado no painel.
+- Não vale para a própria pessoa, para quem já era cliente nem para conta com mais de 30 dias.
+
+### Mudado
+- Menu do app: em tela baixa, os itens e as conversas rolam juntos e a conta fica sempre visível.
+
+**Antes de publicar com banco de verdade:** rodar supabase/migrations/2026-12-24_afiliados.sql.
+
 ## [2.3.0-natal] - 2026-12-15 (só na branch `natal`)
 
 Versão natalina da Aura. A branch `main` não muda.
