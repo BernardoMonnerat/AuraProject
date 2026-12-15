@@ -60,35 +60,33 @@ const limite = (segundos: number) =>
 
 type Chave = { id: string; hash: Buffer };
 let chavesLidas: { fonte: string; chaves: Chave[] } | null = null;
-const avisadas = new Set<string>();
 
-/** Lê AURA_ADMIN_CHAVES (guardado enquanto a variável não muda). Entradas inválidas são ignoradas, com alerta uma vez. */
+/**
+ * Lê AURA_ADMIN_CHAVES uma vez por valor da variável (o resultado fica guardado enquanto ela não muda).
+ * Entrada inválida é ignorada com um alerta que diz só a posição (1, 2, 3...) e o motivo: nada da entrada vai
+ * para o log, porque quem cola a chave em claro no lugar errado (ex.: AURA_ADMIN_CHAVES=aak_...) não pode vazá-la.
+ */
 function chavesDoAmbiente(): Chave[] {
   const fonte = process.env.AURA_ADMIN_CHAVES ?? "";
   if (chavesLidas?.fonte === fonte) return chavesLidas.chaves;
   const chaves: Chave[] = [];
-  for (const entrada of fonte.split(",").map((e) => e.trim()).filter(Boolean)) {
+  const entradas = fonte.split(",").map((e) => e.trim()).filter(Boolean);
+  entradas.forEach((entrada, n) => {
     const i = entrada.indexOf(":");
     const id = (i < 0 ? entrada : entrada.slice(0, i)).trim();
     const hash = i < 0 ? "" : entrada.slice(i + 1).trim().toLowerCase();
-    const idValido = /^[a-z0-9-]{1,40}$/.test(id);
-    if (!idValido || !/^[0-9a-f]{64}$/.test(hash) || chaves.some((c) => c.id === id)) {
-      const rotulo = idValido ? id : id.slice(0, 40).replace(/[^\x20-\x7e]/g, "?");
-      if (!avisadas.has(rotulo)) {
-        avisadas.add(rotulo);
-        log.alert("admin_chave_invalida", { id: rotulo });
-      }
-      continue;
-    }
-    if (chaves.length >= MAX_CHAVES) {
-      if (!avisadas.has(`demais:${id}`)) {
-        avisadas.add(`demais:${id}`);
-        log.alert("admin_chave_invalida", { id, motivo: `mais de ${MAX_CHAVES} chaves` });
-      }
-      continue;
-    }
-    chaves.push({ id, hash: Buffer.from(hash, "hex") });
-  }
+    const motivo = !/^[a-z0-9-]{1,40}$/.test(id)
+      ? "id inválido"
+      : !/^[0-9a-f]{64}$/.test(hash)
+        ? "hash não é SHA-256 em hexadecimal"
+        : chaves.some((c) => c.id === id)
+          ? "id repetido"
+          : chaves.length >= MAX_CHAVES
+            ? `mais de ${MAX_CHAVES} chaves`
+            : null;
+    if (motivo) log.alert("admin_chave_invalida", { posicao: n + 1, motivo });
+    else chaves.push({ id, hash: Buffer.from(hash, "hex") });
+  });
   chavesLidas = { fonte, chaves };
   return chaves;
 }
@@ -185,7 +183,11 @@ async function executar(
     params = (await p?.params) ?? {};
     pedido = await preparar(url, params);
   } catch (e) {
-    if (e instanceof ErroAdmin) return erro(e.status, e.codigo, e.message);
+    if (e instanceof ErroAdmin) {
+      // Recusado antes da auditoria (sem Idempotency-Key, sem operador, corpo ou motivo inválido): fica só no log, sem o corpo.
+      log.warn("admin_pedido_recusado", { chave: chaveId, rota, codigo: e.codigo });
+      return erro(e.status, e.codigo, e.message);
+    }
     log.error("admin_api_falhou", { rota, err: e });
     return interno();
   }
@@ -214,7 +216,10 @@ async function executar(
     return interno();
   }
 
-  if ("limite" in aberta) return limite(Number(aberta.espera_s) || 60);
+  if ("limite" in aberta) {
+    log.security("admin_limite", { chave: chaveId, tipo: pedido.tipo });
+    return limite(Number(aberta.espera_s) || 60);
+  }
   if ("conflito" in aberta) return erro(409, "conflito", "Esta chave de idempotência já foi usada em outra ação ou com outra conta.");
   if ("em_andamento" in aberta) return erro(409, "em_andamento", "Esta ação ainda está em andamento. Aguarde alguns segundos e tente de novo.");
   if (aberta.repetida) return responder(aberta.status, { dados: responderSucesso(aberta.id, aberta.resultado, true) });
