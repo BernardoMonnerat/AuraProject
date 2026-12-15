@@ -5,8 +5,11 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ErroAdmin, type Contexto } from "@/lib/admin-api/guarda";
+import { custoEmCentavos, dolarDoPainel, fechar, mesDoPedido, periodo, usdDaImagem } from "@/lib/admin-api/contas";
+import { getModelByOpenRouterId } from "@/lib/models";
 import { TOLERANCIA_CARTAO_DIAS, TOLERANCIA_VENCIMENTO_DIAS, assinaturaVale } from "@/lib/plans";
-import { EMPRESA_MIN_ASSENTOS } from "@/lib/precos";
+import { EMPRESA_MIN_ASSENTOS, precoPorPessoa } from "@/lib/precos";
+import { PLANOS_STUDIO } from "@/lib/studio";
 import { saldoStudio } from "@/lib/studio-servidor";
 import { uuidOrNull } from "@/lib/validate";
 
@@ -212,5 +215,209 @@ export async function fichaDoCliente(c: Contexto, id: string): Promise<Ficha> {
       id: Number(x.id), em: x.em as string, acao: x.acao as string, operador: (x.operador as string | null) ?? null,
       pedido: x.pedido ?? null, status: x.status === null ? null : Number(x.status), resultado: x.resultado ?? null,
     })),
+  };
+}
+
+// ---------------------------------------------------------------- dinheiro e uso
+
+type Dinheiro = { custoCentavos: number; taxasCentavos: number; lucroCentavos: number };
+export type LinhaLucro = {
+  plano: "visitante" | Plano | "studio"; nome: string; contas: number; lugares: number;
+  receitaCentavos: number; receitaEstimada: boolean; pedidos: number;
+  custoUsd: number; custoStudioUsd: number; custoCentavos: number; taxasCentavos: number; lucroCentavos: number;
+};
+export type Lucro = {
+  mes: string; dolar: number; linhas: LinhaLucro[];
+  total: { receitaCentavos: number; custoCentavos: number; taxasCentavos: number; lucroCentavos: number };
+};
+export type Uso = {
+  de: string; ate: string; dolar: number;
+  total: { pedidos: number; erros: number; custoUsd: number; custoCentavos: number };
+  modelos: { provider: string | null; model: string | null; rotulo: string; pedidos: number; erros: number; promptTokens: number; completionTokens: number; custoUsd: number; custoCentavos: number }[];
+  tipos: { tipo: string; rotulo: string; pedidos: number; custoUsd: number; custoCentavos: number }[];
+  dias: { dia: string; pedidos: number; custoUsd: number }[];
+};
+export type Studio = {
+  dolar: number;
+  meses: ({
+    mes: string; receitaCentavos: number; creditosDoPlano: number; custoUsd: number;
+    vendidos: number; usados: number; vencidos: number; videos: number; imagens: number; falhas: number;
+  } & Dinheiro)[];
+  assinantes: { plano: string; mensal: number; anual: number; combo: number }[];
+  porModelo: { modelo: string; videos: number }[];
+  porModeloDeImagem: { modelo: string; imagens: number }[];
+};
+
+const NOMES_LUCRO: Record<LinhaLucro["plano"], string> = { visitante: "Visitante", free: "Grátis", pro: "Pro", business: "Business", studio: "Studio" };
+const ROTULOS_TIPO: Record<string, string> = {
+  chat: "Chat", compare: "Comparar", synthesis: "Síntese", divergencia: "Divergência", whatsapp: "WhatsApp", code: "Aura Code", tarefas: "Tarefas",
+};
+const MAX_DIAS_USO = 92;
+const PADRAO_DIAS_USO = 30;
+const MESES_STUDIO = 6;
+const num = (v: unknown) => Number(v ?? 0) || 0;
+
+/** Assinaturas do Studio (planos antigos e combo) que ainda valem, pela regra de lib/plans.ts. */
+async function assinaturasStudioValendo(c: Contexto) {
+  // Pré-filtro no banco (ativa e sem vencimento ou vencida há menos que a maior tolerância), a regra fina em assinaturaVale.
+  const corte = new Date(Date.now() - Math.max(TOLERANCIA_CARTAO_DIAS, TOLERANCIA_VENCIMENTO_DIAS) * 86_400_000).toISOString();
+  const linhas = lista(
+    await c.admin
+      .from("studio_assinaturas")
+      .select("plano, status, ciclo, combo, current_period_end, provider_subscription_id")
+      .eq("status", "active")
+      .or(`current_period_end.is.null,current_period_end.gt.${corte}`),
+    "studio_assinaturas",
+  ) as { plano: string; status: string; ciclo: string; combo: boolean; current_period_end: string | null; provider_subscription_id: string | null }[];
+  const agora = new Date();
+  return linhas.filter((a) => assinaturaVale(a, agora));
+}
+
+/** Último dia (AAAA-MM-DD) do mês AAAA-MM. */
+function fimDoMes(mes: string): string {
+  const [ano, m] = mes.split("-").map(Number);
+  return new Date(Date.UTC(ano, m, 0)).toISOString().slice(0, 10);
+}
+
+type LinhaChat = { plano: string; contas: number; lugares: number; lugares_empresa: number; contas_combo: number; pedidos: number | string; custo_usd: number | string; custo_studio_usd: number | string };
+
+/**
+ * Lucro por plano no mês (?mes=AAAA-MM). A receita do chat é estimada (a Aura não guarda o valor pago nem o ciclo do
+ * plano do chat): lugares pagantes × preço mensal de lib/precos.ts, com o preço Empresa nas equipes de 10 lugares ou
+ * mais; conta com combo antigo fica de fora (o valor do combo é receita do Studio). A receita do Studio é real: só
+ * pagamentos de produto do Studio. O Studio de quem é Pro ou Business é custo do plano; o de quem é grátis vai na linha Studio.
+ */
+export async function lucroPorPlano(c: Contexto): Promise<Lucro> {
+  const mes = mesDoPedido(c.url);
+  const dolar = dolarDoPainel();
+  const [chat, receita, studio] = await Promise.all([
+    c.admin.rpc("admin_lucro_chat", {
+      p_mes: `${mes}-01`, p_tol: TOLERANCIA_VENCIMENTO_DIAS, p_tol_cartao: TOLERANCIA_CARTAO_DIAS,
+      p_min_empresa: EMPRESA_MIN_ASSENTOS, p_usd_imagem: usdDaImagem(),
+    }),
+    c.admin.rpc("admin_receita_studio", { p_de: `${mes}-01`, p_ate: fimDoMes(mes) }),
+    assinaturasStudioValendo(c),
+  ]);
+  const porPlano = new Map(lista<LinhaChat>(chat, "admin_lucro_chat").map((l) => [l.plano, l]));
+  const doMes = lista(receita, "admin_receita_studio").find((r) => r.mes === mes);
+
+  const linha = (plano: LinhaLucro["plano"], contas: number, lugares: number, receitaCentavos: number, pedidos: number, custoUsd: number, custoStudioUsd: number): LinhaLucro => ({
+    plano, nome: NOMES_LUCRO[plano], contas, lugares, receitaCentavos, receitaEstimada: plano !== "studio", pedidos, custoUsd, custoStudioUsd,
+    ...fechar(receitaCentavos, custoUsd + custoStudioUsd, dolar),
+  });
+  const de = (plano: string) => {
+    const l = porPlano.get(plano);
+    return {
+      contas: num(l?.contas), lugares: num(l?.lugares), empresa: num(l?.lugares_empresa), combo: num(l?.contas_combo),
+      pedidos: num(l?.pedidos), custoUsd: num(l?.custo_usd), custoStudioUsd: num(l?.custo_studio_usd),
+    };
+  };
+  const [vis, free, pro, bus] = [de("visitante"), de("free"), de("pro"), de("business")];
+  // Pro: os lugares da linha são os que pagam o Pro (sem combo); a receita, esses lugares × o preço mensal.
+  const lugaresPro = Math.max(pro.lugares - pro.combo, 0);
+  const receitaBusiness =
+    Math.max(bus.lugares - bus.empresa, 0) * precoPorPessoa("business", "mensal", 1) + bus.empresa * precoPorPessoa("business", "mensal", EMPRESA_MIN_ASSENTOS);
+
+  const linhas = [
+    linha("visitante", vis.contas, 0, 0, vis.pedidos, vis.custoUsd, 0),
+    linha("free", free.contas, 0, 0, free.pedidos, free.custoUsd, 0),
+    linha("pro", pro.contas, lugaresPro, lugaresPro * precoPorPessoa("pro", "mensal"), pro.pedidos, pro.custoUsd, pro.custoStudioUsd),
+    linha("business", bus.contas, bus.lugares, receitaBusiness, bus.pedidos, bus.custoUsd, bus.custoStudioUsd),
+    linha("studio", studio.length, 0, num(doMes?.receita_centavos), 0, 0, free.custoStudioUsd),
+  ];
+  const soma = (k: "receitaCentavos" | "custoCentavos" | "taxasCentavos" | "lucroCentavos") => linhas.reduce((t, l) => t + l[k], 0);
+  return {
+    mes, dolar, linhas,
+    total: { receitaCentavos: soma("receitaCentavos"), custoCentavos: soma("custoCentavos"), taxasCentavos: soma("taxasCentavos"), lucroCentavos: soma("lucroCentavos") },
+  };
+}
+
+/** Uso e custo de IA no período (?de=&ate=, até 92 dias; padrão: os últimos 30): por modelo, por tipo de uso e por dia. */
+export async function usoPorIa(c: Contexto): Promise<Uso> {
+  const { de, ate } = periodo(c.url, MAX_DIAS_USO, PADRAO_DIAS_USO);
+  const dolar = dolarDoPainel();
+  const args = { p_de: de, p_ate: ate };
+  const [modelos, tipos, dias] = await Promise.all([
+    c.admin.rpc("admin_uso_por_modelo", args),
+    c.admin.rpc("admin_uso_por_tipo", args),
+    c.admin.rpc("admin_uso_por_dia", args),
+  ]);
+  const porModelo = lista(modelos, "admin_uso_por_modelo")
+    .map((m) => {
+      const model = (m.model as string | null) ?? null;
+      const custoUsd = num(m.custo_usd);
+      return {
+        provider: (m.provider as string | null) ?? null, model,
+        rotulo: (model && getModelByOpenRouterId(model)?.label) ?? model ?? "(sem modelo)",
+        pedidos: num(m.pedidos), erros: num(m.erros), promptTokens: num(m.prompt_tokens), completionTokens: num(m.completion_tokens),
+        custoUsd, custoCentavos: custoEmCentavos(custoUsd, dolar),
+      };
+    })
+    .sort((a, b) => b.custoUsd - a.custoUsd || b.pedidos - a.pedidos);
+  const porTipo = lista(tipos, "admin_uso_por_tipo")
+    .map((t) => {
+      const tipo = String(t.tipo);
+      const custoUsd = num(t.custo_usd);
+      return { tipo, rotulo: ROTULOS_TIPO[tipo] ?? tipo, pedidos: num(t.pedidos), custoUsd, custoCentavos: custoEmCentavos(custoUsd, dolar) };
+    })
+    .sort((a, b) => b.custoUsd - a.custoUsd || b.pedidos - a.pedidos);
+  const custoUsd = porModelo.reduce((t, m) => t + m.custoUsd, 0);
+  return {
+    de, ate, dolar,
+    total: {
+      pedidos: porModelo.reduce((t, m) => t + m.pedidos, 0), erros: porModelo.reduce((t, m) => t + m.erros, 0),
+      custoUsd, custoCentavos: custoEmCentavos(custoUsd, dolar),
+    },
+    modelos: porModelo,
+    tipos: porTipo,
+    dias: lista(dias, "admin_uso_por_dia").map((d) => ({ dia: String(d.dia).slice(0, 10), pedidos: num(d.pedidos), custoUsd: num(d.custo_usd) })),
+  };
+}
+
+/**
+ * O Studio inteiro nos últimos 6 meses (o atual e os 5 anteriores, UTC), com as contas do painel do dono
+ * (app/api/studio/painel) e três correções: a receita só conta pagamentos de produto do Studio (o painel também soma o
+ * valor dos planos do chat, que trazem créditos); o custo soma as imagens; e saem os créditos que vieram com os planos,
+ * as imagens e as imagens por modelo.
+ */
+export async function painelDoStudio(c: Contexto): Promise<Studio> {
+  const dolar = dolarDoPainel();
+  const agora = new Date();
+  const meses = Array.from({ length: MESES_STUDIO }, (_, i) => new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - i, 1)).toISOString().slice(0, 7));
+  const de = `${meses[MESES_STUDIO - 1]}-01`;
+  const ate = agora.toISOString().slice(0, 10);
+  const [porMes, receita, modelos, assinaturas] = await Promise.all([
+    c.admin.rpc("admin_studio_meses", { p_de: de, p_ate: ate, p_usd_imagem: usdDaImagem() }),
+    c.admin.rpc("admin_receita_studio", { p_de: de, p_ate: ate }),
+    c.admin.rpc("admin_studio_modelos", { p_de: de, p_ate: ate }),
+    assinaturasStudioValendo(c),
+  ]);
+  const contas = new Map(lista(porMes, "admin_studio_meses").map((m) => [String(m.mes), m]));
+  const receitas = new Map(lista(receita, "admin_receita_studio").map((r) => [String(r.mes), r]));
+  const ms = lista(modelos, "admin_studio_modelos");
+  const doTipo = (tipo: string) =>
+    ms.filter((m) => m.tipo === tipo).map((m) => ({ modelo: String(m.modelo), n: num(m.quantidade) })).sort((a, b) => b.n - a.n || a.modelo.localeCompare(b.modelo));
+
+  return {
+    dolar,
+    meses: meses.map((mes) => {
+      const m = contas.get(mes);
+      const r = receitas.get(mes);
+      const receitaCentavos = num(r?.receita_centavos);
+      const custoUsd = num(m?.custo_usd);
+      return {
+        mes, receitaCentavos, creditosDoPlano: num(r?.creditos_do_plano), custoUsd,
+        vendidos: num(m?.vendidos), usados: num(m?.usados), vencidos: num(m?.vencidos), videos: num(m?.videos), imagens: num(m?.imagens), falhas: num(m?.falhas),
+        ...fechar(receitaCentavos, custoUsd, dolar),
+      };
+    }),
+    assinantes: PLANOS_STUDIO.map((p) => ({
+      plano: p.nome,
+      mensal: assinaturas.filter((a) => a.plano === p.id && a.ciclo !== "anual" && !a.combo).length,
+      anual: assinaturas.filter((a) => a.plano === p.id && a.ciclo === "anual").length,
+      combo: assinaturas.filter((a) => a.plano === p.id && a.combo).length,
+    })),
+    porModelo: doTipo("video").map((m) => ({ modelo: m.modelo, videos: m.n })),
+    porModeloDeImagem: doTipo("imagem").map((m) => ({ modelo: m.modelo, imagens: m.n })),
   };
 }

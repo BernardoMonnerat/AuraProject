@@ -226,3 +226,271 @@ as $$
 $$;
 revoke execute on function public.admin_clientes(text, text, integer, integer, integer, integer) from anon, authenticated, public;
 grant execute on function public.admin_clientes(text, text, integer, integer, integer, integer) to service_role;
+
+-- =====================================================================
+-- Leituras de dinheiro e uso (lucro por plano, uso e custo por IA, Studio). Só a chave de serviço chama.
+-- Meses e dias contam em UTC. Os preços (do chat e das imagens) chegam por parâmetro: a fonte é lib/precos.ts e lib/studio.ts.
+-- =====================================================================
+
+-- Índices por data para as leituras de todas as contas (os que já existem começam por user_id).
+create index if not exists model_requests_created_idx on public.model_requests (created_at);
+create index if not exists usage_day_idx on public.usage (day);
+
+-- 6. Lucro do chat no mês (p_mes: qualquer dia do mês). Uma linha por plano efetivo de hoje (free, pro, business),
+--    mais a linha visitante. O plano efetivo (admin_plano_efetivo) só é calculado para quem importa: quem paga, quem
+--    é membro de equipe e quem teve uso ou Studio no mês; as demais contas são free sem custo.
+--      contas            contas com aquele plano efetivo (visitante: chaves diferentes de '__total__' no mês)
+--      lugares           pro: as contas pagantes; business: soma de equipes.assentos dos donos com Business valendo
+--                        (dono sem equipe conta 1)
+--      lugares_empresa   a parte de lugares em equipes com assentos >= p_min_empresa (preço Empresa)
+--      contas_combo      contas pro com combo antigo do Studio valendo (o valor do combo é receita do Studio)
+--      pedidos, custo_usd           usage do mês (visitante: uso_visitantes, só a linha '__total__')
+--      custo_studio_usd  vídeos prontos (custo_usd; vazio conta 0,01, como no painel) e imagens
+--                        (quantidade × preço do modelo em p_usd_imagem; em dobro no 4K do nano-banana-pro)
+create or replace function public.admin_lucro_chat(
+  p_mes date, p_tol integer, p_tol_cartao integer, p_min_empresa integer, p_usd_imagem jsonb)
+returns table (plano text, contas integer, lugares integer, lugares_empresa integer, contas_combo integer,
+               pedidos bigint, custo_usd numeric, custo_studio_usd numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with lim as (
+    select d as dia_ini, (d + interval '1 month')::date as dia_fim,
+           d::timestamp at time zone 'utc' as ini, (d + interval '1 month')::timestamp at time zone 'utc' as fim
+    from (select (p_mes - (extract(day from p_mes)::integer - 1)) as d) x
+  ), uso as (
+    select u.user_id, sum(u.requests)::bigint as pedidos, sum(u.estimated_cost) as custo
+    from public.usage u, lim
+    where u.day >= lim.dia_ini and u.day < lim.dia_fim
+    group by u.user_id
+  ), studio as (
+    select s.user_id, sum(s.custo) as custo
+    from (
+      select v.user_id, coalesce(v.custo_usd, 0.01) as custo
+      from public.studio_videos v, lim
+      where v.status = 'pronto' and v.created_at >= lim.ini and v.created_at < lim.fim
+      union all
+      select i.user_id, i.quantidade * coalesce((p_usd_imagem ->> i.modelo)::numeric, 0)
+                        * case when i.resolucao = '4K' and i.modelo = 'nano-banana-pro' then 2 else 1 end
+      from public.studio_imagens i, lim
+      where i.created_at >= lim.ini and i.created_at < lim.fim
+    ) s
+    group by s.user_id
+  ), pagantes as (
+    select s.user_id, s.plan
+    from public.subscriptions s
+    where s.plan in ('pro', 'business') and s.status = 'active'
+      and (s.current_period_end is null
+           or s.current_period_end + make_interval(days => case when s.provider_subscription_id is not null then p_tol_cartao else p_tol end) > now())
+  ), relevantes as (
+    select p.user_id from pagantes p
+    union select m.user_id from public.equipe_membros m where m.status = 'ativo' and m.user_id is not null
+    union select u.user_id from uso u
+    union select s.user_id from studio s
+  ), efetivo as (
+    select r.user_id, public.admin_plano_efetivo(r.user_id, p_tol, p_tol_cartao) as plano
+    from relevantes r
+  ), combo as (
+    select sa.user_id
+    from public.studio_assinaturas sa
+    where sa.combo and sa.status = 'active'
+      and (sa.current_period_end is null
+           or sa.current_period_end + make_interval(days => case when sa.provider_subscription_id is not null then p_tol_cartao else p_tol end) > now())
+  ), donos as (
+    select greatest(coalesce(e.assentos, 1), 1) as assentos
+    from pagantes p
+    left join public.equipes e on e.dono = p.user_id
+    where p.plan = 'business'
+  ), por_plano as (
+    select ef.plano, count(*)::integer as contas,
+           count(c.user_id) filter (where ef.plano = 'pro')::integer as combos,
+           coalesce(sum(u.pedidos), 0)::bigint as pedidos,
+           coalesce(sum(u.custo), 0) as custo,
+           coalesce(sum(st.custo), 0) as custo_studio
+    from efetivo ef
+    left join uso u on u.user_id = ef.user_id
+    left join studio st on st.user_id = ef.user_id
+    left join combo c on c.user_id = ef.user_id
+    group by ef.plano
+  )
+  select 'visitante'::text,
+         (select count(distinct v.chave) from public.uso_visitantes v, lim
+           where v.chave <> '__total__' and v.dia >= lim.dia_ini and v.dia < lim.dia_fim)::integer,
+         0, 0, 0,
+         coalesce((select sum(v.pedidos) from public.uso_visitantes v, lim
+           where v.chave = '__total__' and v.dia >= lim.dia_ini and v.dia < lim.dia_fim), 0)::bigint,
+         coalesce((select sum(v.custo) from public.uso_visitantes v, lim
+           where v.chave = '__total__' and v.dia >= lim.dia_ini and v.dia < lim.dia_fim), 0)::numeric,
+         0::numeric
+  union all
+  select k.plano,
+         case when k.plano = 'free'
+              then greatest((select count(*) from public.profiles) - (select count(*) from efetivo where plano <> 'free'), 0)::integer
+              else coalesce(pp.contas, 0) end,
+         case k.plano when 'pro' then coalesce(pp.contas, 0)
+                      when 'business' then (select coalesce(sum(d.assentos), 0) from donos d)::integer
+                      else 0 end,
+         case when k.plano = 'business'
+              then (select coalesce(sum(d.assentos) filter (where d.assentos >= p_min_empresa), 0) from donos d)::integer
+              else 0 end,
+         case when k.plano = 'pro' then coalesce(pp.combos, 0) else 0 end,
+         coalesce(pp.pedidos, 0)::bigint,
+         coalesce(pp.custo, 0)::numeric,
+         coalesce(pp.custo_studio, 0)::numeric
+  from (values ('free'), ('pro'), ('business')) k(plano)
+  left join por_plano pp on pp.plano = k.plano;
+$$;
+revoke execute on function public.admin_lucro_chat(date, integer, integer, integer, jsonb) from anon, authenticated, public;
+grant execute on function public.admin_lucro_chat(date, integer, integer, integer, jsonb) to service_role;
+
+-- 7. Receita do Studio por mês ('AAAA-MM'), de p_de a p_ate (dias inteiros). Desde a 2.2.0 a linha de créditos do plano
+--    do chat guarda o valor pago pelo chat: por isso receita_centavos só soma linhas cuja ref é 'mp:<id>' de um pagamento
+--    aprovado de produto do Studio (pagamentos_mp.produto <> 'plano': plano antigo do Studio, pacote avulso, combo).
+--    creditos_do_plano: créditos que entraram com Pro e Business (pagamento do chat ou recarga mensal do anual).
+create or replace function public.admin_receita_studio(p_de date, p_ate date)
+returns table (mes text, receita_centavos bigint, creditos_do_plano bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select to_char(c.created_at at time zone 'utc', 'YYYY-MM') as mes,
+         coalesce(sum(c.valor_centavos) filter (where pg.produto <> 'plano'), 0)::bigint,
+         coalesce(sum(c.delta) filter (where c.motivo = 'plano' and (pg.produto = 'plano' or left(c.ref, 11) = 'anual-chat:')), 0)::bigint
+  from public.studio_creditos c
+  left join public.pagamentos_mp pg
+    on left(c.ref, 3) = 'mp:' and pg.payment_id = substr(c.ref, 4) and pg.status = 'approved'
+  where c.created_at >= p_de::timestamp at time zone 'utc'
+    and c.created_at < (p_ate + 1)::timestamp at time zone 'utc'
+  group by 1
+  order by 1;
+$$;
+revoke execute on function public.admin_receita_studio(date, date) from anon, authenticated, public;
+grant execute on function public.admin_receita_studio(date, date) to service_role;
+
+-- 8. Uso de IA por tipo (model_requests.kind), só pedidos 'ok', de p_de a p_ate.
+create or replace function public.admin_uso_por_tipo(p_de date, p_ate date)
+returns table (tipo text, pedidos bigint, custo_usd numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select r.kind, count(*)::bigint, coalesce(sum(r.estimated_cost), 0)
+  from public.model_requests r
+  where r.status = 'ok'
+    and r.created_at >= p_de::timestamp at time zone 'utc'
+    and r.created_at < (p_ate + 1)::timestamp at time zone 'utc'
+  group by r.kind;
+$$;
+revoke execute on function public.admin_uso_por_tipo(date, date) from anon, authenticated, public;
+grant execute on function public.admin_uso_por_tipo(date, date) to service_role;
+
+-- 9. Uso de IA por provedor e modelo, de p_de a p_ate: pedidos = 'ok', erros = 'error'. Tokens e custo somam todas as
+--    linhas (como o gatilho do usage: um pedido parado ou que falhou depois de gastar também custa).
+create or replace function public.admin_uso_por_modelo(p_de date, p_ate date)
+returns table (provider text, model text, pedidos bigint, erros bigint, prompt_tokens bigint, completion_tokens bigint, custo_usd numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select r.provider, r.model,
+         count(*) filter (where r.status = 'ok')::bigint,
+         count(*) filter (where r.status = 'error')::bigint,
+         coalesce(sum(r.prompt_tokens), 0)::bigint,
+         coalesce(sum(r.completion_tokens), 0)::bigint,
+         coalesce(sum(r.estimated_cost), 0)
+  from public.model_requests r
+  where r.created_at >= p_de::timestamp at time zone 'utc'
+    and r.created_at < (p_ate + 1)::timestamp at time zone 'utc'
+  group by r.provider, r.model;
+$$;
+revoke execute on function public.admin_uso_por_modelo(date, date) from anon, authenticated, public;
+grant execute on function public.admin_uso_por_modelo(date, date) to service_role;
+
+-- 10. Uso de IA por dia (usage, de todas as contas), de p_de a p_ate. Só os dias com uso.
+create or replace function public.admin_uso_por_dia(p_de date, p_ate date)
+returns table (dia date, pedidos bigint, custo_usd numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select u.day, coalesce(sum(u.requests), 0)::bigint, coalesce(sum(u.estimated_cost), 0)
+  from public.usage u
+  where u.day >= p_de and u.day <= p_ate
+  group by u.day
+  order by u.day;
+$$;
+revoke execute on function public.admin_uso_por_dia(date, date) from anon, authenticated, public;
+grant execute on function public.admin_uso_por_dia(date, date) to service_role;
+
+-- 11. Studio por mês ('AAAA-MM'), de p_de a p_ate: as contas do painel do dono (app/api/studio/painel), somadas no banco
+--     (o PostgREST corta a leitura em linhas; aqui não há corte). vendidos = créditos de plano e pacote; usados = vídeo
+--     menos devolução; vencidos; videos e falhas = clipes. custo_usd = vídeos prontos (vazio conta 0,01) + imagens
+--     (quantidade × preço do modelo em p_usd_imagem, em dobro no 4K do nano-banana-pro), que o painel não conta.
+create or replace function public.admin_studio_meses(p_de date, p_ate date, p_usd_imagem jsonb)
+returns table (mes text, vendidos bigint, usados bigint, vencidos bigint, videos bigint, falhas bigint, imagens bigint, custo_usd numeric)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with lim as (
+    select p_de::timestamp at time zone 'utc' as ini, (p_ate + 1)::timestamp at time zone 'utc' as fim
+  ), partes as (
+    select to_char(c.created_at at time zone 'utc', 'YYYY-MM') as mes,
+           case when c.motivo in ('plano', 'pacote') then c.delta else 0 end as vendidos,
+           case c.motivo when 'video' then -c.delta when 'devolucao' then -c.delta else 0 end as usados,
+           case when c.motivo = 'vencido' then -c.delta else 0 end as vencidos,
+           0 as videos, 0 as falhas, 0 as imagens, 0::numeric as custo
+    from public.studio_creditos c, lim
+    where c.created_at >= lim.ini and c.created_at < lim.fim
+    union all
+    select to_char(v.created_at at time zone 'utc', 'YYYY-MM'), 0, 0, 0,
+           case when v.tipo = 'clipe' then 1 else 0 end,
+           case when v.tipo = 'clipe' and v.status = 'erro' then 1 else 0 end,
+           0,
+           case when v.status = 'pronto' then coalesce(v.custo_usd, 0.01) else 0 end
+    from public.studio_videos v, lim
+    where v.created_at >= lim.ini and v.created_at < lim.fim
+    union all
+    select to_char(i.created_at at time zone 'utc', 'YYYY-MM'), 0, 0, 0, 0, 0, i.quantidade,
+           i.quantidade * coalesce((p_usd_imagem ->> i.modelo)::numeric, 0)
+             * case when i.resolucao = '4K' and i.modelo = 'nano-banana-pro' then 2 else 1 end
+    from public.studio_imagens i, lim
+    where i.created_at >= lim.ini and i.created_at < lim.fim
+  )
+  select p.mes, sum(p.vendidos)::bigint, sum(p.usados)::bigint, sum(p.vencidos)::bigint, sum(p.videos)::bigint,
+         sum(p.falhas)::bigint, sum(p.imagens)::bigint, coalesce(sum(p.custo), 0)
+  from partes p
+  group by p.mes
+  order by p.mes;
+$$;
+revoke execute on function public.admin_studio_meses(date, date, jsonb) from anon, authenticated, public;
+grant execute on function public.admin_studio_meses(date, date, jsonb) to service_role;
+
+-- 12. Studio por modelo, de p_de a p_ate: tipo 'video' = clipes prontos por modelo; tipo 'imagem' = imagens por modelo.
+create or replace function public.admin_studio_modelos(p_de date, p_ate date)
+returns table (tipo text, modelo text, quantidade bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select 'video'::text, v.modelo, count(*)::bigint
+  from public.studio_videos v
+  where v.tipo = 'clipe' and v.status = 'pronto'
+    and v.created_at >= p_de::timestamp at time zone 'utc' and v.created_at < (p_ate + 1)::timestamp at time zone 'utc'
+  group by v.modelo
+  union all
+  select 'imagem'::text, i.modelo, sum(i.quantidade)::bigint
+  from public.studio_imagens i
+  where i.created_at >= p_de::timestamp at time zone 'utc' and i.created_at < (p_ate + 1)::timestamp at time zone 'utc'
+  group by i.modelo;
+$$;
+revoke execute on function public.admin_studio_modelos(date, date) from anon, authenticated, public;
+grant execute on function public.admin_studio_modelos(date, date) to service_role;

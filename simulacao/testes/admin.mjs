@@ -3,8 +3,8 @@
  * Chave por hash com rotação (atual e anterior valem juntas), chave errada repetida do mesmo IP para em 429,
  * limite por chave contado no banco (admin_auditoria) e nada disso aberto ao navegador pelo PostgREST.
  */
-import { area, conferir, sim, novaConta, pedir, json, chat, definirPlano, saldoStudio } from "./base.mjs";
-import { SEGREDOS, URL_APP } from "../comum.mjs";
+import { area, conferir, sim, novaConta, pedir, json, chat, definirPlano, definirUso, saldoStudio, checkoutPix, hoje, isoDaqui } from "./base.mjs";
+import { ADMIN_STUDIO, SEGREDOS, URL_APP } from "../comum.mjs";
 
 const t = area("admin");
 const negado = (r) => r.status === 401 || r.status === 403 || r.status === 404;
@@ -174,6 +174,202 @@ t.cenario("clientes: curinga na busca é texto; navegador não chama as funçõe
     const a = await sim.rest("/rpc/admin_clientes", { jwt, metodo: "POST", json: { p_busca: "", p_plano: "", p_limite: 5, p_offset: 0, p_tol: 3, p_tol_cartao: 10 } });
     const b = await sim.rest("/rpc/admin_plano_efetivo", { jwt, metodo: "POST", json: { p_user: x.id, p_tol: 3, p_tol_cartao: 10 } });
     conferir(negado(a) && negado(b), `${quem}: admin_clientes ${a.status} e admin_plano_efetivo ${b.status}`);
+  }
+});
+
+// ------------------------------------------------------------------------------------------------
+// Dinheiro e uso: lucro por plano, uso e custo por IA, Studio. O banco guarda o que as outras áreas e cenários
+// deixaram: onde dá, os cenários conferem a diferença antes/depois, não o valor absoluto.
+
+const linhaDoLucro = async (plano) => (await json(await adminApi("/lucro"))).dados.linhas.find((x) => x.plano === plano);
+const perto = (a, b) => Math.abs(a - b) < 1e-6;
+
+/** Um vídeo pronto do Studio direto no banco, com o custo em US$. */
+async function videoPronto(userId, custoUsd) {
+  await sim.sql(
+    "insert into studio_videos (user_id, modelo, endpoint, pedido, duracao, formato, creditos, status, custo_usd) values ($1, 'kling', 'fal-ai/teste', 'teste da admin', 5, '9:16', 10, 'pronto', $2)",
+    [userId, custoUsd],
+  );
+}
+/** Um pedido de imagens do Studio direto no banco (a tabela não guarda custo: ele sai do preço do modelo). */
+async function imagens(userId, { modelo = "nano-banana-pro", resolucao = "4K", quantidade = 2 } = {}) {
+  await sim.sql(
+    "insert into studio_imagens (user_id, modelo, pedido, formato, resolucao, quantidade, creditos) values ($1, $2, 'teste da admin', '1:1', $3, $4, 6)",
+    [userId, modelo, resolucao, quantidade],
+  );
+}
+
+t.cenario("lucro por plano: receita estimada do chat, custo real e a linha do Studio", async () => {
+  const pro = await novaConta("Lucro Pro");
+  await definirPlano(pro.id, "pro", { dias: 20 });
+  await definirUso(pro.id, { pedidos: 40, custo: 2 }); // US$ 2,00 hoje
+  const r = await adminApi("/lucro");
+  conferir(r.status === 200, `GET /lucro → ${r.status}`);
+  const antes = (await json(r)).dados; // a simulação fixa DOLAR_REAIS
+  const l = antes.linhas.find((x) => x.plano === "pro");
+  conferir(
+    antes.mes === hoje().slice(0, 7) && l.nome === "Pro" && l.receitaEstimada === true && l.contas >= 1 && l.receitaCentavos > 0 && l.receitaCentavos % 10990 === 0 && l.receitaCentavos <= l.lugares * 10990,
+    "Pro: receita = lugares pagantes sem combo × R$ 109,90 (o preço mensal do Pro na 2.2.0)",
+  );
+  conferir(l.pedidos >= 40 && l.custoUsd >= 2, `Pro: pedidos e custo do usage do mês (${l.pedidos}, US$ ${l.custoUsd})`);
+  conferir(
+    l.custoCentavos === Math.round((l.custoUsd + l.custoStudioUsd) * antes.dolar * 1.14 * 100) && l.taxasCentavos === Math.round(l.receitaCentavos * 0.1099) && l.lucroCentavos === l.receitaCentavos - l.taxasCentavos - l.custoCentavos,
+    "custo, taxas e lucro pela conta do painel do Studio",
+  );
+  conferir(antes.dolar === 5.78, `dólar do painel (DOLAR_REAIS) → ${antes.dolar}`);
+  conferir(
+    JSON.stringify(antes.linhas.map((x) => [x.plano, x.nome])) === JSON.stringify([["visitante", "Visitante"], ["free", "Grátis"], ["pro", "Pro"], ["business", "Business"], ["studio", "Studio"]]),
+    "as cinco linhas sempre vêm, mesmo zeradas, na ordem e com os nomes da tela",
+  );
+  conferir(
+    antes.linhas.filter((x) => ["visitante", "free"].includes(x.plano)).every((x) => x.receitaCentavos === 0 && x.receitaEstimada === true) && antes.linhas.find((x) => x.plano === "studio").receitaEstimada === false,
+    "visitante e grátis sem receita; só a receita do Studio é real",
+  );
+  conferir(antes.linhas.find((x) => x.plano === "free").custoStudioUsd === 0, "o Studio de quem é grátis sai na linha Studio, não na Grátis");
+  for (const k of ["receitaCentavos", "custoCentavos", "taxasCentavos", "lucroCentavos"]) {
+    conferir(antes.total[k] === antes.linhas.reduce((s, x) => s + x[k], 0), `o total (${k}) é a soma das linhas`);
+  }
+  const passado = (await json(await adminApi("/lucro?mes=2020-01"))).dados;
+  conferir(passado.mes === "2020-01" && passado.linhas.length === 5 && passado.linhas.every((x) => x.pedidos === 0 && x.custoUsd === 0 && x.custoStudioUsd === 0), "mês sem uso: as cinco linhas, sem custo");
+});
+
+t.cenario("lucro: Business multiplica pelos lugares, Empresa tem preço menor e combo não conta duas vezes", async () => {
+  const [b0, p0, s0] = [await linhaDoLucro("business"), await linhaDoLucro("pro"), await linhaDoLucro("studio")];
+  const g5 = await novaConta("Gestora Cinco");
+  await definirPlano(g5.id, "business", { dias: 20 });
+  await sim.sql("insert into equipes (dono, nome, assentos) values ($1, 'Time Cinco', 5)", [g5.id]);
+  const g10 = await novaConta("Gestora Dez");
+  const membro = await novaConta("Membro Dez");
+  await definirPlano(g10.id, "business", { dias: 20 });
+  const [eq] = await sim.sql("insert into equipes (dono, nome, assentos) values ($1, 'Time Dez', 10) returning id", [g10.id]);
+  await sim.sql("insert into equipe_membros (equipe_id, user_id, email, papel, status) values ($1, $2, $3, 'membro', 'ativo')", [eq.id, membro.id, membro.email]);
+  const combo = await novaConta("Combo Antigo");
+  await definirPlano(combo.id, "pro", { dias: 20 });
+  await sim.sql("insert into studio_assinaturas (user_id, plano, status, combo, current_period_end) values ($1, 'studio-criador', 'active', true, $2)", [combo.id, isoDaqui(20)]);
+  const [b, p, s] = [await linhaDoLucro("business"), await linhaDoLucro("pro"), await linhaDoLucro("studio")];
+  conferir(b.lugares - b0.lugares === 15 && b.contas - b0.contas === 3, `Business: +15 lugares (5 + 10) e +3 contas (2 gestoras e 1 membro) → +${b.lugares - b0.lugares}, +${b.contas - b0.contas}`);
+  conferir(
+    b.receitaCentavos - b0.receitaCentavos === 5 * 16990 + 10 * 15990,
+    `Business: 5 × R$ 169,90 + 10 × R$ 159,90 (Empresa) → +${b.receitaCentavos - b0.receitaCentavos}`,
+  );
+  conferir(p.contas - p0.contas === 1 && p.lugares === p0.lugares && p.receitaCentavos === p0.receitaCentavos, "combo antigo: entra em contas do Pro, não em lugares nem na receita do Pro");
+  conferir(s.contas - s0.contas === 1, "combo antigo: conta como assinatura do Studio que ainda vale");
+});
+
+t.cenario("lucro: o pagamento do chat não vira receita do Studio, e o Studio de quem é Pro é custo do Pro", async () => {
+  const [st0, lp0] = [await linhaDoLucro("studio"), await linhaDoLucro("pro")];
+  const pro = await novaConta("Pro com Studio");
+  const cp = await checkoutPix(pro, { plano: "pro", ciclo: "mensal" }); // o aviso grava studio_creditos motivo 'plano' com valor_centavos = 10990 e 30 créditos
+  conferir(cp.status === 200 && (await sim.sql("select 1 from studio_creditos where user_id = $1 and motivo = 'plano' and valor_centavos = 10990", [pro.id])).length === 1, "Pro pago no Pix, com os créditos do Studio");
+  const gratis = await novaConta("Só pacote");
+  const cs = await checkoutPix(gratis, { produto: "studio", plano: "studio-pacote" }); // R$ 39,90, 30 créditos
+  conferir(cs.status === 200 && (await saldoStudio(gratis.id)) >= 30, "pacote avulso do Studio aprovado");
+  await videoPronto(pro.id, 1.5);
+  await imagens(gratis.id, { modelo: "nano-banana-pro", resolucao: "4K", quantidade: 2 });
+  const [st, lp] = [await linhaDoLucro("studio"), await linhaDoLucro("pro")];
+  conferir(st.receitaCentavos - st0.receitaCentavos === 3990 && st.receitaEstimada === false, `Studio: só o pacote entra na receita (R$ 39,90), não os R$ 109,90 do Pro → +${st.receitaCentavos - st0.receitaCentavos}`);
+  conferir(lp.receitaCentavos - lp0.receitaCentavos === 10990, `Pro: +1 lugar pagante → +${lp.receitaCentavos - lp0.receitaCentavos}`);
+  conferir(perto(lp.custoStudioUsd - lp0.custoStudioUsd, 1.5), `o vídeo de quem é Pro é custo da linha Pro → +${lp.custoStudioUsd - lp0.custoStudioUsd}`);
+  conferir(perto(st.custoStudioUsd - st0.custoStudioUsd, 0.6) && st.custoUsd === 0, `imagem 4K no Nano Banana Pro: 2 × US$ 0,15 × 2 = US$ 0,60, na linha Studio → +${st.custoStudioUsd - st0.custoStudioUsd}`);
+});
+
+t.cenario("uso e custo por IA: por modelo e por dia, com período", async () => {
+  const u = await novaConta("Uso IA");
+  await chat(u, { prompt: "Diga oi" });
+  await sim.sql(
+    "insert into model_requests (user_id, kind, requested_mode, provider, model, status, estimated_cost, prompt_tokens, completion_tokens) values ($1, 'code', 'auto', 'teste', 'teste/modelo-fora-do-catalogo', 'ok', 0.01, 10, 20), ($1, 'tarefas', 'auto', 'teste', 'teste/modelo-fora-do-catalogo', 'ok', 0.002, 5, 5)",
+    [u.id],
+  );
+  const r = await adminApi("/uso");
+  conferir(r.status === 200, `GET /uso → ${r.status}`);
+  const d = (await json(r)).dados;
+  const ha29 = new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10);
+  conferir(d.de === ha29 && d.ate === hoje() && d.dolar === 5.78, `padrão: os últimos 30 dias (${d.de} a ${d.ate})`);
+  conferir(d.modelos.length >= 1 && d.modelos.every((m) => m.rotulo && m.pedidos + m.erros >= 1) && d.total.pedidos === d.modelos.reduce((s, m) => s + m.pedidos, 0), "linhas por modelo, com rótulo e total");
+  conferir(d.modelos.every((m, i) => i === 0 || d.modelos[i - 1].custoUsd >= m.custoUsd), "modelos do mais caro para o mais barato");
+  conferir(d.modelos.some((m) => m.model === "teste/modelo-fora-do-catalogo" && m.rotulo === "teste/modelo-fora-do-catalogo" && m.promptTokens >= 15), "modelo fora do catálogo usa o próprio id como rótulo");
+  conferir(d.total.custoCentavos === Math.round(d.total.custoUsd * d.dolar * 1.14 * 100), "custo total em reais pela conta do painel");
+  conferir((await adminApi("/uso?de=2026-01-01&ate=2026-12-31")).status === 400, "período maior que 92 dias → 400");
+  conferir((await adminApi("/uso?de=2026-12-10&ate=2026-12-01")).status === 400, "fim antes do começo → 400");
+  conferir((await adminApi("/uso?de=2026-02-30&ate=2026-03-01")).status === 400, "data que não existe → 400");
+  conferir((await adminApi("/lucro?mes=2026-13")).status === 400, "mês inválido → 400");
+  conferir(
+    d.tipos.some((x) => x.tipo === "chat" && x.rotulo === "Chat" && x.pedidos >= 1) && d.tipos.reduce((s, x) => s + x.pedidos, 0) === d.total.pedidos,
+    "custo por tipo de uso, somando o total",
+  );
+  conferir(d.tipos.some((x) => x.tipo === "code" && x.rotulo === "Aura Code") && d.tipos.some((x) => x.tipo === "tarefas" && x.rotulo === "Tarefas"), "Aura Code e Tarefas aparecem nos tipos");
+  conferir(d.dias.some((x) => x.dia === hoje() && x.pedidos >= 1), "uso de hoje na lista por dia");
+  const curto = (await json(await adminApi(`/uso?de=${hoje()}&ate=${hoje()}`))).dados;
+  conferir(curto.de === hoje() && curto.ate === hoje() && curto.dias.every((x) => x.dia === hoje()), "período de um dia");
+});
+
+t.cenario("Studio: bate com o painel do dono no que não mudou, e corrige a receita e o custo", async () => {
+  await sim.sql("delete from auth.users where email = $1", [ADMIN_STUDIO]);
+  const dono = await novaConta("Dono Studio", ADMIN_STUDIO); // STUDIO_ADMINS lê /api/studio/painel
+  const mes = hoje().slice(0, 7);
+  const vazio = { receitaCentavos: 0, custoUsd: 0, vendidos: 0, usados: 0, vencidos: 0, videos: 0, falhas: 0 };
+  const ler = async () => {
+    const rp = await pedir(dono, "/api/studio/painel");
+    const ra = await adminApi("/studio");
+    conferir(rp.status === 200 && ra.status === 200, `painel ${rp.status}, GET /studio ${ra.status}`);
+    const painel = await json(rp);
+    const api = (await json(ra)).dados;
+    return { painel, api, pm: painel.meses.find((m) => m.mes === mes) ?? vazio, am: api.meses.find((m) => m.mes === mes) };
+  };
+  const a = await ler();
+  const pro = await novaConta("Pro do Painel");
+  await checkoutPix(pro, { plano: "pro", ciclo: "mensal" });
+  const livre = await novaConta("Imagem do Painel");
+  await imagens(livre.id, { modelo: "nano-banana-pro", resolucao: "4K", quantidade: 2 });
+  const b = await ler();
+
+  const ordenar = (xs) => JSON.stringify([...xs].sort((x, y) => x.modelo.localeCompare(y.modelo)));
+  conferir(b.api.dolar === b.painel.dolar && JSON.stringify(b.api.assinantes) === JSON.stringify(b.painel.assinantes), "iguais ao painel: dólar e assinantes");
+  conferir(ordenar(b.api.porModelo) === ordenar(b.painel.porModelo), "iguais ao painel: vídeos por modelo");
+  for (const pm of b.painel.meses) {
+    const am = b.api.meses.find((m) => m.mes === pm.mes);
+    conferir(am && ["vendidos", "usados", "vencidos", "videos", "falhas"].every((k) => am[k] === pm[k]), `iguais ao painel em ${pm.mes}: vendidos, usados, vencidos, vídeos e falhas`);
+  }
+  conferir(b.api.meses.length === 6 && b.api.meses[0].mes === mes, "seis meses, do atual para trás");
+  conferir(b.am.receitaCentavos === a.am.receitaCentavos && b.pm.receitaCentavos - a.pm.receitaCentavos === 10990, "o Pro pago não entra na receita do Studio (o painel soma os R$ 109,90)");
+  const [soma] = await sim.sql(
+    `select coalesce(sum(c.valor_centavos), 0)::int v from studio_creditos c
+     where c.created_at >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'
+       and not exists (select 1 from pagamentos_mp p where c.ref = 'mp:' || p.payment_id and p.status = 'approved' and p.produto <> 'plano')`,
+  );
+  conferir(b.pm.receitaCentavos - b.am.receitaCentavos === soma.v, `diferença para o painel = o que entrou pelo chat no mês (${soma.v})`);
+  conferir(b.am.creditosDoPlano - a.am.creditosDoPlano === 30, `créditos do plano: +30 do Pro → +${b.am.creditosDoPlano - a.am.creditosDoPlano}`);
+  conferir(perto(b.am.custoUsd - b.pm.custoUsd - (a.am.custoUsd - a.pm.custoUsd), 0.6), "custo: o do painel + US$ 0,60 das imagens novas");
+  const [img] = await sim.sql(
+    `select coalesce(sum(quantidade * case when modelo = 'nano-banana-pro' then 0.15 * (case when resolucao = '4K' then 2 else 1 end) else 0.0398 end), 0)::float8 usd
+     from studio_imagens where created_at >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'`,
+  );
+  conferir(perto(b.am.custoUsd - b.pm.custoUsd, img.usd), `custo do mês = o do painel + todas as imagens do mês (US$ ${img.usd})`);
+  conferir(b.am.imagens - a.am.imagens === 2, "imagens: +2");
+  const nbp = (s) => s.api.porModeloDeImagem.find((m) => m.modelo === "nano-banana-pro")?.imagens ?? 0;
+  conferir(nbp(b) - nbp(a) === 2, "imagens por modelo: +2 no Nano Banana Pro");
+  conferir(
+    b.am.custoCentavos === Math.round(b.am.custoUsd * b.api.dolar * 1.14 * 100) && b.am.taxasCentavos === Math.round(b.am.receitaCentavos * 0.1099) && b.am.lucroCentavos === b.am.receitaCentavos - b.am.taxasCentavos - b.am.custoCentavos,
+    "custo, taxas e lucro do mês pela conta do painel",
+  );
+});
+
+t.cenario("lucro, uso e Studio: navegador não chama as funções novas", async () => {
+  const u = await novaConta("Sem dinheiro");
+  const chamadas = [
+    ["admin_lucro_chat", { p_mes: hoje(), p_tol: 3, p_tol_cartao: 10, p_min_empresa: 10, p_usd_imagem: {} }],
+    ["admin_receita_studio", { p_de: hoje(), p_ate: hoje() }],
+    ["admin_uso_por_tipo", { p_de: hoje(), p_ate: hoje() }],
+    ["admin_uso_por_modelo", { p_de: hoje(), p_ate: hoje() }],
+    ["admin_uso_por_dia", { p_de: hoje(), p_ate: hoje() }],
+    ["admin_studio_meses", { p_de: hoje(), p_ate: hoje(), p_usd_imagem: {} }],
+    ["admin_studio_modelos", { p_de: hoje(), p_ate: hoje() }],
+  ];
+  for (const [quem, jwt] of [["anon", undefined], ["conta", u.jwt]]) {
+    for (const [fn, corpo] of chamadas) {
+      const r = await sim.rest(`/rpc/${fn}`, { jwt, metodo: "POST", json: corpo });
+      conferir(negado(r), `${quem}: ${fn} → ${r.status}`);
+    }
   }
 });
 
