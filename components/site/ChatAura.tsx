@@ -11,10 +11,13 @@ import Link from "next/link";
 import { ArrowUp, Check, Loader2, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import { RostoAura } from "@/components/natal/FotoComGorro";
-import Markdown from "@/components/ui/Markdown";
+import dynamic from "next/dynamic";
 import { idioma, type Lang } from "@/lib/idiomas";
 import { caminho } from "@/lib/rotas";
 import type { PaginasCopy } from "@/lib/paginas-copy";
+
+/** O leitor de formatação só baixa quando chega a primeira resposta. */
+const Markdown = dynamic(() => import("@/components/ui/Markdown"));
 
 type TextoChat = PaginasCopy["chat"];
 

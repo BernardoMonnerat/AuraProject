@@ -507,16 +507,14 @@ export default function LightwellCaseOrbit({
     const onScroll = () => { if (root.scrollTop || root.scrollLeft) { root.scrollTop = 0; root.scrollLeft = 0 } }
     root.addEventListener("scroll", onScroll)
 
-    const io = new IntersectionObserver((e) => { s.visible = e[0].isIntersecting })
-    io.observe(root)
 
     let raf = 0
     let last = performance.now()
     const t0 = last
 
     const frame = (now: number) => {
+      if (!s.visible) { raf = 0; return }
       raf = requestAnimationFrame(frame)
-      if (!s.visible) { last = now; return }
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const intro = s.reduced ? 1 : clamp((now - t0) / 1000 / (1.6 + N * 0.07), 0, 1)
@@ -617,6 +615,12 @@ export default function LightwellCaseOrbit({
       }
     }
     raf = requestAnimationFrame(frame)
+    // Fora da tela o laço para de vez e volta quando a peça reaparece.
+    const io = new IntersectionObserver((e) => {
+      s.visible = e[0].isIntersecting
+      if (s.visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    })
+    io.observe(root)
 
     const scheduleSnap = (dir: number) => {
       window.clearTimeout(s.snap)

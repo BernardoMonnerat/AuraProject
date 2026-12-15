@@ -1,14 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CoinItem } from "@/components/ui/coin-rack-selector";
 import type { Vitrine } from "@/lib/vitrine-copy";
 
-/** O three.js só baixa no navegador, depois que a página já abriu; até lá fica o fundo escuro do mesmo tamanho. */
+const Espera = () => <div className="min-h-[680px] w-full noite-aura sm:min-h-[740px]" />;
+
+/** O three.js só baixa quando a prateleira está chegando na tela; até lá fica o fundo escuro do mesmo tamanho. */
 const CoinRackSelector = dynamic(() => import("@/components/ui/coin-rack-selector").then((m) => m.CoinRackSelector), {
   ssr: false,
-  loading: () => <div className="min-h-[680px] w-full noite-aura sm:min-h-[740px]" />,
+  loading: Espera,
 });
 
 /** Cor da face de cada moeda; o logo vai em branco por cima (o da Mistral fica nas cores dele). */
@@ -34,10 +36,28 @@ export default function MoedasIA({ t, planos }: { t: Vitrine["modelos"]; planos:
     href: planos,
   }));
   const [ativo, setAtivo] = useState(1);
+  const caixa = useRef<HTMLElement>(null);
+  const [perto, setPerto] = useState(false);
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    let espera = 0;
+    const obs = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      obs.disconnect();
+      // Um respiro para a página terminar de abrir antes de montar o 3D.
+      espera = window.setTimeout(() => setPerto(true), 250);
+    }, { rootMargin: "900px 0px" });
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(espera);
+    };
+  }, []);
   const atual = t.lista[ativo] ?? t.lista[0];
   return (
-    <section aria-label={`${t.titulo[0]} ${t.titulo[1]}`} className="dark bg-[#0a241c]">
-      <CoinRackSelector
+    <section ref={caixa} aria-label={`${t.titulo[0]} ${t.titulo[1]}`} className="dark bg-[#0a241c]">
+      {!perto ? <Espera /> : <CoinRackSelector
         className="min-h-[680px] bg-[radial-gradient(80%_55%_at_50%_0%,#8f1226_0%,rgba(159,20,40,0.35)_35%,transparent_70%),radial-gradient(60%_45%_at_50%_100%,rgba(227,169,63,0.25),transparent_70%)] sm:min-h-[740px]"
         items={itens}
         defaultIndex={1}
@@ -57,7 +77,7 @@ export default function MoedasIA({ t, planos }: { t: Vitrine["modelos"]; planos:
             <p className="mt-2 text-sm text-white/45">{t.sub}</p>
           </div>
         }
-      />
+      />}
     </section>
   );
 }

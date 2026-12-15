@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import { Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/seo";
@@ -14,6 +14,17 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Aura", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
+
+/** A mesma Geist Mono do pacote "geist", sem pré-carregar: só baixa na página que usa letra de código. */
+const GeistMono = localFont({
+  src: "../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Roboto Mono", "Menlo", "Monaco", "Liberation Mono", "DejaVu Sans Mono", "Courier New", "monospace"],
+});
 
 export const viewport: Viewport = {
   themeColor: "#8f1226",

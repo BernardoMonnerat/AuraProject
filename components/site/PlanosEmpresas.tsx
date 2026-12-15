@@ -4,7 +4,7 @@ import { destacar } from "@/components/ui/Destaque";
 import { useState } from "react";
 import { Building2, Check, Users, UsersRound } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Checkout from "@/components/landing/Checkout";
+import dynamic from "next/dynamic";
 import type { Copy, Lang } from "@/lib/landing-copy";
 import type { EmpresasTexto } from "@/lib/empresas-texto";
 import { natalAtivo } from "@/lib/natal";
@@ -15,6 +15,9 @@ import { EMPRESA_MIN_ASSENTOS, MAX_ASSENTOS, PRECOS, precoNormal, precoPorPessoa
  * Três planos para empresas. Equipe e Empresa são o Business com a quantidade de pessoas já marcada no checkout
  * (2 e 10); o preço por pessoa cai sozinho a partir de 10 (lib/precos.ts). Corporativo: e-mail de contato, se houver.
  */
+/** A janela de pagamento só baixa quando a pessoa clica em assinar. */
+const Checkout = dynamic(() => import("@/components/landing/Checkout"), { ssr: false });
+
 export default function PlanosEmpresas({ t, tc, tp, calc, lang, contato }: { t: EmpresasTexto; tc: Copy["checkout"]; tp: Copy["pricing"]; calc: Copy["calc"]; lang: Lang; contato: string | null }) {
   const [ciclo, setCiclo] = useState<Ciclo>("anual");
   const [aberto, setAberto] = useState<number | null>(null);

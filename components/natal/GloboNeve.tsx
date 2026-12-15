@@ -49,7 +49,7 @@ export default function GloboNeve({ faixa, rotulo, aoChacoalhar, className }: { 
           label={faixa}
           ariaLabel={rotulo}
           trigger={mostra}
-          maxDpr={1.5}
+          maxDpr={1.25}
           sway={false}
           deviceMotion
           background="#174a3b"

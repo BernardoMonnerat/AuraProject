@@ -52,7 +52,7 @@ export default function TopoLeque() {
                     {[{ lado: 40, onde: "sm:!hidden" }, { lado: 66, onde: "!hidden sm:!inline-block" }].map((a) => (
                       <FotoComGorro key={a.lado} size={a.lado} delay={1500} hatScale={0.78} hatAt={[0.5, 0.15]} className={`translate-y-[14%] ${a.onde}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/marca/aura-a-192.png" alt="" width={a.lado} height={a.lado} className="h-full w-full object-contain" draggable={false} />
+                        <img src="/marca/aura-a-192.webp" alt="" width={a.lado} height={a.lado} className="h-full w-full object-contain" draggable={false} />
                       </FotoComGorro>
                     ))}
                   </>

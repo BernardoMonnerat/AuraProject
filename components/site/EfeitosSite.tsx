@@ -6,6 +6,7 @@ import { useEffect } from "react";
  * Vida para todas as páginas do site, sem mexer em cada uma:
  * - seções e cartões surgem suavemente ao entrar na tela (classe .revelado);
  * - cartões (.card) ganham um brilho azul que segue o mouse (variáveis --mx/--my);
+ * - seções fora da tela ganham data-fora e param de se mexer (app/globals.css), para o site ficar leve;
  * - números marcados com data-contar="123" contam do zero quando aparecem.
  * Respeita quem pediu menos movimento no sistema.
  */
@@ -40,6 +41,10 @@ export default function EfeitosSite() {
       });
     }
 
+    // Pausa o que está fora da tela. A folga faz a animação já estar andando quando a seção chega.
+    const pausa = new IntersectionObserver((es) => es.forEach((e) => e.target.toggleAttribute("data-fora", !e.isIntersecting)), { rootMargin: "120px 0px" });
+    main.querySelectorAll("section").forEach((el) => pausa.observe(el));
+
     const mover = (e: PointerEvent) => {
       const card = (e.target as HTMLElement | null)?.closest?.(".card") as HTMLElement | null;
       if (!card) return;
@@ -50,6 +55,7 @@ export default function EfeitosSite() {
     main.addEventListener("pointermove", mover, { passive: true });
     return () => {
       io.disconnect();
+      pausa.disconnect();
       main.removeEventListener("pointermove", mover);
     };
   }, []);

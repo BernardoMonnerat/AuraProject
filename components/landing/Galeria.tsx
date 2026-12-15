@@ -47,7 +47,7 @@ function Stories({ t }: { t: TextoGaleria }) {
               aria-hidden={i !== atual}
               width={720}
               height={880}
-              loading={i === 0 ? "eager" : "lazy"}
+              loading="lazy"
               decoding="async"
               className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ${i === atual ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"}`}
             />

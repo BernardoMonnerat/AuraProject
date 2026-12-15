@@ -33,7 +33,7 @@ export default function Neve({ tela = false, quantos = 60 }: { tela?: boolean; q
     let flocos: { x: number; y: number; r: number; v: number; f: number; o: number }[] = [];
 
     const medir = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1);
       // No celular a barra do navegador muda a altura ao rolar: só refaz a conta quando o tamanho muda de verdade.
       if (canvas.clientWidth === w && Math.abs(canvas.clientHeight - h) < 120) return;
       w = canvas.clientWidth;
@@ -49,7 +49,10 @@ export default function Neve({ tela = false, quantos = 60 }: { tela?: boolean; q
     };
     const lerCor = () => (cor = getComputedStyle(document.documentElement).getPropertyValue("--neve").trim() || cor);
 
+    // 30 quadros por segundo bastam para flocos lentos e gastam metade.
     const passo = (t: number) => {
+      raf = requestAnimationFrame(passo);
+      if (t - antes < 30) return;
       const dt = Math.min(0.05, (t - antes) / 1000);
       antes = t;
       ctx.clearRect(0, 0, w, h);
@@ -66,7 +69,6 @@ export default function Neve({ tela = false, quantos = 60 }: { tela?: boolean; q
         ctx.arc(p.x, p.y, p.r, 0, 6.283);
         ctx.fill();
       }
-      raf = requestAnimationFrame(passo);
     };
     const decidir = () => {
       cancelAnimationFrame(raf);
