@@ -3,7 +3,7 @@
  * Chave por hash com rotação (atual e anterior valem juntas), chave errada repetida do mesmo IP para em 429,
  * limite por chave contado no banco (admin_auditoria) e nada disso aberto ao navegador pelo PostgREST.
  */
-import { area, conferir, sim, novaConta, pedir, json } from "./base.mjs";
+import { area, conferir, sim, novaConta, pedir, json, chat, definirPlano, saldoStudio } from "./base.mjs";
 import { SEGREDOS, URL_APP } from "../comum.mjs";
 
 const t = area("admin");
@@ -89,6 +89,88 @@ t.cenario("banco: navegador não lê a auditoria nem chama as funções", async 
     conferir(negado(fechar), `${quem}: POST /rest/v1/rpc/admin_api_fechar → ${fechar.status}`);
   }
   conferir((await sim.sql("select 1 from admin_auditoria where operador = 'intruso'")).length === 0, "nenhuma linha gravada pelo navegador");
+});
+
+// ------------------------------------------------------------------------------------------------
+t.cenario("clientes: lista, busca, filtro por plano e ficha", async () => {
+  const ana = await novaConta("Ana Admin");
+  const bia = await novaConta("Bia Admin");
+  await definirPlano(bia.id, "pro", { dias: 20 });
+  const todos = await json(await adminApi(`/clientes?busca=${encodeURIComponent("Admin")}`));
+  conferir(
+    todos.dados.porPagina === 50 && todos.dados.itens.some((i) => i.id === ana.id && i.plano === "free") && todos.dados.itens.some((i) => i.id === bia.id && i.plano === "pro" && i.cartao === false),
+    "lista com o plano efetivo de cada conta",
+  );
+  const soPro = await json(await adminApi(`/clientes?plano=pro&busca=${encodeURIComponent(bia.email)}`));
+  conferir(soPro.dados.total === 1 && soPro.dados.itens[0].id === bia.id, "filtro por plano e busca por e-mail");
+  const f = (await json(await adminApi(`/clientes/${bia.id}`))).dados;
+  conferir(f.conta.email === bia.email && f.chat.plano === "pro" && f.chat.efetivo === "pro" && f.studio.saldo === (await saldoStudio(bia.id)) && Array.isArray(f.acoes), "ficha: conta, chat, Studio e ações");
+});
+
+t.cenario("clientes: plano vencido volta a free; membro de equipe herda o Business", async () => {
+  const velha = await novaConta("Vencida Equipe");
+  await definirPlano(velha.id, "pro", { dias: -10 });
+  const fv = (await json(await adminApi(`/clientes/${velha.id}`))).dados;
+  conferir(fv.chat.plano === "pro" && fv.chat.efetivo === "free", "pro vencido há 10 dias → efetivo free, plano pro");
+  const lv = await json(await adminApi(`/clientes?busca=${encodeURIComponent(velha.email)}`));
+  conferir(lv.dados.itens[0]?.plano === "free", "a lista mostra o plano efetivo (free)");
+
+  const gestora = await novaConta("Gestora Equipe");
+  const membro = await novaConta("Membro Equipe");
+  await definirPlano(gestora.id, "business", { dias: 20 });
+  const [eq] = await sim.sql("insert into equipes (dono, nome, assentos) values ($1, 'Time Teste', 12) returning id", [gestora.id]);
+  await sim.sql("insert into equipe_membros (equipe_id, user_id, email, papel, status) values ($1, $2, $3, 'gestor', 'ativo'), ($1, $4, $5, 'membro', 'ativo')", [eq.id, gestora.id, gestora.email, membro.id, membro.email]);
+  const fm = (await json(await adminApi(`/clientes/${membro.id}`))).dados;
+  conferir(fm.chat.efetivo === "business" && fm.chat.viaEquipe === true && fm.chat.plano === "free" && fm.equipe?.papel === "membro", "membro: efetivo business, viaEquipe, papel membro");
+  const lm = await json(await adminApi(`/clientes?busca=${encodeURIComponent(membro.email)}`));
+  conferir(lm.dados.itens[0]?.plano === "business", "a lista também mostra o Business herdado");
+  const fg = (await json(await adminApi(`/clientes/${gestora.id}`))).dados;
+  conferir(
+    fg.equipe?.papel === "gestor" && fg.equipe.usados === 2 && fg.equipe.assentos === 12 && fg.equipe.empresa === true && fg.equipe.membros.some((m) => m.email === membro.email && m.status === "ativo"),
+    "gestora: equipe com membros, usados e Empresa (12 lugares)",
+  );
+});
+
+t.cenario("clientes: id inválido, conta inexistente e busca curta", async () => {
+  conferir((await adminApi("/clientes/nao-e-uuid")).status === 400, "id que não é uuid → 400");
+  conferir((await adminApi("/clientes/00000000-0000-4000-8000-000000000000")).status === 404, "conta inexistente → 404");
+  conferir((await adminApi("/clientes?busca=a")).status === 400, "busca com 1 caractere → 400");
+  conferir((await adminApi("/clientes?busca=" + encodeURIComponent("%"))).status === 400, "busca só com curinga → 400");
+});
+
+t.cenario("clientes: indicação, WhatsApp, Aura Code e ações aparecem sem o conteúdo", async () => {
+  const quem = await novaConta("Quem Indicou");
+  const ind = await novaConta("Indicada Pessoa");
+  await sim.sql("update studio_perfil set indicado_por = $2, indicacao_paga = true where user_id = $1", [ind.id, quem.id]).catch(() => {});
+  const telefone = "5521" + String(Date.now()).slice(-9);
+  await sim.sql("insert into whatsapp_vinculos (user_id, telefone, verificado_em) values ($1, $2, now())", [ind.id, telefone]);
+  const f = (await json(await adminApi(`/clientes/${ind.id}`))).dados;
+  conferir(f.whatsapp === true && f.code.projetos === 0 && f.code.publicados === 0, "whatsapp vira booleano; Aura Code só conta");
+  const texto = JSON.stringify(f);
+  conferir(!texto.includes(telefone), "telefone não sai");
+  conferir(f.indicacao.codigo === null || typeof f.indicacao.codigo === "string", "indicação com código ou vazio");
+});
+
+t.cenario("ficha não traz conversa, IP, telefone nem token", async () => {
+  const u = await novaConta("Reservada");
+  await chat(u, { prompt: "segredo-da-conversa-123" });
+  const texto = await (await adminApi(`/clientes/${u.id}`)).text();
+  conferir(
+    !texto.includes("segredo-da-conversa-123") && !/convite_token|telefone|"ip"|codigo_expira|instrucoes|"arquivos"|"conversa"|"chave"/.test(texto),
+    "nenhum dado de conversa, IP, telefone, token, instruções da empresa nem conteúdo do Aura Code na resposta",
+  );
+});
+
+t.cenario("clientes: curinga na busca é texto; navegador não chama as funções de leitura", async () => {
+  const x = await novaConta("Curinga_Teste");
+  const y = await novaConta("CuringaXTeste");
+  const r = await json(await adminApi(`/clientes?busca=${encodeURIComponent("Curinga_Teste")}`));
+  conferir(r.dados.itens.some((i) => i.id === x.id) && !r.dados.itens.some((i) => i.id === y.id), "o _ da busca não vira curinga");
+  for (const [quem, jwt] of [["anon", undefined], ["conta", x.jwt]]) {
+    const a = await sim.rest("/rpc/admin_clientes", { jwt, metodo: "POST", json: { p_busca: "", p_plano: "", p_limite: 5, p_offset: 0, p_tol: 3, p_tol_cartao: 10 } });
+    const b = await sim.rest("/rpc/admin_plano_efetivo", { jwt, metodo: "POST", json: { p_user: x.id, p_tol: 3, p_tol_cartao: 10 } });
+    conferir(negado(a) && negado(b), `${quem}: admin_clientes ${a.status} e admin_plano_efetivo ${b.status}`);
+  }
 });
 
 await t.rodar();

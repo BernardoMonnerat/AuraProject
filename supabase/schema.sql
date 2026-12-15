@@ -1201,3 +1201,86 @@ end;
 $$;
 revoke execute on function public.admin_api_fechar(bigint, integer, jsonb) from anon, authenticated, public;
 grant execute on function public.admin_api_fechar(bigint, integer, jsonb) to service_role;
+
+-- =====================================================================
+-- Leituras de clientes (lista e ficha). Só a chave de serviço chama; anon/authenticated não têm acesso.
+-- =====================================================================
+
+-- 4. Plano efetivo do chat: o da própria assinatura se ela vale (mesma regra de assinaturaVale em lib/plans.ts:
+--    status active e vencimento vazio ou ainda não passado, com a tolerância de Pix/cartão único em p_tol dias
+--    ou, com assinatura no cartão, p_tol_cartao dias; os números chegam por parâmetro para não repetir lib/plans.ts),
+--    ou business, se for membro ativo de equipe cujo dono tem Business valendo. Senão free.
+create or replace function public.admin_plano_efetivo(p_user uuid, p_tol integer, p_tol_cartao integer)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when p.plano = 'business' then 'business'
+    when exists (
+      select 1
+      from public.equipe_membros m
+      join public.equipes e on e.id = m.equipe_id
+      join public.subscriptions sd on sd.user_id = e.dono
+      where m.user_id = p_user and m.status = 'ativo'
+        and sd.plan = 'business' and sd.status = 'active'
+        and (sd.current_period_end is null
+             or sd.current_period_end + make_interval(days => case when sd.provider_subscription_id is not null then p_tol_cartao else p_tol end) > now())
+    ) then 'business'
+    else coalesce(p.plano, 'free')
+  end
+  from (
+    select (
+      select s.plan
+      from public.subscriptions s
+      where s.user_id = p_user and s.plan in ('pro', 'business') and s.status = 'active'
+        and (s.current_period_end is null
+             or s.current_period_end + make_interval(days => case when s.provider_subscription_id is not null then p_tol_cartao else p_tol end) > now())
+    ) as plano
+  ) p;
+$$;
+revoke execute on function public.admin_plano_efetivo(uuid, integer, integer) from anon, authenticated, public;
+grant execute on function public.admin_plano_efetivo(uuid, integer, integer) to service_role;
+
+-- 5. Lista de clientes: profiles com a assinatura do chat, a do Studio (só se ainda vale) e o saldo de créditos.
+--    p_busca procura em e-mail e nome (ilike; % _ e \ do texto são escapados); p_plano vazio = todos (free, pro, business,
+--    pelo plano efetivo). `total` é a contagem do filtro inteiro, repetida em cada linha. Ordem: mais novas primeiro.
+create or replace function public.admin_clientes(
+  p_busca text, p_plano text, p_limite integer, p_offset integer, p_tol integer, p_tol_cartao integer)
+returns table (id uuid, email text, nome text, criado_em timestamptz, plano text, vence timestamptz, cartao boolean,
+               studio_plano text, saldo_studio integer, total bigint)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with base as (
+    select pr.id, pr.email, pr.full_name as nome, pr.created_at as criado_em,
+           public.admin_plano_efetivo(pr.id, p_tol, p_tol_cartao) as plano,
+           s.plan as plano_chat, s.current_period_end as vence_chat, s.provider_subscription_id as cartao_chat,
+           sa.plano as studio_plano
+    from public.profiles pr
+    left join public.subscriptions s on s.user_id = pr.id and s.plan in ('pro', 'business')
+    left join public.studio_assinaturas sa on sa.user_id = pr.id and sa.status = 'active'
+      and (sa.current_period_end is null
+           or sa.current_period_end + make_interval(days => case when sa.provider_subscription_id is not null then p_tol_cartao else p_tol end) > now())
+    where coalesce(trim(p_busca), '') = ''
+       or pr.email ilike '%' || replace(replace(replace(trim(p_busca), '\', '\\'), '%', '\%'), '_', '\_') || '%' escape '\'
+       or pr.full_name ilike '%' || replace(replace(replace(trim(p_busca), '\', '\\'), '%', '\%'), '_', '\_') || '%' escape '\'
+  ), filtrada as (
+    select * from base where coalesce(p_plano, '') = '' or plano = p_plano
+  )
+  select f.id, f.email, f.nome, f.criado_em, f.plano,
+         case when f.plano_chat is not null then f.vence_chat end as vence,
+         (f.plano_chat is not null and f.cartao_chat is not null) as cartao,
+         f.studio_plano,
+         public.saldo_studio(f.id) as saldo_studio,
+         count(*) over () as total
+  from filtrada f
+  order by f.criado_em desc, f.id
+  limit greatest(coalesce(p_limite, 50), 1) offset greatest(coalesce(p_offset, 0), 0);
+$$;
+revoke execute on function public.admin_clientes(text, text, integer, integer, integer, integer) from anon, authenticated, public;
+grant execute on function public.admin_clientes(text, text, integer, integer, integer, integer) to service_role;
