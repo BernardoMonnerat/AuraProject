@@ -541,3 +541,15 @@ body {
   .topo-palavra, .topo-linha2, .topo-varredura, .topo-onda, .topo-halo { animation: none !important; }
   .topo-varredura, .topo-onda { display: none; }
 }
+
+/* ---------- Textos em outros idiomas ----------
+   Alemão, russo, francês… têm palavras bem mais longas que o português: sem isto elas estouram cartões e colunas
+   estreitas. Português e inglês ficam como sempre foram (só a quebra de emergência de palavra gigante). */
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, td, th, figcaption, blockquote, label, summary) {
+    overflow-wrap: break-word;
+  }
+  html:not(:lang(pt)):not(:lang(en)) :where(h1, h2, h3, h4, h5, h6, p, li, dd, td, figcaption, blockquote, summary) {
+    hyphens: auto;
+  }
+}

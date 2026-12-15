@@ -334,7 +334,7 @@ export default function AuraEmUso({ t, fotos, lang = "pt" }: { t: Demo; fotos: s
                     <span className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${ativo ? "bg-primary/15 text-primary" : "text-muted"}`}>
                       <Icone size={17} />
                     </span>
-                    <span className={`text-[10px] ${ativo ? "text-text" : "text-muted"}`}>{nome}</span>
+                    <span className={`w-full px-0.5 text-center text-[10px] leading-tight [hyphens:auto] [overflow-wrap:anywhere] ${ativo ? "text-text" : "text-muted"}`}>{nome}</span>
                   </span>
                 );
               })}

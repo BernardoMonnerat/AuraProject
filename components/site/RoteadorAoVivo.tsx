@@ -82,9 +82,9 @@ export default function RoteadorAoVivo({ lang }: { lang: "pt" | "en" }) {
 
       <div className="mt-5 rounded-2xl border border-line bg-bg/60 p-4" aria-live="polite">
         <p className="text-xs text-muted">{t.escolhe}</p>
-        <p key={d.model.id} className="fade-up mt-1 flex items-center gap-2 text-xl font-semibold">
+        <p key={d.model.id} className="fade-up mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xl font-semibold">
           <Sparkles size={18} className="text-sky" aria-hidden="true" /> {d.model.label}
-          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-sky">{t.tipo[d.category]}</span>
+          <span className="whitespace-nowrap rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-sky">{t.tipo[d.category]}</span>
         </p>
         <p className="mt-1.5 text-sm text-muted">{t.porque[d.category]}</p>
       </div>

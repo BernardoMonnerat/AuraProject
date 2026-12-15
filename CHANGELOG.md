@@ -14,6 +14,17 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.1.1] - 2026-12-14
+
+### Corrigido
+- Textos encaixados nos botões, selos e menus em todos os idiomas (conferido em 12 páginas × 10 idiomas, no celular e no computador):
+  - menu do topo não quebra mais linha nem passa da tela entre 1024 e 1280 px (francês, alemão, espanhol);
+  - botão "Ver planos" da barra fixa do celular numa linha só;
+  - selo redondo da página de estudantes cabe palavras longas ("Kostenlos", "Бесплатно");
+  - selo do tipo de tarefa em "Como funciona" e sugestões do Aura Code não ficam mais espremidos;
+  - a página do Aura Code não rola mais para o lado no celular;
+  - palavras longas de alemão, russo, francês etc. quebram com hífen em vez de estourar cartões estreitos.
+
 ## [2.1.0] - 2026-12-14
 
 ### Mudado

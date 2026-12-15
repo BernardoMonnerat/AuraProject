@@ -82,7 +82,7 @@ export default function Nav({
           <AuraWordmark size={13} />
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-muted lg:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-3 whitespace-nowrap text-[13px] text-muted lg:flex xl:gap-6 xl:text-sm" aria-label="Principal">
           <Link href={links.como} aria-current={ehAtual(links.como)} className="transition-colors hover:text-text aria-[current=page]:text-text">
             {tp.produto}
           </Link>
@@ -124,13 +124,13 @@ export default function Nav({
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden shrink-0 items-center gap-2 whitespace-nowrap md:flex lg:max-xl:gap-1.5">
           <SeletorIdioma t={t} atual={lang} opcoes={idiomas} />
           <BotaoTema t={t} />
-          <Button variant="ghost" size="sm" href="/login">
+          <Button variant="ghost" size="sm" href="/login" className="lg:max-xl:px-2">
             {t.signIn}
           </Button>
-          <Button size="sm" href="/app">
+          <Button size="sm" href="/app" className="lg:max-xl:px-3">
             {t.cta}
           </Button>
         </div>

@@ -137,7 +137,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
           {s.provas.map((p) => (
             <div key={p.rotulo} className="relative overflow-hidden rounded-2xl border border-dashed border-[#f5b14c]/40 bg-[#1a1230] p-6 text-center">
               <dt className="sr-only">{p.rotulo}</dt>
-              <dd className="mx-auto grid size-28 rotate-[-8deg] place-items-center rounded-full border-4 border-double border-[#f5b14c] text-2xl font-black text-[#f5b14c]">
+              <dd className={`mx-auto grid size-28 rotate-[-8deg] place-items-center rounded-full border-4 border-double border-[#f5b14c] px-2 text-center font-black leading-none text-[#f5b14c] ${p.valor.length > 8 ? "text-base" : p.valor.length > 6 ? "text-lg" : "text-2xl"}`}>
                 {p.valor}
               </dd>
               <dd className="mt-4 text-sm text-white/75">{p.rotulo}</dd>

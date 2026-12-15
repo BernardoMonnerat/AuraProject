@@ -99,7 +99,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="mesh border-t border-line" aria-labelledby="ideias-code">
+      <section className="mesh overflow-x-clip border-t border-line" aria-labelledby="ideias-code">
         <div className="mx-auto max-w-content px-5 pb-10 pt-20">
           <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.ideiasTitulo)}</h2>
           <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : "Pick a kind of site, see the sample request and what Aura builds from it."}</p>
@@ -114,7 +114,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
           <ul className="flex flex-wrap gap-3">
             {s.ideias.map((ideia) => (
               <li key={ideia}>
-                <Link href="/app/code" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm transition-colors hover:border-primary/50 hover:text-primary">
+                <Link href="/app/code" className="inline-flex items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-2 text-left text-sm transition-colors hover:border-primary/50 hover:text-primary">
                   <Sparkles size={14} className="text-sky" aria-hidden="true" /> {ideia}
                 </Link>
               </li>

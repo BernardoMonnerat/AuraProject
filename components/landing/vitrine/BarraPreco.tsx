@@ -35,7 +35,7 @@ export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos:
       aria-hidden={!ver}
     >
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-5 py-3 pr-20 sm:pr-[250px]">
-        <p className="text-sm text-muted">
+        <p className="min-w-0 text-sm text-muted">
           <s className="mr-2 hidden text-xs decoration-[#f87171] decoration-2 md:inline">{t.ancora}</s>
           <span className="hidden sm:inline">{t.antes} </span>
           <span className="text-xl font-semibold text-text">{t.preco}</span>
@@ -44,7 +44,7 @@ export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos:
         <Link
           href={planos}
           tabIndex={ver ? 0 : -1}
-          className="inline-flex h-11 items-center rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-6 text-sm font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_30px_-8px_rgba(37,99,235,0.9)] hover:brightness-110"
+          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-4 text-xs font-semibold uppercase tracking-[0.06em] text-white sm:px-6 sm:text-sm sm:tracking-[0.08em] shadow-[0_0_30px_-8px_rgba(37,99,235,0.9)] hover:brightness-110"
         >
           {t.cta}
         </Link>
