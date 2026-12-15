@@ -2,13 +2,14 @@
 
 // Magic UI (sparkles-text), licença MIT: https://magicui.design/docs/components/sparkles-text (também no 21st.dev).
 
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
 import {
   useEffect,
   useState,
   type CSSProperties,
   type ReactElement,
 } from "react"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -23,7 +24,7 @@ interface Sparkle {
 }
 
 const Sparkle: React.FC<Sparkle> = ({ id, x, y, color, delay, scale }) => {
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useMovimentoReduzido()
 
   return (
     <motion.svg
@@ -109,7 +110,7 @@ export const SparklesText: React.FC<SparklesTextProps> = ({
   ...props
 }) => {
   const [sparkles, setSparkles] = useState<Sparkle[]>([])
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion = useMovimentoReduzido()
 
   useEffect(() => {
     const generateStar = (): Sparkle => {

@@ -121,7 +121,7 @@ export default function Conexoes({ t, href }: { t: Demo["conexoes"]; href: strin
             {t.titulo[0]} <span className={DESTAQUE}>{t.titulo[1]}</span>
             <br className="hidden sm:block" /> {t.titulo[2]} <span className={DESTAQUE}>{t.titulo[3]}</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/70">{t.sub}</p>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/80">{t.sub}</p>
 
           {/* No celular os ladrilhos viram uma fileira */}
           <ul className="mt-8 flex flex-wrap justify-center gap-2.5 lg:hidden">
@@ -143,7 +143,7 @@ export default function Conexoes({ t, href }: { t: Demo["conexoes"]; href: strin
               {!enviando && <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-white" />}
             </p>
             <div className="mt-3 flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-white/70">
+              <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-white/80">
                 <Plus size={15} />
               </span>
               <span

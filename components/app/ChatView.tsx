@@ -457,7 +457,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             {...(logado ? { equipe, onEquipe: setEquipe } : {})}
           />
           <BarraPlano className="mt-2" />
-          <p className="mt-2 hidden text-center text-[11px] text-muted/60 sm:block">
+          <p className="mt-2 hidden text-center text-[11px] text-muted sm:block">
             {t.chat.aviso}
           </p>
         </div>

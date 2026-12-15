@@ -44,8 +44,8 @@ export default async function ModelsPage() {
                 ))}
               </dl>
               <div className="mt-4 flex items-center justify-between text-[11px]">
-                <code className="truncate text-muted/70">{m.openRouterId}</code>
-                <span className={status === "available" ? "text-emerald-300" : status === "missing" ? "text-amber-300" : "text-muted"}>
+                <code className="truncate text-muted">{m.openRouterId}</code>
+                <span className={status === "available" ? "text-emerald-700 dark:text-emerald-300" : status === "missing" ? "text-amber-700 dark:text-amber-300" : "text-muted"}>
                   {status === "available" ? t.modelos.disponivel : status === "missing" ? t.modelos.conferirId : t.modelos.naoVerificado}
                 </span>
               </div>
@@ -54,7 +54,7 @@ export default async function ModelsPage() {
         })}
       </div>
 
-      <p className="mt-8 text-xs text-muted/70">
+      <p className="mt-8 text-xs text-muted">
         {t.modelos.verificadoEm(LAST_VERIFIED)} {t.modelos.aviso}
       </p>
     </div>

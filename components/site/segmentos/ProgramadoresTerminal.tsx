@@ -17,9 +17,9 @@ export function ProgramadoresTerminal({ t }: { t: LinhasTerminal }) {
   return (
     <Terminal className="font-mono shadow-[0_30px_80px_-30px_rgba(74,222,128,0.35)]">
       <TypingAnimation className="text-[#e5ffe9]" duration={28}>{`$ ${t.comando}`}</TypingAnimation>
-      <AnimatedSpan className="text-white/50">{t.lendo}</AnimatedSpan>
+      <AnimatedSpan className="text-white/75">{t.lendo}</AnimatedSpan>
       <AnimatedSpan className="text-[#4ade80]">{`✔ ${t.escolhida}`}</AnimatedSpan>
-      <AnimatedSpan className="text-white/60">{`  ${t.motivo}`}</AnimatedSpan>
+      <AnimatedSpan className="text-white/75">{`  ${t.motivo}`}</AnimatedSpan>
       <AnimatedSpan className="text-[#2f9e73]">{`ℹ ${t.raiox}`}</AnimatedSpan>
       {t.diff.map((d, i) => (
         <AnimatedSpan key={i} className={d.sinal === "+" ? "text-[#4ade80]" : "text-[#f87171]"}>

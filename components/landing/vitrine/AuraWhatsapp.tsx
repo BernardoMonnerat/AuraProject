@@ -1,7 +1,8 @@
 "use client";
 
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, CheckCheck, ChevronLeft, FileText, Forward, Mic, Phone, Play, Plus, Camera, Video } from "lucide-react";
 import type { Lang } from "@/lib/landing-copy";
 import { useTr } from "@/components/site/Frases";
@@ -173,7 +174,7 @@ function Negrito({ texto }: { texto: string }) {
 const ONDA = [4, 9, 14, 7, 11, 16, 6, 12, 15, 8, 5, 13, 10, 16, 7, 11, 5, 9, 14, 6, 12, 8, 4, 10];
 
 function Bolha({ m, t }: { m: Msg; t: Textos }) {
-  const hora = <span className="ml-2 inline-flex translate-y-1 items-center gap-0.5 whitespace-nowrap text-[9px] text-white/50">09:41{m.de === "eu" && <CheckCheck className="size-3 text-sky-300" aria-hidden />}</span>;
+  const hora = <span className="ml-2 inline-flex translate-y-1 items-center gap-0.5 whitespace-nowrap text-[9px] text-white/75">09:41{m.de === "eu" && <CheckCheck className="size-3 text-sky-300" aria-hidden />}</span>;
   if (m.de === "aura") {
     return (
       <div className="max-w-[86%] self-start rounded-lg rounded-tl-none bg-[#202c33] px-2.5 py-1.5 text-[11.5px] leading-[1.45] text-white/90 shadow-sm">
@@ -185,7 +186,7 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
               <FileText className="size-6 shrink-0 text-sky-300" aria-hidden />
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-medium">{m.arquivo}</p>
-                <p className="text-[9px] text-white/50">iCalendar</p>
+                <p className="text-[9px] text-white/75">iCalendar</p>
               </div>
             </div>
             <p>
@@ -198,7 +199,7 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold">{m.titulo}</p>
-                <p className="text-[9.5px] text-white/60">{m.detalhe}</p>
+                <p className="text-[9.5px] text-white/75">{m.detalhe}</p>
               </div>
             </div>
             <p className="mt-1 flex items-center gap-1 text-[9.5px] text-emerald-300">
@@ -206,7 +207,7 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
             </p>
           </>
         )}
-        <p className="mt-0.5 flex items-center justify-end gap-1 text-[9px] italic text-white/45">
+        <p className="mt-0.5 flex items-center justify-end gap-1 text-[9px] italic text-white/75">
           — {m.ia}
           {hora}
         </p>
@@ -216,7 +217,7 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
   return (
     <div className="max-w-[86%] self-end rounded-lg rounded-tr-none bg-[#005c4b] px-2.5 py-1.5 text-[11.5px] leading-[1.45] text-white shadow-sm">
       {"encaminhada" in m && m.encaminhada ? (
-        <p className="mb-0.5 flex items-center gap-1 text-[9.5px] italic text-white/60">
+        <p className="mb-0.5 flex items-center gap-1 text-[9.5px] italic text-white/75">
           <Forward className="size-3" aria-hidden /> {t.encaminhada}
         </p>
       ) : null}
@@ -237,7 +238,7 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
               <span key={i} className="w-[2px] rounded-full bg-white/60" style={{ height: h }} />
             ))}
           </div>
-          <span className="text-[9.5px] text-white/60">{m.duracao}</span>
+          <span className="text-[9.5px] text-white/75">{m.duracao}</span>
           {hora}
         </div>
       )}
@@ -247,7 +248,7 @@ function Bolha({ m, t }: { m: Msg; t: Textos }) {
             <div className="grid h-8 w-7 shrink-0 place-items-center rounded-sm bg-red-500 text-[7px] font-bold">PDF</div>
             <div className="min-w-0">
               <p className="truncate text-[11px] font-medium">{m.nome}</p>
-              <p className="text-[9px] text-white/55">{m.info}</p>
+              <p className="text-[9px] text-white/75">{m.info}</p>
             </div>
           </div>
           {m.legenda && (
@@ -291,7 +292,7 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
   const [ativo, setAtivo] = useState(0);
   const [pausado, setPausado] = useState(false);
   const [visivel, setVisivel] = useState(false);
-  const reduzir = useReducedMotion();
+  const reduzir = useMovimentoReduzido();
   const ref = useRef<HTMLElement>(null);
 
   // Só gira sozinho quando a seção está na tela (e para quando a pessoa passa o mouse ou escolhe um item).
@@ -340,10 +341,10 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
                     aria-pressed={sel}
                     className="flex w-full items-start gap-4 py-3 text-left sm:gap-5 sm:py-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky/60"
                   >
-                    <span className={`mt-1.5 font-mono text-xs ${sel ? "text-sky" : "text-muted/70"}`}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className={`mt-1.5 font-mono text-xs ${sel ? "text-sky" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
                     <span>
                       <span className={`block text-base transition-colors sm:text-xl ${sel ? "font-medium text-text" : "text-muted"}`}>{it.pergunta}</span>
-                      <span className={`mt-1 hidden text-sm transition-colors sm:block ${sel ? "text-text/80" : "text-muted/70"}`}>{it.pedido}</span>
+                      <span className={`mt-1 hidden text-sm transition-colors sm:block ${sel ? "text-text/80" : "text-muted"}`}>{it.pedido}</span>
                     </span>
                   </button>
                   {sel && (
@@ -378,10 +379,10 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
                   <img src="/marca/aura-a-64.png" alt="" className="size-7 rounded-full bg-[#0b1a33] p-1" />
                   <div className="min-w-0 flex-1 leading-tight">
                     <p className="text-[12px] font-semibold">Aura</p>
-                    <p className="text-[9.5px] text-white/55">{t.online}</p>
+                    <p className="text-[9.5px] text-white/75">{t.online}</p>
                   </div>
-                  <Video className="size-4 text-white/70" aria-hidden />
-                  <Phone className="size-3.5 text-white/70" aria-hidden />
+                  <Video className="size-4 text-white/80" aria-hidden />
+                  <Phone className="size-3.5 text-white/80" aria-hidden />
                 </div>
                 <div
                   className="flex flex-1 flex-col justify-end gap-2 overflow-hidden px-3 py-3"
@@ -405,8 +406,8 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
                   </AnimatePresence>
                 </div>
                 <div className="flex items-center gap-2 bg-[#0b141a] px-2.5 pb-4 pt-2">
-                  <Plus className="size-4 text-white/60" aria-hidden />
-                  <div className="flex flex-1 items-center justify-between rounded-full bg-[#202c33] px-3 py-1.5 text-[11px] text-white/45">
+                  <Plus className="size-4 text-white/75" aria-hidden />
+                  <div className="flex flex-1 items-center justify-between rounded-full bg-[#202c33] px-3 py-1.5 text-[11px] text-white/75">
                     {t.mensagem}
                     <Camera className="size-3.5" aria-hidden />
                   </div>

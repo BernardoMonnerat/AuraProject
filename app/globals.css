@@ -22,6 +22,8 @@
   --shadow: 2 12 9;
   --node-bg: 14 40 33;
   --neve: 255 255 255;
+  --primary-texto: 255 150 150;
+  --sky-texto: 242 200 116;
 }
 .light {
   color-scheme: light;
@@ -41,6 +43,8 @@
   --shadow: 84 40 30;
   --node-bg: 255 255 255;
   --neve: 158 184 190;
+  --primary-texto: 160 22 42;
+  --sky-texto: 20 104 74;
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -232,7 +236,7 @@ body {
 .md ol { list-style: decimal; padding-left: 1.4em; }
 .md li + li { margin-top: 0.25em; }
 .md a {
-  color: #f5cf86;
+  color: rgb(var(--sky-texto));
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -395,6 +399,8 @@ body {
   color: #fbf6ec;
   --sky: 242 200 116;
   --accent: 224 168 72;
+  --primary-texto: 255 150 150;
+  --sky-texto: 242 200 116;
 }
 .light .noite-aura .text-gradient { background: linear-gradient(90deg, #ffe9b8 0%, #f4c56a 45%, #ff9a8f 100%); background-size: 140% 100%; -webkit-background-clip: text; background-clip: text; }
 /* Barrinha de progresso dos stories (seção "Por dentro da Aura"). */

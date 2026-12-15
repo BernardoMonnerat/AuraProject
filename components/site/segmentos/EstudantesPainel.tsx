@@ -36,7 +36,7 @@ export function EstudantesPainel({ t }: { t: TextosPainel }) {
         />
         <div>
           <p className="text-sm font-semibold text-white">{t.titulo}</p>
-          <p className="mt-1 text-sm text-white/60">{t.meta}</p>
+          <p className="mt-1 text-sm text-white/75">{t.meta}</p>
         </div>
       </div>
       <div className="relative mt-5 h-[300px] overflow-hidden">
@@ -48,7 +48,7 @@ export function EstudantesPainel({ t }: { t: TextosPainel }) {
               </span>
               <figcaption className="min-w-0">
                 <p className="text-sm font-semibold text-white">{a.titulo}</p>
-                <p className="mt-0.5 text-[13px] leading-snug text-white/65">{a.texto}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-white/80">{a.texto}</p>
               </figcaption>
             </figure>
           ))}

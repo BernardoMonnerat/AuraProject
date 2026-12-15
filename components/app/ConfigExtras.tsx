@@ -26,7 +26,7 @@ export default function ConfigExtras({ nome, email }: { nome: string; email: str
           <p className="mt-2 text-lg font-medium">{t.planos[uso.plano] ?? uso.plano}</p>
           <Medidor rotulo={t.config.usoHoje} pct={Math.round((uso.hoje.usadas / Math.max(1, uso.hoje.limite)) * 100)} texto={`${uso.hoje.usadas} / ${uso.hoje.limite}`} />
           {uso.plano !== "free" && <Medidor rotulo={t.config.usoMes} pct={uso.mesPct} texto={`${uso.mesPct}%`} />}
-          {uso.premiumEsgotado && <p className="mt-3 text-sm text-amber-300">{t.barra.premiumEsgotado}</p>}
+          {uso.premiumEsgotado && <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">{t.barra.premiumEsgotado}</p>}
           {uso.plano === "free" && (
             <Link href="/app/upgrade" className={`${botao} mt-4 bg-aura-gradient text-white hover:brightness-110`}>
               {t.barra.assinar}
@@ -111,7 +111,7 @@ function Pacote({ nome, email, lang, ok }: { nome: string; email: string; lang: 
         <p className="mt-3 text-sm text-muted">{t.pacoteSoAssinante}</p>
       ) : pix ? (
         <div className="mt-4">
-          {estado === "demo" && <p className="mb-2 text-sm text-amber-300">{t.demo}</p>}
+          {estado === "demo" && <p className="mb-2 text-sm text-amber-700 dark:text-amber-300">{t.demo}</p>}
           {pix.qr && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`data:image/png;base64,${pix.qr}`} alt="QR Code Pix" className="mb-3 h-44 w-44 rounded-xl bg-white p-2" />

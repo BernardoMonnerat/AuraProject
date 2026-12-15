@@ -1,7 +1,8 @@
 "use client";
 
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import Button from "@/components/ui/Button";
 import type { NatalTexto } from "@/lib/natal-texto";
@@ -29,7 +30,7 @@ function estampa(tipo: string, cor: string) {
  */
 export default function Presentes({ t, globo }: { t: NatalTexto["presentes"]; globo: NatalTexto["globo"] }) {
   const [aberto, setAberto] = useState(0);
-  const calmo = useReducedMotion();
+  const calmo = useMovimentoReduzido();
   const item = t.itens[aberto];
   const espera = useRef(0);
   useEffect(() => () => window.clearTimeout(espera.current), []);

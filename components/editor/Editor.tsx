@@ -688,12 +688,12 @@ export default function Editor() {
 
       {/* Linha do tempo */}
       <div className="flex h-[34%] min-h-[150px] shrink-0 flex-col border-t border-line md:h-[38%] md:min-h-[190px]">
-        <div className="flex shrink-0 items-center gap-2 bg-[#0b1020] px-3 py-1 text-white/70">
+        <div className="flex shrink-0 items-center gap-2 bg-[#0b1020] px-3 py-1 text-white/80">
           <span className="hidden text-[10px] uppercase tracking-wider sm:inline">{t.zoom}</span>
           <button type="button" onClick={() => setPxs((p) => Math.max(6, p / 1.25))} aria-label={`${t.zoom} -`} className="grid h-7 w-7 place-items-center rounded hover:bg-white/10"><ZoomOut size={14} /></button>
           <input type="range" min={6} max={240} value={pxs} onChange={(ev) => setPxs(Number(ev.target.value))} className="w-24 accent-blue-500 sm:w-28" aria-label={t.zoom} />
           <button type="button" onClick={() => setPxs((p) => Math.min(240, p * 1.25))} aria-label={`${t.zoom} +`} className="grid h-7 w-7 place-items-center rounded hover:bg-white/10"><ZoomIn size={14} /></button>
-          <span className="ml-auto hidden text-[10px] text-white/40 lg:inline">{t.atalhos}</span>
+          <span className="ml-auto hidden text-[10px] text-white/75 lg:inline">{t.atalhos}</span>
         </div>
         <div className="min-h-0 flex-1">
           <LinhaDoTempo e={e} t={t} tempo={tempo} pxs={pxs} sel={sel} compacto={celular} onSel={setSel} onTempo={(s) => { if (tocandoRef.current) tocar(false); irPara(s); }} mudar={mudar} comecarMudanca={comecarMudanca} />

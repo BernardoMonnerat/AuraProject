@@ -54,9 +54,9 @@ export function BarraPlano({ className }: { className?: string }) {
         <Sparkles size={11} className="text-primary" /> {nome}
       </span>
       {uso.plano === "visitante" || uso.plano === "free" ? (
-        <span className={pouco ? "text-amber-300" : undefined}>{t.barra.hoje(uso.hoje.restantes, uso.hoje.limite)}</span>
+        <span className={pouco ? "text-amber-700 dark:text-amber-300" : undefined}>{t.barra.hoje(uso.hoje.restantes, uso.hoje.limite)}</span>
       ) : (
-        <span className={uso.mesPct >= 80 ? "text-amber-300" : undefined}>{t.barra.mes(uso.mesPct)}</span>
+        <span className={uso.mesPct >= 80 ? "text-amber-700 dark:text-amber-300" : undefined}>{t.barra.mes(uso.mesPct)}</span>
       )}
       {uso.plano === "visitante" && (
         <>

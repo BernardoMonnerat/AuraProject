@@ -39,12 +39,12 @@ export default function Economize({ lang }: { lang: Lang }) {
                     )}
                     {i.name}
                   </span>
-                  <span className="tabular text-sm text-red-400 line-through decoration-red-400/70">{brl(i.price, lang)}</span>
+                  <span className="tabular text-sm text-red-700 line-through decoration-red-500/70 dark:text-red-400">{brl(i.price, lang)}</span>
                 </li>
               ))}
               <li className="flex items-center justify-between pt-3 text-sm font-semibold">
                 <span>{t.total}</span>
-                <span className="tabular text-red-400 line-through decoration-red-400/70">{brl(total, lang)}</span>
+                <span className="tabular text-red-700 line-through decoration-red-500/70 dark:text-red-400">{brl(total, lang)}</span>
               </li>
             </ul>
           </div>

@@ -127,7 +127,7 @@ export default function Marketing({ lang, segmento }: PropsSegmento) {
                         <span className="size-2 rounded-full" style={{ background: CORES_IA[v.ia] }} /> {v.ia}
                       </span>
                       {melhor && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ff4fa3] px-2 py-0.5 font-semibold text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ff4fa3] px-2 py-0.5 font-semibold text-[#1d0b1c]">
                           <Check size={11} aria-hidden /> {t.escolhida}
                         </span>
                       )}
@@ -231,8 +231,8 @@ export default function Marketing({ lang, segmento }: PropsSegmento) {
               className={`w-64 rounded-[2rem] p-6 text-center shadow-xl ${["-rotate-3 bg-[#ff4fa3]", "rotate-2 bg-[#ed6176]", "-rotate-1 bg-[#ff8a5c]"][i % 3]}`}
             >
               <dt className="sr-only">{p.rotulo}</dt>
-              <dd className="text-5xl font-bold tracking-tight text-white">{p.valor}</dd>
-              <dd className="mt-2 text-sm font-medium text-white/90">{p.rotulo}</dd>
+              <dd className="text-5xl font-bold tracking-tight text-[#1d0b1c]">{p.valor}</dd>
+              <dd className="mt-2 text-sm font-semibold text-[#1d0b1c]">{p.rotulo}</dd>
             </div>
           ))}
         </dl>

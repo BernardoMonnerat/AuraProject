@@ -129,7 +129,7 @@ export default function PainelEquipe() {
                   {enviando ? <Loader2 size={15} className="animate-spin" /> : <UserPlus size={15} />} {t.convidar}
                 </button>
               </div>
-              {d.equipe.usados >= d.equipe.assentos && <p className="mt-2 text-sm text-amber-300">{t.semLugar}</p>}
+              {d.equipe.usados >= d.equipe.assentos && <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">{t.semLugar}</p>}
               {aviso && <p className="mt-2 text-sm text-red-300">{aviso}</p>}
               {link && (
                 <div className="mt-3 rounded-xl border border-primary/30 bg-aura-soft p-3">
@@ -199,7 +199,7 @@ export default function PainelEquipe() {
                     <p className="truncate text-sm font-medium">{m.email}</p>
                     <p className="mt-0.5 text-xs text-muted">
                       {m.papel === "gestor" ? t.gestor : t.membro} ·{" "}
-                      <span className={m.status === "convidado" ? "text-amber-300" : "text-primary"}>{m.status === "convidado" ? (m.vencido ? t.conviteVencido : t.convidado) : t.ativo}</span>
+                      <span className={m.status === "convidado" ? "text-amber-700 dark:text-amber-300" : "text-primary"}>{m.status === "convidado" ? (m.vencido ? t.conviteVencido : t.convidado) : t.ativo}</span>
                       {m.status === "ativo" && ` · ${t.mensagensMes(m.mensagensMes)}`}
                     </p>
                   </div>

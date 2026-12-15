@@ -119,7 +119,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
                 </p>
                 <div className="px-5 py-4">
                   <p className="text-[15px] leading-8 text-white">“{c.pedido}”</p>
-                  <p className="mt-1 text-sm leading-8 text-white/60">
+                  <p className="mt-1 text-sm leading-8 text-white/75">
                     <span className="font-semibold text-[#f9e3b9]">{t.escolhida}: {c.ia}</span> · {c.motivo}
                   </p>
                   <p className="flex items-start gap-2 text-sm leading-8 text-[#fde7c2]">

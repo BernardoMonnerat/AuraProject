@@ -1,7 +1,8 @@
 "use client";
 
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
 import React, { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 
 /**
  * Moldura que "levanta" ao rolar a página: começa inclinada para trás e fica de frente conforme a pessoa rola.
@@ -13,7 +14,7 @@ export const ContainerScroll = ({ titleComponent, children }: { titleComponent: 
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start end", "center center"] });
   const [isMobile, setIsMobile] = React.useState(false);
-  const parado = useReducedMotion();
+  const parado = useMovimentoReduzido();
 
   React.useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768);

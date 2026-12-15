@@ -1,10 +1,10 @@
 "use client";
 
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import {
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -635,7 +635,7 @@ const grainTile = () => {
 
 export function StoneHouseScrollHero({ lang = "en" }: { lang?: Lang }) {
   const c = COPY[lang];
-  const calm = useReducedMotion() ?? false;
+  const calm = useMovimentoReduzido();
   const ringId = useId().replace(/:/g, "");
   const segment = useRef<HTMLDivElement>(null);
   const frameBox = useRef<HTMLDivElement>(null);

@@ -50,6 +50,11 @@ export default {
         "chart-4": "#e3a93f",
         "chart-5": "#d23a48",
       },
+      // Como letra, o azul da marca clareia no escuro e o azul-céu escurece no claro (contraste de leitura). Fundos e bordas não mudam.
+      textColor: {
+        primary: v("primary-texto"),
+        sky: v("sky-texto"),
+      },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         destaque: ["var(--font-destaque)", "Georgia", "serif"],

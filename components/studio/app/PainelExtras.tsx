@@ -15,7 +15,7 @@ export default function PainelExtras({
 }) {
   const t = STUDIO_TEXTO[lang].app;
   const caixa = (ativo: boolean, desligado = false) => `flex w-full items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition-colors ${desligado ? "opacity-50" : ""} ${ativo ? "border-primary/60 bg-primary/[0.07]" : "border-line hover:border-ink/20"}`;
-  const campo = "mt-2 w-full rounded-lg border border-line bg-bg px-2.5 py-2 text-xs outline-none placeholder:text-muted/50 focus:border-primary";
+  const campo = "mt-2 w-full rounded-lg border border-line bg-bg px-2.5 py-2 text-xs outline-none placeholder:text-muted/90 focus:border-primary";
   const cr = (n: number) => <span className="ml-auto shrink-0 tabular-nums text-muted">+{n} cr</span>;
 
   return (

@@ -135,7 +135,7 @@ export default function Composer({ value, onChange, onSend, onStop, busy, mode, 
           }
         }}
         placeholder={placeholder ?? t.composer.placeholder}
-        className="block max-h-[240px] w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed text-text placeholder:text-muted/60 focus:outline-none"
+        className="block max-h-[240px] w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed text-text placeholder:text-muted/90 focus:outline-none"
       />
       <div className="flex items-center gap-1 px-2.5 pb-2.5 pt-1.5">
         <div className="relative">

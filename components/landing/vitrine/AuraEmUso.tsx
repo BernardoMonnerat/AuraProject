@@ -69,7 +69,7 @@ export function FotoExemplo({ i, src, rotulo, selo, visivel = true, className = 
 
 function Passo({ texto, estado }: { texto: string; estado: "feito" | "agora" | "depois" }) {
   return (
-    <li className={`flex items-center gap-2.5 text-[13px] transition-colors duration-300 ${estado === "depois" ? "text-muted/60" : estado === "agora" ? "text-text" : "text-muted"}`}>
+    <li className={`flex items-center gap-2.5 text-[13px] transition-colors duration-300 ${estado === "depois" ? "text-muted" : estado === "agora" ? "text-text" : "text-muted"}`}>
       {estado === "feito" ? (
         <CheckCircle2 size={16} className="shrink-0 text-primary" aria-hidden="true" />
       ) : estado === "agora" ? (
@@ -176,7 +176,7 @@ function ResultadoCode({ t, ms, inicio, lang }: { t: Demo["cenas"]["code"]; ms: 
           <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
           <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
           <span className="h-2 w-2 rounded-full bg-[#28c840]" />
-          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[10px] text-black/50">{t.endereco}</span>
+          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[10px] text-black/70">{t.endereco}</span>
         </div>
         <PreviaRolando lang={lang} progresso={progresso} />
         <span className="absolute bottom-1.5 right-1.5 rounded bg-black/45 px-1.5 py-0.5 text-[9px] font-medium text-white/85 backdrop-blur-sm">{t.ilustrativo}</span>
@@ -360,14 +360,14 @@ export default function AuraEmUso({ t, fotos, lang = "pt" }: { t: Demo; fotos: s
               <p className="mt-3 flex items-center justify-between px-5 text-[11px] text-muted">
                 {t.lateral.historico} <Search size={13} />
               </p>
-              <p className="mt-2 px-5 text-[10px] uppercase tracking-wider text-muted/70">{t.lateral.hoje}</p>
+              <p className="mt-2 px-5 text-[10px] uppercase tracking-wider text-muted">{t.lateral.hoje}</p>
               <ul className="mt-1 min-h-0 flex-1 overflow-hidden px-3">
                 {historico.map((h, i) => (
                   <li key={h} className={`truncate rounded-lg px-2 py-1.5 text-[12.5px] transition-colors ${i === ativoHist ? "bg-primary/10 font-medium text-text" : "text-muted"}`}>
                     {h}
                   </li>
                 ))}
-                <li className="px-2 pb-1 pt-3 text-[10px] uppercase tracking-wider text-muted/70">{t.lateral.semana}</li>
+                <li className="px-2 pb-1 pt-3 text-[10px] uppercase tracking-wider text-muted">{t.lateral.semana}</li>
                 {t.lateral.itens.map((h) => (
                   <li key={h} className="truncate rounded-lg px-2 py-1.5 text-[12.5px] text-muted">
                     {h}

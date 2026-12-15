@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
+import { motion } from "motion/react";
 import FotoComGorro from "@/components/natal/FotoComGorro";
 import ProviderMark from "@/components/ui/ProviderMark";
 
@@ -25,7 +26,7 @@ const BOLAS: { id: string; fio: number; vidro: string }[] = [
 ];
 
 export default function TopoLeque() {
-  const reduzir = useReducedMotion();
+  const reduzir = useMovimentoReduzido();
   return (
     <ul className="relative mx-auto flex h-[176px] max-w-2xl items-start justify-center gap-1 sm:h-[212px] sm:gap-5" aria-label="GPT, Claude, Gemini, Grok, Llama, Mistral">
       {BOLAS.map((b, k) => {

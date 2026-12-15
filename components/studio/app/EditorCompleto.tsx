@@ -116,7 +116,7 @@ export default function EditorCompleto({
       <div className="mx-auto w-full max-w-2xl space-y-4 p-4">
         <div>
           <p className="text-sm font-medium">{t.objetivo}</p>
-          <textarea value={objetivo} onChange={(e) => setObjetivo(e.target.value.slice(0, 800))} rows={4} placeholder={t.objetivoEx} className="mt-2 w-full resize-none rounded-2xl border border-line bg-bg p-3 text-sm leading-relaxed outline-none placeholder:text-muted/50 focus:border-primary/70" />
+          <textarea value={objetivo} onChange={(e) => setObjetivo(e.target.value.slice(0, 800))} rows={4} placeholder={t.objetivoEx} className="mt-2 w-full resize-none rounded-2xl border border-line bg-bg p-3 text-sm leading-relaxed outline-none placeholder:text-muted/90 focus:border-primary/70" />
           <BotaoVoz onTexto={(x) => setObjetivo(juntarTexto(objetivo, x).slice(0, 800))} className="mt-1 px-1.5 py-1 text-xs" tamanho={14} rotulo />
         </div>
         <div className="flex flex-wrap items-center gap-3">

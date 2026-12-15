@@ -140,7 +140,7 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
           );
         })}
       </div>
-      <p className="border-t border-line px-4 py-2 text-[10px] leading-snug text-muted/70">{t.modelos.aviso}</p>
+      <p className="border-t border-line px-4 py-2 text-[10px] leading-snug text-muted">{t.modelos.aviso}</p>
     </div>
   );
 }

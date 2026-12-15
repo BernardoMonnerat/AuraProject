@@ -56,7 +56,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
               );
             })}
           </ul>
-          <p className="mt-4 text-xs leading-relaxed text-muted/80">{t.note}</p>
+          <p className="mt-4 text-xs leading-relaxed text-muted">{t.note}</p>
         </div>
 
         <div className="card grid gap-6 p-7 shadow-elev">

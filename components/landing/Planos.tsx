@@ -108,7 +108,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                     <span className="text-muted">
                       <s className="decoration-[#f87171] decoration-2">{reais(separado, lang)}</s> {t.separado}
                     </span>
-                    <span className="rounded-full bg-[#16a34a]/15 px-2 py-0.5 font-semibold text-[#16a34a] dark:text-[#4ade80]">
+                    <span className="rounded-full bg-[#16a34a]/15 px-2 py-0.5 font-semibold text-[#166534] dark:text-[#4ade80]">
                       {t.economiza.replace("{valor}", reais(separado - preco * 100, lang))}
                     </span>
                   </div>

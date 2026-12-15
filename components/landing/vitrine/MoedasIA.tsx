@@ -74,7 +74,7 @@ export default function MoedasIA({ t, planos }: { t: Vitrine["modelos"]; planos:
             <p aria-live="polite" className="text-[15px] leading-relaxed text-white/85 sm:text-base">
               <span className="font-semibold text-white">{atual.modelo}:</span> {atual.texto}
             </p>
-            <p className="mt-2 text-sm text-white/45">{t.sub}</p>
+            <p className="mt-2 text-sm text-white/75">{t.sub}</p>
           </div>
         }
       />}
