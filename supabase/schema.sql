@@ -1633,9 +1633,13 @@ revoke execute on function public.admin_acao_travar(bigint, text, uuid, jsonb) f
 
 -- 16. Estende o vencimento do plano do chat (subscriptions) ou do Studio (studio_assinaturas): só plano pago na linha
 --     (chat: plan pro ou business) com status active; novo vencimento = o maior entre o atual e agora, mais p_dias.
---     Assinatura no cartão (provider_subscription_id preenchido) é recusada: ela renova sozinha. proxima_recarga não muda.
+--     Assinatura no cartão (provider_subscription_id preenchido) é recusada: ela renova sozinha. Não conta a que já está
+--     cancelada em assinaturas_mp (a coluna fica preenchida quando a conta paga por Pix depois de cancelar o cartão).
+--     Plano sem vencimento (current_period_end vazio: vale para sempre, lib/plans.ts) é recusado: estender daria a ele um
+--     fim. proxima_recarga não muda.
 --     Devolve {"produto", "antes", "depois"} (gravado na auditoria, com status 200, na mesma transação) ou
---     {"erro": "nao_encontrado" | "sem_plano" | "assinatura_no_cartao"} (nada gravado: a guarda fecha a linha com o erro).
+--     {"erro": "nao_encontrado" | "sem_plano" | "assinatura_no_cartao" | "sem_vencimento"} (nada gravado: a guarda fecha
+--     a linha com o erro).
 create or replace function public.admin_estender_vencimento(p_auditoria bigint, p_user uuid, p_produto text, p_dias integer)
 returns jsonb
 language plpgsql
@@ -1675,8 +1679,12 @@ begin
       return jsonb_build_object('erro', 'sem_plano');
     end if;
   end if;
-  if coalesce(v_cartao, '') <> '' then
+  if coalesce(v_cartao, '') <> ''
+     and not exists (select 1 from public.assinaturas_mp m where m.preapproval_id = v_cartao and m.status = 'cancelled') then
     return jsonb_build_object('erro', 'assinatura_no_cartao');
+  end if;
+  if v_antes is null then
+    return jsonb_build_object('erro', 'sem_vencimento');
   end if;
 
   v_depois := greatest(v_antes, now()) + make_interval(days => p_dias);

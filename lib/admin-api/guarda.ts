@@ -21,10 +21,12 @@ import { log } from "@/lib/log";
 import { isRecord, uuidOrNull } from "@/lib/validate";
 
 export class ErroAdmin extends Error {
+  /** `detalhe`: só nas ações, vai junto do código no resultado da auditoria (ex.: as assinaturas já canceladas). Nunca na resposta. */
   constructor(
     public status: number,
     public codigo: string,
     mensagem: string,
+    public detalhe?: Record<string, unknown>,
   ) {
     super(mensagem);
     this.name = "ErroAdmin";
@@ -233,7 +235,7 @@ async function executar(
     return responder(200, { dados: responderSucesso(auditoria, resultado, false) });
   } catch (e) {
     if (e instanceof ErroAdmin) {
-      if (!(await fechar(admin, auditoria, e.status, ehAcao ? { erro: e.codigo } : null))) log.alert("admin_auditoria_nao_fechada", { auditoria });
+      if (!(await fechar(admin, auditoria, e.status, ehAcao ? { ...e.detalhe, erro: e.codigo } : null))) log.alert("admin_auditoria_nao_fechada", { auditoria });
       return erro(e.status, e.codigo, e.message);
     }
     log.error("admin_api_falhou", { rota, err: e });

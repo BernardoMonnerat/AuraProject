@@ -4,7 +4,8 @@
  * limite por chave contado no banco (admin_auditoria) e nada disso aberto ao navegador pelo PostgREST.
  */
 import { area, conferir, sim, novaConta, pedir, json, chat, linha, diasAte, definirPlano, definirUso, saldoStudio, checkoutPix, checkoutCartao, hoje, isoDaqui } from "./base.mjs";
-import { ADMIN_STUDIO, SEGREDOS, URL_APP } from "../comum.mjs";
+import { ADMIN_STUDIO, BANCO, HOST, PORTAS, SEGREDOS, URL_APP } from "../comum.mjs";
+import { criarPool } from "../pg.mjs";
 
 const t = area("admin");
 const negado = (r) => r.status === 401 || r.status === 403 || r.status === 404;
@@ -638,6 +639,72 @@ t.cenario("estender vencimento: plano vencido conta de agora; grátis, cartão e
   );
 });
 
+t.cenario("estender vencimento: plano sem vencimento é recusado; cartão cancelado e depois Pix estende", async () => {
+  await limparAuditoria();
+  const motivo = "Cortesia da equipe";
+  // Plano sem vencimento (vale para sempre): estender daria a ele um fim. 409 sem_vencimento, nada muda.
+  const p = await novaConta("Sem Vencimento");
+  await definirPlano(p.id, "pro", { dias: null });
+  const rp = await agir(p.id, "vencimento", { produto: "chat", dias: 10, motivo });
+  const ep = await erroDe(rp);
+  conferir(rp.status === 409 && ep.codigo === "sem_vencimento" && ep.mensagem === "Este plano não tem vencimento." && (await vencimentoChat(p.id)) === null, `Pro sem vencimento → ${rp.status} ${ep.codigo}; segue sem vencimento`);
+  await sim.sql("insert into studio_assinaturas (user_id, plano, status, ciclo, current_period_end) values ($1, 'studio-start', 'active', 'mensal', null)", [p.id]);
+  const rs = await agir(p.id, "vencimento", { produto: "studio", dias: 10, motivo });
+  conferir(rs.status === 409 && (await erroDe(rs)).codigo === "sem_vencimento" && (await vencimentoStudio(p.id)) === null, `Studio sem vencimento → ${rs.status}; segue sem vencimento`);
+  const aud = await sim.sql("select status, resultado from admin_auditoria where alvo = $1 order by id", [p.id]);
+  conferir(aud.length === 2 && aud.every((a) => Number(a.status) === 409 && a.resultado?.erro === "sem_vencimento"), "as duas recusas na auditoria com 409");
+
+  // Cartão cancelado e depois Pix: a coluna provider_subscription_id fica com o cartão velho, mas ele não renova mais.
+  const u = await novaConta("Cartao Depois Pix");
+  const c = await checkoutCartao(u, { plano: "pro", ciclo: "mensal" });
+  await sim.mudarAssinatura(c.id, "autorizar");
+  await sim.mudarAssinatura(c.id, "cancelar");
+  await checkoutPix(u, { plano: "pro", ciclo: "mensal" });
+  const s = await linha("select plan, status, provider_subscription_id p, current_period_end::text v from subscriptions where user_id = $1", [u.id]);
+  conferir(s.plan === "pro" && s.status === "active" && s.p === c.id && (await linha("select status from assinaturas_mp where preapproval_id = $1", [c.id])).status === "cancelled", "Pro por Pix, com o cartão cancelado ainda na coluna");
+  const r = await agir(u.id, "vencimento", { produto: "chat", dias: 10, motivo });
+  const j = (await json(r)).dados;
+  conferir(r.status === 200 && Math.abs(diasAte(j.depois) - diasAte(s.v) - 10) < 0.01, `estende: ${diasAte(s.v).toFixed(1)} + 10 → ${diasAte(j.depois).toFixed(1)} dias`);
+});
+
+t.cenario("estender vencimento: duas tentativas ao mesmo tempo com a mesma chave estendem uma vez só", async () => {
+  await limparAuditoria();
+  const u = await novaConta("Corrida Vencimento");
+  await definirPlano(u.id, "pro", { dias: 5 });
+  const idem = `idem-corrida-${Date.now()}`;
+  const pedido = { produto: "chat", dias: 10, motivo: "Corrida" };
+  // Linha parada há 2 minutos: a primeira tentativa (A) acorda e grava o efeito enquanto a segunda (B) chega com a mesma chave.
+  const [aud] = await sim.sql(
+    `insert into admin_auditoria (chave_id, operador, tipo, rota, acao, alvo, pedido, idempotencia, em)
+     values ('atual', 'Teste <simulacao>', 'acao', '/clientes/x/vencimento', 'vencimento', $1, $2, $3, now() - interval '2 minutes') returning id`,
+    [u.id, pedido, idem],
+  );
+  const opcoes = { host: HOST, port: PORTAS.postgres, user: "postgres", database: BANCO };
+  const A = criarPool(opcoes, 1);
+  const B = criarPool(opcoes, 1);
+  try {
+    await A.query("begin");
+    const ra = (await A.query("select admin_estender_vencimento($1, $2, 'chat', 10) r", [aud.id, u.id])).rows[0].r;
+    let bTerminou = false;
+    const pb = B.query(
+      "select admin_api_abrir('atual', 'Teste <simulacao>', 'acao', '/clientes/x/vencimento', 'vencimento', $1, $2, '1.2.3.4', $3, 1000, 1000, 1000) r",
+      [u.id, pedido, idem],
+    ).then((x) => {
+      bTerminou = true;
+      return x.rows[0].r;
+    });
+    await new Promise((ok) => setTimeout(ok, 1000));
+    conferir(!bTerminou, "B espera a transação de A (a linha da auditoria está travada)");
+    await A.query("commit");
+    const rb = await pb;
+    conferir(rb.repetida === true && Number(rb.status) === 200 && rb.resultado?.depois === ra.depois, "B recebe a resposta de A, marcada repetida (não reabre a linha)");
+    conferir(Math.abs(diasAte(await vencimentoChat(u.id)) - 15) < 0.01, "estendido uma vez só: 15 dias");
+  } finally {
+    A.fechar();
+    B.fechar();
+  }
+});
+
 t.cenario("créditos do Studio: soma, tira, não deixa negativo e não repete", async () => {
   await limparAuditoria();
   const u = await novaConta("Creditos");
@@ -731,8 +798,15 @@ t.cenario("cancelar cartão: falha no meio de duas assinaturas; a nova tentativa
   await sim.falhasMp({ "PUT /preapproval": 500 });
   const idem = `idem-duas-${Date.now()}`;
   const falha = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem });
+  const ef = await erroDe(falha);
   const status = async (id) => (await linha("select status from assinaturas_mp where preapproval_id = $1", [id])).status;
   conferir(falha.status === 502 && (await status(combo)) === "cancelled" && (await status(c.id)) !== "cancelled", "o MP falhou na segunda: a primeira ficou marcada, a segunda não");
+  conferir(ef.codigo === "mercadopago" && ef.mensagem === "Parte das assinaturas foi cancelada; tente de novo para terminar." && !("canceladas" in ef), "a resposta avisa que parte foi cancelada");
+  const aud = await linha("select status, resultado from admin_auditoria where idempotencia = $1", [idem]);
+  conferir(
+    Number(aud.status) === 502 && aud.resultado?.erro === "mercadopago" && JSON.stringify(aud.resultado?.canceladas) === JSON.stringify([combo]),
+    `a auditoria do 502 guarda as já canceladas: ${JSON.stringify(aud.resultado)}`,
+  );
   await sim.falhasMp({});
   const ok = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem });
   const jo = (await json(ok)).dados;

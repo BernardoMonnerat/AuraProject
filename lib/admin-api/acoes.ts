@@ -7,12 +7,13 @@
  * - Vencimento e créditos: uma função SQL faz tudo numa transação (trava a linha da auditoria, grava o efeito e o
  *   resultado com status 200). Linha já fechada: a função devolve o resultado gravado, sem refazer.
  * - Cartão: cancela no Mercado Pago (cancelarAssinatura, que ignora a já cancelada) e marca cada uma em seguida;
- *   admin_cartoes_cancelados guarda as que cada ação cancelou, para a nova tentativa responder com todas.
+ *   admin_cartoes_cancelados guarda as que cada ação cancelou, para a nova tentativa responder com todas. Se o MP falha
+ *   depois de alguma já cancelada, a auditoria fecha com 502 e a lista delas (`canceladas`).
  */
 import "server-only";
 import { ErroAdmin, type Contexto } from "@/lib/admin-api/guarda";
 import { log } from "@/lib/log";
-import { cancelarAssinatura } from "@/lib/mercadopago";
+import { buscarAssinatura, cancelarAssinatura } from "@/lib/mercadopago";
 import { isRecord } from "@/lib/validate";
 
 type Produto = "chat" | "studio";
@@ -32,6 +33,7 @@ const MENSAGENS: Record<string, string> = {
   assinatura_no_cartao: "Assinatura no cartão renova sozinha: não dá para estender o vencimento.",
   saldo_insuficiente: "O saldo de créditos não pode ficar negativo.",
   sem_assinatura: "Esta conta não tem assinatura no cartão para cancelar.",
+  sem_vencimento: "Este plano não tem vencimento.",
 };
 
 const contaNaoEncontrada = () => new ErroAdmin(404, "nao_encontrado", "Conta não encontrada.");
@@ -160,9 +162,21 @@ export async function cancelarCartao(c: Contexto, e: EntradaCancelarCartao, alvo
   const canceladas = [...antes];
   for (const [id, produto] of aCancelar) {
     try {
-      await cancelarAssinatura(id);
+      // cancelarAssinatura trata "não existe no MP" como feito, em silêncio: a leitura antes deixa isso no log.
+      const existe = await buscarAssinatura(id).then(
+        () => true,
+        (err: unknown) => {
+          if ((err as Error)?.message === "mercadopago_404") return false;
+          throw err;
+        },
+      );
+      if (existe) await cancelarAssinatura(id);
+      else log.warn("admin_cartao_nao_achado_no_mp", { auditoria: c.auditoria, assinatura: id });
     } catch (err) {
       log.error("admin_cancelar_cartao_falhou", { auditoria: c.auditoria, assinatura: id, err });
+      // As já canceladas (nesta tentativa ou numa anterior desta ação) ficam marcadas e vão para a auditoria.
+      if (canceladas.length)
+        throw new ErroAdmin(502, "mercadopago", "Parte das assinaturas foi cancelada; tente de novo para terminar.", { canceladas: [...canceladas] });
       throw new ErroAdmin(502, "mercadopago", "O Mercado Pago não confirmou o cancelamento. Tente de novo.");
     }
     const { data, error } = await a.rpc("admin_marcar_cartao_cancelado", { p_auditoria: c.auditoria, p_user: alvo, p_preapproval: id, p_produto: produto });
