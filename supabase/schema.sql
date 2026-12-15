@@ -1134,7 +1134,9 @@ begin
   if p_idem is not null then
     -- A mesma chave de idempotência pode chegar por outra chave da API (rotação no meio da nova tentativa).
     perform pg_advisory_xact_lock(hashtext('admin-idem:' || p_idem));
-    select * into v_antiga from public.admin_auditoria where idempotencia = p_idem;
+    -- for update: se a ação desta linha está gravando o efeito agora (admin_acao_travar), espera e lê o resultado dela,
+    -- em vez de reabrir uma linha que acabou de ser fechada com 200 (a ação rodaria duas vezes).
+    select * into v_antiga from public.admin_auditoria where idempotencia = p_idem for update;
     if found then
       if v_antiga.acao is distinct from p_acao or v_antiga.alvo is distinct from p_alvo then
         return jsonb_build_object('conflito', true);
@@ -1583,3 +1585,188 @@ as $$
 $$;
 revoke execute on function public.admin_avaliacoes_por_modelo(date, date) from anon, authenticated, public;
 grant execute on function public.admin_avaliacoes_por_modelo(date, date) to service_role;
+
+-- =====================================================================
+-- Ações (estender vencimento, créditos do Studio, cancelar cartão). Só a chave de serviço chama.
+-- Cada ação é idempotente pelo id da auditoria: uma linha parada há mais de 60 s é reaberta pela guarda e a ação
+-- pode rodar de novo; o efeito e o resultado (status 200) são gravados na mesma transação, com a linha travada.
+-- =====================================================================
+
+-- 14. Cartões cancelados por cada ação (uma ação que falhou no meio e foi tentada de novo responde com todos).
+create table if not exists public.admin_cartoes_cancelados (
+  auditoria bigint not null references public.admin_auditoria(id) on delete cascade,
+  preapproval_id text not null check (char_length(preapproval_id) <= 64),
+  em timestamptz not null default now(),
+  primary key (auditoria, preapproval_id)
+);
+alter table public.admin_cartoes_cancelados enable row level security;
+revoke all on public.admin_cartoes_cancelados from anon, authenticated;
+
+-- 15. Trava a linha da auditoria de uma ação (uso interno das funções abaixo). Recusa (exceção) linha que não é desta
+--     ação, desta conta e deste pedido (p_pedido tem de estar contido em admin_auditoria.pedido). Linha já fechada:
+--     devolve o resultado gravado, com "repetida": true, para a ação não ser refeita. Linha aberta: devolve null.
+--     A trava vale até o fim da transação de quem chama: admin_api_abrir (que lê a linha com for update) espera por ela.
+create or replace function public.admin_acao_travar(p_auditoria bigint, p_acao text, p_user uuid, p_pedido jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v public.admin_auditoria%rowtype;
+begin
+  select * into v from public.admin_auditoria where id = p_auditoria for update;
+  if not found or v.tipo <> 'acao' or v.acao is distinct from p_acao or v.alvo is distinct from p_user
+     or v.pedido is null or not (v.pedido @> p_pedido) then
+    raise exception 'admin_acao_travar: a auditoria % não é deste pedido', p_auditoria;
+  end if;
+  if v.status is not null then
+    if v.resultado is null or jsonb_typeof(v.resultado) <> 'object' then
+      raise exception 'admin_acao_travar: a auditoria % foi fechada sem resultado', p_auditoria;
+    end if;
+    return v.resultado || jsonb_build_object('repetida', true);
+  end if;
+  return null;
+end;
+$$;
+revoke execute on function public.admin_acao_travar(bigint, text, uuid, jsonb) from anon, authenticated, public;
+
+-- 16. Estende o vencimento do plano do chat (subscriptions) ou do Studio (studio_assinaturas): só plano pago na linha
+--     (chat: plan pro ou business) com status active; novo vencimento = o maior entre o atual e agora, mais p_dias.
+--     Assinatura no cartão (provider_subscription_id preenchido) é recusada: ela renova sozinha. proxima_recarga não muda.
+--     Devolve {"produto", "antes", "depois"} (gravado na auditoria, com status 200, na mesma transação) ou
+--     {"erro": "nao_encontrado" | "sem_plano" | "assinatura_no_cartao"} (nada gravado: a guarda fecha a linha com o erro).
+create or replace function public.admin_estender_vencimento(p_auditoria bigint, p_user uuid, p_produto text, p_dias integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_feito jsonb;
+  v_plano text;
+  v_status text;
+  v_cartao text;
+  v_antes timestamptz;
+  v_depois timestamptz;
+  v_res jsonb;
+begin
+  if p_produto is null or p_produto not in ('chat', 'studio') or p_dias is null or p_dias < 1 or p_dias > 365 then
+    raise exception 'admin_estender_vencimento: produto ou dias inválidos';
+  end if;
+  v_feito := public.admin_acao_travar(p_auditoria, 'vencimento', p_user, jsonb_build_object('produto', p_produto, 'dias', p_dias));
+  if v_feito is not null then
+    return v_feito;
+  end if;
+  if not exists (select 1 from public.profiles where id = p_user) then
+    return jsonb_build_object('erro', 'nao_encontrado');
+  end if;
+
+  if p_produto = 'chat' then
+    select s.plan, s.status, s.provider_subscription_id, s.current_period_end into v_plano, v_status, v_cartao, v_antes
+      from public.subscriptions s where s.user_id = p_user for update;
+    if not found or v_plano not in ('pro', 'business') or v_status is distinct from 'active' then
+      return jsonb_build_object('erro', 'sem_plano');
+    end if;
+  else
+    select sa.plano, sa.status, sa.provider_subscription_id, sa.current_period_end into v_plano, v_status, v_cartao, v_antes
+      from public.studio_assinaturas sa where sa.user_id = p_user for update;
+    if not found or v_status is distinct from 'active' then
+      return jsonb_build_object('erro', 'sem_plano');
+    end if;
+  end if;
+  if coalesce(v_cartao, '') <> '' then
+    return jsonb_build_object('erro', 'assinatura_no_cartao');
+  end if;
+
+  v_depois := greatest(v_antes, now()) + make_interval(days => p_dias);
+  if p_produto = 'chat' then
+    update public.subscriptions set current_period_end = v_depois, updated_at = now() where user_id = p_user;
+  else
+    update public.studio_assinaturas set current_period_end = v_depois, updated_at = now() where user_id = p_user;
+  end if;
+  v_res := jsonb_build_object('produto', p_produto, 'antes', v_antes, 'depois', v_depois);
+  update public.admin_auditoria set status = 200, resultado = v_res, fechado_em = now() where id = p_auditoria;
+  return v_res;
+end;
+$$;
+revoke execute on function public.admin_estender_vencimento(bigint, uuid, text, integer) from anon, authenticated, public;
+grant execute on function public.admin_estender_vencimento(bigint, uuid, text, integer) to service_role;
+
+-- 17. Soma ou tira créditos do Studio (p_delta de -1000 a 1000, diferente de zero), na mesma trava da conta que
+--     gastar_creditos_studio usa: o saldo nunca fica negativo. Linha em studio_creditos com motivo 'ajuste', sem valor
+--     (não é receita) e ref 'admin:<id da auditoria>' (única: a mesma auditoria não credita duas vezes).
+--     Devolve {"delta", "saldo"} (gravado na auditoria, com status 200, na mesma transação) ou
+--     {"erro": "nao_encontrado" | "saldo_insuficiente"} (nada gravado).
+create or replace function public.admin_ajustar_creditos_studio(p_auditoria bigint, p_user uuid, p_delta integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_feito jsonb;
+  v_saldo integer;
+  v_res jsonb;
+begin
+  if p_delta is null or p_delta = 0 or p_delta < -1000 or p_delta > 1000 then
+    raise exception 'admin_ajustar_creditos_studio: delta inválido';
+  end if;
+  v_feito := public.admin_acao_travar(p_auditoria, 'creditos', p_user, jsonb_build_object('delta', p_delta));
+  if v_feito is not null then
+    return v_feito;
+  end if;
+  if not exists (select 1 from public.profiles where id = p_user) then
+    return jsonb_build_object('erro', 'nao_encontrado');
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('studio:' || p_user::text));
+  select coalesce(sum(delta), 0) into v_saldo from public.studio_creditos where user_id = p_user;
+  if v_saldo + p_delta < 0 then
+    return jsonb_build_object('erro', 'saldo_insuficiente');
+  end if;
+  insert into public.studio_creditos (user_id, delta, motivo, ref) values (p_user, p_delta, 'ajuste', 'admin:' || p_auditoria);
+  v_res := jsonb_build_object('delta', p_delta, 'saldo', v_saldo + p_delta);
+  update public.admin_auditoria set status = 200, resultado = v_res, fechado_em = now() where id = p_auditoria;
+  return v_res;
+end;
+$$;
+revoke execute on function public.admin_ajustar_creditos_studio(bigint, uuid, integer) from anon, authenticated, public;
+grant execute on function public.admin_ajustar_creditos_studio(bigint, uuid, integer) to service_role;
+
+-- 18. Marca como cancelada uma assinatura no cartão que o Mercado Pago acabou de cancelar (o servidor chama depois de
+--     cancelarAssinatura) e anota em admin_cartoes_cancelados que foi esta ação. Assinatura antiga que só existe na coluna
+--     provider_subscription_id (sem linha em assinaturas_mp) ganha a linha, já cancelada, com p_produto.
+--     Devolve false se a assinatura é de outra conta (nada gravado).
+create or replace function public.admin_marcar_cartao_cancelado(p_auditoria bigint, p_user uuid, p_preapproval text, p_produto text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_dono uuid;
+begin
+  if p_preapproval is null or p_preapproval = '' or p_produto is null or p_produto not in ('plano', 'studio', 'combo') then
+    raise exception 'admin_marcar_cartao_cancelado: pedido inválido';
+  end if;
+  perform 1 from public.admin_auditoria
+    where id = p_auditoria and tipo = 'acao' and acao = 'cancelar-cartao' and alvo = p_user and status is null;
+  if not found then
+    raise exception 'admin_marcar_cartao_cancelado: a auditoria % não é deste pedido ou já foi fechada', p_auditoria;
+  end if;
+  select user_id into v_dono from public.assinaturas_mp where preapproval_id = p_preapproval for update;
+  if v_dono is not null and v_dono <> p_user then
+    return false;
+  end if;
+  if v_dono is not null then
+    update public.assinaturas_mp set status = 'cancelled', updated_at = now() where preapproval_id = p_preapproval;
+  else
+    insert into public.assinaturas_mp (preapproval_id, user_id, produto, status) values (p_preapproval, p_user, p_produto, 'cancelled');
+  end if;
+  insert into public.admin_cartoes_cancelados (auditoria, preapproval_id) values (p_auditoria, p_preapproval) on conflict do nothing;
+  return true;
+end;
+$$;
+revoke execute on function public.admin_marcar_cartao_cancelado(bigint, uuid, text, text) from anon, authenticated, public;
+grant execute on function public.admin_marcar_cartao_cancelado(bigint, uuid, text, text) to service_role;

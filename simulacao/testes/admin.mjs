@@ -3,7 +3,7 @@
  * Chave por hash com rotação (atual e anterior valem juntas), chave errada repetida do mesmo IP para em 429,
  * limite por chave contado no banco (admin_auditoria) e nada disso aberto ao navegador pelo PostgREST.
  */
-import { area, conferir, sim, novaConta, pedir, json, chat, definirPlano, definirUso, saldoStudio, checkoutPix, hoje, isoDaqui } from "./base.mjs";
+import { area, conferir, sim, novaConta, pedir, json, chat, linha, diasAte, definirPlano, definirUso, saldoStudio, checkoutPix, checkoutCartao, hoje, isoDaqui } from "./base.mjs";
 import { ADMIN_STUDIO, SEGREDOS, URL_APP } from "../comum.mjs";
 
 const t = area("admin");
@@ -502,6 +502,269 @@ t.cenario("lucro, uso e Studio: navegador não chama as funções novas", async 
       const r = await sim.rest(`/rpc/${fn}`, { jwt, metodo: "POST", json: corpo });
       conferir(negado(r), `${quem}: ${fn} → ${r.status}`);
     }
+  }
+});
+
+// ------------------------------------------------------------------------------------------------
+// Ações: estender vencimento, créditos do Studio e cancelar cartão. Cada cenário esvazia a auditoria antes, para não
+// esbarrar no limite de 20 ações por hora da chave "atual" nem numa chave de idempotência fixa de uma rodada anterior.
+
+/** POST /clientes/<id>/<ação> com uma chave de idempotência nova, ou a de `extra.idem` (idem: null = sem o cabeçalho). */
+const agir = (id, acao, corpo, extra = {}) => adminApi(`/clientes/${id}/${acao}`, { metodo: "POST", json: corpo, idem: extra.idem ?? `teste-${Date.now()}-${Math.random()}`, ...extra });
+const vencimentoChat = async (id) => (await linha("select current_period_end::text v from subscriptions where user_id = $1", [id]))?.v ?? null;
+const vencimentoStudio = async (id) => (await linha("select current_period_end::text v from studio_assinaturas where user_id = $1", [id]))?.v ?? null;
+const erroDe = async (r) => (await json(r))?.erro ?? {};
+const CONTA_INEXISTENTE = "00000000-0000-4000-8000-000000000000";
+
+t.cenario("estender vencimento: soma os dias, audita e não repete", async () => {
+  await limparAuditoria();
+  const u = await novaConta("Estende");
+  await definirPlano(u.id, "pro", { dias: 5 });
+  const antes = (await linha("select current_period_end v from subscriptions where user_id = $1", [u.id])).v;
+  const idem = "idem-vencimento-0001";
+  const r1 = await agir(u.id, "vencimento", { produto: "chat", dias: 10, motivo: "Cortesia pelo atraso" }, { idem });
+  const j1 = (await json(r1)).dados;
+  conferir(r1.status === 200 && j1.repetida === false && Math.abs(diasAte(j1.depois) - 15) < 0.01, `5 dias + 10 → vence em ${diasAte(j1.depois).toFixed(2)} dias`);
+  conferir(j1.produto === "chat" && Math.abs(diasAte(j1.antes) - diasAte(antes)) < 0.001, "a resposta traz o produto e o vencimento de antes");
+  const j2 = (await json(await agir(u.id, "vencimento", { produto: "chat", dias: 10, motivo: "Cortesia pelo atraso" }, { idem }))).dados;
+  conferir(j2.repetida === true && j2.depois === j1.depois && j2.auditoria === j1.auditoria, "mesma chave de idempotência: mesma resposta, sem somar de novo");
+  conferir(Math.abs(diasAte((await linha("select current_period_end v from subscriptions where user_id = $1", [u.id])).v) - 15) < 0.01, "no banco: 15 dias, não 25");
+  const a = await linha("select acao, operador, alvo, status, pedido, resultado, tentativas from admin_auditoria where id = $1", [j1.auditoria]);
+  conferir(a.acao === "vencimento" && a.alvo === u.id && Number(a.status) === 200 && a.operador === "Teste <simulacao>" && JSON.stringify(a.pedido).includes("Cortesia pelo atraso") && JSON.stringify(a.resultado).includes("depois"), "auditoria: quem, o quê, motivo, antes e depois");
+  // A mesma linha da auditoria chamada de novo direto no banco (uma primeira tentativa que acordou atrasada): devolve o feito.
+  const direto = (await linha("select admin_estender_vencimento($1, $2, 'chat', 10) r", [j1.auditoria, u.id])).r;
+  conferir(direto.repetida === true && direto.depois === j1.depois && Math.abs(diasAte(await vencimentoChat(u.id)) - 15) < 0.01, "a mesma auditoria de novo no banco: devolve o resultado gravado, sem somar");
+  const outra = await agir(u.id, "creditos", { delta: 5, motivo: "Outra ação" }, { idem });
+  const eo = await erroDe(outra);
+  conferir(outra.status === 409 && eo.codigo === "conflito" && eo.mensagem === "Esta chave de idempotência já foi usada em outra ação.", `mesma chave em outra ação → ${outra.status}`);
+});
+
+t.cenario("estender vencimento: linha parada há mais de 1 minuto reabre e estende uma vez só", async () => {
+  await limparAuditoria();
+  const u = await novaConta("Estende Parada");
+  await definirPlano(u.id, "pro", { dias: 5 });
+  const idem = `idem-parada-${Date.now()}`;
+  // Uma primeira tentativa abriu a linha e parou (a instância caiu) antes de fazer a ação.
+  await sim.sql(
+    `insert into admin_auditoria (chave_id, operador, tipo, rota, acao, alvo, pedido, idempotencia, em)
+     values ('atual', 'Teste <simulacao>', 'acao', '/clientes/x/vencimento', 'vencimento', $1, '{}', $2, now() - interval '2 minutes')`,
+    [u.id, idem],
+  );
+  const r = await agir(u.id, "vencimento", { produto: "chat", dias: 10, motivo: "Nova tentativa" }, { idem });
+  const j = (await json(r)).dados;
+  const a = await linha("select status, tentativas from admin_auditoria where id = $1", [j.auditoria]);
+  conferir(r.status === 200 && j.repetida === false && Math.abs(diasAte(j.depois) - 15) < 0.01 && Number(a.tentativas) === 2 && Number(a.status) === 200, `reabriu a mesma linha (tentativa ${a.tentativas}) e estendeu: ${diasAte(j.depois).toFixed(2)} dias`);
+  const direto = (await linha("select admin_estender_vencimento($1, $2, 'chat', 10) r", [j.auditoria, u.id])).r;
+  conferir(direto.repetida === true && direto.depois === j.depois && Math.abs(diasAte(await vencimentoChat(u.id)) - 15) < 0.01, "a primeira tentativa acordando depois não estende de novo");
+  const outra = await sim.sql("select admin_estender_vencimento($1, $2, 'studio', 10)", [j.auditoria, u.id]).then(() => "passou", () => "recusou");
+  conferir(outra === "recusou", "a auditoria de um produto não serve para outro pedido");
+});
+
+t.cenario("estender vencimento: plano vencido conta de agora; grátis, cartão e campos inválidos são recusados", async () => {
+  await limparAuditoria();
+  const motivo = "Cortesia da equipe";
+  // Pro vencido há 8 dias + 7 dias → vence em ~7 dias (não em −1).
+  const v = await novaConta("Vencido Estende");
+  await definirPlano(v.id, "pro", { dias: -8 });
+  const rv = await agir(v.id, "vencimento", { produto: "chat", dias: 7, motivo });
+  const jv = (await json(rv)).dados;
+  conferir(rv.status === 200 && Math.abs(diasAte(jv.depois) - 7) < 0.01 && diasAte(jv.antes) < -7.9, `pro vencido há 8 dias + 7 → vence em ${diasAte(jv.depois).toFixed(2)} dias`);
+
+  // Grátis → 409 sem_plano; Pro com assinatura no cartão → 409 assinatura_no_cartao. Nada muda no banco.
+  const g = await novaConta("Gratis Estende");
+  const vg = await vencimentoChat(g.id);
+  const rg = await agir(g.id, "vencimento", { produto: "chat", dias: 5, motivo });
+  const eg = await erroDe(rg);
+  conferir(rg.status === 409 && eg.codigo === "sem_plano" && eg.mensagem === "Esta conta não tem plano pago neste produto." && (await vencimentoChat(g.id)) === vg, `conta grátis → ${rg.status} ${eg.codigo}`);
+  const c = await novaConta("Cartao Estende");
+  await definirPlano(c.id, "pro", { dias: 20, assinatura: `preapproval-estende-${Date.now()}` });
+  const vc = await vencimentoChat(c.id);
+  const rc = await agir(c.id, "vencimento", { produto: "chat", dias: 5, motivo });
+  const ec = await erroDe(rc);
+  conferir(
+    rc.status === 409 && ec.codigo === "assinatura_no_cartao" && ec.mensagem === "Assinatura no cartão renova sozinha: não dá para estender o vencimento." && (await vencimentoChat(c.id)) === vc,
+    `Pro no cartão → ${rc.status} ${ec.codigo}`,
+  );
+  const ri = await agir(CONTA_INEXISTENTE, "vencimento", { produto: "chat", dias: 5, motivo });
+  conferir(ri.status === 404 && (await erroDe(ri)).codigo === "nao_encontrado", `conta inexistente → ${ri.status}`);
+
+  // Studio: sem linha em studio_assinaturas → sem_plano; com linha (plano antigo, direto no banco) → estende só ela.
+  const rs0 = await agir(v.id, "vencimento", { produto: "studio", dias: 5, motivo });
+  conferir(rs0.status === 409 && (await erroDe(rs0)).codigo === "sem_plano", `Studio sem plano → ${rs0.status}`);
+  const s = await novaConta("Studio Estende");
+  await definirPlano(s.id, "pro", { dias: 5 });
+  await sim.sql("insert into studio_assinaturas (user_id, plano, status, ciclo, current_period_end) values ($1, 'studio-start', 'active', 'mensal', $2)", [s.id, isoDaqui(3)]);
+  const vcs = await vencimentoChat(s.id);
+  const rs = await agir(s.id, "vencimento", { produto: "studio", dias: 10, motivo });
+  const js = (await json(rs)).dados;
+  const studioDias = diasAte(await vencimentoStudio(s.id));
+  conferir(rs.status === 200 && js.produto === "studio" && Math.abs(studioDias - 13) < 0.01 && (await vencimentoChat(s.id)) === vcs, `Studio 3 dias + 10 → ${studioDias.toFixed(2)} dias; o chat não muda`);
+
+  // Plano anual (proxima_recarga preenchida): estender não mexe na próxima entrega de créditos.
+  const an = await novaConta("Anual Estende");
+  await definirPlano(an.id, "business", { dias: 200 });
+  await sim.sql("update subscriptions set proxima_recarga = $2 where user_id = $1", [an.id, isoDaqui(12)]);
+  const recarga = async () => (await linha("select proxima_recarga::text r from subscriptions where user_id = $1", [an.id])).r;
+  const recargaAntes = await recarga();
+  const ra = await agir(an.id, "vencimento", { produto: "chat", dias: 30, motivo });
+  conferir(ra.status === 200 && Math.abs(diasAte(await vencimentoChat(an.id)) - 230) < 0.01 && (await recarga()) === recargaAntes, "anual: vencimento + 30 dias, proxima_recarga igual");
+
+  // Campos inválidos → 400 cada um, sem linha na auditoria e sem mexer no vencimento.
+  const venceAntes = await vencimentoChat(v.id);
+  const contarLinhas = async () => (await linha("select count(*)::int n from admin_auditoria where alvo = $1", [v.id])).n;
+  const linhasAntes = await contarLinhas();
+  const invalidos = [
+    ["dias 0", { produto: "chat", dias: 0, motivo }],
+    ["dias 366", { produto: "chat", dias: 366, motivo }],
+    ["dias 1.5", { produto: "chat", dias: 1.5, motivo }],
+    ['dias "10"', { produto: "chat", dias: "10", motivo }],
+    ["motivo com 4 letras", { produto: "chat", dias: 10, motivo: "abcd" }],
+    ['produto "outro"', { produto: "outro", dias: 10, motivo }],
+    ["campo extra", { produto: "chat", dias: 10, motivo, extra: true }],
+    ["sem Idempotency-Key", { produto: "chat", dias: 10, motivo }, { idem: null }],
+    ["sem X-Koda-Operador", { produto: "chat", dias: 10, motivo }, { operador: null }],
+  ];
+  for (const [nome, corpo, extra] of invalidos) {
+    const r = await agir(v.id, "vencimento", corpo, extra);
+    conferir(r.status === 400 && (await erroDe(r)).codigo === "invalido", `${nome} → ${r.status}`);
+  }
+  conferir((await vencimentoChat(v.id)) === venceAntes && (await contarLinhas()) === linhasAntes, "nenhuma recusa mudou o vencimento nem abriu linha na auditoria");
+
+  // Cada recusa de regra (409) fica na auditoria com o status.
+  const recusas = await sim.sql("select alvo, status, resultado from admin_auditoria where acao = 'vencimento' and status = 409 order by id");
+  conferir(
+    recusas.length === 3 && recusas.some((x) => x.alvo === g.id && x.resultado?.erro === "sem_plano") && recusas.some((x) => x.alvo === c.id && x.resultado?.erro === "assinatura_no_cartao"),
+    `as ${recusas.length} recusas de regra estão na auditoria com 409`,
+  );
+});
+
+t.cenario("créditos do Studio: soma, tira, não deixa negativo e não repete", async () => {
+  await limparAuditoria();
+  const u = await novaConta("Creditos");
+  const saldo0 = await saldoStudio(u.id);
+  const j = (await json(await agir(u.id, "creditos", { delta: 30, motivo: "Compensação de vídeo com defeito" }, { idem: "idem-creditos-0001" }))).dados;
+  conferir(j.saldo === saldo0 + 30 && j.delta === 30 && j.repetida === false && (await saldoStudio(u.id)) === saldo0 + 30, "soma 30");
+  const j2 = (await json(await agir(u.id, "creditos", { delta: 30, motivo: "Compensação de vídeo com defeito" }, { idem: "idem-creditos-0001" }))).dados;
+  conferir(j2.repetida === true && j2.auditoria === j.auditoria && (await saldoStudio(u.id)) === saldo0 + 30, "repetir não soma de novo");
+  const l = await linha("select motivo, ref, valor_centavos from studio_creditos where user_id = $1 and delta = 30", [u.id]);
+  conferir(l.motivo === "ajuste" && l.ref === `admin:${j.auditoria}` && l.valor_centavos === null, "linha de ajuste com a referência da auditoria e sem valor (não vira receita)");
+  const direto = (await linha("select admin_ajustar_creditos_studio($1, $2, 30) r", [j.auditoria, u.id])).r;
+  conferir(direto.repetida === true && direto.saldo === saldo0 + 30 && (await saldoStudio(u.id)) === saldo0 + 30, "a mesma auditoria de novo no banco: devolve o resultado gravado, sem somar");
+  const menos = (await json(await agir(u.id, "creditos", { delta: -10, motivo: "Crédito dado a mais" }))).dados;
+  conferir(menos.saldo === saldo0 + 20 && (await saldoStudio(u.id)) === saldo0 + 20, "tira 10");
+  const demais = await agir(u.id, "creditos", { delta: -(saldo0 + 21), motivo: "Tirar a mais" });
+  const ed = await erroDe(demais);
+  conferir(demais.status === 409 && ed.codigo === "saldo_insuficiente" && ed.mensagem === "O saldo de créditos não pode ficar negativo." && (await saldoStudio(u.id)) === saldo0 + 20, "não deixa o saldo negativo");
+  for (const delta of [0, 1001, -1001, 2.5, "5", null]) {
+    const r = await agir(u.id, "creditos", { delta, motivo: "Valor inválido" });
+    conferir(r.status === 400 && (await erroDe(r)).codigo === "invalido", `delta ${JSON.stringify(delta)} → ${r.status}`);
+  }
+  const ri = await agir(CONTA_INEXISTENTE, "creditos", { delta: 5, motivo: "Conta que não existe" });
+  conferir(ri.status === 404 && (await erroDe(ri)).codigo === "nao_encontrado", `conta inexistente → ${ri.status}`);
+  conferir((await saldoStudio(u.id)) === saldo0 + 20, "as recusas não mexeram no saldo");
+  // Mesmo com a linha reaberta à força (o que a guarda nunca faz depois do efeito), a ref admin:<id> barra o segundo crédito.
+  await sim.sql("update admin_auditoria set status = null, resultado = null, fechado_em = null where id = $1", [j.auditoria]);
+  const forcado = await sim.sql("select admin_ajustar_creditos_studio($1, $2, 30)", [j.auditoria, u.id]).then(() => "passou", () => "recusou");
+  conferir(forcado === "recusou" && (await saldoStudio(u.id)) === saldo0 + 20, "a referência única não deixa creditar duas vezes pela mesma auditoria");
+});
+
+t.cenario("cancelar cartão: cancela no Mercado Pago, marca e aguenta a falha", async () => {
+  await limparAuditoria();
+  const motivo = "Pedido do cliente";
+  const noMp = async (id) => (await sim.controle("/mp/assinaturas")).find((x) => x.id === id)?.status;
+  const statusLocal = async (id) => (await linha("select status from assinaturas_mp where preapproval_id = $1", [id]))?.status;
+  const u = await novaConta("Cancela Admin");
+  const c = await checkoutCartao(u, { plano: "pro", ciclo: "mensal" });
+  await sim.mudarAssinatura(c.id, "autorizar");
+  conferir((await linha("select plan, provider_subscription_id p from subscriptions where user_id = $1", [u.id])).p === c.id, "Pro no cartão autorizado");
+
+  await sim.falhasMp({ "PUT /preapproval": 500 });
+  const falha = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem: "idem-cancelar-0001" });
+  conferir(falha.status === 502 && (await json(falha)).erro.codigo === "mercadopago", `MP fora → ${falha.status}`);
+  conferir((await statusLocal(c.id)) !== "cancelled" && (await noMp(c.id)) === "authorized", "nada marcado como cancelado");
+  conferir(Number((await linha("select status from admin_auditoria where idempotencia = 'idem-cancelar-0001'")).status) === 502, "a auditoria fecha com 502");
+  await sim.falhasMp({});
+  const ok = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem: "idem-cancelar-0001" });
+  const jo = (await json(ok)).dados;
+  conferir(ok.status === 200 && jo.canceladas.length === 1 && jo.canceladas[0] === c.id && jo.repetida === false, "nova tentativa com a mesma chave funciona");
+  conferir(Number((await linha("select tentativas from admin_auditoria where id = $1", [jo.auditoria])).tentativas) === 2, "a auditoria conta as duas tentativas na mesma linha");
+  conferir((await noMp(c.id)) === "cancelled" && (await statusLocal(c.id)) === "cancelled", "cancelada no MP e marcada na Aura");
+  await sim.esperarAte(async () => (await linha("select plan from subscriptions where user_id = $1", [u.id])).plan === "free");
+  conferir(true, "o aviso do MP volta a conta ao grátis (regra do aviso)");
+  const rep = (await json(await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem: "idem-cancelar-0001" }))).dados;
+  conferir(rep.repetida === true && rep.canceladas[0] === c.id, "a mesma chave de novo: a mesma resposta, marcada repetida");
+  const deNovo = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo });
+  const en = await erroDe(deNovo);
+  conferir(deNovo.status === 409 && en.codigo === "sem_assinatura" && en.mensagem === "Esta conta não tem assinatura no cartão para cancelar.", `de novo, com outra chave → ${deNovo.status} ${en.codigo}`);
+
+  const semCartao = await novaConta("Sem Cartao Cancela");
+  const rs = await agir(semCartao.id, "cancelar-cartao", { produto: "chat", motivo });
+  conferir(rs.status === 409 && (await erroDe(rs)).codigo === "sem_assinatura", `conta sem cartão → ${rs.status}`);
+  const ri = await agir(CONTA_INEXISTENTE, "cancelar-cartao", { produto: "chat", motivo });
+  conferir(ri.status === 404 && (await erroDe(ri)).codigo === "nao_encontrado", `conta inexistente → ${ri.status}`);
+  const rp = await agir(semCartao.id, "cancelar-cartao", { produto: "outro", motivo });
+  conferir(rp.status === 400, `produto "outro" → ${rp.status}`);
+
+  // Produto "studio" não cancela a assinatura do chat; o combinado antigo (fora de venda, direto no banco) cai pelo Studio,
+  // e o MP falso não conhecê-lo (404) não é erro: cancelarAssinatura ignora a que não existe.
+  const d = await novaConta("Studio Nao Cancela Chat");
+  const cd = await checkoutCartao(d, { plano: "pro", ciclo: "mensal" });
+  await sim.mudarAssinatura(cd.id, "autorizar");
+  const rd = await agir(d.id, "cancelar-cartao", { produto: "studio", motivo });
+  conferir(rd.status === 409 && (await erroDe(rd)).codigo === "sem_assinatura" && (await noMp(cd.id)) === "authorized", `Studio sem assinatura → ${rd.status}; o cartão do chat segue autorizado`);
+  const combo = `combo-antigo-${Date.now()}`;
+  await sim.sql("insert into assinaturas_mp (preapproval_id, user_id, produto, status) values ($1, $2, 'combo', 'authorized')", [combo, d.id]);
+  const rcb = await agir(d.id, "cancelar-cartao", { produto: "studio", motivo });
+  const jcb = (await json(rcb)).dados;
+  conferir(rcb.status === 200 && jcb.canceladas.length === 1 && jcb.canceladas[0] === combo && (await statusLocal(combo)) === "cancelled" && (await noMp(cd.id)) === "authorized", "o combinado cai pelo Studio; o cartão do chat segue autorizado");
+});
+
+t.cenario("cancelar cartão: falha no meio de duas assinaturas; a nova tentativa termina e responde com as duas", async () => {
+  await limparAuditoria();
+  const motivo = "Pedido do cliente";
+  const u = await novaConta("Cancela Duas");
+  const c = await checkoutCartao(u, { plano: "pro", ciclo: "mensal" });
+  await sim.mudarAssinatura(c.id, "autorizar");
+  // Um combinado antigo (mais velho, então é cancelado primeiro); o MP falso não o conhece: cancelar não precisa do PUT.
+  const combo = `combo-velho-${Date.now()}`;
+  await sim.sql("insert into assinaturas_mp (preapproval_id, user_id, produto, status, created_at) values ($1, $2, 'combo', 'authorized', now() - interval '1 day')", [combo, u.id]);
+  await sim.falhasMp({ "PUT /preapproval": 500 });
+  const idem = `idem-duas-${Date.now()}`;
+  const falha = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem });
+  const status = async (id) => (await linha("select status from assinaturas_mp where preapproval_id = $1", [id])).status;
+  conferir(falha.status === 502 && (await status(combo)) === "cancelled" && (await status(c.id)) !== "cancelled", "o MP falhou na segunda: a primeira ficou marcada, a segunda não");
+  await sim.falhasMp({});
+  const ok = await agir(u.id, "cancelar-cartao", { produto: "chat", motivo }, { idem });
+  const jo = (await json(ok)).dados;
+  conferir(ok.status === 200 && jo.canceladas.length === 2 && jo.canceladas[0] === combo && jo.canceladas[1] === c.id && (await status(c.id)) === "cancelled", `a nova tentativa cancela o resto e responde com as duas (${jo.canceladas?.length})`);
+});
+
+t.cenario("rajada: 25 ações ao mesmo tempo com limite de 20 por hora", async () => {
+  await limparAuditoria();
+  const u = await novaConta("Rajada");
+  const saldo0 = await saldoStudio(u.id);
+  const r = await Promise.all(Array.from({ length: 25 }, (_, i) => agir(u.id, "creditos", { delta: 1, motivo: "Teste de rajada" }, { chave: SEGREDOS.adminChaveLimite, idem: `idem-rajada-${i}-${Date.now()}` })));
+  const ok = r.filter((x) => x.status === 200).length;
+  conferir(ok === 20 && r.filter((x) => x.status === 429).length === 5, `passaram ${ok} de 25`);
+  conferir((await saldoStudio(u.id)) === saldo0 + 20, "o saldo subiu exatamente 20");
+  conferir((await linha("select count(*)::int n from admin_auditoria where chave_id = 'limite' and tipo = 'acao'")).n === 20, "a auditoria tem 20 linhas: a recusada pelo limite não grava");
+});
+
+t.cenario("ações: navegador não chama as funções nem lê os cartões cancelados", async () => {
+  const u = await novaConta("Sem acesso acoes");
+  const chamadas = [
+    ["admin_estender_vencimento", { p_auditoria: 1, p_user: u.id, p_produto: "chat", p_dias: 10 }],
+    ["admin_ajustar_creditos_studio", { p_auditoria: 1, p_user: u.id, p_delta: 1000 }],
+    ["admin_marcar_cartao_cancelado", { p_auditoria: 1, p_user: u.id, p_preapproval: "x", p_produto: "plano" }],
+    ["admin_acao_travar", { p_auditoria: 1, p_acao: "creditos", p_user: u.id, p_pedido: { delta: 1000 } }],
+  ];
+  for (const [quem, jwt] of [["anon", undefined], ["conta", u.jwt]]) {
+    for (const [fn, corpo] of chamadas) {
+      const r = await sim.rest(`/rpc/${fn}`, { jwt, metodo: "POST", json: corpo });
+      conferir(negado(r), `${quem}: ${fn} → ${r.status}`);
+    }
+    const tabela = await sim.rest("/admin_cartoes_cancelados?select=*", { jwt });
+    conferir(tabela.status === 401 || tabela.status === 403, `${quem}: GET /rest/v1/admin_cartoes_cancelados → ${tabela.status}`);
   }
 });
 

@@ -220,8 +220,8 @@ async function executar(
     log.security("admin_limite", { chave: chaveId, tipo: pedido.tipo });
     return limite(Number(aberta.espera_s) || 60);
   }
-  if ("conflito" in aberta) return erro(409, "conflito", "Esta chave de idempotência já foi usada em outra ação ou com outra conta.");
-  if ("em_andamento" in aberta) return erro(409, "em_andamento", "Esta ação ainda está em andamento. Aguarde alguns segundos e tente de novo.");
+  if ("conflito" in aberta) return erro(409, "conflito", "Esta chave de idempotência já foi usada em outra ação.");
+  if ("em_andamento" in aberta) return erro(409, "em_andamento", "Esta ação ainda está sendo feita. Aguarde um minuto e confira a ficha.");
   if (aberta.repetida) return responder(aberta.status, { dados: responderSucesso(aberta.id, aberta.resultado, true) });
 
   const auditoria = aberta.id;
@@ -294,7 +294,12 @@ export function acao<E extends { motivo: string }, T extends object>(
         return { tipo: "acao", acao: nome, alvo: id, pedido: entradaDoPedido, idem, operador };
       },
       (c) => fazer(c, entradaDoPedido, alvoDoPedido),
-      (auditoria, resultado, repetida) => ({ ...(isRecord(resultado) ? resultado : {}), auditoria, repetida }),
+      // repetida: a guarda achou a resposta gravada (mesma Idempotency-Key), ou a própria ação achou a linha já fechada.
+      (auditoria, resultado, repetida) => ({
+        ...(isRecord(resultado) ? resultado : {}),
+        auditoria,
+        repetida: repetida || (isRecord(resultado) && resultado.repetida === true),
+      }),
     );
   };
 }
