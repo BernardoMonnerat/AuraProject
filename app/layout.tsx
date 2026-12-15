@@ -40,11 +40,11 @@ export const revalidate = 3600;
 const destaque = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--font-destaque", display: "swap" });
 
 /** Aplica o tema salvo antes de desenhar a página, para não piscar. Sem escolha salva, o padrão é o claro. */
-const SCRIPT_TEMA = `try{var t=localStorage.getItem("aura-tema");if(t!=="light"&&t!=="dark"){t="light"}var h=document.documentElement;h.classList.remove("dark","light");h.classList.add(t)}catch(e){}`;
+const SCRIPT_TEMA = `try{var t=localStorage.getItem("aura-tema");if(t!=="light"&&t!=="dark"){t="dark"}var h=document.documentElement;h.classList.remove("dark","light");h.classList.add(t)}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`light ${GeistSans.variable} ${GeistMono.variable} ${destaque.variable}`} suppressHydrationWarning>
+    <html lang="pt-BR" className={`dark ${GeistSans.variable} ${GeistMono.variable} ${destaque.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
