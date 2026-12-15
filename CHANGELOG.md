@@ -14,6 +14,25 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.3.0-natal] - 2026-12-15 (só na branch `natal`)
+
+Versão natalina da Aura. A branch `main` não muda.
+
+### Adicionado
+- Site, login e app em clima de Natal, nos dois temas e nos 10 idiomas: cores, fio de luzes, neve (com botão de pausa), ramos, bolas com as IAs, paisagem no rodapé.
+- Globo de neve 3D em "Abra um presente": chacoalhar sorteia um pedido pronto (components/ui/snow-globe.tsx).
+- Símbolo da Aura com gorro que cai, inclina e voa, na chamada final e no login (components/ui/santa-hat-logo.tsx).
+- Gorro na foto da pessoa, na bola principal da abertura e no rosto da Aura nos chats do site (components/ui/santa-hat-avatar.tsx). O gorro 3D é próprio (public/natal/gorro.webp).
+- Preços de Natal até 31/12/2026, cobrados pelo servidor. Depois voltam sozinhos.
+
+### Como mudar ou desligar a promoção
+- Tudo fica em `lib/natal.ts`: datas (NATAL_INICIO, NATAL_FIM) e preços (NATAL). Para desligar já, coloque NATAL_FIM no passado e publique.
+- Confira a margem com `node scripts/precificacao-planos.mjs --natal` antes de mexer nos preços.
+- O visual de Natal fica enquanto esta branch estiver no ar; para tirar, volte a publicar a `main`.
+
+### Corrigido
+- Páginas de profissão no tema claro: o texto escuro sumia no fundo escuro.
+
 ## [2.3.0] - 2026-12-15
 
 ### Adicionado

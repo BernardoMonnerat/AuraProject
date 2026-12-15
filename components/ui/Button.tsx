@@ -7,7 +7,7 @@ type Size = "sm" | "md" | "lg";
 const base =
   "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-[background-color,box-shadow,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50";
 const variants: Record<Variant, string> = {
-  primary: "bg-aura-gradient text-white shadow-[0_8px_30px_-10px_rgba(37,99,235,.55)] hover:brightness-110",
+  primary: "bg-aura-gradient text-white shadow-[0_8px_30px_-10px_rgba(192,31,53,.55)] hover:brightness-110",
   secondary: "border border-ink/15 bg-ink/[0.03] text-text hover:bg-ink/[0.06]",
   ghost: "text-muted hover:bg-ink/[0.05] hover:text-text",
 };

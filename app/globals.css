@@ -2,42 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Versão natalina: neve quente no claro, noite de pinheiro no escuro; vermelho cereja nas ações, verde e dourado nos detalhes. */
 :root,
 .dark {
   color-scheme: dark;
-  --bg: 7 19 44;
-  --surface: 13 31 66;
-  --surface-2: 18 40 82;
-  --elevated: 11 26 56;
-  --primary: 37 99 235;
-  --secondary: 30 64 175;
-  --accent: 59 130 246;
-  --sky: 56 189 248;
-  --navy: 15 31 74;
-  --success: 34 197 94;
-  --text: 241 246 255;
-  --muted: 148 167 199;
-  --ink: 255 255 255;
-  --shadow: 0 4 16;
-  --node-bg: 11 26 56;
+  --bg: 8 27 22;
+  --surface: 14 40 33;
+  --surface-2: 20 53 44;
+  --elevated: 11 33 27;
+  --primary: 196 38 58;
+  --secondary: 143 18 38;
+  --accent: 224 168 72;
+  --sky: 242 200 116;
+  --navy: 15 58 46;
+  --success: 74 190 120;
+  --text: 251 246 236;
+  --muted: 168 190 178;
+  --ink: 255 246 228;
+  --shadow: 2 12 9;
+  --node-bg: 14 40 33;
+  --neve: 255 255 255;
 }
 .light {
   color-scheme: light;
-  --bg: 246 249 255;
+  --bg: 251 248 243;
   --surface: 255 255 255;
-  --surface-2: 236 243 255;
+  --surface-2: 246 239 229;
   --elevated: 255 255 255;
-  --primary: 29 78 216;
-  --secondary: 30 64 175;
-  --accent: 37 99 235;
-  --sky: 2 132 199;
-  --navy: 15 31 74;
-  --success: 22 163 74;
-  --text: 8 22 51;
-  --muted: 71 89 122;
-  --ink: 10 30 70;
-  --shadow: 30 64 175;
+  --primary: 176 26 48;
+  --secondary: 143 18 38;
+  --accent: 192 31 53;
+  --sky: 20 104 74;
+  --navy: 15 58 46;
+  --success: 22 130 74;
+  --text: 22 40 34;
+  --muted: 84 97 90;
+  --ink: 22 52 42;
+  --shadow: 84 40 30;
   --node-bg: 255 255 255;
+  --neve: 158 184 190;
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -49,7 +52,7 @@ body {
   transition: background-color .25s ease, color .25s ease;
 }
 ::selection {
-  background: rgba(37, 99, 235, 0.35);
+  background: rgba(192, 31, 53, 0.35);
 }
 * {
   scrollbar-width: thin;
@@ -76,10 +79,10 @@ body {
 
 /* ---------- Aura mark ---------- */
 .aura-ring {
-  background: conic-gradient(from 0deg, #2563eb, #3b82f6, #38bdf8, #7dd3fc, #2563eb);
+  background: conic-gradient(from 0deg, #c01f35, #d23a48, #e3a93f, #f4cf7e, #c01f35);
 }
 .aura-glow {
-  background: radial-gradient(closest-side, rgba(37, 99, 235, 0.6), rgba(56, 189, 248, 0.28), transparent);
+  background: radial-gradient(closest-side, rgba(192, 31, 53, 0.6), rgba(227, 169, 63, 0.28), transparent);
   filter: blur(16px);
 }
 @keyframes aura-spin {
@@ -119,7 +122,7 @@ body {
 /* Each pulse path has pathLength="100", so one dash of 8 travels the whole link in one cycle whatever its real length. */
 .orbit-pulse {
   fill: none;
-  stroke: #60a5fa;
+  stroke: #e8707a;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-dasharray: 8 100;
@@ -154,9 +157,9 @@ body {
 /* ---------- Surfaces ---------- */
 .mesh {
   background:
-    radial-gradient(60% 50% at 20% 0%, rgba(37, 99, 235, 0.18), transparent 60%),
-    radial-gradient(45% 45% at 85% 15%, rgba(56, 189, 248, 0.18), transparent 60%),
-    radial-gradient(40% 40% at 50% 100%, rgba(56, 189, 248, 0.08), transparent 60%);
+    radial-gradient(60% 50% at 20% 0%, rgba(192, 31, 53, 0.18), transparent 60%),
+    radial-gradient(45% 45% at 85% 15%, rgba(227, 169, 63, 0.18), transparent 60%),
+    radial-gradient(40% 40% at 50% 100%, rgba(227, 169, 63, 0.08), transparent 60%);
 }
 .hairline-x {
   background: linear-gradient(90deg, transparent, rgb(var(--ink) / 0.16), transparent);
@@ -199,7 +202,7 @@ body {
   margin-left: 2px;
   vertical-align: -0.15em;
   border-radius: 2px;
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  background: linear-gradient(135deg, #c01f35, #e3a93f);
   animation: caret-blink 1s steps(2, start) infinite;
 }
 @keyframes caret-blink {
@@ -229,7 +232,7 @@ body {
 .md ol { list-style: decimal; padding-left: 1.4em; }
 .md li + li { margin-top: 0.25em; }
 .md a {
-  color: #93c5fd;
+  color: #f5cf86;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -303,7 +306,7 @@ body {
 }
 /* Palavras em destaque: degradê verde-água → turquesa → azul e a segunda fonte (Instrument Serif itálico). */
 .text-gradient {
-  background: linear-gradient(90deg, #adffe4 0%, #68f3e7 45%, #6fb2ff 100%);
+  background: linear-gradient(90deg, #ffe9b8 0%, #f4c56a 45%, #ff9a8f 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -315,8 +318,8 @@ body {
   line-height: 1;
   padding-right: 0.06em; /* o itálico não perde a última letra no recorte do degradê */
 }
-.light .text-gradient {
-  background: linear-gradient(90deg, #0f766e 0%, #0891b2 45%, #2563eb 100%);
+.light .text-gradient:not(:where(.dark .text-gradient)) {
+  background: linear-gradient(90deg, #8f1226 0%, #c01f35 50%, #b3701a 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -325,8 +328,8 @@ body {
   background: rgb(var(--surface) / 0.7);
   border-radius: 1.25rem;
 }
-.light .card {
-  box-shadow: 0 1px 2px rgb(30 64 175 / 0.05), 0 10px 30px -18px rgb(30 64 175 / 0.25);
+.light .card:not(:where(.dark .card)) {
+  box-shadow: 0 1px 2px rgb(120 30 36 / 0.05), 0 10px 30px -18px rgb(120 30 36 / 0.25);
 }
 @keyframes marquee {
   to { transform: translateX(-50%); }
@@ -352,7 +355,7 @@ body {
 
 /* Aura Studio: fundo animado enquanto o vídeo é gerado */
 .studio-espera {
-  background: linear-gradient(120deg, #06122e, #1e3a8a, #1d4ed8, #0b1b45);
+  background: linear-gradient(120deg, #08241c, #14513f, #9f1428, #0f3a2e);
   background-size: 300% 300%;
   animation: studio-espera 6s ease-in-out infinite;
 }
@@ -366,11 +369,11 @@ body {
 
 /* ---------- Marca nova (designer do Guilherme): símbolo "A" com brilho ---------- */
 .aura-a-brilho {
-  filter: drop-shadow(0 0 18px rgba(37, 99, 235, 0.55)) drop-shadow(0 0 42px rgba(14, 165, 233, 0.25));
+  filter: drop-shadow(0 0 18px rgba(192, 31, 53, 0.55)) drop-shadow(0 0 42px rgba(28, 122, 86, 0.25));
 }
 @keyframes aura-pulso {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.5)); }
-  50% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(125, 211, 252, 0.9)); }
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(232, 112, 122, 0.5)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(244, 207, 126, 0.9)); }
 }
 .aura-pulso { animation: aura-pulso 1.6s ease-in-out infinite; }
 @keyframes aura-flutua {
@@ -386,11 +389,14 @@ body {
 /* Fundo das seções da marca: noite com brilho azul e magenta, como nas artes. */
 .noite-aura {
   background:
-    radial-gradient(55% 60% at 15% 20%, rgba(37, 99, 235, 0.28), transparent 65%),
-    radial-gradient(50% 55% at 90% 80%, rgba(14, 165, 233, 0.26), transparent 65%),
-    #040a18;
-  color: #f1f6ff;
+    radial-gradient(55% 60% at 15% 20%, rgba(192, 31, 53, 0.28), transparent 65%),
+    radial-gradient(50% 55% at 90% 80%, rgba(28, 122, 86, 0.26), transparent 65%),
+    #071a14;
+  color: #fbf6ec;
+  --sky: 242 200 116;
+  --accent: 224 168 72;
 }
+.light .noite-aura .text-gradient { background: linear-gradient(90deg, #ffe9b8 0%, #f4c56a 45%, #ff9a8f 100%); background-size: 140% 100%; -webkit-background-clip: text; background-clip: text; }
 /* Barrinha de progresso dos stories (seção "Por dentro da Aura"). */
 @keyframes barra-story {
   from { width: 0%; }
@@ -406,17 +412,17 @@ body {
 /* Fundo das páginas do site: azul-marinho com brilhos azuis ao longo da rolagem (no lugar do quase preto). */
 .site-ceu {
   background:
-    radial-gradient(900px 600px at 10% 8%, rgba(37, 99, 235, 0.22), transparent 70%),
-    radial-gradient(800px 600px at 92% 22%, rgba(56, 189, 248, 0.14), transparent 70%),
-    radial-gradient(1000px 700px at 15% 48%, rgba(59, 130, 246, 0.16), transparent 70%),
-    radial-gradient(900px 700px at 88% 70%, rgba(37, 99, 235, 0.18), transparent 70%),
-    radial-gradient(1100px 700px at 40% 96%, rgba(56, 189, 248, 0.12), transparent 70%),
-    linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(10 27 62) 50%, rgb(var(--bg)) 100%);
+    radial-gradient(900px 600px at 10% 8%, rgba(192, 31, 53, 0.22), transparent 70%),
+    radial-gradient(800px 600px at 92% 22%, rgba(227, 169, 63, 0.14), transparent 70%),
+    radial-gradient(1000px 700px at 15% 48%, rgba(28, 122, 86, 0.16), transparent 70%),
+    radial-gradient(900px 700px at 88% 70%, rgba(192, 31, 53, 0.18), transparent 70%),
+    radial-gradient(1100px 700px at 40% 96%, rgba(227, 169, 63, 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(15 44 34) 50%, rgb(var(--bg)) 100%);
 }
 .light .site-ceu {
   background:
-    radial-gradient(900px 600px at 10% 8%, rgba(59, 130, 246, 0.12), transparent 70%),
-    radial-gradient(900px 700px at 88% 60%, rgba(56, 189, 248, 0.12), transparent 70%),
+    radial-gradient(900px 600px at 10% 8%, rgba(28, 122, 86, 0.12), transparent 70%),
+    radial-gradient(900px 700px at 88% 60%, rgba(227, 169, 63, 0.12), transparent 70%),
     rgb(var(--bg));
 }
 
@@ -442,7 +448,7 @@ body {
   transition: opacity .3s ease;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / .18), transparent 70%);
 }
-#conteudo .card:hover { border-color: rgb(var(--accent) / .45); transform: translateY(-3px); box-shadow: 0 18px 50px -24px rgb(37 99 235 / .6); }
+#conteudo .card:hover { border-color: rgb(var(--accent) / .45); transform: translateY(-3px); box-shadow: 0 18px 50px -24px rgb(192 31 53 / .6); }
 #conteudo .card:hover::before { opacity: 1; }
 #conteudo .card.revelar:not(.revelado) { transform: translateY(22px); }
 
@@ -455,8 +461,8 @@ body {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(30% 30% at 30% 30%, rgba(56, 189, 248, .16), transparent 70%),
-    radial-gradient(28% 28% at 70% 60%, rgba(37, 99, 235, .2), transparent 70%);
+    radial-gradient(30% 30% at 30% 30%, rgba(227, 169, 63, .16), transparent 70%),
+    radial-gradient(28% 28% at 70% 60%, rgba(192, 31, 53, .2), transparent 70%);
   animation: aurora-mover 18s ease-in-out infinite alternate;
 }
 .mesh > *:not(.absolute) { position: relative; z-index: 1; }
@@ -533,7 +539,7 @@ body {
 .topo-onda { opacity: 0; animation: topo-onda 1.6s ease-out both; }
 @keyframes topo-halo { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .topo-halo {
-  background: conic-gradient(from 0deg, transparent, rgba(56, 189, 248, 0.35), transparent 35%, rgba(94, 234, 212, 0.3), transparent 70%);
+  background: conic-gradient(from 0deg, transparent, rgba(227, 169, 63, 0.35), transparent 35%, rgba(143, 214, 174, 0.3), transparent 70%);
   filter: blur(18px);
   animation: topo-halo 9s linear infinite, fade-in 1.2s ease 1s both;
 }
@@ -553,3 +559,61 @@ body {
     hyphens: auto;
   }
 }
+
+
+/* ---------- Versão de Natal (components/natal) ---------- */
+.natal-faixa { background: linear-gradient(90deg, #6f0f1f, #9f1428 30%, #8f1226 70%, #6f0f1f); }
+/* Fio de luzes embaixo do menu: o desenho pisca sozinho (public/natal/luzes.svg). */
+.natal-luzes { background: url(/natal/luzes.svg) repeat-x center top / 240px 44px; }
+.dark .natal-luzes { filter: drop-shadow(0 0 8px rgba(255, 214, 130, 0.45)); }
+/* Ramos de pinheiro nos dois cantos do topo das páginas. */
+.natal-ramos::before, main .mesh::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(300px, 30vw);
+  aspect-ratio: 320 / 230;
+  background: url(/natal/ramo.svg) no-repeat left top / contain;
+  pointer-events: none;
+}
+/* Nas páginas de dentro o texto começa à esquerda: o ramo só ocupa a margem, sem passar por cima da trilha. */
+main .mesh:not(.natal-ramos)::before { width: clamp(84px, calc((100vw - 1152px) / 2 + 30px), 300px); }
+/* No painel do login a marca fica à esquerda: o ramo vai para a direita. */
+main .mesh.natal-ramo-direita::before { left: auto; right: 0; width: 230px; transform: scaleX(-1); }
+.natal-ramos::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(300px, 30vw);
+  aspect-ratio: 320 / 230;
+  background: url(/natal/ramo.svg) no-repeat left top / contain;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+@keyframes natal-balanco { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
+.natal-balanco { transform-origin: top center; animation: natal-balanco 5s ease-in-out infinite; }
+@keyframes natal-brilho { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.natal-brilho { animation: natal-brilho 2.6s ease-in-out infinite; }
+/* Neve acumulada em cima do botão principal e do plano mais escolhido. */
+.natal-neve-botao::before, .natal-neve-cartao::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: url(/natal/neve-topo.svg) no-repeat center top / 100% 100%;
+  filter: drop-shadow(0 2px 2px rgba(60, 30, 20, 0.16));
+}
+/* No claro a neve precisa de um contorno frio para não sumir no fundo creme. */
+.light .natal-neve-cartao::before { filter: drop-shadow(0 0 1px rgba(70, 110, 125, 0.75)) drop-shadow(0 3px 3px rgba(70, 110, 125, 0.4)); }
+.natal-neve-botao::before { left: 7%; right: 7%; top: -7px; height: 17px; }
+.natal-neve-cartao::before { left: 2%; right: 2%; top: -10px; height: 24px; }
+/* Etiqueta de presente com o desconto. */
+.natal-etiqueta {
+  background: #17573f;
+  color: #fff6e6;
+  padding: 0.3rem 0.75rem 0.3rem 1.35rem;
+  clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+}
+.dark .natal-etiqueta { background: #f2c76a; color: #3d2a07; }
+@media (prefers-reduced-motion: reduce) { .natal-balanco, .natal-brilho { animation: none; } }

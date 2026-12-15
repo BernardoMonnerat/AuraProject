@@ -175,6 +175,7 @@ export default function Nav({
           </div>
         </div>
       )}
+      <div className="natal-luzes pointer-events-none absolute inset-x-0 top-full -z-10 h-11" aria-hidden="true" />
     </header>
   );
 }

@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/landing-copy";
 import { VITRINE } from "@/lib/vitrine-copy";
 import BarraPreco from "./BarraPreco";
 import TopoLeque from "./TopoLeque";
+import { natalTexto } from "@/lib/natal-texto";
 
 function Louros({ children }: { children: React.ReactNode }) {
   return (
@@ -21,18 +22,18 @@ function Louros({ children }: { children: React.ReactNode }) {
  * e o chat da Aura funcionando dentro de uma "janela" de app.
  */
 export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
-  const t = VITRINE[lang].topo;
+  const t = { ...VITRINE[lang].topo, titulo: natalTexto(lang).titulo };
   return (
-    <section className="relative overflow-hidden" aria-labelledby="titulo-principal">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_55%_at_50%_0%,rgba(37,99,235,0.28),transparent_70%),radial-gradient(35%_40%_at_85%_30%,rgba(14,165,233,0.14),transparent_70%)]" aria-hidden="true" />
+    <section className="natal-ramos relative overflow-hidden" aria-labelledby="titulo-principal">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_55%_at_50%_0%,rgba(192,31,53,0.28),transparent_70%),radial-gradient(35%_40%_at_85%_30%,rgba(28,122,86,0.14),transparent_70%)]" aria-hidden="true" />
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-content px-5 pt-12 text-center sm:pt-16">
-        {/* Leque de IAs: chegam voando e se encaixam (TopoLeque) */}
+      <div className="relative mx-auto max-w-content px-5 text-center">
+        {/* As IAs como bolas de Natal, penduradas no fio de luzes */}
         <TopoLeque />
 
         {/* Selos (só fatos) */}
-        <div className="fade-up topo-atraso-1 mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:gap-x-10">
+        <div className="fade-up topo-atraso-1 mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:gap-x-10">
           {t.selos.map((s) => (
             <Louros key={s.pequeno}>
               <p className="text-lg font-semibold leading-none text-text">{s.grande}</p>
@@ -66,7 +67,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
         <div className="fade-up topo-atraso-3 mt-9 flex flex-col items-center gap-4">
           <Link
             href="/app"
-            className="inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-8 text-base font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_50px_-8px_rgba(37,99,235,0.9)] transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110"
+            className="natal-neve-botao relative inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-gradient-to-r from-[#8f1226] via-[#b81c33] to-[#cf3b45] px-8 text-base font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_50px_-8px_rgba(192,31,53,0.9)] transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110"
           >
             {t.cta}
           </Link>
@@ -76,7 +77,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
 
       {/* O app numa janela */}
       <div id="topo-fim" className="relative mx-auto mt-14 max-w-[1000px] px-5 pb-20 sm:mt-16 lg:pb-28">
-        <div className="pointer-events-none absolute inset-x-10 -top-10 bottom-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),transparent)] blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-10 -top-10 bottom-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(192,31,53,0.45),transparent)] blur-3xl" aria-hidden="true" />
         <div className="relative overflow-hidden rounded-[1.75rem] border border-ink/15 bg-elevated/80 p-2 shadow-elev backdrop-blur-xl sm:p-3">
           <div className="flex items-center gap-2 px-3 pb-2.5 pt-1" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-ink/15" />

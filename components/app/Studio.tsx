@@ -291,7 +291,7 @@ export default function Studio() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={foto} alt="" className="h-full w-full object-cover opacity-80" />
         ) : (
-          <div className="grid h-full place-items-center bg-gradient-to-b from-[#0b1430] to-black px-6 text-center">
+          <div className="grid h-full place-items-center bg-gradient-to-b from-[#0f2c22] to-black px-6 text-center">
             <div className="max-w-[16rem]">
               <Clapperboard size={26} className="mx-auto text-white/40" />
               <p className="mt-3 text-sm font-medium text-white/90">{t.previa}</p>
@@ -437,7 +437,7 @@ export default function Studio() {
             </div>
           ) : (
             <>
-              <div className="relative grid h-[min(56dvh,30rem)] min-h-[16rem] place-items-center overflow-hidden bg-[#03060f] p-3 sm:p-4 lg:h-auto lg:min-h-[22rem] lg:flex-1">
+              <div className="relative grid h-[min(56dvh,30rem)] min-h-[16rem] place-items-center overflow-hidden bg-[#040e0a] p-3 sm:p-4 lg:h-auto lg:min-h-[22rem] lg:flex-1">
                 <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(148,163,184,.18)_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden="true" />
                 {parComparar.length === 2 ? (
                   <div className={`relative grid h-full w-full gap-3 ${formatoPrevia === "16:9" ? "grid-rows-2" : "grid-cols-2"} place-items-center`}>
@@ -708,7 +708,7 @@ export default function Studio() {
       {/* Janelas */}
       {verPlanos && (
         <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={T.planos.titulo}>
-          <button type="button" aria-label={t.fechar} onClick={() => setVerPlanos(false)} className="fade-in absolute inset-0 bg-[#020617]/75 backdrop-blur-sm" />
+          <button type="button" aria-label={t.fechar} onClick={() => setVerPlanos(false)} className="fade-in absolute inset-0 bg-[#06100d]/75 backdrop-blur-sm" />
           <div className="fade-up relative max-h-[92dvh] w-full max-w-5xl overflow-y-auto rounded-t-3xl border border-line bg-bg p-5 shadow-elev sm:rounded-3xl sm:p-7">
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>

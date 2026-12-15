@@ -1,3 +1,4 @@
+import { natalTexto } from "@/lib/natal-texto";
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import { base } from "@/lib/idiomas";
@@ -65,7 +66,7 @@ export function PaginaComo({ lang }: { lang: Lang }) {
       <Diferenciais t={t.diff} />
       <Comparar t={t.compare} />
       <ParaQuem lang={lang} />
-      <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>
   );
 }
@@ -128,7 +129,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
       </section>
       <Calculadora t={t.calc} lang={lang} />
       <Faq t={t.faq} />
-      <Final t={t.final} planos="#planos" />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos="#planos" />
     </Casca>
   );
 }
@@ -146,7 +147,7 @@ export function PaginaComparar({ lang }: { lang: Lang }) {
       <Calculadora t={t.calc} lang={lang} />
       <Comparar t={t.compare} />
       <ParaQuem lang={lang} />
-      <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>
   );
 }

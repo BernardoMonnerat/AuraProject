@@ -22,7 +22,7 @@ import {
   type PagamentoMp,
   type Referencia,
 } from "./mercadopago";
-import { CREDITOS_PLANO, PACOTE, valorCobrado, type PlanoPago } from "./precos";
+import { CREDITOS_PLANO, PACOTE, PACOTE_MINIMO, PACOTE_STUDIO_MINIMO, valorMinimoAceito, type PlanoPago } from "./precos";
 import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, VALIDADE_CREDITOS_DIAS, planoStudio, precoStudio } from "./studio";
 import { log } from "./log";
 
@@ -210,7 +210,7 @@ async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, 
     const combo = ref.produto === "combo";
     const ps = ref.produto === "studio" ? planoStudio(ref.plano) : combo ? planoStudio(COMBO_STUDIO.studio) : null;
     const ciclo = ref.produto === "studio" ? ref.ciclo : "mensal";
-    if (pago < (combo ? COMBO_STUDIO.centavos : ps ? precoStudio(ps, ciclo) : PACOTE_STUDIO.centavos)) return divergente();
+    if (pago < (combo ? COMBO_STUDIO.centavos : ps ? precoStudio(ps, ciclo) : PACOTE_STUDIO_MINIMO)) return divergente();
     const m: Mudanca = { credito: creditoDe(id, ps ? ps.creditos : PACOTE_STUDIO.creditos, ps ? "plano" : "pacote", pago) };
     if (ps) {
       const atual = conta.studio;
@@ -252,12 +252,12 @@ async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, 
 
   // Pacote de mensagens extras: soma ao teto do mês da aprovação.
   if (ref.produto === "pacote") {
-    if (pago < PACOTE.centavos) return divergente();
+    if (pago < PACOTE_MINIMO) return divergente();
     return { pacote: { usd: PACOTE.usd, mes: `${aprovado.toISOString().slice(0, 7)}-01` } };
   }
 
   // Plano do chat. Confere o valor: um pagamento menor que o preço do plano não ativa nada.
-  if (pago < valorCobrado(ref.plano, ref.ciclo, ref.assentos)) return divergente();
+  if (pago < valorMinimoAceito(ref.plano, ref.ciclo, ref.assentos)) return divergente();
   const sub = conta.chat;
   // Business com outro número de lugares conta como outro plano: somar ao vencimento daria os lugares novos ao período inteiro.
   const mesmoPlano = sub?.plan === ref.plano && (ref.plano !== "business" || conta.assentos === ref.assentos);

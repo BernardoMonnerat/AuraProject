@@ -10,13 +10,13 @@ const DADOS = {
     titulo: ["A sua empresa é um quebra-cabeça.", "A Aura tem as peças."],
     sub: "Cada peça é uma parte da Aura que resolve um problema do dia a dia. Clique para encaixar e veja o que muda.",
     pecas: [
-      { id: "ias", nome: "Todas as IAs", studs: 4, cor: "#0ea5e9", icon: Sparkles, resolve: "nada de cada pessoa pagar uma IA diferente em dólar. GPT, Claude, Gemini e outras numa assinatura em reais." },
-      { id: "marketing", nome: "Marketing", studs: 2, cor: "#2563eb", icon: Megaphone, resolve: "posts, anúncios e e-mails escritos seguindo as regras da marca." },
-      { id: "trafego", nome: "Tráfego", studs: 2, cor: "#6366f1", icon: TrendingUp, resolve: "a planilha dos anúncios vira um resumo do que mudar na verba." },
-      { id: "tarefas", nome: "Tarefas", studs: 4, cor: "#0891b2", icon: ListChecks, resolve: "a IA lê uma conversa ou reunião e transforma em tarefas com responsável." },
-      { id: "code", nome: "Code", studs: 2, cor: "#1d4ed8", icon: Code2, resolve: "aquele site ou sisteminha que nunca sai do papel, montado a partir de um pedido." },
-      { id: "studio", nome: "Studio", studs: 2, cor: "#7c3aed", icon: Clapperboard, resolve: "imagens e vídeos de divulgação sem contratar produção." },
-      { id: "equipe", nome: "Equipe", studs: 2, cor: "#0284c7", icon: Users, resolve: "o gestor define as regras e acompanha o uso de cada pessoa." },
+      { id: "ias", nome: "Todas as IAs", studs: 4, cor: "#1c7a56", icon: Sparkles, resolve: "nada de cada pessoa pagar uma IA diferente em dólar. GPT, Claude, Gemini e outras numa assinatura em reais." },
+      { id: "marketing", nome: "Marketing", studs: 2, cor: "#c01f35", icon: Megaphone, resolve: "posts, anúncios e e-mails escritos seguindo as regras da marca." },
+      { id: "trafego", nome: "Tráfego", studs: 2, cor: "#71e3ba", icon: TrendingUp, resolve: "a planilha dos anúncios vira um resumo do que mudar na verba." },
+      { id: "tarefas", nome: "Tarefas", studs: 4, cor: "#19a170", icon: ListChecks, resolve: "a IA lê uma conversa ou reunião e transforma em tarefas com responsável." },
+      { id: "code", nome: "Code", studs: 2, cor: "#9f1428", icon: Code2, resolve: "aquele site ou sisteminha que nunca sai do papel, montado a partir de um pedido." },
+      { id: "studio", nome: "Studio", studs: 2, cor: "#4cdba8", icon: Clapperboard, resolve: "imagens e vídeos de divulgação sem contratar produção." },
+      { id: "equipe", nome: "Equipe", studs: 2, cor: "#16b37b", icon: Users, resolve: "o gestor define as regras e acompanha o uso de cada pessoa." },
     ],
     textos: {
       base: "Sua empresa",
@@ -36,13 +36,13 @@ const DADOS = {
     titulo: ["Your company is a puzzle.", "Aura has the pieces."],
     sub: "Each piece is a part of Aura that solves an everyday problem. Click to snap it in and see what changes.",
     pecas: [
-      { id: "ias", nome: "All the AIs", studs: 4, cor: "#0ea5e9", icon: Sparkles, resolve: "no more each person paying for a different AI. GPT, Claude, Gemini and more in one subscription." },
-      { id: "marketing", nome: "Marketing", studs: 2, cor: "#2563eb", icon: Megaphone, resolve: "posts, ads and emails written following your brand rules." },
-      { id: "trafego", nome: "Ads", studs: 2, cor: "#6366f1", icon: TrendingUp, resolve: "your ads spreadsheet becomes a summary of what to change in the budget." },
-      { id: "tarefas", nome: "Tasks", studs: 4, cor: "#0891b2", icon: ListChecks, resolve: "AI reads a chat or meeting and turns it into tasks with an owner." },
-      { id: "code", nome: "Code", studs: 2, cor: "#1d4ed8", icon: Code2, resolve: "that site or small system that never gets built, made from one request." },
-      { id: "studio", nome: "Studio", studs: 2, cor: "#7c3aed", icon: Clapperboard, resolve: "promo images and videos without hiring production." },
-      { id: "equipe", nome: "Team", studs: 2, cor: "#0284c7", icon: Users, resolve: "managers set the rules and follow each person's usage." },
+      { id: "ias", nome: "All the AIs", studs: 4, cor: "#1c7a56", icon: Sparkles, resolve: "no more each person paying for a different AI. GPT, Claude, Gemini and more in one subscription." },
+      { id: "marketing", nome: "Marketing", studs: 2, cor: "#c01f35", icon: Megaphone, resolve: "posts, ads and emails written following your brand rules." },
+      { id: "trafego", nome: "Ads", studs: 2, cor: "#71e3ba", icon: TrendingUp, resolve: "your ads spreadsheet becomes a summary of what to change in the budget." },
+      { id: "tarefas", nome: "Tasks", studs: 4, cor: "#19a170", icon: ListChecks, resolve: "AI reads a chat or meeting and turns it into tasks with an owner." },
+      { id: "code", nome: "Code", studs: 2, cor: "#9f1428", icon: Code2, resolve: "that site or small system that never gets built, made from one request." },
+      { id: "studio", nome: "Studio", studs: 2, cor: "#4cdba8", icon: Clapperboard, resolve: "promo images and videos without hiring production." },
+      { id: "equipe", nome: "Team", studs: 2, cor: "#16b37b", icon: Users, resolve: "managers set the rules and follow each person's usage." },
     ],
     textos: {
       base: "Your company",
@@ -75,7 +75,7 @@ export default function QuebraCabecaEmpresa({ lang }: { lang: "pt" | "en" }) {
         },
       };
   return (
-    <section className="relative overflow-hidden border-t border-line bg-[radial-gradient(60%_60%_at_70%_60%,rgba(37,99,235,0.18),transparent)]" aria-labelledby="quebra-cabeca">
+    <section className="relative overflow-hidden border-t border-line bg-[radial-gradient(60%_60%_at_70%_60%,rgba(192,31,53,0.18),transparent)]" aria-labelledby="quebra-cabeca">
       <div className="mx-auto max-w-content px-5 py-20 sm:py-24" data-sem-revelar>
         <LegoOnboarding
           pecas={d.pecas as PecaLego[]}

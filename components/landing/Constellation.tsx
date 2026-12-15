@@ -34,9 +34,9 @@ export default function Constellation({ className = "", label = "Aura" }: { clas
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <radialGradient id="aura-field" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.26" />
-            <stop offset="45%" stopColor="#3b82f6" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+            <stop offset="0%" stopColor="#c01f35" stopOpacity="0.26" />
+            <stop offset="45%" stopColor="#d23a48" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#c01f35" stopOpacity="0" />
           </radialGradient>
         </defs>
 

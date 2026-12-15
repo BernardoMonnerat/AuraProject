@@ -27,8 +27,8 @@ export function imagemOg(lang: Lang) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "radial-gradient(circle at 85% 15%, #1d4ed8 0%, #0b1b45 32%, #040a18 70%)",
-          color: "#f1f6ff",
+          background: "radial-gradient(circle at 85% 15%, #9f1428 0%, #0f3a2e 32%, #071a14 70%)",
+          color: "#fbf6ec",
           fontFamily: "sans-serif",
         }}
       >
@@ -40,10 +40,10 @@ export function imagemOg(lang: Lang) {
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2 }}>{t.hero.headline[0]}</div>
-          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2, color: "#7dd3fc" }}>{t.hero.headline[1]}</div>
+          <div style={{ fontSize: 84, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2, color: "#f4cf7e" }}>{t.hero.headline[1]}</div>
           <div style={{ marginTop: 28, fontSize: 30, color: "#bfdbfe", maxWidth: 900 }}>GPT · Claude · Gemini · Grok · Llama · Mistral</div>
         </div>
-        <div style={{ display: "flex", gap: 16, fontSize: 24, color: "#93c5fd" }}>{t.hero.trust.join("  ·  ")}</div>
+        <div style={{ display: "flex", gap: 16, fontSize: 24, color: "#f5cf86" }}>{t.hero.trust.join("  ·  ")}</div>
       </div>
     ),
     OG_SIZE,

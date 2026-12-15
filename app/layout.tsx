@@ -16,11 +16,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f9ff",
+  themeColor: "#8f1226",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
+
+/** As páginas prontas se refazem de hora em hora: é assim que a promoção (lib/natal.ts) some sozinha no fim do prazo. */
+export const revalidate = 3600;
 
 /** Fonte das palavras em destaque (degradê): serifada em itálico, contrasta com a Geist dos títulos. */
 const destaque = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--font-destaque", display: "swap" });

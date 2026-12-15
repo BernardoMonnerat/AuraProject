@@ -1,5 +1,6 @@
 import "server-only";
 import { CODIGOS, type Lang } from "../idiomas";
+import { precosVivos } from "../natal";
 import L_es from "./es.json";
 import L_fr from "./fr.json";
 import L_de from "./de.json";
@@ -50,7 +51,7 @@ export function traduzir<T>(bloco: string, textos: { pt: T; en: T }): Record<Lan
   for (const c of CODIGOS) {
     out[c] = c === "pt" ? textos.pt : c === "en" ? textos.en : mesclar(textos.en, (DICIONARIOS[c] as Record<string, Qualquer> | undefined)?.[bloco]);
   }
-  return out;
+  return precosVivos(out);
 }
 
 /**

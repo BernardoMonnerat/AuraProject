@@ -68,7 +68,7 @@ export default function ConfirmarIdentidade({ porApp, email, pronto, fechar }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-5" role="dialog" aria-modal="true" aria-labelledby="confirmar-identidade">
-      <button type="button" tabIndex={-1} aria-label={t.confirmar.cancelar} onClick={fechar} className="absolute inset-0 bg-[#020617]/60" />
+      <button type="button" tabIndex={-1} aria-label={t.confirmar.cancelar} onClick={fechar} className="absolute inset-0 bg-[#04120e]/60" />
       <div ref={caixa} className="relative w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-elev">
         <h2 id="confirmar-identidade" className="text-lg font-semibold tracking-tightest">{t.confirmar.titulo}</h2>
         <p className="mb-4 mt-2 text-sm text-muted" aria-live="polite">{porApp ? t.confirmar.app : enviado ? t.confirmar.email(email) : t.confirmar.enviando}</p>

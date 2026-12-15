@@ -14,7 +14,7 @@ import { EXTRAS_VAZIOS, extrasApi, type ExtrasEd, type Marca, type Video } from 
 export function Janela({ titulo, onClose, children, largura = "max-w-lg" }: { titulo: string; onClose: () => void; children: React.ReactNode; largura?: string }) {
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={titulo}>
-      <button type="button" aria-label="Fechar" onClick={onClose} className="fade-in absolute inset-0 bg-[#020617]/75 backdrop-blur-sm" />
+      <button type="button" aria-label="Fechar" onClick={onClose} className="fade-in absolute inset-0 bg-[#06100d]/75 backdrop-blur-sm" />
       <div className={`fade-up relative max-h-[92dvh] w-full ${largura} overflow-y-auto rounded-t-3xl border border-line bg-bg p-5 shadow-elev sm:rounded-3xl sm:p-6`}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-semibold tracking-tight">{titulo}</h2>
@@ -33,8 +33,8 @@ export function JanelaMarcas({ lang, marcas, limite, onClose, onMudou }: { lang:
   const t = STUDIO_TEXTO[lang].app;
   const [nome, setNome] = useState("");
   const [contato, setContato] = useState("");
-  const [cor, setCor] = useState("#2563EB");
-  const [cor2, setCor2] = useState("#0B1430");
+  const [cor, setCor] = useState("#c01f35");
+  const [cor2, setCor2] = useState("#0f2c22");
   const [logo, setLogo] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);

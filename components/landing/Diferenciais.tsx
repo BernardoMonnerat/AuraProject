@@ -84,7 +84,7 @@ export default function Diferenciais({ t }: { t: Copy["diff"] }) {
                     <div className="absolute inset-0">
                       <OndasAzuis />
                     </div>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020617]/80 via-[#020617]/20 to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04120e]/80 via-[#04120e]/20 to-transparent" />
                   </>
                 )}
                 <div

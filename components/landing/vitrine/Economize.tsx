@@ -52,7 +52,7 @@ export default function Economize({ lang }: { lang: Lang }) {
           <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line text-xs font-medium text-muted">vs</span>
 
           {/* Aura */}
-          <div className="relative overflow-hidden rounded-3xl border border-blue-400/40 bg-gradient-to-b from-blue-500/15 via-blue-500/10 to-transparent p-6 shadow-[0_0_70px_-25px_rgba(59,130,246,0.9)]">
+          <div className="relative overflow-hidden rounded-3xl border border-blue-400/40 bg-gradient-to-b from-blue-500/15 via-blue-500/10 to-transparent p-6 shadow-[0_0_70px_-25px_rgba(28,122,86,0.9)]">
             <div className="grid grid-cols-3 gap-3 sm:gap-4">
               {CONSTELLATION.map((p) => (
                 <span key={p} className="grid aspect-square place-items-center rounded-2xl border border-ink/10 bg-ink/[0.04]">

@@ -1,3 +1,4 @@
+import { natalTexto } from "@/lib/natal-texto";
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { Final } from "@/components/landing/Footer";
 import { COPY } from "@/lib/landing-copy";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { CODE_SITE } from "@/lib/code-site-texto";
+import { comPrecos } from "@/lib/natal";
 import { caminho } from "@/lib/rotas";
 import { base, type Lang } from "@/lib/idiomas";
 
@@ -24,7 +26,7 @@ const ICONES = [MessageSquareText, Code2, Eye, Rocket];
  */
 export function PaginaCode({ lang }: { lang: Lang }) {
   const lb = base(lang);
-  const s = lb === "pt" ? CODE_SITE.pt : tr(lang, CODE_SITE.en);
+  const s = lb === "pt" ? comPrecos(CODE_SITE.pt) : tr(lang, CODE_SITE.en);
   const t = COPY[lang];
   const tp = PAGINAS_COPY[lang];
   const aqui = caminho({ pagina: "code" }, lang);
@@ -106,7 +108,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
           <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : tr(lang, "Pick a kind of site, see the sample request and what Aura builds from it.")}</p>
         </div>
         <div className="mx-auto max-w-[1400px] px-3 sm:px-5">
-          <div className="overflow-hidden rounded-4xl border border-sky/20 shadow-[0_30px_80px_-30px_rgba(37,99,235,.55)]">
+          <div className="overflow-hidden rounded-4xl border border-sky/20 shadow-[0_30px_80px_-30px_rgba(192,31,53,.55)]">
             <LightwellCaseOrbit height="clamp(640px, 86svh, 780px)" cases={exemplosCode(lb, (x) => tr(lang, x))} labels={lb === "pt" ? ROTULOS_ORBITA.pt : tr(lang, ROTULOS_ORBITA.en)} ctaHref="/app/code" />
           </div>
           <p className="mt-3 text-center text-xs text-muted">{lb === "pt" ? "Fotos ilustrativas (Unsplash). Os pedidos são exemplos do que você pode escrever." : tr(lang, "Illustrative photos (Unsplash). The requests are examples of what you can write.")}</p>
@@ -132,11 +134,11 @@ export function PaginaCode({ lang }: { lang: Lang }) {
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {s.valorItens.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-blue-50">
-                  <Check size={18} className="mt-0.5 shrink-0 text-[#7dd3fc]" aria-hidden="true" /> {item}
+                  <Check size={18} className="mt-0.5 shrink-0 text-[#f4cf7e]" aria-hidden="true" /> {item}
                 </li>
               ))}
             </ul>
-            <a href="#planos" className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-medium text-[#0b1b45] hover:bg-blue-50">
+            <a href="#planos" className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-medium text-[#0f3a2e] hover:bg-blue-50">
               {s.valorCta} <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>
@@ -161,7 +163,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <Final t={t.final} planos={precos} titulo={s.finalTitulo} texto={s.finalTexto} />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos={precos} titulo={s.finalTitulo} texto={s.finalTexto} />
     </Casca>
   );
 }

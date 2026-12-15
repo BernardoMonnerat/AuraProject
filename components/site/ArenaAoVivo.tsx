@@ -48,7 +48,7 @@ export default function ArenaAoVivo({ t, lang }: { t: Copy["compare"]; lang: "pt
   const inicios = [1.6, 2.4, 2.0];
 
   return (
-    <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(37,99,235,.6)]" data-sem-revelar>
+    <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(192,31,53,.6)]" data-sem-revelar>
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-medium text-sky">{ilustrativo}</span>
         <button type="button" onClick={() => setRodada((r) => r + 1)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-ink/5 hover:text-text">

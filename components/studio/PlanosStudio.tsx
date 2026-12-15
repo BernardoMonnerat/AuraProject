@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Check, Package, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { CREDITOS_PLANO, PRECOS, reais } from "@/lib/precos";
+import { BASE, natalAtivo } from "@/lib/natal";
 import { creditosDaImagem, modeloImagem, PACOTE_STUDIO, videosPorCreditos } from "@/lib/studio";
 import type { LangBase as Lang } from "@/lib/idiomas";
 import CompraStudio, { type ProdutoStudio } from "./CompraStudio";
@@ -94,7 +95,7 @@ export default function PlanosStudio({ lang, compacto = false, inicial }: { lang
 
       <div className={`grid gap-4 ${compacto ? "mt-3 lg:grid-cols-3" : "mt-10 md:grid-cols-3"}`}>
         {cards.map((p) => (
-          <div key={p.id} className={`relative flex flex-col rounded-3xl border p-6 ${p.destaque ? "border-primary/60 bg-primary/[0.04] shadow-[0_20px_60px_-30px_rgba(37,99,235,.6)]" : "border-line bg-surface"}`}>
+          <div key={p.id} className={`relative flex flex-col rounded-3xl border p-6 ${p.destaque ? "border-primary/60 bg-primary/[0.04] shadow-[0_20px_60px_-30px_rgba(192,31,53,.6)]" : "border-line bg-surface"}`}>
             {p.destaque && (
               <span className="absolute -top-3 right-5 inline-flex items-center gap-1 rounded-full bg-aura-gradient px-2.5 py-1 text-[11px] font-medium text-white">
                 <Star size={11} /> {t.destaque}
@@ -102,6 +103,7 @@ export default function PlanosStudio({ lang, compacto = false, inicial }: { lang
             )}
             <h3 className="font-semibold">Aura {p.nome}</h3>
             <p className="mt-3">
+              {natalAtivo() && <s className="mr-2 text-lg text-muted decoration-[#f87171] decoration-2">{reais(BASE[p.id as "pro" | "business"].mensal, lang)}</s>}
               <span className="text-4xl font-semibold tracking-tightest">{reais(p.preco, lang)}</span>
               <span className="text-sm text-muted">{p.sufixo}</span>
             </p>
@@ -129,6 +131,7 @@ export default function PlanosStudio({ lang, compacto = false, inicial }: { lang
             <Package size={16} className="text-sky" /> {t.pacote}
           </h3>
           <p className="mt-3">
+            {natalAtivo() && <s className="mr-2 text-lg text-muted decoration-[#f87171] decoration-2">{reais(BASE.pacoteStudio, lang)}</s>}
             <span className="text-4xl font-semibold tracking-tightest">{reais(PACOTE_STUDIO.centavos, lang)}</span>
           </p>
           <p className="text-xs text-muted">{t.unico}</p>

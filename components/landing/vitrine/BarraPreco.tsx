@@ -44,7 +44,7 @@ export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos:
         <Link
           href={planos}
           tabIndex={ver ? 0 : -1}
-          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-4 text-xs font-semibold uppercase tracking-[0.06em] text-white sm:px-6 sm:text-sm sm:tracking-[0.08em] shadow-[0_0_30px_-8px_rgba(37,99,235,0.9)] hover:brightness-110"
+          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[#8f1226] via-[#b81c33] to-[#cf3b45] px-4 text-xs font-semibold uppercase tracking-[0.06em] text-white sm:px-6 sm:text-sm sm:tracking-[0.08em] shadow-[0_0_30px_-8px_rgba(192,31,53,0.9)] hover:brightness-110"
         >
           {t.cta}
         </Link>

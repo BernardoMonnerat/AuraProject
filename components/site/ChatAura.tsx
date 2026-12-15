@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import Link from "next/link";
 import { ArrowUp, Check, Loader2, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
+import { RostoAura } from "@/components/natal/FotoComGorro";
 import Markdown from "@/components/ui/Markdown";
 import { idioma, type Lang } from "@/lib/idiomas";
 import { caminho } from "@/lib/rotas";
@@ -93,6 +94,9 @@ function useChat(lang: Lang, erro: string) {
 
   return { msgs, ocupado, restantes, limite, enviar, limpar: () => setMsgs([]) };
 }
+
+/** Quantas respostas já terminaram nesta conversa. */
+const prontas = (msgs: Msg[]) => msgs.filter((m) => m.ms !== undefined).length;
 
 function Passos({ m, t }: { m: Msg; t: TextoChat }) {
   const passo = m.passo ?? 0;
@@ -261,7 +265,8 @@ export function ChatTopo({ lang, t }: { lang: Lang; t: TextoChat }) {
       <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/25 blur-3xl" aria-hidden="true" />
       <header className="relative flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <AuraMark size={26} glow />
+          {/* O gorro acena a cada resposta pronta */}
+          <RostoAura size={38} nudge={prontas(chat.msgs)} />
           <div>
             <p className="text-sm font-semibold">{t.titulo}</p>
             <p className="text-xs text-muted">{t.sub}</p>
@@ -313,9 +318,7 @@ export function ChatFlutuante({ lang, t, depoisDe = 0 }: { lang: Lang; t: TextoC
         >
           <header className="flex items-center justify-between gap-3 border-b border-line bg-aura-gradient px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15">
-                <AuraMark size={18} />
-              </span>
+              <RostoAura size={36} nudge={prontas(chat.msgs)} />
               <div>
                 <p className="text-sm font-semibold">Aura</p>
                 <p className="text-xs text-blue-100">{t.sub}</p>

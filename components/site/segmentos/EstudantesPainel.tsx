@@ -25,8 +25,8 @@ export function EstudantesPainel({ t }: { t: TextosPainel }) {
   }, [visivel]);
 
   return (
-    <div ref={ref} className="relative rounded-[2rem] border border-white/10 bg-[#1a1230]/80 p-5 shadow-2xl backdrop-blur sm:p-6">
-      <span className="absolute -top-3 right-6 rounded-full bg-[#f5b14c] px-3 py-1 text-[11px] font-semibold text-[#1a1230]">{t.exemplo}</span>
+    <div ref={ref} className="relative rounded-[2rem] border border-white/10 bg-[#311016]/80 p-5 shadow-2xl backdrop-blur sm:p-6">
+      <span className="absolute -top-3 right-6 rounded-full bg-[#f5b14c] px-3 py-1 text-[11px] font-semibold text-[#311016]">{t.exemplo}</span>
       <div className="flex items-center gap-5 border-b border-white/10 pb-5">
         <AnimatedCircularProgressBar
           value={progresso}
@@ -53,7 +53,7 @@ export function EstudantesPainel({ t }: { t: TextosPainel }) {
             </figure>
           ))}
         </AnimatedList>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1a1230]" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#311016]" />
       </div>
     </div>
   );

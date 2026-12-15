@@ -2,7 +2,7 @@ import type { Config } from "tailwindcss";
 
 /**
  * Cores em variáveis CSS (app/globals.css): o mesmo código serve ao tema escuro e ao claro.
- * Paleta só em tons de azul. `ink` é a cor de contraste (branco no escuro, azul-marinho no claro),
+ * Versão natalina: vermelho cereja, verde pinheiro e dourado. `ink` é a cor de contraste (branco no escuro, pinheiro no claro),
  * usada nas transparências de bordas e fundos (ex.: border-ink/10).
  */
 const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -19,6 +19,8 @@ export default {
         shine: "shine var(--duration) infinite linear",
       },
       colors: {
+        // Versão natalina: os "blue-*" usados nos componentes viram vinho, vermelho e dourado.
+        blue: { 50: "#fdf4ee", 100: "#fbe9dd", 200: "#f5d7b5", 300: "#f1c27b", 400: "#d9a441", 500: "#c01f35", 600: "#b01a30", 700: "#8f1226", 800: "#6f0f1f", 900: "#14513f", 950: "#08241c" },
         bg: v("bg"),
         surface: v("surface"),
         "surface-2": v("surface-2"),
@@ -42,18 +44,19 @@ export default {
         "card-foreground": v("text"),
         border: "rgb(var(--ink) / 0.12)",
         ring: v("primary"),
-        "chart-1": "#2563eb",
-        "chart-2": "#3b82f6",
-        "chart-3": "#38bdf8",
-        "chart-4": "#38BDF8",
-        "chart-5": "#3b82f6",
+        "chart-1": "#c01f35",
+        "chart-2": "#d23a48",
+        "chart-3": "#e3a93f",
+        "chart-4": "#e3a93f",
+        "chart-5": "#d23a48",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        destaque: ["var(--font-destaque)", "Georgia", "serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       backgroundImage: {
-        "aura-gradient": "linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#38bdf8 100%)",
+        "aura-gradient": "linear-gradient(135deg,#8f1226 0%,#b81c33 50%,#cf3b45 100%)",
         "aura-soft": "linear-gradient(135deg,rgb(var(--primary) / .16) 0%,rgb(var(--accent) / .10) 60%,rgb(var(--sky) / .06) 100%)",
       },
       boxShadow: {

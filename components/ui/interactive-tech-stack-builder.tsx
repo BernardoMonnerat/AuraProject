@@ -57,7 +57,7 @@ const clarear = (c: string, p: number) => `color-mix(in srgb, ${c} ${100 - p}%, 
 function Pino({ cor, yOffset = 0 }: { cor: string; yOffset?: number }) {
   return (
     <div className="relative flex flex-1 items-end justify-center" style={{ transform: `translateY(${yOffset}px)` }}>
-      <div className="absolute bottom-[-3px] left-1/2 z-0 h-[10px] w-[75%] -translate-x-1/2 rounded-[50%]" style={{ background: "radial-gradient(ellipse, rgba(0,10,40,0.6) 0%, transparent 70%)" }} />
+      <div className="absolute bottom-[-3px] left-1/2 z-0 h-[10px] w-[75%] -translate-x-1/2 rounded-[50%]" style={{ background: "radial-gradient(ellipse, rgba(4,18,14,0.6) 0%, transparent 70%)" }} />
       <div className="relative z-10" style={{ width: "72%", maxWidth: 42, marginBottom: -1 }}>
         <div
           className="relative w-full overflow-hidden"
@@ -344,7 +344,7 @@ export default function LegoOnboarding({ pecas, textos, ctaHref = "#", cabecalho
 
         <div className="flex w-full flex-col items-center gap-8 lg:w-auto">
           <div className="flex origin-bottom scale-[0.78] flex-col items-center sm:scale-[0.85] lg:scale-100">
-            <motion.div animate={controls} className="relative w-[390px] rounded-xl shadow-[0_25px_60px_-15px_rgba(37,99,235,0.55)] transition-[margin] duration-700 ease-out" style={{ marginTop: alturaTorre }}>
+            <motion.div animate={controls} className="relative w-[390px] rounded-xl shadow-[0_25px_60px_-15px_rgba(192,31,53,0.55)] transition-[margin] duration-700 ease-out" style={{ marginTop: alturaTorre }}>
               <div className="absolute left-0 z-20 h-0 w-full" style={{ bottom: "calc(100% - 14px)" }}>
                 {posicionadas.map(({ peca, linha, col }) => {
                   const esconder: number[] = [];
@@ -371,7 +371,7 @@ export default function LegoOnboarding({ pecas, textos, ctaHref = "#", cabecalho
                   );
                 })}
               </div>
-              <Bloco mouseX={mouseX} mouseY={mouseY} cor="#1e3a8a" pinoCor="#3b82f6" studs={6} esconder={pinosBaseEscondidos} className="relative z-10">
+              <Bloco mouseX={mouseX} mouseY={mouseY} cor="#14513f" pinoCor="#d23a48" studs={6} esconder={pinosBaseEscondidos} className="relative z-10">
                 <div className="flex items-center gap-4 px-5 py-4 pt-5">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/25 shadow-inner">
                     <Building2 size={22} className="text-white drop-shadow-md" aria-hidden="true" />

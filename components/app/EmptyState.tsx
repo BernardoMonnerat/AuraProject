@@ -5,6 +5,7 @@ import { AuraCore } from "@/components/brand/AuraMark";
 import { CONSTELLATION } from "@/lib/providers";
 import ProviderMark from "@/components/ui/ProviderMark";
 import { useState } from "react";
+import Neve from "@/components/natal/Neve";
 import { useT, useIdioma } from "./Idioma";
 import { MODELOS_PRONTOS, PROFISSOES, type Profissao } from "@/lib/modelos-prontos";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,8 @@ interface Props {
 export default function EmptyState({ onPick }: Props) {
   const t = useT();
   return (
-    <div className="mx-auto flex min-h-full max-w-chat flex-col items-center justify-center px-5 pb-6 pt-10">
+    <div className="relative mx-auto flex min-h-full max-w-chat flex-col items-center justify-center px-5 pb-6 pt-10">
+      <Neve quantos={70} />
       <AuraCore size={104} />
       <h1 className="mt-6 text-center text-[1.65rem] font-semibold tracking-tightest sm:text-3xl">{t.vazio.titulo}</h1>
       <p className="mt-2 max-w-md text-center text-[15px] text-muted">{t.vazio.subtitulo}</p>

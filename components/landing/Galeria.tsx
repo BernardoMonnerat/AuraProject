@@ -36,8 +36,8 @@ function Stories({ t }: { t: TextoGaleria }) {
         onMouseEnter={() => setPausado(true)}
         onMouseLeave={() => setPausado(false)}
       >
-        <div className="absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),rgba(14,165,233,0.18),transparent)] blur-2xl" aria-hidden="true" />
-        <div className="relative aspect-[1080/1320] overflow-hidden rounded-3xl border border-white/15 bg-black shadow-[0_30px_80px_-30px_rgba(37,99,235,0.9)]">
+        <div className="absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(closest-side,rgba(192,31,53,0.45),rgba(28,122,86,0.18),transparent)] blur-2xl" aria-hidden="true" />
+        <div className="relative aspect-[1080/1320] overflow-hidden rounded-3xl border border-white/15 bg-black shadow-[0_30px_80px_-30px_rgba(192,31,53,0.9)]">
           {passos.map((p, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -83,13 +83,13 @@ function Stories({ t }: { t: TextoGaleria }) {
                 aria-current={ativo ? "step" : undefined}
                 className={`group flex w-full items-start gap-4 rounded-2xl border px-5 py-4 text-left transition-all duration-300 ${
                   ativo
-                    ? "border-blue-400/50 bg-gradient-to-r from-blue-500/20 via-blue-500/10 to-transparent shadow-[0_0_40px_-15px_rgba(59,130,246,0.9)]"
+                    ? "border-blue-400/50 bg-gradient-to-r from-blue-500/20 via-blue-500/10 to-transparent shadow-[0_0_40px_-15px_rgba(28,122,86,0.9)]"
                     : "border-white/[0.07] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]"
                 }`}
               >
                 <span
                   className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold tabular transition-colors ${
-                    ativo ? "bg-gradient-to-br from-[#2563eb] to-[#38bdf8] text-white" : "bg-white/[0.06] text-blue-200/70"
+                    ativo ? "bg-gradient-to-br from-[#c01f35] to-[#e3a93f] text-white" : "bg-white/[0.06] text-blue-200/70"
                   }`}
                 >
                   {String(i + 1).padStart(2, "0")}
@@ -140,7 +140,7 @@ function AntesDepois({ t }: { t: TextoGaleria }) {
       </div>
 
       {/* Com a Aura */}
-      <div className="relative overflow-hidden rounded-3xl border border-blue-400/30 bg-gradient-to-br from-blue-600/20 via-blue-600/10 to-sky-600/15 p-7 shadow-[0_0_80px_-30px_rgba(59,130,246,0.9)] sm:p-9">
+      <div className="relative overflow-hidden rounded-3xl border border-blue-400/30 bg-gradient-to-br from-blue-600/20 via-blue-600/10 to-sky-600/15 p-7 shadow-[0_0_80px_-30px_rgba(28,122,86,0.9)] sm:p-9">
         <div className="grid h-full items-center gap-8 sm:grid-cols-[1fr_200px]">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-blue-300">{t.depoisRotulo}</p>
@@ -150,7 +150,7 @@ function AntesDepois({ t }: { t: TextoGaleria }) {
             <p className="mt-3 max-w-md text-blue-100/80">{t.depoisTexto}</p>
             <Link
               href="/app"
-              className="mt-6 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-white px-5 font-medium text-[#0b1b45] shadow-[0_0_40px_-8px_rgba(59,130,246,0.8)] transition-colors hover:bg-blue-50"
+              className="mt-6 inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-white px-5 font-medium text-[#0f3a2e] shadow-[0_0_40px_-8px_rgba(28,122,86,0.8)] transition-colors hover:bg-blue-50"
             >
               {t.cta} <ArrowRight size={16} aria-hidden="true" />
             </Link>
@@ -163,7 +163,7 @@ function AntesDepois({ t }: { t: TextoGaleria }) {
             height={880}
             loading="lazy"
             decoding="async"
-            className="aura-flutua mx-auto aspect-[1080/1320] w-full max-w-[240px] rounded-2xl sm:max-w-none border border-white/15 object-cover shadow-[0_30px_80px_-25px_rgba(14,165,233,0.8)]"
+            className="aura-flutua mx-auto aspect-[1080/1320] w-full max-w-[240px] rounded-2xl sm:max-w-none border border-white/15 object-cover shadow-[0_30px_80px_-25px_rgba(28,122,86,0.8)]"
           />
         </div>
       </div>

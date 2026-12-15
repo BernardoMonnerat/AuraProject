@@ -1,5 +1,6 @@
 "use client";
 
+import FotoComGorro from "@/components/natal/FotoComGorro";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -321,12 +322,14 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {user && navItem("/app/settings", t.sidebar.configuracoes, Settings)}
         {user && (
         <div className="mt-1 flex items-center gap-2.5 rounded-lg px-2.5 py-2">
-          {user.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatarUrl} alt="" className="h-6 w-6 rounded-full" referrerPolicy="no-referrer" />
-          ) : (
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-aura-gradient text-[11px] font-semibold text-white">{initial}</span>
-          )}
+          <FotoComGorro size={28} delay={500} className="mt-1.5">
+            {user.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={user.avatarUrl} alt="" className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-aura-gradient text-[12px] font-semibold text-white">{initial}</span>
+            )}
+          </FotoComGorro>
           <span className="min-w-0 flex-1 truncate text-[13px] text-muted">{user.name ?? user.email}</span>
           <button onClick={signOut} aria-label={t.sidebar.sair} title={t.sidebar.sair} className="rounded-md p-1 text-muted hover:bg-ink/10 hover:text-text">
             <LogOut size={15} />

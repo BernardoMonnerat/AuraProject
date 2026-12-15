@@ -10,6 +10,7 @@
  *   Se o fal.ai mudar um preço, mude só `usdPorSegundo` aqui: os créditos se ajustam sozinhos.
  */
 import type { LangBase as Lang } from "./idiomas";
+import { BASE, NATAL, natalAtivo } from "./natal";
 
 export const USD_POR_CREDITO = 0.1;
 
@@ -196,7 +197,7 @@ export const PLANOS_STUDIO: PlanoStudio[] = [
  */
 export const VENDE_PLANOS_STUDIO = false;
 /** Pacote avulso de créditos (qualquer conta, sem assinatura). */
-export const PACOTE_STUDIO = { id: "studio-pacote" as const, nome: "Pacote Studio", centavos: 3990, creditos: 30 };
+export const PACOTE_STUDIO = { id: "studio-pacote" as const, nome: "Pacote Studio", get centavos(): number { return (natalAtivo() ? NATAL : BASE).pacoteStudio; }, creditos: 30 };
 /** Créditos de teste, uma vez por conta: dá para um vídeo no Hailuo 02. */
 export const CREDITOS_TESTE = 3;
 

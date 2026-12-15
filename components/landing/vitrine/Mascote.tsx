@@ -66,9 +66,9 @@ export default function Mascote({ lang }: { lang: Lang }) {
       </div>
 
       <div className="relative mx-auto mt-14 w-full max-w-[340px]">
-        <div className="pointer-events-none absolute -inset-16 rounded-full bg-[radial-gradient(closest-side,rgba(56,189,248,0.28),transparent)] blur-2xl" aria-hidden="true" />
-        <figure className="relative m-0 overflow-hidden rounded-3xl border border-white/10 shadow-[0_40px_90px_-30px_rgba(37,99,235,0.7)]">
-          <Image src="/marca/mascote-coruja.jpg" alt={t.alt} width={900} height={1200} sizes="340px" className="h-auto w-full" />
+        <div className="pointer-events-none absolute -inset-16 rounded-full bg-[radial-gradient(closest-side,rgba(227,169,63,0.28),transparent)] blur-2xl" aria-hidden="true" />
+        <figure className="relative m-0 overflow-hidden rounded-3xl border border-white/10 shadow-[0_40px_90px_-30px_rgba(192,31,53,0.7)]">
+          <Image src="/natal/mascote-coruja.jpg" alt={t.alt} width={900} height={1200} sizes="340px" className="h-auto w-full" />
           <figcaption className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[10px] text-white/80 backdrop-blur">{t.selo}</figcaption>
         </figure>
 
@@ -78,10 +78,10 @@ export default function Mascote({ lang }: { lang: Lang }) {
             return (
               <li
                 key={b.texto}
-                className={`mascote-balao flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#0b1838]/85 px-3.5 py-2.5 text-sm text-white shadow-elev backdrop-blur-md lg:absolute lg:w-72 ${POS[i]}`}
+                className={`mascote-balao flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#0b2a21]/85 px-3.5 py-2.5 text-sm text-white shadow-elev backdrop-blur-md lg:absolute lg:w-72 ${POS[i]}`}
                 style={{ animationDelay: `${i * 0.9}s` }}
               >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#5eead4]/25 to-[#3b82f6]/25 text-[#7dd3fc]">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#8fd6ae]/25 to-[#d23a48]/25 text-[#f4cf7e]">
                   <Icone size={15} aria-hidden="true" />
                 </span>
                 {b.texto}

@@ -66,7 +66,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
       {/* Topo: chão retrô + terminal */}
       <section className="relative overflow-hidden bg-[#030b08]" aria-labelledby="titulo-segmento">
         <RetroGrid className="opacity-70" corFundo="from-[#030b08]" lightLineColor="#22c55e" darkLineColor="#22c55e" opacity={0.35} angle={70} />
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-72 w-[60rem] -translate-x-1/2 rounded-full bg-[#22d3ee]/10 blur-[120px]" />
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-72 w-[60rem] -translate-x-1/2 rounded-full bg-[#2f9e73]/10 blur-[120px]" />
         <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-24 pt-10 sm:pt-16 lg:grid-cols-[1fr_1.05fr] lg:pb-32">
           <div className="max-w-xl">
             <Trilha lang={lang} segmento={segmento} />
@@ -122,7 +122,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
               {s.casos.itens.map((c, i) => (
                 <li key={c.pedido} className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
-                    <GitCommitHorizontal size={15} className="text-[#22d3ee]" aria-hidden />
+                    <GitCommitHorizontal size={15} className="text-[#2f9e73]" aria-hidden />
                     <span className="text-[#fbbf24]">{HASHES[i % HASHES.length]}</span>
                     <span className="text-white/40">{HORAS[i % HORAS.length]}</span>
                     <span className="rounded bg-[#4ade80]/15 px-1.5 py-0.5 text-[#86efac]">{`${t.escolhida}: ${c.ia}`}</span>
@@ -135,7 +135,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
             </ol>
           </div>
           <div className="lg:pt-20">
-            <FotoIlustrativa src="/segmentos/programadores.jpg" alt={t.fotoAlt} lang={lang} className="aspect-[3/4] rounded-2xl border border-[#4ade80]/20 shadow-[0_0_60px_-20px_rgba(34,211,238,0.5)]" />
+            <FotoIlustrativa src="/segmentos/programadores.jpg" alt={t.fotoAlt} lang={lang} className="aspect-[3/4] rounded-2xl border border-[#4ade80]/20 shadow-[0_0_60px_-20px_rgba(47,158,115,0.5)]" />
           </div>
         </div>
       </section>
@@ -146,7 +146,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
           <div className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-white/10 bg-black/50 font-mono text-sm">
             <p className="border-b border-white/10 px-4 py-2 text-xs text-white/40">{t.config}</p>
             <div className="p-5 leading-8">
-              <span className="text-[#c084fc]">export const</span> <span className="text-[#e5ffe9]">aura</span> <span className="text-white/50">= {"{"}</span>
+              <span className="text-[#f0cf90]">export const</span> <span className="text-[#e5ffe9]">aura</span> <span className="text-white/50">= {"{"}</span>
               <dl>
                 {s.provas.map((p) => (
                   <div key={p.rotulo} className="flex flex-wrap gap-x-3 pl-6">

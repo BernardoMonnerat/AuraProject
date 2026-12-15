@@ -6,7 +6,7 @@ import { useTr } from "@/components/site/Frases";
 import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
-import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago, EMPRESA_MIN_ASSENTOS, precoPorPessoa } from "@/lib/precos";
+import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago, EMPRESA_MIN_ASSENTOS, precoNormal, precoPorPessoa } from "@/lib/precos";
 import { Minus, Plus } from "lucide-react";
 import type { Copy, Lang } from "@/lib/landing-copy";
 
@@ -60,6 +60,8 @@ export default function Checkout({
 
   const tier = tp.tiers.find((x) => x.id === plano)!;
   const total = reais(valorCobrado(plano, ciclo, assentos), lang);
+  // Sem promoção os dois valores são iguais e nada aparece riscado.
+  const normal = precoNormal(plano, ciclo, assentos) * (ciclo === "anual" ? 12 : 1) * (plano === "business" ? assentos : 1);
 
   // Fecha no Esc, trava a rolagem do fundo e põe o foco no modal.
   useEffect(() => {
@@ -147,7 +149,7 @@ export default function Checkout({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo">
-      <button type="button" aria-label={t.close} onClick={onClose} className="fade-in absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" />
+      <button type="button" aria-label={t.close} onClick={onClose} className="fade-in absolute inset-0 bg-[#04120e]/70 backdrop-blur-sm" />
       <div
         ref={caixa}
         tabIndex={-1}
@@ -225,7 +227,10 @@ export default function Checkout({
             )}
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
               <span className="text-sm text-muted">{t.total}</span>
-              <span className="text-lg font-semibold">{total}</span>
+              <span className="text-lg font-semibold">
+                {normal > valorCobrado(plano, ciclo, assentos) && <s className="mr-2 text-sm font-normal text-muted decoration-[#f87171] decoration-2">{reais(normal, lang)}</s>}
+                {total}
+              </span>
             </div>
           </div>
         )}
@@ -325,7 +330,7 @@ export default function Checkout({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`data:image/png;base64,${pix.qr}`} alt="QR code Pix" className="h-full w-full" />
                   ) : (
-                    <QrCode size={120} className="text-[#0F1F4A]" aria-label="QR code Pix (demonstração)" />
+                    <QrCode size={120} className="text-[#0f3a2e]" aria-label="QR code Pix (demonstração)" />
                   )}
                 </div>
                 <p className="break-all rounded-xl border border-line bg-bg/60 px-3 py-2 text-left font-mono text-[11px] text-muted">{pix.copiaECola}</p>

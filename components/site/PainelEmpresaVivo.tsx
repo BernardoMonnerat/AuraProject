@@ -47,7 +47,7 @@ export default function PainelEmpresaVivo({ lang }: { lang: "pt" | "en" }) {
   const barras = [72, 48, 26].map((v, i) => (passo >= 2 ? v : 8 + i * 4));
 
   return (
-    <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(37,99,235,.6)]" data-sem-revelar aria-hidden="true">
+    <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(192,31,53,.6)]" data-sem-revelar aria-hidden="true">
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 text-sm font-medium"><ListChecks size={15} className="text-sky" /> {t.quadro}</p>
         <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-medium text-sky">{t.selo}</span>
@@ -79,7 +79,7 @@ export default function PainelEmpresaVivo({ lang }: { lang: "pt" | "en" }) {
             <div key={canal} className="flex items-center gap-2 text-[11px]">
               <span className="w-16 shrink-0 text-muted">{canal}</span>
               <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/10">
-                <span className="block h-full rounded-full bg-gradient-to-r from-[#38bdf8] to-[#2563eb] transition-[width] duration-1000 ease-out" style={{ width: `${barras[i]}%` }} />
+                <span className="block h-full rounded-full bg-gradient-to-r from-[#e3a93f] to-[#c01f35] transition-[width] duration-1000 ease-out" style={{ width: `${barras[i]}%` }} />
               </span>
               {i === 0 && <TrendingUp size={12} className="text-sky" />}
             </div>

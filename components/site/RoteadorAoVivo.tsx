@@ -51,7 +51,7 @@ export default function RoteadorAoVivo({ lang }: { lang: "pt" | "en" }) {
   const d = useMemo(() => routeTask({ prompt: (t.exemplos.indexOf(texto) >= 0 && lang !== "pt" ? TXT.en.exemplos[t.exemplos.indexOf(texto)] : texto) || " ", requestedMode: "auto" }), [texto, t, lang]);
 
   return (
-    <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(37,99,235,.6)] sm:p-6" data-sem-revelar>
+    <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(192,31,53,.6)] sm:p-6" data-sem-revelar>
       <p className="flex items-center gap-2 text-sm font-medium text-sky"><Zap size={15} aria-hidden="true" /> {t.rotulo}</p>
       <label className="sr-only" htmlFor="roteador-pedido">{t.ph}</label>
       <textarea
@@ -75,7 +75,7 @@ export default function RoteadorAoVivo({ lang }: { lang: "pt" | "en" }) {
         {CONSTELLATION.map((p) => {
           const ativo = d.model.provider === p;
           return (
-            <div key={p} className={`grid place-items-center rounded-2xl border py-3 transition-all duration-500 ${ativo ? "scale-110 border-primary/70 bg-primary/15 shadow-[0_0_30px_-6px_rgba(56,189,248,.8)]" : "border-line opacity-40 grayscale"}`}>
+            <div key={p} className={`grid place-items-center rounded-2xl border py-3 transition-all duration-500 ${ativo ? "scale-110 border-primary/70 bg-primary/15 shadow-[0_0_30px_-6px_rgba(227,169,63,.8)]" : "border-line opacity-40 grayscale"}`}>
               <ProviderMark provider={p} size={30} logo />
             </div>
           );

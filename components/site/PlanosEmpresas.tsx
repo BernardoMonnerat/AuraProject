@@ -7,7 +7,9 @@ import Button from "@/components/ui/Button";
 import Checkout from "@/components/landing/Checkout";
 import type { Copy, Lang } from "@/lib/landing-copy";
 import type { EmpresasTexto } from "@/lib/empresas-texto";
-import { EMPRESA_MIN_ASSENTOS, MAX_ASSENTOS, PRECOS, precoPorPessoa, reais, type Ciclo } from "@/lib/precos";
+import { natalAtivo } from "@/lib/natal";
+import { natalPlanos } from "@/lib/natal-planos";
+import { EMPRESA_MIN_ASSENTOS, MAX_ASSENTOS, PRECOS, precoNormal, precoPorPessoa, reais, type Ciclo } from "@/lib/precos";
 
 /**
  * Três planos para empresas. Equipe e Empresa são o Business com a quantidade de pessoas já marcada no checkout
@@ -17,9 +19,10 @@ export default function PlanosEmpresas({ t, tc, tp, calc, lang, contato }: { t: 
   const [ciclo, setCiclo] = useState<Ciclo>("anual");
   const [aberto, setAberto] = useState<number | null>(null);
   const cobrado = ciclo === "anual" ? t.cobradoAnual : t.cobradoMensal;
+  const natal = natalAtivo() ? natalPlanos(lang) : null;
   const cartoes = [
-    { id: "equipe", p: t.planos.equipe, selo: null as string | null, icone: Users, assentos: 2, preco: precoPorPessoa("business", ciclo, 2), antes: ciclo === "anual" ? PRECOS.business.mensal : null, destaque: false },
-    { id: "empresa", p: t.planos.empresa, selo: t.planos.empresa.selo as string | null, icone: UsersRound, assentos: EMPRESA_MIN_ASSENTOS, preco: precoPorPessoa("business", ciclo, EMPRESA_MIN_ASSENTOS), antes: PRECOS.business[ciclo === "anual" ? "anualPorMes" : "mensal"], destaque: true },
+    { id: "equipe", p: t.planos.equipe, selo: null as string | null, icone: Users, assentos: 2, preco: precoPorPessoa("business", ciclo, 2), antes: natal ? precoNormal("business", "mensal", 2) : ciclo === "anual" ? PRECOS.business.mensal : null, destaque: false },
+    { id: "empresa", p: t.planos.empresa, selo: t.planos.empresa.selo as string | null, icone: UsersRound, assentos: EMPRESA_MIN_ASSENTOS, preco: precoPorPessoa("business", ciclo, EMPRESA_MIN_ASSENTOS), antes: natal ? precoNormal("business", "mensal", EMPRESA_MIN_ASSENTOS) : PRECOS.business[ciclo === "anual" ? "anualPorMes" : "mensal"], destaque: true },
   ];
   const corp = t.planos.corporativo;
   return (
@@ -74,6 +77,7 @@ export default function PlanosEmpresas({ t, tc, tp, calc, lang, contato }: { t: 
           </div>
         </div>
         <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">{t.economia}</p>
+        {natal && <p className="mx-auto mt-2 max-w-2xl text-center text-xs text-muted">{natal.ate} {natal.renova}</p>}
       </div>
       {aberto !== null && <Checkout plano="business" cicloInicial={ciclo} t={tc} tp={tp} calc={calc} lang={lang} assentosIniciais={aberto} onClose={() => setAberto(null)} />}
     </section>

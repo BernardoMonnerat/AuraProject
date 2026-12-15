@@ -18,6 +18,8 @@ import Faq from "./Faq";
 import Galeria from "./Galeria";
 import { Final } from "./Footer";
 import JsonLd from "./JsonLd";
+import Presentes from "@/components/natal/Presentes";
+import { natalTexto } from "@/lib/natal-texto";
 import Topo from "./vitrine/Topo";
 import Economize from "./vitrine/Economize";
 import MoedasIA from "./vitrine/MoedasIA";
@@ -45,6 +47,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <JsonLd lang={lang} />
       <Topo lang={lang} planos="#planos" />
       <AuraEmUso t={DEMO[lang]} fotos={fotos} lang={lang} />
+      <Presentes t={natalTexto(lang).presentes} globo={natalTexto(lang).globo} />
       <Mascote lang={lang} />
       <AuraWhatsapp lang={lang} />
       <Economize lang={lang} />
@@ -63,7 +66,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <div className="hidden md:block"><PorQueAura lang={lang} /></div>
       <Seguranca lang={lang} />
       <Faq t={t.faq} />
-      <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>
   );
 }

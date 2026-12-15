@@ -50,9 +50,9 @@ export const Card = ({ rotate, scale, children }: { rotate: MotionValue<number>;
       rotateX: rotate,
       scale,
       transformOrigin: "50% 0%",
-      boxShadow: "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
+      boxShadow: "0 9px 20px rgba(40,24,18,.22), 0 30px 46px -14px rgba(40,24,18,.28)",
     }}
-    className="mx-auto mt-8 w-full max-w-6xl rounded-[30px] border-4 border-[#2b3a5c] bg-[#0b1226] p-1.5 md:p-3"
+    className="mx-auto mt-8 w-full max-w-6xl rounded-[30px] border-4 border-[#2b3a5c] bg-[#0a211a] p-1.5 md:p-3"
   >
     <div className="h-full w-full overflow-hidden rounded-[22px]">{children}</div>
   </motion.div>

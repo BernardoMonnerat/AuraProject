@@ -1,3 +1,4 @@
+import { natalTexto } from "@/lib/natal-texto";
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
@@ -59,7 +60,8 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       />
 
       {Especial ? (
-        <Especial lang={lang} segmento={segmento} />
+        /* Páginas noturnas nos dois temas: as cores de texto do escuro valem aqui dentro. */
+        <div className="dark text-text"><Especial lang={lang} segmento={segmento} /></div>
       ) : (
         <>
       {/* Promessa */}
@@ -231,7 +233,7 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       </div>
       <Faq t={{ kicker: s.menu, title: tp.segmento.faqTitulo, items: s.faq }} />
       <ParaQuem lang={lang} sem={segmento} compacto />
-      <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} titulo={s.final.titulo} texto={s.final.texto} />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos={caminho({ pagina: "precos" }, lang)} titulo={s.final.titulo} texto={s.final.texto} />
     </Casca>
   );
 }

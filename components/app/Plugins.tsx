@@ -205,7 +205,7 @@ export default function Plugins() {
       );
     const Ic = i.tipo === "pronta" ? ICONES[i.s.icone] : Sparkles;
     return (
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#2563eb] text-white" aria-hidden="true">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#e3a93f] to-[#c01f35] text-white" aria-hidden="true">
         <Ic size={17} />
       </span>
     );
@@ -362,7 +362,7 @@ function ModalSkill({ inicial, t, onFechar, onSalvar }: { inicial: SkillMinha | 
   const ok = nome.trim().length > 0 && instrucoes.trim().length >= 10;
   return createPortal(
     <div className="fixed inset-0 z-[80] grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="skill-titulo">
-      <button type="button" aria-label={t.cancelar} onClick={onFechar} className="fade-in absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" />
+      <button type="button" aria-label={t.cancelar} onClick={onFechar} className="fade-in absolute inset-0 bg-[#04120e]/70 backdrop-blur-sm" />
       <form
         onSubmit={(e) => {
           e.preventDefault();

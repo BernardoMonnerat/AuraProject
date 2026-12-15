@@ -116,7 +116,7 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="compra-studio-titulo">
-      <button type="button" aria-label={t.fechar} onClick={onClose} className="fade-in absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" />
+      <button type="button" aria-label={t.fechar} onClick={onClose} className="fade-in absolute inset-0 bg-[#04120e]/70 backdrop-blur-sm" />
       <div ref={caixa} tabIndex={-1} className="fade-up relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-elev outline-none sm:rounded-3xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">

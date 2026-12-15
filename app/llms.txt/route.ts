@@ -14,6 +14,7 @@ import { SEGMENTOS, caminho } from "@/lib/rotas";
  * Gerado do mesmo texto da página, então nunca fica desatualizado.
  */
 export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export function GET() {
   const t = COPY.pt;

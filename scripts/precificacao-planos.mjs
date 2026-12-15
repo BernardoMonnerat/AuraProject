@@ -2,6 +2,7 @@
 /**
  * Pior caso dos planos com créditos do Studio inclusos (1.11.0).
  * Rodar: node scripts/precificacao-planos.mjs
+ *        node scripts/precificacao-planos.mjs --natal   (preços da promoção de Natal, lib/natal.ts)
  *
  * Pior caso = a pessoa gasta todo o teto de IA do chat e todos os créditos do Studio do mês.
  * Os números são estimativas: confirme as taxas e os impostos com o contador.
@@ -13,6 +14,12 @@ const C = {
   precos: { pro: { mensal: 109.9, anual: 99.9 }, business: { mensal: 169.9, anual: 149.9 }, empresa: { mensal: 159.9, anual: 139.9 } }, // PRECOS e PRECO_EMPRESA
   taxasEImpostos: 0.11, // Mercado Pago no cartão (4,99%) + Simples (6%)
 };
+
+if (process.argv.includes("--natal")) {
+  C.precos = { pro: { mensal: 89.9, anual: 86.9 }, business: { mensal: 137.9, anual: 132.9 }, empresa: { mensal: 134.9, anual: 131.9 } }; // NATAL em lib/natal.ts
+  for (const [nome, preco, custo] of [["pacote de mensagens", 24.9, 15.93], ["pacote do Studio", 31.9, 30 * C.reaisPorCredito]])
+    console.log(`${nome}: preço ${preco}, sobra no pior caso ${(preco * (1 - C.taxasEImpostos) - custo).toFixed(2)}`);
+}
 
 const r = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 for (const plano of ["pro", "business", "empresa"]) {

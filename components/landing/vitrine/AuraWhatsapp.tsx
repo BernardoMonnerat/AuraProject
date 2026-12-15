@@ -312,7 +312,7 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
 
   return (
     <section ref={ref} aria-labelledby="whatsapp-titulo" className="relative overflow-hidden py-24 sm:py-28">
-      <div aria-hidden className="pointer-events-none absolute right-[8%] top-1/2 size-[520px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.16),transparent_65%)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute right-[8%] top-1/2 size-[520px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(227,169,63,0.16),transparent_65%)] blur-2xl" />
       <div className="relative mx-auto max-w-6xl px-5">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky">{t.rotulo}</p>
@@ -350,7 +350,7 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
                     <span aria-hidden className="absolute -bottom-px left-0 h-0.5 w-full overflow-hidden">
                       <span
                         key={`${ativo}-${pausado}-${visivel}`}
-                        className="block h-full bg-gradient-to-r from-[#adffe4] via-[#68f3e7] to-[#6fb2ff]"
+                        className="block h-full bg-gradient-to-r from-[#ffe9b8] via-[#f4c56a] to-[#ff9a8f]"
                         style={{ animation: pausado || !visivel || reduzir ? "none" : `whats-progresso ${TEMPO}ms linear forwards`, width: pausado || !visivel || reduzir ? "100%" : undefined }}
                       />
                     </span>
@@ -363,7 +363,7 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
           {/* Celular */}
           <div className="relative mx-auto w-full max-w-[300px]">
             <span className="absolute -top-3 right-2 z-10 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur">{t.selo}</span>
-            <div className="rounded-[2.6rem] border border-white/15 bg-gradient-to-b from-[#1b2433] to-[#0d131d] p-2.5 shadow-[0_30px_80px_-20px_rgba(56,189,248,0.35)]">
+            <div className="rounded-[2.6rem] border border-white/15 bg-gradient-to-b from-[#1b2433] to-[#0d131d] p-2.5 shadow-[0_30px_80px_-20px_rgba(227,169,63,0.35)]">
               <div className="relative flex h-[540px] flex-col overflow-hidden rounded-[2.1rem] bg-[#0b141a]">
                 <div className="flex items-center justify-between px-6 pb-1 pt-3 text-[10px] font-semibold text-white">
                   <span>9:41</span>

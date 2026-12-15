@@ -20,7 +20,7 @@ export function ProgramadoresTerminal({ t }: { t: LinhasTerminal }) {
       <AnimatedSpan className="text-white/50">{t.lendo}</AnimatedSpan>
       <AnimatedSpan className="text-[#4ade80]">{`✔ ${t.escolhida}`}</AnimatedSpan>
       <AnimatedSpan className="text-white/60">{`  ${t.motivo}`}</AnimatedSpan>
-      <AnimatedSpan className="text-[#22d3ee]">{`ℹ ${t.raiox}`}</AnimatedSpan>
+      <AnimatedSpan className="text-[#2f9e73]">{`ℹ ${t.raiox}`}</AnimatedSpan>
       {t.diff.map((d, i) => (
         <AnimatedSpan key={i} className={d.sinal === "+" ? "text-[#4ade80]" : "text-[#f87171]"}>
           {`${d.sinal} ${d.texto}`}

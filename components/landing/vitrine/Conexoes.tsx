@@ -34,7 +34,7 @@ const ICONE: Record<Chave, ReactNode> = {
   excel: <Folha sigla="XLS" cor="#1f9d55" />,
   csv: <FileSpreadsheet size={32} className="text-emerald-300" aria-hidden="true" />,
   codigo: <Braces size={30} className="text-sky" aria-hidden="true" />,
-  web: <Globe size={30} className="text-[#7dd3fc]" aria-hidden="true" />,
+  web: <Globe size={30} className="text-[#f4cf7e]" aria-hidden="true" />,
   foto: <Camera size={30} className="text-amber-300" aria-hidden="true" />,
 };
 
@@ -57,7 +57,7 @@ const DIREITA: { k: Chave; top: string; left: string; atraso: string }[] = [
 function Ladrilho({ k, rotulo, top, left, atraso }: { k: Chave; rotulo: string; top: string; left: string; atraso: string }) {
   return (
     <div className="aura-flutua absolute" style={{ top, left, animationDelay: atraso }}>
-      <div title={rotulo} className="grid h-[72px] w-[72px] place-items-center rounded-2xl border border-white/10 bg-[#0b1226]/90 shadow-[0_10px_30px_-12px_rgba(0,0,0,.8)] backdrop-blur">
+      <div title={rotulo} className="grid h-[72px] w-[72px] place-items-center rounded-2xl border border-white/10 bg-[#0c1f18]/90 shadow-[0_10px_30px_-12px_rgba(0,0,0,.8)] backdrop-blur">
         {ICONE[k]}
         <span className="sr-only">{rotulo}</span>
       </div>
@@ -126,7 +126,7 @@ export default function Conexoes({ t, href }: { t: Demo["conexoes"]; href: strin
           {/* No celular os ladrilhos viram uma fileira */}
           <ul className="mt-8 flex flex-wrap justify-center gap-2.5 lg:hidden">
             {(Object.keys(ICONE) as Chave[]).map((k) => (
-              <li key={k} className="grid h-14 w-14 place-items-center rounded-xl border border-white/10 bg-[#0b1226]/90" title={t.itens[k]}>
+              <li key={k} className="grid h-14 w-14 place-items-center rounded-xl border border-white/10 bg-[#0c1f18]/90" title={t.itens[k]}>
                 <span className="scale-[.8]">{ICONE[k]}</span>
                 <span className="sr-only">{t.itens[k]}</span>
               </li>
@@ -136,8 +136,8 @@ export default function Conexoes({ t, href }: { t: Demo["conexoes"]; href: strin
 
         {/* Caixa de conversa */}
         <div ref={caixa} className="relative mx-auto mt-12 max-w-2xl">
-          <div className="pointer-events-none absolute -bottom-16 left-1/2 h-40 w-3/4 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(56,189,248,0.45),rgba(37,99,235,0.2),transparent)] blur-2xl" aria-hidden="true" />
-          <div className="relative rounded-3xl border border-white/15 bg-[#101a33]/95 p-4 text-left shadow-elev sm:p-5" aria-hidden="true">
+          <div className="pointer-events-none absolute -bottom-16 left-1/2 h-40 w-3/4 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(227,169,63,0.45),rgba(192,31,53,0.2),transparent)] blur-2xl" aria-hidden="true" />
+          <div className="relative rounded-3xl border border-white/15 bg-[#133025]/95 p-4 text-left shadow-elev sm:p-5" aria-hidden="true">
             <p className="min-h-[3.5rem] text-[15px] leading-relaxed text-white/90">
               {texto}
               {!enviando && <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-white" />}
@@ -153,11 +153,11 @@ export default function Conexoes({ t, href }: { t: Demo["conexoes"]; href: strin
               >
                 <FileSpreadsheet size={14} className="text-emerald-300" /> {t.anexo}
               </span>
-              <span className="hidden h-8 items-center gap-1.5 rounded-full border border-sky/30 bg-sky/10 px-3 text-xs text-[#e0f2fe] sm:inline-flex">
+              <span className="hidden h-8 items-center gap-1.5 rounded-full border border-sky/30 bg-sky/10 px-3 text-xs text-[#fbf3e3] sm:inline-flex">
                 <Globe size={13} className="text-sky" /> {t.internet}
               </span>
               <span
-                className={`ml-auto grid h-9 w-9 place-items-center rounded-full transition-all ${enviando ? "scale-90 bg-sky text-[#03122e]" : "bg-white text-[#0b1b45]"}`}
+                className={`ml-auto grid h-9 w-9 place-items-center rounded-full transition-all ${enviando ? "scale-90 bg-sky text-[#0c251c]" : "bg-white text-[#133629]"}`}
                 title={t.enviar}
               >
                 <ArrowUp size={17} />

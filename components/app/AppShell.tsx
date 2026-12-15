@@ -38,6 +38,7 @@ export default function AppShell({ user, children }: { user: AppUser | null; chi
     <div className="flex h-dvh overflow-hidden bg-bg">
       {/* Desktop sidebar */}
       <aside className="hidden w-[276px] shrink-0 flex-col border-r border-line bg-elevated md:flex">
+        <div className="natal-luzes -mb-3 h-8 shrink-0 bg-[length:180px_33px]" aria-hidden="true" />
         <Sidebar user={user} />
       </aside>
 
@@ -69,6 +70,7 @@ export default function AppShell({ user, children }: { user: AppUser | null; chi
             <Plus size={20} />
           </Link>
         </header>
+        <div className="natal-luzes pointer-events-none relative z-10 -mb-9 h-9 shrink-0 md:hidden" aria-hidden="true" />
         {/*
           Fronteira própria em volta da página: o conteúdo chega em streaming e, raramente (~0,5% das aberturas na
           simulação), o React do Next 15.5 desiste de hidratá-lo (erro #418) e redesenha a partir da fronteira mais

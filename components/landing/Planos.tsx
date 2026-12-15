@@ -14,7 +14,9 @@ import confetti from "canvas-confetti";
 import NumberFlow from "@number-flow/react";
 import { Check, ShieldCheck, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { PRECOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import { natalAtivo, desconto } from "@/lib/natal";
+import { natalPlanos } from "@/lib/natal-planos";
+import { PRECOS, precoNormal, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
 import type { Copy, Lang } from "@/lib/landing-copy";
 import Checkout from "./Checkout";
 
@@ -26,6 +28,8 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
   // Âncora de preço real (nada de "preço antigo" inventado): quanto custariam as assinaturas separadas da calculadora.
   const separado = calc.items.reduce((soma, i) => soma + i.price, 0) * 100;
 
+  const natal = natalAtivo() ? natalPlanos(lang) : null;
+
   function trocarCiclo(novo: Ciclo) {
     setCiclo(novo);
     if (novo === "anual" && chave.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -34,7 +38,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
         particleCount: 50,
         spread: 60,
         origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
-        colors: ["#2563eb", "#2563eb", "#3b82f6", "#38bdf8", "#38BDF8"],
+        colors: ["#c01f35", "#c01f35", "#d23a48", "#e3a93f", "#e3a93f"],
         ticks: 200,
         gravity: 1.2,
         decay: 0.94,
@@ -87,7 +91,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 whileInView={{ y: popular ? -12 : 0, opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, type: "spring", stiffness: 100, damping: 30, delay: 0.15 * index }}
-                className={`relative flex w-[84%] shrink-0 snap-center flex-col rounded-2xl p-6 text-left md:w-auto ${popular ? "max-md:order-first" : ""} ${popular ? "border-2 border-primary bg-surface shadow-glow" : "card"}`}
+                className={`relative flex w-[84%] shrink-0 snap-center flex-col rounded-2xl p-6 text-left md:w-auto ${popular ? "max-md:order-first" : ""} ${popular ? "natal-neve-cartao border-2 border-primary bg-surface shadow-glow" : "card"}`}
               >
                 {popular && (
                   <div className="absolute right-0 top-0 flex items-center gap-1 rounded-bl-xl rounded-tr-xl bg-primary px-2.5 py-1 text-xs font-semibold text-white">
@@ -109,9 +113,12 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 ) : (
                   <div className="mt-5 h-5" aria-hidden="true" />
                 )}
+                {natal && pago && (
+                  <p className="natal-etiqueta mt-3 w-fit text-xs font-semibold">{natal.selo(desconto(precoNormal(plano, "mensal"), preco * 100))}</p>
+                )}
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
-                  {pago && ciclo === "anual" && (
-                    <s className="mr-1 text-xl font-medium text-muted decoration-[#f87171] decoration-2">{reais(PRECOS[plano].mensal, lang)}</s>
+                  {pago && (natal || ciclo === "anual") && (
+                    <s className="w-full text-lg font-medium text-muted decoration-[#f87171] decoration-2">{reais(natal ? precoNormal(plano, "mensal") : PRECOS[plano].mensal, lang)}</s>
                   )}
                   <span className="text-5xl font-semibold tracking-tight text-text">
                     <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: "BRL", minimumFractionDigits: pago ? 2 : 0 }} />
@@ -152,6 +159,11 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
         <p className="mt-8 flex items-center justify-center gap-2 text-sm text-muted">
           <ShieldCheck size={16} className="text-sky" aria-hidden="true" /> {t.guarantee}
         </p>
+        {natal && (
+          <p className="mx-auto mt-3 max-w-xl text-center text-xs leading-relaxed text-muted">
+            {natal.ate} {natal.renova}
+          </p>
+        )}
       </div>
 
       <ComparaPreco itens={calc.items} precoAura={ciclo === "anual" ? PRECOS.pro.anualPorMes : PRECOS.pro.mensal} t={t.compara} nota={calc.note} lang={lang} />

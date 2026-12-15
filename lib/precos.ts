@@ -1,16 +1,24 @@
 import { IDIOMAS } from "./idiomas";
+import { BASE, NATAL, natalAtivo } from "./natal";
 /**
  * Preços dos planos, em centavos de real. Fonte única: site, checkout e servidor usam este arquivo.
- * Para mudar um preço, mude só aqui. O servidor nunca aceita o valor vindo do navegador.
+ * Os valores ficam em lib/natal.ts (BASE = normal, NATAL = promoção); aqui se escolhe qual deles vale agora. O servidor nunca aceita o valor vindo do navegador.
  */
 export type PlanoPago = "pro" | "business";
 export type Ciclo = "mensal" | "anual";
 
-export const PRECOS: Record<PlanoPago, { mensal: number; anualPorMes: number }> = {
+type Tabela = { readonly mensal: number; readonly anualPorMes: number };
+/** Preço que vale neste momento: o da promoção enquanto ela dura, o normal fora dela. */
+const vale = (k: "pro" | "business" | "empresa"): Tabela => ({
+  get mensal() { return (natalAtivo() ? NATAL : BASE)[k].mensal; },
+  get anualPorMes() { return (natalAtivo() ? NATAL : BASE)[k].anualPorMes; },
+});
+
+export const PRECOS: Record<PlanoPago, Tabela> = {
   // Calculados em scripts/precificacao-planos.mjs: chat + Aura Code (mesma cota de IA) + créditos do Studio,
   // com lucro mesmo no pior caso (assinante do anual que gasta toda a cota e todos os créditos).
-  pro: { mensal: 10990, anualPorMes: 9990 },
-  business: { mensal: 16990, anualPorMes: 14990 },
+  pro: vale("pro"),
+  business: vale("business"),
 };
 
 /**
@@ -27,14 +35,17 @@ export const MARCAS_PLANO: Record<PlanoPago, number> = { pro: 3, business: 20 };
  * US$ 2,40 de orçamento ≈ 75 mensagens com as IAs top (GPT-6.3, Claude Fable, Gemini 4) ou 2.000 com as rápidas (scripts/precificacao.mjs).
  * Lucro mínimo: R$ 29,90 − 11% de taxa/imposto − R$ 15,93 de IA no pior caso = R$ 10,68 (36%).
  */
-export const PACOTE = { centavos: 2990, usd: 2.4, mensagensTop: 75, mensagensRapidas: 2000 };
+export const PACOTE = {
+  get centavos(): number { return (natalAtivo() ? NATAL : BASE).pacote; },
+  usd: 2.4, mensagensTop: 75, mensagensRapidas: 2000,
+};
 
 /**
  * Plano Empresa: o mesmo Business, com preço menor por pessoa a partir de EMPRESA_MIN_ASSENTOS lugares.
  * Mesma cota do Business; a sobra no pior caso está em scripts/precificacao-planos.mjs.
  * Não dá para baixar mais sem cortar cota.
  */
-export const PRECO_EMPRESA = { mensal: 15990, anualPorMes: 13990 };
+export const PRECO_EMPRESA = vale("empresa");
 export const EMPRESA_MIN_ASSENTOS = 10;
 
 /** Preço por pessoa por mês (centavos) do plano e ciclo, já com o desconto Empresa quando há lugares suficientes. */
@@ -52,6 +63,27 @@ export function valorCobrado(plano: PlanoPago, ciclo: Ciclo, assentos = 1): numb
   const unidade = precoPorPessoa(plano, ciclo, n) * (ciclo === "anual" ? 12 : 1);
   return unidade * n;
 }
+
+/** Preço normal por pessoa por mês, sem promoção: é o "de" riscado. */
+export function precoNormal(plano: PlanoPago, ciclo: Ciclo, assentos = 1): number {
+  const t = plano === "business" && assentos >= EMPRESA_MIN_ASSENTOS ? BASE.empresa : BASE[plano];
+  return ciclo === "anual" ? t.anualPorMes : t.mensal;
+}
+
+/**
+ * Menor valor que o servidor aceita como pagamento completo. Durante e depois da promoção, o preço de Natal continua
+ * valendo aqui: um Pix gerado no último dia pode ser pago no dia seguinte, e a assinatura no cartão feita no Natal
+ * renova pelo mesmo valor. Quem define o valor da cobrança é sempre o servidor (valorCobrado), nunca o navegador.
+ */
+export function valorMinimoAceito(plano: PlanoPago, ciclo: Ciclo, assentos = 1): number {
+  const n = plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1;
+  const k = plano === "business" && n >= EMPRESA_MIN_ASSENTOS ? "empresa" : plano;
+  const campo = ciclo === "anual" ? "anualPorMes" : "mensal";
+  return Math.min(BASE[k][campo], NATAL[k][campo]) * (ciclo === "anual" ? 12 : 1) * n;
+}
+/** O mesmo para os pacotes avulsos (mensagens e Studio). */
+export const PACOTE_MINIMO = Math.min(BASE.pacote, NATAL.pacote);
+export const PACOTE_STUDIO_MINIMO = Math.min(BASE.pacoteStudio, NATAL.pacoteStudio);
 
 /** Valor em reais escrito do jeito de cada idioma (lib/idiomas.ts): "R$ 79,90", "R$79.90", "79,90 R$"… */
 export function reais(centavos: number, lang: string = "pt"): string {

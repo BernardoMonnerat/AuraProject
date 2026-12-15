@@ -68,7 +68,7 @@ export default function Imagens({ t, fotos, href }: { t: Demo["imagens"]; fotos:
         </div>
 
         <div ref={caixa} className="relative">
-          <div className="pointer-events-none absolute -inset-6 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(56,189,248,0.25),transparent)] blur-3xl" aria-hidden="true" />
+          <div className="pointer-events-none absolute -inset-6 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(227,169,63,0.25),transparent)] blur-3xl" aria-hidden="true" />
           <div className="noite-aura relative rounded-3xl border border-white/10 p-3 shadow-elev sm:p-4">
             <div className="grid grid-cols-2 gap-2.5">
               {t.itens.map((r, i) => (
@@ -101,7 +101,7 @@ export default function Imagens({ t, fotos, href }: { t: Demo["imagens"]; fotos:
                 </span>
                 <span
                   className={`ml-auto inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-all ${
-                    gerando ? "scale-95 bg-sky text-[#03122e]" : "bg-white text-[#0b1b45]"
+                    gerando ? "scale-95 bg-sky text-[#0c251c]" : "bg-white text-[#133629]"
                   }`}
                 >
                   {t.gerar}

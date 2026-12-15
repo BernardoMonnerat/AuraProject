@@ -1,3 +1,4 @@
+import { natalTexto } from "@/lib/natal-texto";
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
@@ -140,7 +141,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <Final t={t.final} planos="#planos-empresas" titulo={s.finalTitulo} texto={s.finalTexto} />
+      <Final gorro={natalTexto(lang).gorro} t={t.final} planos="#planos-empresas" titulo={s.finalTitulo} texto={s.finalTexto} />
     </Casca>
   );
 }

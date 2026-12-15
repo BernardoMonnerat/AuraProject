@@ -665,7 +665,7 @@ export default function Code() {
       </div>
 
       {/* Barra de status azul */}
-      <footer className="flex h-6 shrink-0 items-center gap-4 bg-[#1d4ed8] px-3 text-[11px] text-white/90">
+      <footer className="flex h-6 shrink-0 items-center gap-4 bg-[#9f1428] px-3 text-[11px] text-white/90">
         <span className="flex items-center gap-1.5 font-medium">
           <Code2 size={12} /> Aura Code
         </span>
@@ -1048,9 +1048,9 @@ function VisorCodigo({ t, caminho, conteudo, aoVivo, salvar }: { t: TextoCode; c
         )}
       </div>
       {editando !== null ? (
-        <textarea value={editando} onChange={(e) => setEditando(e.target.value)} spellCheck={false} className="min-h-0 flex-1 resize-none bg-[#0b1226] p-3 font-mono text-[12.5px] leading-[1.6] text-slate-200 outline-none" />
+        <textarea value={editando} onChange={(e) => setEditando(e.target.value)} spellCheck={false} className="min-h-0 flex-1 resize-none bg-[#0a211a] p-3 font-mono text-[12.5px] leading-[1.6] text-slate-200 outline-none" />
       ) : (
-        <div className="min-h-0 flex-1 overflow-auto bg-[#0b1226] py-2 font-mono text-[12.5px] leading-[1.6] text-slate-200">
+        <div className="min-h-0 flex-1 overflow-auto bg-[#0a211a] py-2 font-mono text-[12.5px] leading-[1.6] text-slate-200">
           <table className="border-collapse">
             <tbody>
               {linhas.map((l, i) => (

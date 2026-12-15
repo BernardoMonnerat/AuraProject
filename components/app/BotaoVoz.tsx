@@ -119,7 +119,7 @@ export default function BotaoVoz({ onTexto, className, rotulo = false, tamanho =
       {aberto && montado &&
         createPortal(
           <div className="fixed inset-0 z-[80] grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="voz-titulo">
-            <button type="button" aria-label={t.fechar} onClick={fechar} className="fade-in absolute inset-0 bg-[#020617]/70 backdrop-blur-sm" />
+            <button type="button" aria-label={t.fechar} onClick={fechar} className="fade-in absolute inset-0 bg-[#04120e]/70 backdrop-blur-sm" />
             <div className="fade-up relative w-full max-w-md rounded-3xl border border-line bg-elevated p-6 shadow-elev">
               <div className="flex items-center justify-between">
                 <h2 id="voz-titulo" className="font-semibold">{t.titulo}</h2>

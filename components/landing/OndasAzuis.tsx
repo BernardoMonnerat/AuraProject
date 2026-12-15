@@ -26,7 +26,7 @@ export default function OndasAzuis({ className = "" }: { className?: string }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const CORES = ["rgba(30,64,175,0.55)", "rgba(37,99,235,0.45)", "rgba(59,130,246,0.38)", "rgba(56,189,248,0.32)", "rgba(125,211,252,0.25)"];
+    const CORES = ["rgba(120,30,36,0.55)", "rgba(192,31,53,0.45)", "rgba(28,122,86,0.38)", "rgba(227,169,63,0.32)", "rgba(244,207,126,0.25)"];
 
     const desenhar = () => {
       const w = canvas.clientWidth;

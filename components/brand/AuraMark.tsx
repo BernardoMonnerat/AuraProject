@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import Gorro from "@/components/natal/Gorro";
 
 interface Props {
   size?: number;
@@ -29,6 +30,8 @@ export default function AuraMark({ size = 32, glow = false, spinning = false, cl
         draggable={false}
         className={cn("relative h-full w-full select-none object-contain", spinning && "aura-pulso")}
       />
+      {/* Versão de Natal: gorro na ponta do "A". */}
+      {size >= 18 && <Gorro className="absolute left-[34%] top-[-17%] w-[62%] rotate-[10deg]" />}
     </span>
   );
 }

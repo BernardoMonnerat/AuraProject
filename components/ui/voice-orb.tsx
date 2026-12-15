@@ -81,12 +81,12 @@ export function VoiceOrb({
         aria-label={`${copy[mode].label}. ${acao ?? ""}`}
         className="group relative grid size-44 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-bg sm:size-56"
       >
-        <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-[#7dd3fc] via-[#3b82f6] to-[#1d4ed8] opacity-35 blur-2xl" style={{ transform: "scale(calc(0.8 + var(--lvl) * 0.45))" }} />
+        <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-br from-[#f4cf7e] via-[#d23a48] to-[#9f1428] opacity-35 blur-2xl" style={{ transform: "scale(calc(0.8 + var(--lvl) * 0.45))" }} />
         <span aria-hidden="true" className="absolute inset-4 rounded-full border border-ink/10" style={{ transform: "scale(calc(1 + var(--lvl) * 0.12))", opacity: "calc(0.3 + var(--lvl))" }} />
         <span aria-hidden="true" className="absolute inset-9 rounded-full border border-ink/15" style={{ transform: "scale(calc(1 + var(--lvl) * 0.2))" }} />
         <span
           aria-hidden="true"
-          className="relative size-24 rounded-full bg-gradient-to-br from-[#7dd3fc] via-[#3b82f6] to-[#1d4ed8] shadow-xl shadow-blue-500/30 ring-1 ring-white/20 transition-[filter] duration-500 group-hover:brightness-110 sm:size-32"
+          className="relative size-24 rounded-full bg-gradient-to-br from-[#f4cf7e] via-[#d23a48] to-[#9f1428] shadow-xl shadow-blue-500/30 ring-1 ring-white/20 transition-[filter] duration-500 group-hover:brightness-110 sm:size-32"
           style={{ transform: "scale(calc(1 + var(--lvl) * 0.16))", filter: mode === "idle" ? "saturate(0.35) brightness(0.9)" : undefined }}
         >
           <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.55),transparent_45%)]" />

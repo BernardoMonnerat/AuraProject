@@ -51,8 +51,8 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
   return (
     <>
       {/* Promessa: contrato sendo revisado */}
-      <section className="relative overflow-hidden bg-[#070e1c]" aria-labelledby="titulo-segmento">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(217,179,108,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(56,120,220,0.18),transparent_60%)]" />
+      <section className="relative overflow-hidden bg-[#091a14]" aria-labelledby="titulo-segmento">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(217,179,108,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(28,122,86,0.18),transparent_60%)]" />
         <div className="relative mx-auto grid max-w-content items-center gap-14 px-5 pb-20 pt-10 sm:pt-16 lg:grid-cols-[1fr_0.95fr] lg:pb-28">
           <div className="max-w-xl">
             <Trilha lang={lang} segmento={segmento} />
@@ -72,7 +72,7 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Dor: foto + "autos" com as três travas */}
-      <section className="border-t border-[#d9b36c]/15 bg-[#0a1324]" aria-labelledby="dores-titulo">
+      <section className="border-t border-[#d9b36c]/15 bg-[#0c221a]" aria-labelledby="dores-titulo">
         <div className="mx-auto grid max-w-content items-center gap-12 px-5 py-20 sm:py-24 lg:grid-cols-2">
           <FotoIlustrativa src="/segmentos/advogados.jpg" alt={t.fotoAlt} lang={lang} className="aspect-[4/3] rounded-3xl border border-[#d9b36c]/20 shadow-2xl" />
           <div>
@@ -95,7 +95,7 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Como resolve: agenda de um dia de escritório */}
-      <section className="border-t border-white/5 bg-[#070e1c]" aria-labelledby="casos-titulo">
+      <section className="border-t border-white/5 bg-[#091a14]" aria-labelledby="casos-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <div className="max-w-2xl">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#d9b36c]"><Clock3 size={14} aria-hidden /> {t.agenda}</p>
@@ -105,7 +105,7 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
           <ol className="relative mt-12 border-l border-[#d9b36c]/25 pl-8 sm:ml-16">
             {s.casos.itens.map((c, i) => (
               <li key={c.pedido} className="relative pb-10 last:pb-0">
-                <span className="absolute -left-[41px] top-1 grid size-5 place-items-center rounded-full border border-[#d9b36c]/60 bg-[#070e1c]">
+                <span className="absolute -left-[41px] top-1 grid size-5 place-items-center rounded-full border border-[#d9b36c]/60 bg-[#091a14]">
                   <span className="size-2 rounded-full bg-[#d9b36c]" />
                 </span>
                 <span className="absolute -left-[118px] top-0.5 hidden w-16 text-right font-mono text-sm text-[#e8c98a] sm:block">{t.horas[i]}</span>
@@ -131,7 +131,7 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas com contadores */}
-      <section className="border-t border-white/5 bg-[#0a1324]" aria-label={t.provasTitulo}>
+      <section className="border-t border-white/5 bg-[#0c221a]" aria-label={t.provasTitulo}>
         <dl className="mx-auto grid max-w-content gap-6 px-5 py-16 sm:grid-cols-3">
           {s.provas.map((p) => {
             const numero = Number.parseInt(p.valor, 10);

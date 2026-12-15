@@ -24,6 +24,8 @@ async function sondaTop(u) {
   const r = await chat(u, { prompt: "Diga oi agora", mode: "claude-sonnet" });
   return r.status;
 }
+/** Preços de Natal até 31/12/2026 (lib/natal.ts); depois, os normais. */
+const NATAL = Date.now() < Date.parse("2027-01-01T00:00:00-03:00");
 /** Studio: liga o perfil (GET /api/studio) com o cookie de indicação, se vier. */
 async function abrirStudio(u, indicacao) {
   const r = await pedir(u, "/api/studio", indicacao ? { cookie: `${u.cookie}; aura_ind=${indicacao}` } : {});
@@ -32,7 +34,7 @@ async function abrirStudio(u, indicacao) {
 
 // ------------------------------------------------------------------------------------------------
 t.cenario("Pix do Pro mensal e anual: plano, vencimento e status do pagamento", async () => {
-  for (const [ciclo, meses, valor] of [["mensal", 1, 109.9], ["anual", 12, 1198.8]]) {
+  for (const [ciclo, meses, valor] of [["mensal", 1, NATAL ? 89.9 : 109.9], ["anual", 12, NATAL ? 1042.8 : 1198.8]]) {
     const u = await novaConta(`Pro ${ciclo}`);
     const p = await checkoutPix(u, { plano: "pro", ciclo }, { aprovar: false });
     const mpPag = (await sim.controle("/mp/pagamentos")).find((x) => String(x.id) === p.id);
@@ -57,7 +59,7 @@ t.cenario("Business com 3 lugares: valor, equipe criada e gestor ativo", async (
   const u = await novaConta("Bruna Business");
   const p = await checkoutPix(u, { plano: "business", ciclo: "mensal", assentos: 3 });
   const mpPag = (await sim.controle("/mp/pagamentos")).find((x) => String(x.id) === p.id);
-  conferir(mpPag.transaction_amount === 509.7, `R$ ${mpPag.transaction_amount} (3 × 169,90)`);
+  conferir(mpPag.transaction_amount === (NATAL ? 413.7 : 509.7), `R$ ${mpPag.transaction_amount} (3 lugares)`);
   const s = await sub(u.id);
   conferir(s.plan === "business" && perto(s.current_period_end, mais(1)), `subscriptions: ${s.plan}, ${diasAte(s.current_period_end).toFixed(1)} dias`);
   const eq = await linha("select id, assentos from equipes where dono = $1", [u.id]);
@@ -66,9 +68,9 @@ t.cenario("Business com 3 lugares: valor, equipe criada e gestor ativo", async (
   const menos = await novaConta("Business Barato");
   const pr = await pedir(menos, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "X", email: menos.email, plano: "business", ciclo: "mensal", assentos: 3 } });
   const id = (await json(pr)).id;
-  await sim.aprovarPagamento(id, { transaction_amount: 169.9 });
+  await sim.aprovarPagamento(id, { transaction_amount: NATAL ? 137.9 : 169.9 });
   const s2 = await sub(menos.id);
-  conferir(s2.plan === "free", `pago só 1 lugar (R$ 169,90) para 3 → plano continua ${s2.plan} (valor divergente)`);
+  conferir(s2.plan === "free", `pago só 1 lugar para 3 → plano continua ${s2.plan} (valor divergente)`);
 });
 
 // ------------------------------------------------------------------------------------------------

@@ -10,6 +10,13 @@ import Nav from "@/components/landing/Nav";
 import Footer from "@/components/landing/Footer";
 import { ChatFlutuante } from "./ChatAura";
 import GravarIdioma from "./GravarIdioma";
+import FaixaNatal from "@/components/natal/FaixaNatal";
+import Neve from "@/components/natal/Neve";
+import Paisagem from "@/components/natal/Paisagem";
+import { natalTexto } from "@/lib/natal-texto";
+import { diaFinal } from "@/lib/natal-planos";
+import { BASE, NATAL } from "@/lib/natal";
+import { reais } from "@/lib/precos";
 
 /** Menu + conteúdo + rodapé, iguais em todas as páginas públicas. `onde` = página atual (para idioma e destaque). */
 export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde; children: ReactNode }) {
@@ -29,11 +36,18 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
     code: caminho({ pagina: "code" }, lang),
     empresas: caminho({ pagina: "empresas" }, lang),
   };
+  const natal = natalTexto(lang).faixa;
+  const faixa = {
+    ...natal,
+    oferta: natal.oferta.replace("{de}", reais(BASE.pro.mensal, lang)).replace("{por}", reais(NATAL.pro.mensal, lang)),
+    ate: natal.ate.replace("{data}", diaFinal(lang)),
+  };
   return (
     <>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-white">
         {tp.pular}
       </a>
+      <FaixaNatal t={faixa} ofertas={`${links.precos}#planos`} />
       <Nav
         t={t.nav}
         tp={tp.nav}
@@ -46,9 +60,11 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
       />
       <main id="conteudo" className="site-ceu">{children}</main>
       <EfeitosSite />
+      <Neve tela />
       {/* Na página inicial o chat já está no topo: o botão só aparece depois de rolar a primeira dobra */}
       <GravarIdioma lang={base(lang)} />
       <ChatFlutuante lang={lang} t={tp.chat} depoisDe={"pagina" in onde && onde.pagina === "home" ? 700 : 0} />
+      <Paisagem />
       <Footer
         t={t.footer}
         updated={t.meta.updated}
