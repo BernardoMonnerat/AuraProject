@@ -141,14 +141,18 @@ t.cenario("clientes: id inválido, conta inexistente e busca curta", async () =>
 t.cenario("clientes: indicação, WhatsApp, Aura Code e ações aparecem sem o conteúdo", async () => {
   const quem = await novaConta("Quem Indicou");
   const ind = await novaConta("Indicada Pessoa");
-  await sim.sql("update studio_perfil set indicado_por = $2, indicacao_paga = true where user_id = $1", [ind.id, quem.id]).catch(() => {});
+  const codigo = "z" + String(Date.now()).slice(-8);
+  await sim.sql(
+    "insert into studio_perfil (user_id, codigo, indicado_por, indicacao_paga) values ($1, $2, $3, true) on conflict (user_id) do update set codigo = $2, indicado_por = $3, indicacao_paga = true",
+    [ind.id, codigo, quem.id],
+  );
   const telefone = "5521" + String(Date.now()).slice(-9);
   await sim.sql("insert into whatsapp_vinculos (user_id, telefone, verificado_em) values ($1, $2, now())", [ind.id, telefone]);
   const f = (await json(await adminApi(`/clientes/${ind.id}`))).dados;
   conferir(f.whatsapp === true && f.code.projetos === 0 && f.code.publicados === 0, "whatsapp vira booleano; Aura Code só conta");
   const texto = JSON.stringify(f);
   conferir(!texto.includes(telefone), "telefone não sai");
-  conferir(f.indicacao.codigo === null || typeof f.indicacao.codigo === "string", "indicação com código ou vazio");
+  conferir(f.indicacao.codigo === codigo && f.indicacao.indicadoPor?.id === quem.id && f.indicacao.indicadoPor.email === quem.email && f.indicacao.paga === true, "indicação: código, quem indicou e paga");
 });
 
 t.cenario("ficha não traz conversa, IP, telefone nem token", async () => {

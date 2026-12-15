@@ -193,7 +193,6 @@ set search_path = public
 as $$
   with base as (
     select pr.id, pr.email, pr.full_name as nome, pr.created_at as criado_em,
-           public.admin_plano_efetivo(pr.id, p_tol, p_tol_cartao) as plano,
            s.plan as plano_chat, s.current_period_end as vence_chat, s.provider_subscription_id as cartao_chat,
            sa.plano as studio_plano
     from public.profiles pr
@@ -205,17 +204,25 @@ as $$
        or pr.email ilike '%' || replace(replace(replace(trim(p_busca), '\', '\\'), '%', '\%'), '_', '\_') || '%' escape '\'
        or pr.full_name ilike '%' || replace(replace(replace(trim(p_busca), '\', '\\'), '%', '\%'), '_', '\_') || '%' escape '\'
   ), filtrada as (
-    select * from base where coalesce(p_plano, '') = '' or plano = p_plano
+    -- O plano efetivo só é calculado para todas as contas quando há filtro por plano; sem filtro, só para a página.
+    select b.*, case when coalesce(p_plano, '') = '' then null else public.admin_plano_efetivo(b.id, p_tol, p_tol_cartao) end as plano_filtro
+    from base b
+  ), pagina as (
+    select f.*, count(*) over () as total
+    from filtrada f
+    where coalesce(p_plano, '') = '' or f.plano_filtro = p_plano
+    order by f.criado_em desc, f.id
+    limit greatest(coalesce(p_limite, 50), 1) offset greatest(coalesce(p_offset, 0), 0)
   )
-  select f.id, f.email, f.nome, f.criado_em, f.plano,
-         case when f.plano_chat is not null then f.vence_chat end as vence,
-         (f.plano_chat is not null and f.cartao_chat is not null) as cartao,
-         f.studio_plano,
-         public.saldo_studio(f.id) as saldo_studio,
-         count(*) over () as total
-  from filtrada f
-  order by f.criado_em desc, f.id
-  limit greatest(coalesce(p_limite, 50), 1) offset greatest(coalesce(p_offset, 0), 0);
+  select g.id, g.email, g.nome, g.criado_em,
+         coalesce(g.plano_filtro, public.admin_plano_efetivo(g.id, p_tol, p_tol_cartao)) as plano,
+         case when g.plano_chat is not null then g.vence_chat end as vence,
+         (g.plano_chat is not null and g.cartao_chat is not null) as cartao,
+         g.studio_plano,
+         public.saldo_studio(g.id) as saldo_studio,
+         g.total
+  from pagina g
+  order by g.criado_em desc, g.id;
 $$;
 revoke execute on function public.admin_clientes(text, text, integer, integer, integer, integer) from anon, authenticated, public;
 grant execute on function public.admin_clientes(text, text, integer, integer, integer, integer) to service_role;

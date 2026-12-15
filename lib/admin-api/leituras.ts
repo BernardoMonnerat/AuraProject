@@ -147,7 +147,8 @@ export async function fichaDoCliente(c: Contexto, id: string): Promise<Ficha> {
 
   const hoje = new Date();
   const inicioMes = `${hoje.toISOString().slice(0, 7)}-01`;
-  const ha30 = new Date(hoje.getTime() - 30 * 86_400_000).toISOString().slice(0, 10);
+  // Últimos 30 dias = hoje e os 29 anteriores (30 datas, UTC), sem contar o 31º dia.
+  const ha30 = new Date(hoje.getTime() - 29 * 86_400_000).toISOString().slice(0, 10);
   const desde = inicioMes < ha30 ? inicioMes : ha30;
 
   const [sub, efetivo, studioAss, saldo, extrato, cartoes, pagamentos, usos, equipe, perfilStudio, zap, projetos, publicados, acoes] = await Promise.all([
