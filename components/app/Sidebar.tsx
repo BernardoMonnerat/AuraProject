@@ -206,7 +206,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.sidebar.buscar}
             aria-label={t.sidebar.buscar}
-            className="h-9 w-full rounded-lg border border-transparent bg-ink/[0.04] pl-8 pr-3 text-[13px] text-text placeholder:text-muted/70 focus:border-ink/15 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-transparent bg-ink/[0.04] pl-8 pr-3 text-[13px] text-text placeholder:text-muted/90 focus:border-ink/15 focus:outline-none"
           />
         </label>
       </div>
@@ -251,7 +251,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         ) : (
           grouped.map(([group, items]) => (
             <div key={group} className="mb-3">
-              <p className="px-2.5 pb-1 pt-2 text-[11px] text-muted/80">{t.sidebar.grupos[group] ?? group}</p>
+              <p className="px-2.5 pb-1 pt-2 text-[11px] text-muted">{t.sidebar.grupos[group] ?? group}</p>
               {items.map((c) => (
                 <div key={c.id} className="group relative">
                   {editing?.id === c.id ? (

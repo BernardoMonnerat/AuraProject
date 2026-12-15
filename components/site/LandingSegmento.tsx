@@ -59,7 +59,8 @@ export default function LandingSegmento({ lang, segmento }: { lang: Lang; segmen
       />
 
       {Especial ? (
-        <Especial lang={lang} segmento={segmento} />
+        /* Páginas noturnas nos dois temas: as cores de texto do escuro valem aqui dentro. */
+        <div className="dark text-text"><Especial lang={lang} segmento={segmento} /></div>
       ) : (
         <>
       {/* Promessa */}

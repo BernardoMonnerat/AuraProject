@@ -283,8 +283,8 @@ export default function Studio() {
             <div>
               {status === "demo" ? <Sparkles size={24} className="mx-auto" /> : <Loader2 size={24} className="mx-auto animate-spin" />}
               <p className="mt-3 text-sm font-medium">{p && status !== "demo" ? (t.etapas[p.etapa] ?? t.status.gerando) : t.status[status ?? "fila"]}</p>
-              <p className="mt-1 text-xs text-white/70">{status === "demo" ? t.demoCard : t.esperaDica}</p>
-              {v && extra && <p className="mt-2 text-[11px] text-white/60">{modeloStudio(v.modelo)?.nome}</p>}
+              <p className="mt-1 text-xs text-white/80">{status === "demo" ? t.demoCard : t.esperaDica}</p>
+              {v && extra && <p className="mt-2 text-[11px] text-white/75">{modeloStudio(v.modelo)?.nome}</p>}
             </div>
           </div>
         ) : foto ? (
@@ -293,9 +293,9 @@ export default function Studio() {
         ) : (
           <div className="grid h-full place-items-center bg-gradient-to-b from-[#0b1430] to-black px-6 text-center">
             <div className="max-w-[16rem]">
-              <Clapperboard size={26} className="mx-auto text-white/40" />
+              <Clapperboard size={26} className="mx-auto text-white/75" />
               <p className="mt-3 text-sm font-medium text-white/90">{t.previa}</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/55">{t.previaDesc}</p>
+              <p className="mt-1 text-xs leading-relaxed text-white/75">{t.previaDesc}</p>
             </div>
           </div>
         )}
@@ -446,8 +446,8 @@ export default function Studio() {
                 ) : modo === "comparar" && !atualClipe && !atualProjeto ? (
                   <div className="relative grid h-full w-full grid-cols-2 place-items-center gap-3">
                     {[modelo, outro].map((m, i) => (
-                      <div key={m.id + i} className="grid h-full w-full place-items-center rounded-xl border border-dashed border-white/15 text-center text-white/70">
-                        <div><Columns2 size={22} className="mx-auto text-white/40" /><p className="mt-2 text-sm font-medium">{i ? t.ladoB : t.ladoA}</p><p className="text-xs text-white/50">{m.nome}</p></div>
+                      <div key={m.id + i} className="grid h-full w-full place-items-center rounded-xl border border-dashed border-white/15 text-center text-white/80">
+                        <div><Columns2 size={22} className="mx-auto text-white/75" /><p className="mt-2 text-sm font-medium">{i ? t.ladoB : t.ladoA}</p><p className="text-xs text-white/75">{m.nome}</p></div>
                       </div>
                     ))}
                   </div>
@@ -519,7 +519,7 @@ export default function Studio() {
                       rows={3}
                       aria-label={t.pedido}
                       placeholder={oc.exemplo[lang]}
-                      className="w-full resize-none bg-transparent px-1 text-sm leading-relaxed outline-none placeholder:text-muted/50"
+                      className="w-full resize-none bg-transparent px-1 text-sm leading-relaxed outline-none placeholder:text-muted/90"
                     />
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <BotaoVoz onTexto={(x) => setPedido((v) => juntarTexto(v, x).slice(0, LIMITE_PEDIDO))} className="px-1.5 py-1 text-xs" tamanho={14} rotulo />

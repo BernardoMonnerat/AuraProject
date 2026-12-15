@@ -88,13 +88,13 @@ export default function Imagens({ t, fotos, href }: { t: Demo["imagens"]; fotos:
                 </span>
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-white/70">
+                <span className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-white/80">
                   <Plus size={14} aria-hidden="true" />
                 </span>
                 <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs text-white/85">
                   <span className="h-3.5 w-3.5 rounded-full bg-[conic-gradient(#facc15,#fde68a,#facc15)]" aria-hidden="true" />
                   {t.modelo}
-                  <ChevronDown size={13} className="text-white/50" aria-hidden="true" />
+                  <ChevronDown size={13} className="text-white/75" aria-hidden="true" />
                 </span>
                 <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-xs text-white/85">
                   <RectangleHorizontal size={13} aria-hidden="true" /> {t.formato}

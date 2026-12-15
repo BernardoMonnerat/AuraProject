@@ -89,7 +89,7 @@ function Stories({ t }: { t: TextoGaleria }) {
               >
                 <span
                   className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold tabular transition-colors ${
-                    ativo ? "bg-gradient-to-br from-[#2563eb] to-[#38bdf8] text-white" : "bg-white/[0.06] text-blue-200/70"
+                    ativo ? "bg-gradient-to-br from-[#2563eb] to-[#38bdf8] text-white" : "bg-white/[0.06] text-blue-100/80"
                   }`}
                 >
                   {String(i + 1).padStart(2, "0")}
@@ -119,9 +119,9 @@ function AntesDepois({ t }: { t: TextoGaleria }) {
     <div className="mt-24 grid gap-6 lg:grid-cols-2">
       {/* Sem a Aura */}
       <div className="relative flex flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.025] p-7 sm:p-9">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-blue-200/50">{t.antesRotulo}</p>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-blue-100/80">{t.antesRotulo}</p>
         <h3 className="mt-3 max-w-md text-2xl font-semibold tracking-tight text-white/90 sm:text-3xl">{t.antesTitulo}</h3>
-        <p className="mt-3 max-w-md text-blue-100/60">{t.antesTexto}</p>
+        <p className="mt-3 max-w-md text-blue-100/80">{t.antesTexto}</p>
         <div className="relative mx-auto mt-10 aspect-[420/290] w-full max-w-[420px]">
           {t.antesArtes.map((a, i) => (
             // eslint-disable-next-line @next/next/no-img-element

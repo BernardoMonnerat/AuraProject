@@ -89,12 +89,12 @@ export default function Footer({
         ))}
       </div>
       <div className="mx-auto max-w-content px-5 pb-10">
-        <p className="max-w-3xl text-xs leading-relaxed text-muted/80">{t.disclaimer}</p>
-        <p className="mt-2 text-xs text-muted/70">
+        <p className="max-w-3xl text-xs leading-relaxed text-muted">{t.disclaimer}</p>
+        <p className="mt-2 text-xs text-muted">
           © {new Date().getFullYear()} Aura · <time dateTime="2026-12">{updated}</time>
         </p>
         {/* Identificação do fornecedor (Decreto 7.962/2013). Dados em lib/empresa.ts. */}
-        <p className="mt-1 text-xs text-muted/70">
+        <p className="mt-1 text-xs text-muted">
           {ou(EMPRESA.razaoSocial, "razão social")} · CNPJ {ou(EMPRESA.documento, "CNPJ")} · {ou(EMPRESA.endereco, "endereço")}
         </p>
       </div>

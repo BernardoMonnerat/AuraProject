@@ -46,7 +46,7 @@ export function StudioChamada({ lang }: { lang: Lang }) {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <ul className="flex flex-wrap gap-1.5">
                 {t.chips.map((c, i) => (
-                  <li key={c} className={`rounded-full px-2.5 py-1 text-xs ${i === 0 ? "bg-blue-500/25 text-white ring-1 ring-blue-400/50" : "bg-white/5 text-white/60"}`}>{c}</li>
+                  <li key={c} className={`rounded-full px-2.5 py-1 text-xs ${i === 0 ? "bg-blue-500/25 text-white ring-1 ring-blue-400/50" : "bg-white/5 text-white/75"}`}>{c}</li>
                 ))}
               </ul>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0b1b45]">
@@ -118,7 +118,7 @@ export function PorQueAura({ lang }: { lang: Lang }) {
                     {v === "sim" ? (
                       <Check size={18} className="mx-auto text-sky" aria-label={tabela.labels.sim} />
                     ) : v === "nao" ? (
-                      <Minus size={18} className="mx-auto text-muted/60" aria-label={tabela.labels.nao} />
+                      <Minus size={18} className="mx-auto text-muted" aria-label={tabela.labels.nao} />
                     ) : (
                       <span className="text-xs text-muted">{tabela.labels[v] ?? v}</span>
                     )}

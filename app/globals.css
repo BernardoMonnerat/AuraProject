@@ -20,6 +20,8 @@
   --ink: 255 255 255;
   --shadow: 0 4 16;
   --node-bg: 11 26 56;
+  --primary-texto: 125 170 255;
+  --sky-texto: 86 200 250;
 }
 .light {
   color-scheme: light;
@@ -38,6 +40,8 @@
   --ink: 10 30 70;
   --shadow: 30 64 175;
   --node-bg: 255 255 255;
+  --primary-texto: 29 78 216;
+  --sky-texto: 3 100 153;
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -229,7 +233,7 @@ body {
 .md ol { list-style: decimal; padding-left: 1.4em; }
 .md li + li { margin-top: 0.25em; }
 .md a {
-  color: #93c5fd;
+  color: rgb(var(--primary-texto));
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -315,7 +319,8 @@ body {
   line-height: 1;
   padding-right: 0.06em; /* o itálico não perde a última letra no recorte do degradê */
 }
-.light .text-gradient {
+/* ":not": trechos noturnos dentro do tema claro (páginas por público) ficam com as cores do escuro. */
+.light .text-gradient:not(:where(.dark .text-gradient, .noite-aura .text-gradient)) {
   background: linear-gradient(90deg, #0f766e 0%, #0891b2 45%, #2563eb 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -325,7 +330,7 @@ body {
   background: rgb(var(--surface) / 0.7);
   border-radius: 1.25rem;
 }
-.light .card {
+.light .card:not(:where(.dark .card)) {
   box-shadow: 0 1px 2px rgb(30 64 175 / 0.05), 0 10px 30px -18px rgb(30 64 175 / 0.25);
 }
 @keyframes marquee {
@@ -390,6 +395,8 @@ body {
     radial-gradient(50% 55% at 90% 80%, rgba(14, 165, 233, 0.26), transparent 65%),
     #040a18;
   color: #f1f6ff;
+  --primary-texto: 125 170 255;
+  --sky-texto: 86 200 250;
 }
 /* Barrinha de progresso dos stories (seção "Por dentro da Aura"). */
 @keyframes barra-story {

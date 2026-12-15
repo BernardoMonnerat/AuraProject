@@ -112,7 +112,7 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
     }
   }
 
-  const campo = "h-11 w-full rounded-xl border border-line bg-bg px-3.5 text-sm text-text outline-none transition-colors placeholder:text-muted/60 focus:border-primary";
+  const campo = "h-11 w-full rounded-xl border border-line bg-bg px-3.5 text-sm text-text outline-none transition-colors placeholder:text-muted/90 focus:border-primary";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-labelledby="compra-studio-titulo">

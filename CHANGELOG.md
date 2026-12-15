@@ -14,6 +14,13 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.5.1] - 2026-12-15
+
+### Corrigido
+- Páginas por público (marketing, advogados, programadores, estudantes e empresas): no tema claro os textos sumiam no fundo escuro. Agora usam as cores do escuro.
+- Textos pequenos com cor fraca no site e no app (rodapé, preços riscados, selos, avisos) ficaram mais fortes nos dois temas.
+- Página inicial perdia o tema escolhido para quem desativou animações no aparelho.
+
 ## [2.5.0] - 2026-12-15
 
 ### Mudado

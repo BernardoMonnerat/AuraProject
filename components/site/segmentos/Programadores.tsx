@@ -117,16 +117,16 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
               <HyperText as="span" startOnView duration={700} className="inline">{s.casos.titulo}</HyperText>
             </h2>
             <p className="mt-4 text-lg text-muted">{s.casos.sub}</p>
-            <p className="mt-8 font-mono text-xs text-white/40">{`$ ${t.log}`}</p>
+            <p className="mt-8 font-mono text-xs text-white/75">{`$ ${t.log}`}</p>
             <ol className="mt-3 grid gap-4">
               {s.casos.itens.map((c, i) => (
                 <li key={c.pedido} className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
                     <GitCommitHorizontal size={15} className="text-[#22d3ee]" aria-hidden />
                     <span className="text-[#fbbf24]">{HASHES[i % HASHES.length]}</span>
-                    <span className="text-white/40">{HORAS[i % HORAS.length]}</span>
+                    <span className="text-white/75">{HORAS[i % HORAS.length]}</span>
                     <span className="rounded bg-[#4ade80]/15 px-1.5 py-0.5 text-[#86efac]">{`${t.escolhida}: ${c.ia}`}</span>
-                    <span className="text-white/40">{c.motivo}</span>
+                    <span className="text-white/75">{c.motivo}</span>
                   </p>
                   <p className="mt-3 text-[15px] text-[#e5ffe9]">“{c.pedido}”</p>
                   <p className="mt-2 font-mono text-[13px] text-[#4ade80]">{`→ ${c.resultado}`}</p>
@@ -144,18 +144,18 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
       <section className="border-t border-[#4ade80]/10 bg-[#04100b]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <div className="mx-auto max-w-content px-5 py-16">
           <div className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-white/10 bg-black/50 font-mono text-sm">
-            <p className="border-b border-white/10 px-4 py-2 text-xs text-white/40">{t.config}</p>
+            <p className="border-b border-white/10 px-4 py-2 text-xs text-white/75">{t.config}</p>
             <div className="p-5 leading-8">
-              <span className="text-[#c084fc]">export const</span> <span className="text-[#e5ffe9]">aura</span> <span className="text-white/50">= {"{"}</span>
+              <span className="text-[#c084fc]">export const</span> <span className="text-[#e5ffe9]">aura</span> <span className="text-white/75">= {"{"}</span>
               <dl>
                 {s.provas.map((p) => (
                   <div key={p.rotulo} className="flex flex-wrap gap-x-3 pl-6">
-                    <dt className="order-2 text-white/45">{`// ${p.rotulo}`}</dt>
+                    <dt className="order-2 text-white/75">{`// ${p.rotulo}`}</dt>
                     <dd className="order-1 text-[#4ade80]">{`"${p.valor}",`}</dd>
                   </div>
                 ))}
               </dl>
-              <span className="text-white/50">{"}"}</span>
+              <span className="text-white/75">{"}"}</span>
             </div>
           </div>
         </div>

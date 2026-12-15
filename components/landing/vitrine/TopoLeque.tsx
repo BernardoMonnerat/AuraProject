@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
+import { motion } from "motion/react";
 import ProviderMark from "@/components/ui/ProviderMark";
 
 /** Ícones das IAs em quadradinhos brancos, inclinados como um leque, com o símbolo da Aura no meio. */
@@ -30,7 +31,7 @@ const ORIGEM = [
  * símbolo da Aura nasce no meio com um halo girando e ondas de luz saindo dele (todas viram uma só).
  */
 export default function TopoLeque() {
-  const reduzir = useReducedMotion();
+  const reduzir = useMovimentoReduzido();
   // Ordem de chegada: das pontas para o meio.
   const ordem = (k: number) => 3 - Math.abs(k - 3);
 

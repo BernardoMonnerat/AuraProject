@@ -229,7 +229,7 @@ export default function CompareView() {
             <p className="mt-4 text-muted">
               {t.comparar.conselhoTexto}
             </p>
-            <p className="mt-2 text-sm text-muted/80">{t.comparar.conselhoEmBreve}</p>
+            <p className="mt-2 text-sm text-muted">{t.comparar.conselhoEmBreve}</p>
           </div>
         ) : (
           <>
@@ -252,7 +252,7 @@ export default function CompareView() {
                 }}
                 rows={3}
                 placeholder={t.comparar.placeholder}
-                className="block w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed placeholder:text-muted/60 focus:outline-none"
+                className="block w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed placeholder:text-muted/90 focus:outline-none"
               />
               <div className="flex items-center gap-3 px-3 pb-3 pt-2">
                 <span className="text-xs text-muted">
@@ -319,8 +319,8 @@ export default function CompareView() {
                           </span>
                         </div>
                         {c.status === "running" && <Loader2 size={15} className="animate-spin text-muted" />}
-                        {c.status === "done" && c.stopped ? <span className="text-[11px] text-muted/60">{t.comparar.interrompido}</span> : null}
-                        {c.status === "done" && !c.stopped && c.latencyMs ? <span className="text-[11px] text-muted/60">{(c.latencyMs / 1000).toFixed(1)}s</span> : null}
+                        {c.status === "done" && c.stopped ? <span className="text-[11px] text-muted">{t.comparar.interrompido}</span> : null}
+                        {c.status === "done" && !c.stopped && c.latencyMs ? <span className="text-[11px] text-muted">{(c.latencyMs / 1000).toFixed(1)}s</span> : null}
                       </div>
                       <div className="md max-h-[60vh] flex-1 overflow-y-auto p-4 text-sm">
                         {c.status === "error" ? (
@@ -383,7 +383,7 @@ export default function CompareView() {
                     </div>
                   </div>
                 )}
-                <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted/60">
+                <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted">
                   <AuraMark size={12} className="mt-0.5" /> {t.comparar.naoSalvo} {t.modelos.aviso}
                 </p>
               </div>
@@ -423,7 +423,7 @@ function PainelDivergencia({ div, onRefazer }: { div: EstadoDiv; onRefazer: () =
   return (
     <section className={cn("fade-in mt-6 rounded-2xl border p-4 sm:p-5", tom)} aria-live="polite">
       <div className="flex items-start gap-3">
-        <Icone size={20} className={cn("mt-0.5 shrink-0", d.nivel === "divergem" ? "text-amber-300" : "text-primary")} />
+        <Icone size={20} className={cn("mt-0.5 shrink-0", d.nivel === "divergem" ? "text-amber-700 dark:text-amber-300" : "text-primary")} />
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{t.titulo}</p>
           <p className="mt-0.5 font-medium">{t[d.nivel]}</p>

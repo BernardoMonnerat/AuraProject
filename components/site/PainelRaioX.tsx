@@ -63,7 +63,7 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
               </Painel>
             </div>
           </div>
-          <p className="mt-3 text-right text-xs text-white/70">{t.aviso}</p>
+          <p className="mt-3 text-right text-xs text-white/80">{t.aviso}</p>
         </div>
       </div>
     </section>

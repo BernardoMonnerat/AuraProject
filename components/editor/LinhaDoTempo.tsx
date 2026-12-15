@@ -168,7 +168,7 @@ export default function LinhaDoTempo({
     );
   const linha = (rotulo: string, Icone: React.ComponentType<{ size?: number }>, n: number, conteudo: React.ReactNode) => (
     <div className="relative flex border-b border-white/5" style={{ height: ALT * Math.max(1, n) + 4 }}>
-      <div className="sticky left-0 z-10 flex shrink-0 items-start gap-1.5 border-r border-white/10 bg-[#0b1020] px-2 pt-2 text-[10px] font-medium uppercase tracking-wider text-white/50" style={{ width: ROTULO }} title={rotulo} aria-label={rotulo}>
+      <div className="sticky left-0 z-10 flex shrink-0 items-start gap-1.5 border-r border-white/10 bg-[#0b1020] px-2 pt-2 text-[10px] font-medium uppercase tracking-wider text-white/75" style={{ width: ROTULO }} title={rotulo} aria-label={rotulo}>
         <Icone size={12} /> {!compacto && rotulo}
       </div>
       <div className="relative" style={{ width: largura }}>{conteudo}</div>
@@ -191,7 +191,7 @@ export default function LinhaDoTempo({
           <div className="sticky left-0 z-10 shrink-0 border-r border-white/10 bg-[#0b1020]" style={{ width: ROTULO }} />
           <div className="relative cursor-pointer touch-none" style={{ width: largura }} onPointerDown={clicarRegua}>
             {Array.from({ length: Math.ceil(total / passoRegua) + 1 }, (_, i) => i * passoRegua).map((s) => (
-              <span key={s} className="absolute top-0 h-full border-l border-white/15 pl-1 text-[9px] leading-6 text-white/40" style={{ left: s * pxs }}>{fmt(s)}</span>
+              <span key={s} className="absolute top-0 h-full border-l border-white/15 pl-1 text-[9px] leading-6 text-white/75" style={{ left: s * pxs }}>{fmt(s)}</span>
             ))}
           </div>
         </div>
@@ -218,10 +218,10 @@ export default function LinhaDoTempo({
           <div key={c.id} onPointerDown={(ev) => arrastarClipe(ev, c.id, "meio")} className={bloco(sel?.id === c.id, c.cartao ? "bg-sky-700" : "bg-blue-700/90")} style={{ left: inicio * pxs, width: Math.max(8, durClipe(c) * pxs - 2), height: ALT * 1.4 - 4 }}>
             {c.transicao !== "corte" && <span className="absolute left-0 top-0 h-2 w-2 rounded-br bg-white/80" />}
             <span className="block truncate px-2 pt-1 font-medium">{c.cartao ? t.telaFinal : c.midia.nome}</span>
-            <span className="block px-2 text-white/60">{durClipe(c).toFixed(1)} s{c.velocidade !== 1 ? ` · ${c.velocidade}×` : ""}</span>
+            <span className="block px-2 text-white/75">{durClipe(c).toFixed(1)} s{c.velocidade !== 1 ? ` · ${c.velocidade}×` : ""}</span>
             {pontas((ev, l) => arrastarClipe(ev, c.id, l), c.id)}
           </div>
-        )) : <p className="px-3 pt-4 text-[11px] text-white/40">{t.linhaVazia}</p>)}
+        )) : <p className="px-3 pt-4 text-[11px] text-white/75">{t.linhaVazia}</p>)}
         {linha(t.trilhas.audio, Music, nAud, aud.map(({ x, faixa }) => (
           <div key={x.id} onPointerDown={(ev) => arrastarItem(ev, "audios", x.id, "meio")} className={bloco(sel?.id === x.id, "bg-emerald-700/85")} style={{ left: x.inicio * pxs, width: Math.max(8, x.duracao * pxs), top: faixa * ALT + 2, height: ALT - 4 }}>
             <span className="block truncate px-2 pt-1">{x.midia.nome}</span>

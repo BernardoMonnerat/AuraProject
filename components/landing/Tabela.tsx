@@ -5,7 +5,7 @@ import type { Copy } from "@/lib/landing-copy";
 /** Tabela comparativa em HTML de verdade (buscadores e IAs leem tabelas muito bem). */
 export default function Tabela({ t }: { t: Copy["table"] }) {
   const icone = (v: string) =>
-    v === "sim" ? <Check size={16} className="text-sky" aria-hidden="true" /> : v === "nao" ? <X size={16} className="text-muted/60" aria-hidden="true" /> : <Minus size={16} className="text-muted" aria-hidden="true" />;
+    v === "sim" ? <Check size={16} className="text-sky" aria-hidden="true" /> : v === "nao" ? <X size={16} className="text-muted" aria-hidden="true" /> : <Minus size={16} className="text-muted" aria-hidden="true" />;
 
   return (
     <section className="mx-auto max-w-content px-5 py-20 sm:py-24" aria-labelledby="tabela-titulo">

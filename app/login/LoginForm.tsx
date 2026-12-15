@@ -168,7 +168,7 @@ export default function LoginForm() {
             autoComplete="email"
             inputMode="email"
             disabled={busy}
-            className="h-12 w-full rounded-xl border border-ink/15 bg-surface/90 pl-11 pr-3.5 text-[15px] text-text placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+            className="h-12 w-full rounded-xl border border-ink/15 bg-surface/90 pl-11 pr-3.5 text-[15px] text-text placeholder:text-muted/90 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
           />
         </div>
         <Button type="submit" size="lg" disabled={busy || !email.trim()} className="w-full">

@@ -235,7 +235,7 @@ function Conversa({ lang, t, chat, compacto }: { lang: Lang; t: TextoChat; chat:
             maxLength={1200}
             disabled={chat.limite}
             placeholder={t.placeholder}
-            className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-muted/70 disabled:opacity-50"
+            className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none placeholder:text-muted/90 disabled:opacity-50"
           />
           <button
             type="submit"

@@ -138,7 +138,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
 
       {meta?.equipe && (verEquipe || (streaming && !message.content)) && (
         <div className="fade-in mb-3 rounded-2xl border border-line bg-ink/[0.03] px-3.5 py-3 text-[13px]">
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted/80">{t.equipe.resumo}</p>
+          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">{t.equipe.resumo}</p>
           <ul className="space-y-1 text-muted">
             <li>
               <span className="text-primary">✓</span> {t.equipe.passoEntendeu}
@@ -153,7 +153,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
               <li>
                 <span className="text-primary">✓</span> {meta.equipe.ajustes?.length ? t.equipe.passoAjustes(meta.equipe.ajustes.length) : t.equipe.passoAprovou}
                 {meta.equipe.ajustes?.length ? (
-                  <ul className="mt-1 list-disc space-y-0.5 pl-8 text-[12px] text-muted/90">
+                  <ul className="mt-1 list-disc space-y-0.5 pl-8 text-[12px] text-muted">
                     {meta.equipe.ajustes.map((a, i) => (
                       <li key={i}>{a}</li>
                     ))}
@@ -182,7 +182,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
 
       {meta?.fontes?.length ? (
         <div className="mt-3">
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted/80">{t.novo.mensagem.fontes}</p>
+          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">{t.novo.mensagem.fontes}</p>
           <ol className="flex flex-wrap gap-1.5">
             {meta.fontes.map((f, i) => {
               let dominio = f.url;
@@ -202,7 +202,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
                   >
                     <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-primary/15 text-[10px] text-primary">{i + 1}</span>
                     <span className="truncate">{f.titulo || dominio}</span>
-                    <span className="shrink-0 text-muted/60">{dominio}</span>
+                    <span className="shrink-0 text-muted">{dominio}</span>
                   </a>
                 </li>
               );
@@ -259,7 +259,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
               )}
             </div>
           )}
-          {meta?.latencyMs ? <span className="ml-auto text-[11px] text-muted/60">{(meta.latencyMs / 1000).toFixed(1)}s</span> : null}
+          {meta?.latencyMs ? <span className="ml-auto text-[11px] text-muted">{(meta.latencyMs / 1000).toFixed(1)}s</span> : null}
         </div>
       )}
 

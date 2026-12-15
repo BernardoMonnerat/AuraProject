@@ -94,7 +94,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
             {s.dores.itens.map((d, i) => (
               <li key={d.titulo} className={`relative rounded-sm p-6 pt-8 text-[#1f1633] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.7)] transition-transform duration-300 hover:rotate-0 hover:scale-[1.02] ${cores[i % 3]} ${giros[i % 3]}`}>
                 <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-2 bg-white/50 backdrop-blur-sm" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1f1633]/60">{`${t.pegadinha} ${i + 1}`}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#1f1633]/80">{`${t.pegadinha} ${i + 1}`}</p>
                 <h3 className="mt-2 text-xl font-bold leading-tight">{d.titulo}</h3>
                 <p className="mt-3 leading-relaxed text-[#1f1633]/80">{d.texto}</p>
               </li>
@@ -119,7 +119,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
                 </p>
                 <div className="px-5 py-4">
                   <p className="text-[15px] leading-8 text-white">“{c.pedido}”</p>
-                  <p className="mt-1 text-sm leading-8 text-white/60">
+                  <p className="mt-1 text-sm leading-8 text-white/75">
                     <span className="font-semibold text-[#c4b5fd]">{t.escolhida}: {c.ia}</span> · {c.motivo}
                   </p>
                   <p className="flex items-start gap-2 text-sm leading-8 text-[#fde7c2]">

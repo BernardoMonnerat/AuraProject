@@ -46,7 +46,7 @@ export default function PreviaCodeLoop({ lang, pedido, selo, endereco }: { lang:
           <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
           <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
           <span className="h-2 w-2 rounded-full bg-[#28c840]" />
-          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[10px] text-black/50">{endereco}</span>
+          <span className="ml-2 truncate rounded bg-white px-2 py-0.5 text-[10px] text-black/70">{endereco}</span>
         </div>
         <PreviaRolando lang={lang} progresso={progresso} />
         <span className="absolute bottom-1.5 right-1.5 rounded bg-black/45 px-1.5 py-0.5 text-[9px] font-medium text-white/85 backdrop-blur-sm">{selo}</span>

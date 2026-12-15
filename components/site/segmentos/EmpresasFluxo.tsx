@@ -55,7 +55,7 @@ export function EmpresasFluxo({ t }: { t: TextosFluxo }) {
           <AnimatedBeam key={`i${k}`} containerRef={caixa} fromRef={centro} toRef={r} curvature={(k - 1) * 16} duration={4} delay={1 + k * 0.5} pathColor="#2dd4bf" pathOpacity={0.15} gradientStartColor="#38bdf8" gradientStopColor="#5eead4" />
         ))}
       </div>
-      <figcaption className="mt-3 text-center text-xs text-white/45">{t.legenda}</figcaption>
+      <figcaption className="mt-3 text-center text-xs text-white/75">{t.legenda}</figcaption>
     </figure>
   );
 }

@@ -125,7 +125,7 @@ export default function Empresas({ lang, segmento }: PropsSegmento) {
                   </p>
                   <p className="mt-4 flex-1 text-[15px] leading-relaxed text-white">“{c.pedido}”</p>
                   <div className="mt-5 rounded-xl bg-black/25 p-3 text-sm">
-                    <p className="text-white/55">
+                    <p className="text-white/75">
                       {t.escolhida}: <span className="font-semibold text-[#99f6e4]">{c.ia}</span> · {c.motivo}
                     </p>
                     <p className="mt-1.5 text-white/90">{c.resultado}</p>
@@ -145,7 +145,7 @@ export default function Empresas({ lang, segmento }: PropsSegmento) {
               <ShineBorder shineColor={["#2dd4bf", "#38bdf8", "#a7f3d0"]} duration={10 + i * 2} borderWidth={1.5} />
               <dt className="sr-only">{p.rotulo}</dt>
               <dd className="text-4xl font-bold tracking-tight text-[#ccfbf1]">{p.valor}</dd>
-              <dd className="mt-2 text-sm text-white/65">{p.rotulo}</dd>
+              <dd className="mt-2 text-sm text-white/80">{p.rotulo}</dd>
             </div>
           ))}
         </dl>

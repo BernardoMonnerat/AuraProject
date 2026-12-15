@@ -50,13 +50,13 @@ export default function ComparaPreco({
               <span className="flex items-center gap-2 text-muted">
                 {logo(i.id, 18)} {i.name}
               </span>
-              <span className="tabular-nums text-red-400 line-through decoration-red-400/70">{brl(i.price)}</span>
+              <span className="tabular-nums text-red-700 line-through decoration-red-500/70 dark:text-red-400">{brl(i.price)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-xs">
           <span className="text-muted">{t.separado}</span>
-          <span className="tabular-nums font-semibold text-red-400 line-through decoration-red-400/70">{brl(total)}</span>
+          <span className="tabular-nums font-semibold text-red-700 line-through decoration-red-500/70 dark:text-red-400">{brl(total)}</span>
         </div>
         <div className="mt-1.5 flex items-center justify-between text-sm">
           <span className="font-medium">{t.comAura}</span>
@@ -81,21 +81,21 @@ export default function ComparaPreco({
                 <span className="flex items-center gap-3 text-sm">
                   {logo(i.id, 24)} {i.name}
                 </span>
-                <span className="tabular-nums text-sm text-red-400 line-through decoration-red-400/70">{brl(i.price)}</span>
+                <span className="tabular-nums text-sm text-red-700 line-through decoration-red-500/70 dark:text-red-400">{brl(i.price)}</span>
               </li>
             ))}
           </ul>
           <div className="mt-2 flex items-center justify-between border-t border-line pt-3 font-semibold">
             <span>{t.total}</span>
-            <span className="tabular-nums text-red-400 line-through decoration-red-400/70">{brl(total)}</span>
+            <span className="tabular-nums text-red-700 line-through decoration-red-500/70 dark:text-red-400">{brl(total)}</span>
           </div>
         </div>
         <div className="noite-aura flex flex-col justify-between rounded-3xl border border-primary/40 p-6 text-white">
           <div>
-            <p className="text-sm text-white/70">{t.comAura}</p>
+            <p className="text-sm text-white/80">{t.comAura}</p>
             <p className="mt-2">
               <span className="text-5xl font-semibold tracking-tight">{brl(aura, 2)}</span>
-              <span className="text-white/60">{t.porMes}</span>
+              <span className="text-white/75">{t.porMes}</span>
             </p>
             <ul className="mt-5 space-y-2 text-sm text-white/85">
               {t.inclui.map((x) => (
