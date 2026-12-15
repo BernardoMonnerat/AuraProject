@@ -1,0 +1,167 @@
+/* Tela de entrada da Aura: anéis, ondas e logos das IAs boiando. Só transform e opacity se mexem (leve em aparelho fraco). */
+.entrada {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  overflow: clip;
+  background: rgb(var(--bg));
+}
+.entrada-fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.entrada-brilho {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(38rem 30rem at 50% 46%, rgb(var(--sky) / 0.2), transparent 70%),
+    radial-gradient(60rem 46rem at 50% 50%, rgb(var(--primary) / 0.16), transparent 72%);
+  transition: opacity 0.6s ease;
+  opacity: 0.85;
+}
+.entrada-aneis {
+  --lado: 2000px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lado);
+  height: var(--lado);
+  margin: calc(var(--lado) / -2) 0 0 calc(var(--lado) / -2);
+  transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px), 0);
+}
+.entrada-aneis > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+.entrada-base circle {
+  stroke: rgb(var(--ink) / 0.09);
+}
+.entrada-giro {
+  animation: entrada-orbita var(--dur) linear infinite;
+  transition: opacity 0.6s ease;
+  opacity: 0.6;
+}
+.entrada-giro.volta {
+  animation-direction: reverse;
+}
+.entrada-giro circle {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.entrada-onda {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 600px;
+  height: 600px;
+  margin: -300px 0 0 -300px;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--sky) / 0.5);
+  opacity: 0;
+  animation: entrada-onda 9s ease-out infinite;
+}
+.entrada-onda.segunda {
+  animation-delay: 4.5s;
+}
+/* Passar o mouse no botão de entrar acende o portal. */
+.entrada:has(form button[type="submit"]:not(:disabled):hover) .entrada-brilho,
+.entrada:has(form button[type="submit"]:not(:disabled):hover) .entrada-giro {
+  opacity: 1;
+}
+
+/* Logos: posição > profundidade (segue o mouse) > chegada > deriva > balanço. */
+.entrada-logo {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--t);
+  height: var(--t);
+  margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2);
+  transform: translate3d(calc(var(--px, 0) * var(--fundo) * 1px), calc(var(--py, 0) * var(--fundo) * 1px), 0);
+}
+.entrada-logo > span {
+  display: block;
+  height: 100%;
+  animation: entrada-chega 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--espera) backwards;
+}
+.entrada-logo > span > span {
+  display: block;
+  height: 100%;
+  animation: entrada-deriva var(--dur) ease-in-out var(--fase) infinite alternate;
+}
+.entrada-logo > span > span > span {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 18px 40px -18px rgb(var(--shadow) / 0.55),
+    0 0 0 1px rgb(var(--ink) / 0.08);
+  animation: entrada-balanco calc(var(--dur) * 0.62) ease-in-out var(--fase) infinite alternate;
+}
+.entrada-logo img {
+  width: 56%;
+  height: 56%;
+  object-fit: contain;
+}
+
+.entrada-sobe > * {
+  animation: entrada-sobe 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.entrada-sobe > :nth-child(2) { animation-delay: 0.08s; }
+.entrada-sobe > :nth-child(3) { animation-delay: 0.16s; }
+.entrada-sobe > :nth-child(4) { animation-delay: 0.24s; }
+
+@media (max-width: 767px) {
+  .entrada-aneis { --lado: 1500px; }
+  .entrada-onda { width: 450px; height: 450px; margin: -225px 0 0 -225px; }
+  .entrada-logo {
+    left: var(--cx);
+    top: var(--cy);
+    width: var(--ct);
+    height: var(--ct);
+    margin: calc(var(--ct) / -2) 0 0 calc(var(--ct) / -2);
+  }
+  .entrada-logo > span > span { animation-name: entrada-deriva-curta; }
+  .entrada-logo.so-grande { display: none; }
+}
+/* Tela larga mas não muito: as logos de dentro encostariam no formulário. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .entrada-logo.dentro { display: none; }
+}
+
+@keyframes entrada-orbita { to { transform: rotate(360deg); } }
+@keyframes entrada-onda {
+  0% { transform: scale(1); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: scale(3.3); opacity: 0; }
+}
+@keyframes entrada-chega { from { opacity: 0; transform: scale(0.4) translateY(40px); } }
+@keyframes entrada-sobe { from { opacity: 0; transform: translateY(12px); } }
+@keyframes entrada-deriva {
+  0% { transform: translate3d(calc(var(--dx) * -1), var(--dy), 0); }
+  35% { transform: translate3d(calc(var(--dx) * 0.4), calc(var(--dy) * 0.5), 0); }
+  70% { transform: translate3d(calc(var(--dx) * -0.3), calc(var(--dy) * -0.7), 0); }
+  100% { transform: translate3d(var(--dx), calc(var(--dy) * -1), 0); }
+}
+/* No celular sobra pouco espaço: boia sem sair do lugar. */
+@keyframes entrada-deriva-curta {
+  from { transform: translate3d(calc(var(--dx) * -0.2), calc(var(--dy) * 0.28), 0); }
+  to { transform: translate3d(calc(var(--dx) * 0.2), calc(var(--dy) * -0.28), 0); }
+}
+@keyframes entrada-balanco {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada *, .entrada-onda { animation: none !important; }
+}

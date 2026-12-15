@@ -14,6 +14,12 @@ Como lançar uma versão nova:
 
 ---
 
+## [2.5.0] - 2026-12-15
+
+### Mudado
+- Tela de entrada nova (login, confirmar link e segunda etapa): anéis e ondas no fundo, com as logos das IAs da Aura boiando em volta e seguindo o mouse de leve. O jeito de entrar é o mesmo: código no e-mail ou Google.
+- As animações usam só movimento e transparência, e param para quem pediu menos movimento no sistema.
+
 ## [2.4.0] - 2026-12-15
 
 ### Adicionado

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Moldura from "../Moldura";
 import AuraMark from "@/components/brand/AuraMark";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
@@ -47,8 +48,8 @@ export default async function ConfirmarEntradaPage({ searchParams }: { searchPar
   const idioma = await idiomaServidor();
   const t = TEXTO_APP[idioma].login.confirmar;
   return (
-    <main className="mesh relative flex min-h-dvh overflow-hidden items-center justify-center px-5">
-      <div className="w-full max-w-md rounded-3xl border border-line bg-surface/70 p-7 text-center shadow-elev">
+    <Moldura>
+      <div className="w-full rounded-3xl border border-line bg-surface/80 p-6 sm:p-7 text-center shadow-elev">
         <div className="flex justify-center">
           <AuraMark size={48} glow />
         </div>
@@ -67,6 +68,6 @@ export default async function ConfirmarEntradaPage({ searchParams }: { searchPar
           {t.cancelar}
         </Link>
       </div>
-    </main>
+    </Moldura>
   );
 }
