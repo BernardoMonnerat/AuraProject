@@ -16,8 +16,8 @@ export default async function Moldura({ children }: { children: ReactNode }) {
     <TelaEntrada
       enfeite={
         <>
-          <div className="natal-luzes absolute inset-x-0 top-0 h-11" />
-          <div className="absolute inset-x-0 bottom-0"><Paisagem /></div>
+          <div className="natal-luzes absolute inset-x-0 top-0 hidden h-11 md:block" />
+          <div className="absolute inset-x-0 -bottom-10 md:bottom-0"><Paisagem arvore={false} /></div>
           <Neve />
         </>
       }

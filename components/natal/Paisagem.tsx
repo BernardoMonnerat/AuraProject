@@ -13,7 +13,7 @@ const ATRAS: [number, number, number][] = [[60, 150, 0.6], [118, 142, 0.78], [30
 const FRENTE: [number, number, number][] = [[26, 206, 1.15], [196, 190, 0.95], [1180, 188, 1], [1404, 204, 1.2]];
 const LUZES: [number, number, string][] = [[-8, -86, "#f2c14e"], [6, -70, "#e0384b"], [-13, -52, "#f7f0df"], [14, -44, "#f2c14e"], [-20, -22, "#e0384b"], [2, -28, "#f2c14e"], [22, -16, "#f7f0df"]];
 
-export default function Paisagem() {
+export default function Paisagem({ arvore = true }: { arvore?: boolean }) {
   return (
     <div className="pointer-events-none relative -mb-px h-[150px] overflow-hidden sm:h-[230px]" aria-hidden="true">
       <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
@@ -29,15 +29,17 @@ export default function Paisagem() {
         </g>
         <path d="M0 196C220 132 470 168 720 176S1220 140 1440 190V240H0Z" className="fill-[#eef4f1] dark:fill-[#235a49]" />
         {FRENTE.map(([x, y, s]) => <Pinheiro key={x} x={x} y={y} s={s} />)}
-        {/* Árvore grande, com luzes e estrela */}
-        <g transform="translate(720 208)">
-          <ellipse rx="92" ry="12" fill="#f2c14e" opacity=".22" />
-          <Pinheiro x={0} y={0} s={1.75} neve={false} />
-          <g transform="scale(1.75)">
-            {LUZES.map(([x, y, c], i) => <circle key={i} cx={x * 0.9} cy={y + 8} r="2.600" fill={c} className="natal-brilho" style={{ animationDelay: `${-i * 0.4}s` }} />)}
-            <path d="M0-109 3.600-100.500 12.600-100 5.700-94.200 8-85.500 0-90.400-8-85.500-5.700-94.200-12.600-100-3.600-100.500Z" fill="#f2c14e" />
+        {/* Árvore grande, com luzes e estrela (fora da tela de entrada, onde o formulário fica por cima) */}
+        {arvore && (
+          <g transform="translate(720 208)">
+            <ellipse rx="92" ry="12" fill="#f2c14e" opacity=".22" />
+            <Pinheiro x={0} y={0} s={1.75} neve={false} />
+            <g transform="scale(1.75)">
+              {LUZES.map(([x, y, c], i) => <circle key={i} cx={x * 0.9} cy={y + 8} r="2.600" fill={c} className="natal-brilho" style={{ animationDelay: `${-i * 0.4}s` }} />)}
+              <path d="M0-109 3.600-100.500 12.600-100 5.700-94.200 8-85.500 0-90.400-8-85.500-5.700-94.200-12.600-100-3.600-100.500Z" fill="#f2c14e" />
+            </g>
           </g>
-        </g>
+        )}
         <path d="M0 226C300 196 560 214 760 214S1240 204 1440 224V240H0Z" className="fill-white dark:fill-[#0b211b]" />
       </svg>
     </div>
