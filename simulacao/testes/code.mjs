@@ -40,7 +40,12 @@ t.cenario("API: criar, editar por trecho, planejar, conversar e escolher a IA", 
   const u = await novaConta("Atelier Pro");
   await definirPlano(u.id, "pro");
   const p = await projetoComSite(u, "Padaria API");
-  conferir(p.resposta.fim?.nivel === "medio", `criar um site no Auto usa IA intermediária (${p.resposta.fim?.nivel})`);
+  conferir(p.resposta.fim?.nivel === "top", `a primeira versão do site sai da IA top (${p.resposta.fim?.nivel})`);
+  conferir(p.resposta.texto.includes("<passo>Vou criar um site de padaria"), "o diretor criativo planejou antes e a pessoa vê o resumo");
+  const chamadas0 = await sim.chamadasOpenRouter();
+  const diretor = chamadas0.filter((c) => c.tipo === "atelier-diretor").pop();
+  const construtor = chamadas0.filter((c) => c.tipo === "atelier").pop();
+  conferir(diretor && construtor && construtor.caracteresPrompt > 0, "diretor e construtor foram chamados");
   conferir(/<sugestao>/.test(p.resposta.texto), "a resposta traz sugestões de próximo passo");
 
   const e = await ia(u, { pedido: "Troque a cor principal para verde", arquivos: p.arquivos });

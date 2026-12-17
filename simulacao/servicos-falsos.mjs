@@ -44,6 +44,7 @@ function tipoDaChamada(mensagens) {
   if (sis.startsWith("You are the reviewer on Aura's AI team")) return "revisor";
   if (sis.startsWith("You are a short-form video director")) return "roteiro";
   if (sis.startsWith("You compare answers from different AI models")) return "divergencia";
+  if (sis.startsWith("You are the creative director of Aura Atelier")) return "atelier-diretor";
   if (sis.startsWith("You are Aura Atelier")) return sis.includes("planning a change") ? "atelier-plano" : sis.includes("They only want to talk") ? "atelier-conversa" : "atelier";
   return "chat";
 }
@@ -99,8 +100,10 @@ function textoDaResposta(tipo, mensagens, modelo) {
       return "<plano>\n**Objetivo:** site simulado.\n\n## Página\n- Abertura com botão\n- Formulário de contato\n</plano>\n<mensagem>Plano simulado. Aprove para criar.</mensagem>";
     case "atelier-conversa":
       return "<mensagem>Resposta simulada sobre o seu site, sem mudar nada.</mensagem><sugestao>Troque a cor principal</sugestao>";
+    case "atelier-diretor":
+      return "<resumo>Vou criar um site de padaria com cardápio, encomendas e área do dono.</resumo>\n<briefing>\n1. Business: bakery.\n2. Pages: index.html (hero, menu, order form), admin.html.\n</briefing>";
     case "atelier":
-      return respostaAtelier(pedido);
+      return respostaAtelier(pedido.includes("Creative brief") ? pedido : pedido);
     case "roteiro":
     case "roteiro-revisor":
       return JSON.stringify({
