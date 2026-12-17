@@ -7,7 +7,9 @@
  *   <mensagem>o que fiz, em linguagem simples</mensagem>
  *   <passo>Criando a página inicial</passo>
  *   <arquivo caminho="index.html">...conteúdo inteiro...</arquivo>
+ *   <editar caminho="css/estilo.css"><trocar><de>trecho atual</de><para>trecho novo</para></trocar></editar>
  *   <apagar caminho="velho.css"/>
+ *   <plano>...</plano> (modo Planejar) e <sugestao>próximo passo</sugestao>
  *
  * O "servidor" dos sistemas é o Aura Dados: coleções de registros por projeto, usadas pelo site com window.Aura
  * (o ajudante injetado nas páginas; ver ajudanteAura).
@@ -25,6 +27,12 @@ export type MensagemCode = {
   antes?: Arquivos;
   quando: string;
   erro?: boolean;
+  /** Modo Planejar: o plano que espera a aprovação da pessoa. */
+  plano?: string;
+  /** Próximos passos sugeridos (viram botões). */
+  sugestoes?: string[];
+  /** Pedido para tentar de novo (quando um trecho não foi encontrado). Só no navegador. */
+  tentar?: string;
 };
 
 export type ProjetoCode = {
@@ -36,12 +44,18 @@ export type ProjetoCode = {
   slug: string | null;
   publicadoEm: string | null;
   atualizado: string;
+  /** A área do dono (coleções privadas) já tem senha? */
+  temSenha?: boolean;
 };
 
 export const LIMITES_CODE = {
   arquivos: 60,
   bytesArquivo: 300_000,
-  bytesProjeto: 1_500_000,
+  bytesProjeto: 3_000_000,
+  /** Fotos da pessoa guardadas no projeto (em base64). */
+  imagens: 20,
+  /** Versões guardadas no histórico (as favoritas não contam). */
+  versoes: 30,
   pedido: 4_000,
   /** Mensagens guardadas no banco (as mais novas). */
   conversaGuardada: 40,
@@ -56,7 +70,12 @@ export const LIMITES_CODE = {
 } as const;
 
 /** Caminhos aceitos: letras, números, - _ . e pastas; sem "..", sem começar com "/". */
-export const CAMINHO_OK = /^(?!.*\.\.)(?!\/)[a-zA-Z0-9_\-./]{1,120}\.(html|css|js|json|svg|md|txt)$/;
+export const CAMINHO_OK = /^(?!.*\.\.)(?!\/)[a-zA-Z0-9_\-./]{1,120}\.(html|css|js|json|svg|md|txt|webp|png|jpg)$/;
+
+/** Fotos: no projeto ficam em base64 (sem o "data:"); o servidor devolve a imagem de verdade. */
+export const ehImagem = (c: string) => /\.(webp|png|jpg)$/.test(c);
+/** Regras que a pessoa definiu para o projeto: a IA segue sempre, e o arquivo não vai ao ar. */
+export const ARQUIVO_REGRAS = "aura-regras.md";
 
 export const TIPOS: Record<string, string> = {
   html: "text/html; charset=utf-8",
@@ -66,8 +85,14 @@ export const TIPOS: Record<string, string> = {
   svg: "image/svg+xml",
   md: "text/markdown; charset=utf-8",
   txt: "text/plain; charset=utf-8",
+  webp: "image/webp",
+  png: "image/png",
+  jpg: "image/jpeg",
 };
 export const extensao = (c: string) => c.slice(c.lastIndexOf(".") + 1).toLowerCase();
+
+/** Só o texto do projeto (o que a IA lê; fotos ficam de fora). */
+export const tamanhoTexto = (a: Arquivos) => Object.entries(a).reduce((n, [k, v]) => n + (ehImagem(k) ? 0 : k.length + v.length), 0);
 
 export function tamanhoProjeto(a: Arquivos) {
   let n = 0;
@@ -81,14 +106,20 @@ export function arquivosValidos(x: unknown): Arquivos | null {
   const out: Arquivos = {};
   const entradas = Object.entries(x as Record<string, unknown>);
   if (entradas.length > LIMITES_CODE.arquivos) return null;
+  let fotos = 0;
   for (const [k, v] of entradas) {
     if (!CAMINHO_OK.test(k) || typeof v !== "string" || v.length > LIMITES_CODE.bytesArquivo) return null;
+    if (ehImagem(k) && (!/^[A-Za-z0-9+/]+=*$/.test(v) || ++fotos > LIMITES_CODE.imagens)) return null;
     out[k] = v;
   }
   return tamanhoProjeto(out) <= LIMITES_CODE.bytesProjeto ? out : null;
 }
 
-export type RespostaIa = { mensagem: string; passos: string[]; arquivos: Arquivos; apagar: string[]; escrevendo: string | null };
+export type Troca = { de: string; para: string };
+export type RespostaIa = {
+  mensagem: string; passos: string[]; arquivos: Arquivos; edicoes: Record<string, Troca[]>; apagar: string[]; escrevendo: string | null;
+  plano: string; sugestoes: string[];
+};
 
 /**
  * Lê a resposta da IA, inteira ou ainda chegando (durante o streaming mostra o arquivo que está sendo escrito).
@@ -100,14 +131,23 @@ export function lerResposta(texto: string): RespostaIa {
   const arquivos: Arquivos = {};
   for (const m of texto.matchAll(/<arquivo caminho="([^"]+)">\n?([\s\S]*?)<\/arquivo>/g)) {
     const caminho = m[1].trim().replace(/^\.?\//, "");
-    if (CAMINHO_OK.test(caminho)) arquivos[caminho] = limparCerca(m[2]);
+    if (CAMINHO_OK.test(caminho) && !ehImagem(caminho)) arquivos[caminho] = limparCerca(m[2]);
+  }
+  const edicoes: Record<string, Troca[]> = {};
+  for (const m of texto.matchAll(/<editar caminho="([^"]+)">([\s\S]*?)<\/editar>/g)) {
+    const caminho = m[1].trim().replace(/^\.?\//, "");
+    if (!CAMINHO_OK.test(caminho) || ehImagem(caminho)) continue;
+    const trocas = [...m[2].matchAll(/<trocar>\s*<de>([\s\S]*?)<\/de>\s*<para>([\s\S]*?)<\/para>\s*<\/trocar>/g)].map((t) => ({ de: t[1], para: t[2] }));
+    if (trocas.length) edicoes[caminho] = [...(edicoes[caminho] ?? []), ...trocas];
   }
   const apagar = [...texto.matchAll(/<apagar caminho="([^"]+)"\s*\/?>/g)].map((m) => m[1].trim()).filter((c) => CAMINHO_OK.test(c));
   // Arquivo aberto e ainda sem fim: é o que está sendo escrito agora.
-  const aberturas = [...texto.matchAll(/<arquivo caminho="([^"]+)">/g)];
+  const aberturas = [...texto.matchAll(/<(arquivo|editar) caminho="([^"]+)">/g)];
   const ultimo = aberturas[aberturas.length - 1];
-  const escrevendo = ultimo && !texto.slice(ultimo.index ?? 0).includes("</arquivo>") ? ultimo[1] : null;
-  return { mensagem, passos, arquivos, apagar, escrevendo };
+  const escrevendo = ultimo && !texto.slice(ultimo.index ?? 0).includes(`</${ultimo[1]}>`) ? ultimo[2] : null;
+  const plano = (texto.match(/<plano>([\s\S]*?)(<\/plano>|$)/)?.[1] ?? "").trim();
+  const sugestoes = [...texto.matchAll(/<sugestao>([\s\S]*?)<\/sugestao>/g)].map((m) => m[1].trim().slice(0, 160)).filter(Boolean).slice(0, 3);
+  return { mensagem, passos, arquivos, edicoes, apagar, escrevendo, plano, sugestoes };
 }
 
 /** Algumas IAs cercam o conteúdo com ```html ... ```: tira a cerca. */
@@ -117,11 +157,43 @@ function limparCerca(c: string) {
   return (m ? m[1] : t) + "\n";
 }
 
-/** Aplica a resposta da IA sobre os arquivos atuais. */
-export function aplicar(atuais: Arquivos, r: Pick<RespostaIa, "arquivos" | "apagar">): Arquivos {
+/** Troca um trecho que aparece uma única vez. Aceita diferença só de espaços. Devolve null se não achar ou for ambíguo. */
+export function trocarTrecho(conteudo: string, { de, para }: Troca): string | null {
+  const unico = (alvo: string) => {
+    const i = conteudo.indexOf(alvo);
+    return i >= 0 && conteudo.indexOf(alvo, i + 1) < 0 ? i : -1;
+  };
+  for (const [d, p] of [[de, para], [de.replace(/^\n|\n\s*$/g, ""), para.replace(/^\n|\n\s*$/g, "")]]) {
+    if (!d.trim()) continue;
+    const i = unico(d);
+    if (i >= 0) return conteudo.slice(0, i) + p + conteudo.slice(i + d.length);
+  }
+  const palavras = de.trim().split(/\s+/).filter(Boolean);
+  if (!palavras.length || de.length > 8_000) return null;
+  const flex = new RegExp(palavras.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), "g");
+  const achados = [...conteudo.matchAll(flex)];
+  if (achados.length !== 1) return null;
+  const i = achados[0].index ?? 0;
+  return conteudo.slice(0, i) + para.trim() + conteudo.slice(i + achados[0][0].length);
+}
+
+/** Aplica a resposta da IA sobre os arquivos atuais. `falhas` = arquivos em que algum trecho não foi encontrado. */
+export function aplicar(atuais: Arquivos, r: Pick<RespostaIa, "arquivos" | "edicoes" | "apagar">): { arquivos: Arquivos; mudou: string[]; falhas: string[] } {
   const novo = { ...atuais, ...r.arquivos };
-  for (const c of r.apagar) delete novo[c];
-  return novo;
+  const mudou = new Set(Object.keys(r.arquivos));
+  const falhas: string[] = [];
+  for (const [c, trocas] of Object.entries(r.edicoes)) {
+    let texto: string | null = novo[c] ?? null;
+    for (const t of trocas) texto = texto === null ? null : trocarTrecho(texto, t);
+    // Ou todas as trocas do arquivo entram, ou nenhuma: meia mudança deixa o site quebrado.
+    if (texto === null) falhas.push(c);
+    else {
+      novo[c] = texto;
+      mudou.add(c);
+    }
+  }
+  for (const c of r.apagar) if (c !== ARQUIVO_REGRAS) delete novo[c];
+  return { arquivos: novo, mudou: [...mudou], falhas };
 }
 
 /** Árvore de pastas para o explorador: pastas primeiro, em ordem alfabética, index.html no topo. */
@@ -156,10 +228,10 @@ export function paginaInicial(a: Arquivos): string | null {
 
 /**
  * Ajudante injetado em toda página servida (prévia e site publicado): window.Aura.dados("colecao") com
- * listar / adicionar / atualizar / apagar. `base` = endereço completo da API de dados deste projeto.
+ * listar / adicionar / atualizar / apagar, e Aura.entrar(senha) para a área do dono (coleções "privado-..."). `base` = endereço completo da API de dados deste projeto.
  */
 export function ajudanteAura(base: string) {
-  return `<script>(function(){var B=${JSON.stringify(base)};function r(m,u,b){return fetch(B+u,{method:m,headers:b?{"Content-Type":"application/json"}:{},body:b?JSON.stringify(b):undefined}).then(function(x){return x.json().then(function(j){if(!x.ok)throw new Error(j&&j.erro||"Erro "+x.status);return j})})}window.Aura={dados:function(c){return{listar:function(){return r("GET","/"+c).then(function(j){return j.itens})},adicionar:function(d){return r("POST","/"+c,d).then(function(j){return j.item})},atualizar:function(id,d){return r("PUT","/"+c+"/"+id,d).then(function(j){return j.item})},apagar:function(id){return r("DELETE","/"+c+"/"+id).then(function(){return true})}}}}})();</script>`;
+  return `<script>(function(){var B=${JSON.stringify(base)};var S="";function r(m,u,b){var h={};if(b)h["Content-Type"]="application/json";if(S)h["X-Aura-Senha"]=S;return fetch(B+u,{method:m,headers:h,body:b?JSON.stringify(b):undefined}).then(function(x){return x.json().then(function(j){if(!x.ok)throw new Error(j&&j.erro||"Erro "+x.status);return j})})}window.Aura={entrar:function(s){return fetch(B+"/_entrar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({senha:String(s||"")})}).then(function(x){if(x.status===429)throw new Error("Muitas tentativas. Espere 1 minuto.");S=x.ok?String(s):"";return x.ok})},dados:function(c){return{listar:function(){return r("GET","/"+c).then(function(j){return j.itens})},adicionar:function(d){return r("POST","/"+c,d).then(function(j){return j.item})},atualizar:function(id,d){return r("PUT","/"+c+"/"+id,d).then(function(j){return j.item})},apagar:function(id){return r("DELETE","/"+c+"/"+id).then(function(){return true})}}}}})();</script>`;
 }
 
 /** Põe um trecho logo depois do <head> (ou no começo, se a página não tiver head). */

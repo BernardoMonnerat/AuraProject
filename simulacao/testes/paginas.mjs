@@ -112,7 +112,7 @@ t.cenario("páginas públicas (sitemap e login), sem conta", async () => {
   }
 }, { tempo: 600_000 });
 
-const PAGINAS_APP = ["/app", "/app/afiliados", "/app/afiliados/painel", "/app/compare", "/app/creative", "/app/equipe", "/app/models", "/app/projects", "/app/settings", "/app/studio", "/app/studio/editor", "/app/studio/painel", "/app/upgrade"];
+const PAGINAS_APP = ["/app", "/app/afiliados", "/app/afiliados/painel", "/app/code", "/app/compare", "/app/creative", "/app/equipe", "/app/models", "/app/projects", "/app/settings", "/app/studio", "/app/studio/editor", "/app/studio/painel", "/app/upgrade"];
 
 for (const plano of ["free", "pro"]) {
   t.cenario(`páginas do app numa conta ${plano === "free" ? "grátis" : "Pro"}`, async () => {

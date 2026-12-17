@@ -347,7 +347,7 @@
      "items": [
       "Alles aus Pro mit mehr Nutzung: etwa 650 Nachrichten in Aura Auto und insgesamt 2.000, pro Person",
       "40 Studio-Credits pro Person und Monat",
-      "Aura Code mit Servern: Systeme mit Datenbank und Login",
+      "Aura Code mit Servern: Systeme mit Datenbank und passwortgeschütztem Bereich",
       "Team-Dashboard: Personen einladen und die Nutzung jeder Person sehen",
       "Eigenes Kontingent pro Person: niemand verbraucht das eines Kollegen",
       "80 Websuchen pro Tag, pro Person",
@@ -1667,7 +1667,7 @@
     "itens": [
      {
       "titulo": "Aura Code mit Servern",
-      "texto": "Erstellen Sie im Chat interne Tools mit Datenbank und Login: Angebotsformulare, Terminbuchung, Auftragsverfolgung."
+      "texto": "Erstellen Sie im Chat interne Tools mit Datenbank und passwortgeschütztem Bereich: Angebotsformulare, Terminbuchung, Auftragsverfolgung."
      },
      {
       "titulo": "Der Code gehört dem Unternehmen",
@@ -1698,7 +1698,7 @@
      "Dashboard für Verantwortliche und Unternehmensanweisungen",
      "Zentrale für Marketing und bezahlte Werbung",
      "KI-Aufgabenboard",
-     "Aura Code mit Datenbank und Login"
+     "Aura Code mit Datenbank und passwortgeschütztem Bereich"
     ],
     "cta": "Team buchen"
    },

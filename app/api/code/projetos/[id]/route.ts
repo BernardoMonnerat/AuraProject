@@ -4,14 +4,14 @@ import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord, uuidOrNull } from "@/lib/validate";
 import { arquivosValidos, LIMITES_CODE, type MensagemCode } from "@/lib/code";
-import { memoria, paraCliente, type LinhaProjeto } from "@/lib/code-servidor";
+import { memoria, paraCliente, resumoDaSenha, type LinhaProjeto } from "@/lib/code-servidor";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
-const CAMPOS = "id, user_id, nome, arquivos, conversa, chave, slug, publicado, publicado_em, updated_at";
+const CAMPOS = "id, user_id, nome, arquivos, conversa, chave, slug, publicado, publicado_em, updated_at, painel_hash";
 type Ctx = { params: Promise<{ id: string }> };
 
 /** Conversa guardada: só texto e nomes de arquivos (o "antes" de cada versão fica no navegador). */
@@ -27,6 +27,8 @@ function conversaValida(x: unknown): MensagemCode[] | null {
       apagou: Array.isArray(m.apagou) ? m.apagou.map(String).slice(0, 60) : undefined,
       quando: String(m.quando ?? new Date().toISOString()).slice(0, 40),
       erro: m.erro === true ? true : undefined,
+      sugestoes: Array.isArray(m.sugestoes) ? m.sugestoes.filter((x) => typeof x === "string").slice(0, 3).map((x) => String(x).slice(0, 160)) : undefined,
+      plano: typeof m.plano === "string" ? m.plano.slice(0, 4_000) : undefined,
     }));
 }
 
@@ -57,7 +59,7 @@ export async function GET(_req: Request, ctx: Ctx) {
   return resp({ projeto: paraCliente(data as LinhaProjeto) });
 }
 
-/** Salva o rascunho: { nome?, arquivos?, conversa? }. */
+/** Salva o rascunho: { nome?, arquivos?, conversa?, senhaPainel? } (senhaPainel "" tira a senha da área do dono). */
 export async function PUT(req: Request, ctx: Ctx) {
   if (!sameOrigin(req)) return resp({ erro: "origem" }, 403);
   if (!isJson(req)) return resp({ erro: "formato" }, 415);
@@ -77,6 +79,11 @@ export async function PUT(req: Request, ctx: Ctx) {
     const c = conversaValida(corpo.dados.conversa);
     if (!c) return resp({ erro: "conversa" }, 400);
     mudar.conversa = c;
+  }
+  if (typeof corpo.dados.senhaPainel === "string") {
+    const sp = corpo.dados.senhaPainel;
+    if (sp && (sp.length < 6 || sp.length > 100)) return resp({ erro: "senha_curta" }, 400);
+    mudar.painel_hash = sp ? await resumoDaSenha(sp) : null;
   }
   const agora = new Date().toISOString();
 

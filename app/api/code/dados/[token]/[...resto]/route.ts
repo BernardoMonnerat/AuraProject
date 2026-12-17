@@ -4,7 +4,7 @@ import { hit } from "@/lib/ratelimit";
 import { clientIp, lerJson } from "@/lib/security";
 import { isRecord, uuidOrNull } from "@/lib/validate";
 import { LIMITES_CODE } from "@/lib/code";
-import { projetoPorToken } from "@/lib/code-servidor";
+import { projetoPorToken, senhaConfere } from "@/lib/code-servidor";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -15,12 +15,14 @@ export const dynamic = "force-dynamic";
  *  GET lista (mais novos primeiro) · POST adiciona · PUT junta campos · DELETE apaga.
  * <token> = slug do site publicado ou r_<chave> do rascunho (prévia e aba Dados do editor).
  * Chamado pelas páginas dos sites (origem opaca, sem cookies): CORS aberto e nenhuma conta envolvida.
+ * Coleções "privado-...": no site publicado qualquer um só ADICIONA; ler, mudar e apagar pedem a senha do dono
+ * (cabeçalho X-Aura-Senha, conferida aqui). O editor, pela chave do rascunho, sempre vê tudo.
  * Limites: registro de até 8 KB, 2.000 por coleção, 20 coleções por projeto, ritmo por IP.
  */
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, X-Aura-Senha",
   "Access-Control-Max-Age": "600",
   "Cache-Control": "no-store",
 };
@@ -47,7 +49,21 @@ async function abrir(req: Request, ctx: Ctx, escrita: boolean) {
   const admin = createAdminClient();
   const p = await projetoPorToken(admin, token);
   if (!p) return { erro: resp({ erro: "Projeto não encontrado." }, 404) };
+  if (colecao.startsWith("privado-") && p.publicado && !(req.method === "POST" && !id)) {
+    const senha = req.headers.get("x-aura-senha") ?? "";
+    if (!senha) return { erro: resp({ erro: "Área do dono: entre com a senha." }, 401) };
+    if (!(await conferirSenha(ip, p.id, senha, p.painel))) return { erro: resp({ erro: "Senha incorreta." }, 401) };
+  }
   return { admin, projeto: p.id, colecao, id };
+}
+
+const podeTentar = (ip: string, projeto: string) => hit(`code-senha:${ip}:${projeto}`, 8, 60_000).ok && hit(`code-senha:${projeto}`, 60, 60 * 60_000).ok;
+
+/** Confere a senha da área do dono. Erros contam por IP e por projeto: não dá para adivinhar por tentativa. */
+async function conferirSenha(ip: string, projeto: string, senha: string, guardada: string | null) {
+  // Cada conferência conta como tentativa (a certa também): 8 por minuto por IP e 60 por hora no projeto.
+  if (!podeTentar(ip, projeto)) return false;
+  return senhaConfere(senha, guardada);
 }
 
 async function corpoValido(req: Request) {
@@ -81,6 +97,18 @@ export async function GET(req: Request, ctx: Ctx) {
 }
 
 export async function POST(req: Request, ctx: Ctx) {
+  // Aura.entrar(senha): confere a senha da área do dono sem ler nada.
+  const { token, resto } = await ctx.params;
+  if (resto.length === 1 && resto[0] === "_entrar") {
+    const ip = clientIp(req);
+    const p = await projetoPorToken(createAdminClient(), token);
+    if (!p) return resp({ erro: "Projeto não encontrado." }, 404);
+    if (!p.painel) return resp({ erro: "O dono ainda não criou a senha." }, 403);
+    if (!podeTentar(ip, p.id)) return resp({ erro: "Muitas tentativas. Espere 1 minuto." }, 429);
+    const c = await lerJson(req, 500);
+    const senha = c.ok && isRecord(c.dados) && typeof c.dados.senha === "string" ? c.dados.senha : "";
+    return (await senhaConfere(senha, p.painel)) ? resp({ ok: true }) : resp({ erro: "Senha incorreta." }, 401);
+  }
   const a = await abrir(req, ctx, true);
   if ("erro" in a) return a.erro;
   if (a.id) return resp({ erro: "Para adicionar, não informe o id." }, 400);

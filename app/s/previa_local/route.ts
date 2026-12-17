@@ -1,7 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp, sameOriginStrict } from "@/lib/security";
-import { arquivosValidos, CAMINHO_OK, injetarNoHead, LIMITES_CODE, tamanhoProjeto } from "@/lib/code";
+import { ajudanteEditor, numerar } from "@/lib/atelier";
+import { arquivosValidos, CAMINHO_OK, ehImagem, extensao, injetarNoHead, LIMITES_CODE, tamanhoProjeto, TIPOS } from "@/lib/code";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,11 +39,20 @@ export async function POST(req: Request) {
     return fim.join("/");
   };
   const a = arquivos;
-  let html = a[pagina];
+  // Fotos do projeto viram endereços data: (no HTML e no CSS).
+  const foto = (c: string | null) => (c && ehImagem(c) && a[c] !== undefined ? `data:${TIPOS[extensao(c)]};base64,${a[c]}` : null);
+  const fotosNoCss = (css: string, base: string) =>
+    css.replace(/url\(\s*["']?([^"')]+\.(?:webp|png|jpg))["']?\s*\)/gi, (t, u: string) => {
+      const partes: string[] = [];
+      for (const p of (u.startsWith("/") ? u.slice(1) : base + u).split("/")) p === ".." ? partes.pop() : p && p !== "." && partes.push(p);
+      const d = foto(partes.join("/"));
+      return d ? `url("${d}")` : t;
+    });
+  let html = numerar(a[pagina]);
   // CSS e JS do projeto embutidos na página.
   html = html.replace(/<link\b[^>]*\bhref=["']([^"']+\.css)["'][^>]*>/gi, (tag, href: string) => {
     const c = resolver(href);
-    return c && a[c] !== undefined && /stylesheet/i.test(tag) ? `<style>${a[c].replace(/<\/style/gi, "<\\/style")}</style>` : tag;
+    return c && a[c] !== undefined && /stylesheet/i.test(tag) ? `<style>${fotosNoCss(a[c], c.includes("/") ? c.slice(0, c.lastIndexOf("/") + 1) : "").replace(/<\/style/gi, "<\\/style")}</style>` : tag;
   });
   // Scripts viram endereços data: com os mesmos atributos (defer, type="module"...), para rodar na mesma ordem e hora.
   html = html.replace(/<script\b([^>]*)\bsrc=["']([^"']+\.js)["']([^>]*)>/gi, (tag, antes: string, src: string, depois: string) => {
@@ -54,15 +64,20 @@ export async function POST(req: Request) {
     const c = resolver(src);
     return c && a[c] !== undefined ? `${attr}="data:image/svg+xml;charset=utf-8,${encodeURIComponent(a[c])}"` : tag;
   });
+  html = html.replace(/\b(src)=["']([^"']+\.(?:webp|png|jpg))["']/gi, (tag, attr: string, src: string) => {
+    const d = foto(resolver(src));
+    return d ? `${attr}="${d}"` : tag;
+  });
+  html = fotosNoCss(html, pasta);
   const paginas = Object.keys(a).filter((c) => c.endsWith(".html"));
-  html = injetarNoHead(html, ajudanteLocal(pagina, paginas));
+  html = injetarNoHead(html, ajudanteEditor(pagina) + ajudanteLocal(pagina, paginas));
   return new Response(html, { headers: cabecalhos() });
 }
 
 /** Aura Dados e links entre páginas pela conversa com o editor (postMessage), porque a prévia não tem servidor. */
 function ajudanteLocal(pagina: string, paginas: string[]) {
   const P = JSON.stringify({ pagina, paginas });
-  return `<script>(function(){var C=${P},n=0,e={};addEventListener("message",function(m){var d=m.data;if(m.source!==parent||!d||!d.auraResposta)return;var f=e[d.n];if(!f)return;delete e[d.n];d.erro?f[1](new Error(d.erro)):f[0](d.valor)});function r(o){return new Promise(function(s,j){var i=++n;e[i]=[s,j];o.n=i;o.aura=1;parent.postMessage(o,"*")})}window.Aura={dados:function(c){return{listar:function(){return r({op:"listar",c:c})},adicionar:function(d){return r({op:"adicionar",c:c,d:d})},atualizar:function(id,d){return r({op:"atualizar",c:c,id:id,d:d})},apagar:function(id){return r({op:"apagar",c:c,id:id})}}}};document.addEventListener("click",function(v){var a=v.target&&v.target.closest&&v.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||/^(https?:|mailto:|tel:|#)/i.test(h))return;var b=C.pagina.indexOf("/")>=0?C.pagina.slice(0,C.pagina.lastIndexOf("/")+1):"",p=(h.charAt(0)=="/"?h.slice(1):b+h).split(/[?#]/)[0],q=[];p.split("/").forEach(function(x){x==".."?q.pop():x&&x!="."&&q.push(x)});p=q.join("/");if(C.paginas.indexOf(p)>=0){v.preventDefault();parent.postMessage({aura:1,op:"pagina",pagina:p},"*")}})})();</script>`;
+  return `<script>(function(){var C=${P},n=0,e={};addEventListener("message",function(m){var d=m.data;if(m.source!==parent||!d||!d.auraResposta)return;var f=e[d.n];if(!f)return;delete e[d.n];d.erro?f[1](new Error(d.erro)):f[0](d.valor)});function r(o){return new Promise(function(s,j){var i=++n;e[i]=[s,j];o.n=i;o.aura=1;parent.postMessage(o,"*")})}window.Aura={entrar:function(s){return r({op:"entrar",senha:String(s||"")})},dados:function(c){return{listar:function(){return r({op:"listar",c:c})},adicionar:function(d){return r({op:"adicionar",c:c,d:d})},atualizar:function(id,d){return r({op:"atualizar",c:c,id:id,d:d})},apagar:function(id){return r({op:"apagar",c:c,id:id})}}}};document.addEventListener("click",function(v){var a=v.target&&v.target.closest&&v.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!h||/^(https?:|mailto:|tel:|#)/i.test(h))return;var b=C.pagina.indexOf("/")>=0?C.pagina.slice(0,C.pagina.lastIndexOf("/")+1):"",p=(h.charAt(0)=="/"?h.slice(1):b+h).split(/[?#]/)[0],q=[];p.split("/").forEach(function(x){x==".."?q.pop():x&&x!="."&&q.push(x)});p=q.join("/");if(C.paginas.indexOf(p)>=0){v.preventDefault();parent.postMessage({aura:1,op:"pagina",pagina:p},"*")}})})();</script>`;
 }
 
 function cabecalhos() {

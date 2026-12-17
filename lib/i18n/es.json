@@ -347,7 +347,7 @@
      "items": [
       "Todo lo de Pro con más uso: unos 650 mensajes en Aura Auto y 2000 en total, por persona",
       "40 créditos de Studio por persona al mes",
-      "Aura Code con servidores: sistemas con base de datos e inicio de sesión",
+      "Aura Code con servidores: sistemas con base de datos y área con contraseña",
       "Panel del equipo: invita a personas y ve el consumo de cada una",
       "Cupo independiente por persona: nadie consume el de otro",
       "80 búsquedas web al día, por persona",
@@ -1667,7 +1667,7 @@
     "itens": [
      {
       "titulo": "Aura Code con servidores",
-      "texto": "Crea herramientas internas con base de datos e inicio de sesión conversando: formularios de presupuesto, agendamiento, seguimiento de pedidos."
+      "texto": "Crea herramientas internas con base de datos y área con contraseña conversando: formularios de presupuesto, agendamiento, seguimiento de pedidos."
      },
      {
       "titulo": "El código es de la empresa",
@@ -1698,7 +1698,7 @@
      "Panel del gestor e instrucciones de la empresa",
      "Central de marketing y tráfico pago",
      "Tablero de tareas con IA",
-     "Aura Code con base de datos e inicio de sesión"
+     "Aura Code con base de datos y área con contraseña"
     ],
     "cta": "Contratar Equipo"
    },
