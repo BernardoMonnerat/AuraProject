@@ -6,12 +6,11 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle, AlignCenter, AlignLeft, AlignRight, ArrowUp, Bold, BookText, Check, ChevronDown, ChevronUp, CircleAlert, CopyPlus, History,
-  ImagePlus, Loader2, Lock, MousePointerClick, Palette, Paperclip, RotateCcw, Sparkles, Star, Trash2, Wand2, X,
+  AlertTriangle, AlignCenter, AlignLeft, AlignRight, ArrowUp, Bold, BookText, Check, ChevronDown, ChevronUp, CircleAlert, CopyPlus, History, ImagePlus, Loader2, Lock, MousePointerClick, Palette, Paperclip, RotateCcw, Sparkles, Star, Trash2, Wand2, X, Film, Music, FileText,
 } from "lucide-react";
 import {
   apagarElemento, duplicarElemento, ESTILOS, IA_CODIGO, lerAtributo, moverElemento, mudarAtributo, mudarEstilo, textoEditavel, trocarTexto, type Achado, type CorDoSite, type EstiloId } from "@/lib/atelier";
-import { ehImagem, type Arquivos } from "@/lib/code";
+import { ehImagem, extensao, MIDIA, type Arquivos } from "@/lib/code";
 import { getModel } from "@/lib/models";
 import type { TextoCode } from "./texto";
 
@@ -27,6 +26,48 @@ export type Selecao = {
 };
 export type Versao = { id: string; titulo: string; favorita: boolean; quando: string };
 export type Foto = { nome: string; paraIa: string; paraSite: string };
+/** Vídeo, áudio ou documento anexado na conversa: vai para midia/ do projeto. */
+export type Anexo = { nome: string; caminho: string; tipo: "video" | "audio" | "documento" | "imagem"; estado: "enviando" | "pronto" | "erro" };
+
+/** Extensão aceita para midia/ a partir do nome do arquivo (o tipo do navegador às vezes vem vazio). */
+export function extDeMidia(f: File) {
+  const e = extensao(f.name).replace("jpeg", "jpg");
+  return e in MIDIA ? e : null;
+}
+
+/** Nome livre em midia/ a partir do nome do arquivo da pessoa. */
+export function nomeDeMidia(original: string, ext: string, ja: Arquivos) {
+  const base =
+    original
+      .replace(/\.[^.]+$/, "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) || "arquivo";
+  let nome = `midia/${base}.${ext}`;
+  for (let n = 2; ja[nome] !== undefined; n++) nome = `midia/${base}-${n}.${ext}`;
+  return nome;
+}
+
+export function BandejaAnexos({ t, anexos, tirar }: { t: TextoCode; anexos: Anexo[]; tirar: (caminho: string) => void }) {
+  if (!anexos.length) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5 px-1 pb-2">
+      {anexos.map((a) => (
+        <span key={a.caminho} className={`inline-flex max-w-[15rem] items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] ${a.estado === "erro" ? "border-red-400/50 text-red-500" : "border-line text-text"}`}>
+          {a.estado === "enviando" ? <Loader2 size={12} className="shrink-0 animate-spin text-primary" /> : a.tipo === "video" ? <Film size={12} className="shrink-0 text-primary" /> : a.tipo === "audio" ? <Music size={12} className="shrink-0 text-primary" /> : <FileText size={12} className="shrink-0 text-primary" />}
+          <span className="truncate">{a.nome}</span>
+          {a.estado === "enviando" && <span className="shrink-0 text-muted">{t.at.enviandoArquivo}</span>}
+          <button type="button" onClick={() => tirar(a.caminho)} aria-label={t.cancelar} className="shrink-0 text-muted hover:text-text">
+            <X size={11} />
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------- fotos
 
@@ -109,7 +150,7 @@ export function BotaoAnexar({ t, onFotos, desligado }: { t: TextoCode; onFotos: 
       <input
         ref={input}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept="image/*,video/mp4,video/webm,video/quicktime,audio/*,.pdf,.docx,.xlsx,.pptx,.csv"
         multiple
         hidden
         onChange={(e) => {
