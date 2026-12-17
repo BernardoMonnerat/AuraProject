@@ -1748,13 +1748,17 @@ function PreviaNoNavegador({
   const nome = useMemo(() => `previa-${Math.random().toString(36).slice(2)}`, []);
   const json = useMemo(() => JSON.stringify(arquivos), [arquivos]);
 
+  // Recarrega só quando a página ou a versão muda: edições pequenas (texto, cor) já aparecem ao vivo na prévia,
+  // e recarregar a cada letra apagaria o que a pessoa está digitando.
+  const jsonAtual = useRef(json);
+  jsonAtual.current = json;
   useEffect(() => {
     const f = form.current;
     if (!f) return;
-    (f.elements.namedItem("arquivos") as HTMLInputElement).value = json;
+    (f.elements.namedItem("arquivos") as HTMLInputElement).value = jsonAtual.current;
     (f.elements.namedItem("pagina") as HTMLInputElement).value = pagina;
     f.submit();
-  }, [json, pagina, versao]);
+  }, [pagina, versao]);
 
   useEffect(() => {
     function ouvir(e: MessageEvent) {

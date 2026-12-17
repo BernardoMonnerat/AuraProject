@@ -268,8 +268,8 @@ export function Inspetor({
                   onChange={(e) => {
                     setTexto(e.target.value);
                     vivo("texto", e.target.value);
+                    mudar(trocarTexto(html, sel.i, e.target.value), false);
                   }}
-                  onBlur={() => texto !== editavel && mudar(trocarTexto(html, sel.i, texto), false)}
                   rows={Math.min(5, Math.max(2, Math.ceil(texto.length / 34)))}
                   className="w-full resize-none rounded-lg border border-line bg-bg px-2 py-1.5 outline-none focus:border-primary/60"
                 />
