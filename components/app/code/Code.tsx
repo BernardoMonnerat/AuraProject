@@ -6,14 +6,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUp, Check, ChevronDown, Code2, Copy, Database, Download, ExternalLink, FileCode2, FileText, Files, Folder, FolderOpen, Globe, Loader2,
-  Monitor, MessageSquare, Pencil, Plus, RefreshCw, RotateCcw, Smartphone, Square, Trash2, X,
+  BookText, CopyPlus, History, Lock, Monitor, MousePointerClick, Palette, Pencil, Plus, RefreshCw, RotateCcw, Smartphone, Sparkles, Square, Trash2, Wand2, X,
 } from "lucide-react";
 import { useIdioma } from "@/components/app/Idioma";
 import { avisarUso } from "@/components/app/Plano";
 import { AuraCore } from "@/components/brand/AuraMark";
 import {
-  aplicar, arvore, IDEIAS, lerResposta, paginaInicial, type Arquivos, type MensagemCode, type No, type ProjetoCode,
+  aplicar, ARQUIVO_REGRAS, arvore, ehImagem, IDEIAS, LIMITES_CODE, lerResposta, paginaInicial, tamanhoProjeto, type Arquivos, type MensagemCode, type No, type ProjetoCode,
 } from "@/lib/code";
+import { colecoesDe, conferir, coresDoSite, textoEditavel, trocarCor, trocarTexto, type Achado, type EstiloId } from "@/lib/atelier";
+import {
+  BandejaFotos, BotaoAnexar, ErrosDaPrevia, EscolhaEstilo, fotosDoProjeto, Historico, Inspetor, ListaChecagem, nomeDeFoto, PainelCores, reduzirFoto, Regras,
+  SeletorIa, SeletorModo, SenhaPainel, type Foto, type ModoCode, type Selecao, type Versao,
+} from "./Atelier";
 import { TEXTO_CODE, type TextoCode } from "./texto";
 
 type Resumo = { id: string; nome: string; atualizado: string; slug: string | null };
@@ -56,6 +61,8 @@ const navegador = {
     try {
       localStorage.setItem(NO_NAVEGADOR, JSON.stringify(t));
       localStorage.removeItem(`aura-code-dados:${id}`);
+      localStorage.removeItem(`aura-code-versoes:${id}`);
+      localStorage.removeItem(`aura-code-senha:${id}`);
     } catch {}
   },
   lista(): Resumo[] {
@@ -75,8 +82,37 @@ const navegador = {
   },
 };
 
+/** Histórico de versões sem banco: no navegador, até 10 (mais as favoritas). Se não couber, saem as mais velhas. */
+type VersaoLocal = Versao & { arquivos: Arquivos };
+const versoesLocais = (id: string): VersaoLocal[] => {
+  try {
+    return JSON.parse(localStorage.getItem(`aura-code-versoes:${id}`) ?? "[]");
+  } catch {
+    return [];
+  }
+};
+function gravarVersoesLocais(id: string, l: VersaoLocal[]) {
+  let comuns = 0;
+  let lista = l.filter((v) => v.favorita || ++comuns <= 10);
+  for (;;) {
+    try {
+      localStorage.setItem(`aura-code-versoes:${id}`, JSON.stringify(lista));
+      return;
+    } catch {
+      const i = lista.map((v) => v.favorita).lastIndexOf(false);
+      if (i <= 0) return;
+      lista = lista.filter((_, k) => k !== i);
+    }
+  }
+}
+
 /** Responde aos pedidos do Aura Dados da prévia quando os registros ficam no navegador. */
-function dadosNoNavegador(id: string, m: { op: string; c?: string; id?: string; d?: unknown }) {
+function dadosNoNavegador(id: string, m: { op: string; c?: string; id?: string; d?: unknown; senha?: unknown }) {
+  if (m.op === "entrar") {
+    const s = localStorage.getItem(`aura-code-senha:${id}`);
+    if (!s) throw new Error("O dono ainda não criou a senha.");
+    return s === String(m.senha ?? "");
+  }
   const c = String(m.c ?? "");
   if (!/^[a-z0-9_-]{1,40}$/.test(c)) throw new Error("Nome de coleção inválido");
   const todos = navegador.dados(id);
@@ -109,10 +145,10 @@ function dadosNoNavegador(id: string, m: { op: string; c?: string; id?: string; 
   throw new Error("Operação desconhecida");
 }
 
-/** Coleções do Aura Dados usadas no código (Aura.dados("pedidos")…). */
-const colecoesDe = (a: Arquivos) => [...new Set(Object.values(a).flatMap((c) => [...c.matchAll(/Aura\.dados\(\s*["'`]([a-z0-9_-]{1,40})["'`]/g)].map((m) => m[1])))].sort();
 
 /**
+ * Aura Code com o Aura Atelier. Duas telas: Atelier (conversa + prévia grande, edição clicando na prévia) e Avançado
+ * (no estilo do VS Code).
  * Aura Code: um ambiente no estilo do VS Code em que, no lugar do editor, fica a conversa com a IA.
  * Explorador de arquivos à esquerda, conversa no meio, prévia/código/dados à direita e a barra de status azul embaixo.
  * A prévia é o rascunho salvo, servido isolado em /s/r_<chave>/ (por isso salva antes de recarregar).
@@ -143,6 +179,47 @@ export default function Code() {
   const [publicarAberto, setPublicarAberto] = useState(false);
   const [semBanco, setSemBanco] = useState(false);
   const local = useRef(false);
+  // Atelier
+  const [layout, setLayout] = useState<"atelier" | "avancado">("atelier");
+  const [modo, setModo] = useState<ModoCode>("criar");
+  const [ia, setIa] = useState("auto");
+  const [estilo, setEstilo] = useState<EstiloId | null>(null);
+  const [fotos, setFotos] = useState<Foto[]>([]);
+  const [fotosNoSite, setFotosNoSite] = useState(true);
+  const [editar, setEditar] = useState(false);
+  const [sel, setSel] = useState<Selecao | null>(null);
+  const [coresAberto, setCoresAberto] = useState(false);
+  const [historicoAberto, setHistoricoAberto] = useState(false);
+  const [regrasAberto, setRegrasAberto] = useState(false);
+  const [erros, setErros] = useState<{ texto: string; onde: string }[]>([]);
+  const [nivelUsado, setNivelUsado] = useState<"leve" | "medio" | "top" | null>(null);
+  const [senhaLocal, setSenhaLocal] = useState(false);
+  const moldura = useRef<HTMLIFrameElement>(null);
+  const rolagemPrevia = useRef(0);
+  const arquivosRef = useRef<Arquivos>({});
+  const esperaSalvar = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  arquivosRef.current = arquivos;
+
+  useEffect(() => {
+    try {
+      const l = localStorage.getItem("aura-code-layout");
+      if (l === "avancado") setLayout(l);
+      const i = localStorage.getItem("aura-code-ia");
+      if (i) setIa(i);
+    } catch {}
+  }, []);
+  const mudarLayout = (l: "atelier" | "avancado") => {
+    setLayout(l);
+    try {
+      localStorage.setItem("aura-code-layout", l);
+    } catch {}
+  };
+  const mudarIa = (v: string) => {
+    setIa(v);
+    try {
+      localStorage.setItem("aura-code-ia", v);
+    } catch {}
+  };
 
   // ---------- carregar ----------
   const carregarLista = useCallback(async () => {
@@ -175,7 +252,10 @@ export default function Code() {
     setPagina(paginaInicial(p.arquivos));
     setVersao((v) => v + 1);
     setSalvo("salvo");
+    setSel(null);
+    rolagemPrevia.current = 0;
     try {
+      setSenhaLocal(Boolean(localStorage.getItem(`aura-code-senha:${id}`)));
       localStorage.setItem("aura-code-ultimo", id);
     } catch {}
   }, []);
@@ -257,8 +337,106 @@ export default function Code() {
     setAviso({ texto, planos: ["daily_limit", "monthly_limit", "limite_projetos"].includes(code), entrar: code === "conta" });
   }
 
+  // ---------- histórico ----------
+  const guardarVersao = useCallback(async (id: string, titulo: string, a: Arquivos) => {
+    const tt = titulo.replace(/\s+/g, " ").trim().slice(0, 120) || "—";
+    if (local.current) {
+      gravarVersoesLocais(id, [{ id: crypto.randomUUID(), titulo: tt, favorita: false, quando: new Date().toISOString(), arquivos: a }, ...versoesLocais(id)]);
+      return;
+    }
+    await fetch(`/api/code/projetos/${id}/versoes`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ titulo: tt }) }).catch(() => undefined);
+  }, []);
+
+  const idProjeto = projeto?.id ?? null;
+  const listarVersoes = useCallback(async (): Promise<Versao[]> => {
+    if (!idProjeto) return [];
+    if (local.current) return versoesLocais(idProjeto).map(({ arquivos: _a, ...v }) => v);
+    try {
+      const j = (await (await fetch(`/api/code/projetos/${idProjeto}/versoes`, { cache: "no-store" })).json()) as { versoes?: Versao[] };
+      return j.versoes ?? [];
+    } catch {
+      return [];
+    }
+  }, [idProjeto]);
+
+  async function voltarParaVersao(v: Versao) {
+    if (!projeto || gerando) return;
+    let a: Arquivos | undefined;
+    if (local.current) a = versoesLocais(projeto.id).find((x) => x.id === v.id)?.arquivos;
+    else {
+      const r = await fetch(`/api/code/projetos/${projeto.id}/versoes?versao=${v.id}`, { cache: "no-store" });
+      if (r.ok) a = ((await r.json()) as { versao: { arquivos: Arquivos } }).versao.arquivos;
+    }
+    if (!a) return mostrarErro("falha");
+    const c = [...conversa, { papel: "aura" as const, texto: t.at.voltouPara(v.titulo), quando: new Date().toISOString() }];
+    clearTimeout(esperaSalvar.current);
+    setArquivos(a);
+    setConversa(c);
+    setSel(null);
+    if (!pagina || !a[pagina]) setPagina(paginaInicial(a));
+    if (!aberto || !a[aberto]) setAberto(paginaInicial(a));
+    await salvar(projeto.id, { arquivos: a, conversa: c });
+    setVersao((x) => x + 1);
+    guardarVersao(projeto.id, t.at.restaurado(v.titulo), a);
+  }
+
+  async function favoritarVersao(v: Versao, favorita: boolean) {
+    if (!projeto) return;
+    if (local.current) return gravarVersoesLocais(projeto.id, versoesLocais(projeto.id).map((x) => (x.id === v.id ? { ...x, favorita } : x)));
+    await fetch(`/api/code/projetos/${projeto.id}/versoes`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ versao: v.id, favorita }) }).catch(() => undefined);
+  }
+
+  /** Muda um arquivo pela edição visual. `recarregar`: a estrutura mudou, recarrega a prévia e guarda versão. */
+  function editarArquivo(caminho: string, conteudo: string | null, recarregar: boolean) {
+    if (!projeto) return;
+    const novos = { ...arquivosRef.current };
+    if (conteudo === null) delete novos[caminho];
+    else novos[caminho] = conteudo;
+    arquivosRef.current = novos;
+    setArquivos(novos);
+    clearTimeout(esperaSalvar.current);
+    const id = projeto.id;
+    if (recarregar) {
+      setSel(null);
+      salvar(id, { arquivos: novos }).then((ok) => {
+        setVersao((v) => v + 1);
+        if (ok) guardarVersao(id, t.at.edicaoMao, novos);
+      });
+    } else {
+      setSalvo("salvando");
+      esperaSalvar.current = setTimeout(() => salvar(id, { arquivos: arquivosRef.current }), 700);
+    }
+  }
+
+  /** Foto escolhida no inspetor: entra em img/ do projeto. */
+  async function adicionarFoto(f: File): Promise<string | null> {
+    const d = await reduzirFoto(f, 1600, 280_000);
+    if (!d) return mostrarErro("grande_demais"), null;
+    const atual = arquivosRef.current;
+    const nome = nomeDeFoto(f.name, d.slice(0, 20), atual);
+    const novos = { ...atual, [nome]: d.slice(d.indexOf(",") + 1) };
+    if (tamanhoProjeto(novos) > LIMITES_CODE.bytesProjeto || Object.keys(novos).filter(ehImagem).length > LIMITES_CODE.imagens) return mostrarErro("grande_demais"), null;
+    arquivosRef.current = novos;
+    setArquivos(novos);
+    return nome;
+  }
+
+  async function anexar(lista: File[]) {
+    const livres = 3 - fotos.length;
+    if (lista.length > livres) setAviso({ texto: t.at.fotosDemais });
+    const novas: Foto[] = [];
+    for (const f of lista.slice(0, Math.max(0, livres))) {
+      const [paraIa, paraSite] = await Promise.all([reduzirFoto(f, 1024, 600_000), reduzirFoto(f, 1600, 280_000)]);
+      if (paraIa && paraSite) novas.push({ nome: f.name, paraIa, paraSite });
+      else setAviso({ texto: t.at.fotoGrande });
+    }
+    if (novas.length) setFotos((x) => [...x, ...novas].slice(0, 3));
+  }
+
+  const descreverSel = (x: Selecao) => `<${x.tag}> on page ${x.pagina}${x.direto ? "" : " (built by the page's script)"}: ${x.html}\nVisible text: "${x.texto.slice(0, 200)}"`;
+
   // ---------- conversar ----------
-  async function enviar(texto?: string) {
+  async function enviar(texto?: string, op: { modo?: ModoCode; tentativa?: boolean } = {}) {
     const p = (texto ?? pedido).trim();
     if (!p || gerando) return;
     if (!logado && !demo) {
@@ -271,11 +449,25 @@ export default function Code() {
       proj = await criarProjeto(nomeDoPedido(p));
       if (!proj) return;
     }
-    const minha: MensagemCode = { papel: "voce", texto: p, quando: new Date().toISOString() };
-    const antes = arquivos;
+    const modoUsado = op.modo ?? modo;
+    const anexos = fotos;
+    const selecionado = sel && editar ? descreverSel(sel) : undefined;
+    clearTimeout(esperaSalvar.current);
+    let antes = arquivosRef.current;
+    // Fotos que vão para o site entram em img/ antes do pedido, para a IA usar pelo nome.
+    if (anexos.length && fotosNoSite && modoUsado === "criar") {
+      const extra: Arquivos = { ...antes };
+      for (const f of anexos) extra[nomeDeFoto(f.nome, f.paraSite.slice(0, 20), extra)] = f.paraSite.slice(f.paraSite.indexOf(",") + 1);
+      if (tamanhoProjeto(extra) > LIMITES_CODE.bytesProjeto || Object.keys(extra).filter(ehImagem).length > LIMITES_CODE.imagens) return mostrarErro("grande_demais");
+      antes = extra;
+      setArquivos(antes);
+    }
+    const minha: MensagemCode = { papel: "voce", texto: anexos.length ? `${p}\n📎 ${anexos.length}` : p, quando: new Date().toISOString() };
     const historico = [...conversa, minha];
     setConversa(historico);
-    setPedido("");
+    if (texto === undefined) setPedido("");
+    setFotos([]);
+    setSel(null);
     setAbaCel("conversa");
     const ctrl = new AbortController();
     setGerando({ texto: "", ctrl });
@@ -287,7 +479,10 @@ export default function Code() {
       const r = await fetch("/api/code/ia", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pedido: p, arquivos: antes, conversa: conversa.map((m) => ({ papel: m.papel, texto: m.texto })), lang, aberto }),
+        body: JSON.stringify({
+          pedido: p, arquivos: antes, conversa: conversa.map((m) => ({ papel: m.papel, texto: m.plano ? `${m.texto}\n<plano>${m.plano}</plano>` : m.texto })), lang, aberto,
+          modo: modoUsado, ia: ia === "auto" ? undefined : ia, fotos: anexos.map((f) => f.paraIa), estilo: estilo ?? undefined, selecionado, tentativa: op.tentativa,
+        }),
         signal: ctrl.signal,
       });
       if (!r.ok || !r.body) {
@@ -305,13 +500,14 @@ export default function Code() {
           resto = linhas.pop() ?? "";
           for (const l of linhas) {
             if (!l.trim()) continue;
-            const ev = JSON.parse(l) as { t: string; d?: string; code?: string; modelo?: string };
+            const ev = JSON.parse(l) as { t: string; d?: string; code?: string; modelo?: string; rotulo?: string; nivel?: "leve" | "medio" | "top" };
             if (ev.t === "texto" && ev.d) {
               acumulado += ev.d;
               setGerando({ texto: acumulado, ctrl });
             } else if (ev.t === "fim") {
               terminou = true;
-              if (ev.modelo) setModelo(ev.modelo);
+              if (ev.rotulo || ev.modelo) setModelo(ev.rotulo ?? ev.modelo ?? null);
+              setNivelUsado(ev.nivel ?? null);
             } else if (ev.t === "erro") codigoErro = ev.code ?? "falha";
           }
         }
@@ -322,23 +518,29 @@ export default function Code() {
     setGerando(null);
     avisarUso();
 
-    const resposta = lerResposta(acumulado);
-    const temMudanca = Object.keys(resposta.arquivos).length > 0 || resposta.apagar.length > 0;
     if (!terminou || codigoErro) {
       if (codigoErro && codigoErro !== "stopped") mostrarErro(codigoErro);
       const nota: MensagemCode = { papel: "aura", texto: codigoErro ? t.erros[codigoErro] ?? t.erros.falha : t.cortada, quando: new Date().toISOString(), erro: true };
       const c = [...historico, nota];
       setConversa(c);
-      salvar(proj.id, { conversa: c });
+      salvar(proj.id, { arquivos: antes, conversa: c });
       return;
     }
-    const novos = temMudanca ? aplicar(antes, resposta) : antes;
+    const resposta = lerResposta(acumulado);
+    const criar = modoUsado === "criar";
+    const feito = criar ? aplicar(antes, resposta) : { arquivos: antes, mudou: [], falhas: [] };
+    const apagou = criar ? resposta.apagar.filter((c) => antes[c] !== undefined) : [];
+    const temMudanca = feito.mudou.length > 0 || apagou.length > 0;
+    const novos = feito.arquivos;
     const msg: MensagemCode = {
       papel: "aura",
-      texto: resposta.mensagem || t.vazioResposta,
-      mudou: Object.keys(resposta.arquivos),
-      apagou: resposta.apagar,
+      texto: (resposta.mensagem || (resposta.plano ? "" : t.vazioResposta)) + (feito.falhas.length ? `\n\n${t.at.partesNaoAplicadas(feito.falhas.join(", "))}` : ""),
+      mudou: feito.mudou,
+      apagou,
       antes: temMudanca ? antes : undefined,
+      plano: modoUsado === "planejar" && resposta.plano ? resposta.plano : undefined,
+      sugestoes: resposta.sugestoes.length ? resposta.sugestoes : undefined,
+      tentar: feito.falhas.length ? p : undefined,
       quando: new Date().toISOString(),
     };
     const c = [...historico, msg];
@@ -347,10 +549,13 @@ export default function Code() {
       setArquivos(novos);
       const inicio = paginaInicial(novos);
       if (!pagina || !novos[pagina]) setPagina(inicio);
-      if (!aberto || !novos[aberto]) setAberto(Object.keys(resposta.arquivos)[0] ?? inicio);
+      if (!aberto || !novos[aberto]) setAberto(feito.mudou[0] ?? inicio);
     }
-    await salvar(proj.id, temMudanca ? { arquivos: novos, conversa: c } : { conversa: c });
-    if (temMudanca) setVersao((v) => v + 1);
+    const ok = await salvar(proj.id, { arquivos: novos, conversa: c });
+    if (temMudanca) {
+      setVersao((v) => v + 1);
+      if (ok) guardarVersao(proj.id, p, novos);
+    }
   }
 
   async function voltarVersao(i: number) {
@@ -364,20 +569,36 @@ export default function Code() {
     if (aberto && !m.antes[aberto]) setAberto(paginaInicial(m.antes));
     await salvar(projeto.id, { arquivos: m.antes, conversa: c });
     setVersao((v) => v + 1);
+    guardarVersao(projeto.id, t.voltou, m.antes);
   }
 
   async function salvarMao(caminho: string, conteudo: string) {
     if (!projeto) return;
-    const novos = { ...arquivos, [caminho]: conteudo };
+    clearTimeout(esperaSalvar.current);
+    const novos = { ...arquivosRef.current, [caminho]: conteudo };
     setArquivos(novos);
-    await salvar(projeto.id, { arquivos: novos });
+    const ok = await salvar(projeto.id, { arquivos: novos });
+    setVersao((v) => v + 1);
+    if (ok) guardarVersao(projeto.id, `${t.editarMao}: ${caminho}`, novos);
+  }
+
+  async function duplicarProjeto() {
+    if (!projeto) return;
+    setMenuProjetos(false);
+    const a = arquivosRef.current;
+    const p = await criarProjeto(`${projeto.nome} (${t.at.copia})`.slice(0, 80));
+    if (!p) return;
+    setArquivos(a);
+    setPagina(paginaInicial(a));
+    setAberto(paginaInicial(a));
+    await salvar(p.id, { arquivos: a });
     setVersao((v) => v + 1);
   }
 
   async function baixarZip() {
     const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
-    for (const [c, v] of Object.entries(arquivos)) zip.file(c, v);
+    for (const [c, v] of Object.entries(arquivos)) zip.file(c, v, { base64: ehImagem(c) });
     const blob = await zip.generateAsync({ type: "blob" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -426,6 +647,56 @@ export default function Code() {
   const temPrevia = Boolean(projeto && pagina && arquivos[pagina]);
   const srcPrevia = temPrevia && !semBanco ? `/s/r_${projeto!.chave}/${pagina}?v=${versao}` : null;
   const [versaoDados, setVersaoDados] = useState(0);
+  const cores = useMemo(() => coresDoSite(arquivos), [arquivos]);
+  const achados: Achado[] = useMemo(() => (publicarAberto ? conferir(arquivos) : []), [publicarAberto, arquivos]);
+  const fotosProjeto = useMemo(() => fotosDoProjeto(arquivos), [arquivos]);
+  const atelier = layout === "atelier";
+
+  // ---------- conversa com a prévia (edição visual e erros) ----------
+  const postar = useCallback((op: string, extra: Record<string, unknown> = {}) => {
+    moldura.current?.contentWindow?.postMessage({ atelierEditor: 1, op, ...extra }, "*");
+  }, []);
+  const estado = useRef({ editar, sel, pagina });
+  estado.current = { editar, sel, pagina };
+  const textoNaPrevia = useRef<(pg: string, i: number, v: string) => void>(() => undefined);
+  textoNaPrevia.current = (pg, i, v) => {
+    const html = arquivosRef.current[pg];
+    if (html === undefined || textoEditavel(html, i) === null || textoEditavel(html, i) === v.trim()) return;
+    editarArquivo(pg, trocarTexto(html, i, v), false);
+  };
+  useEffect(() => {
+    function ouvir(e: MessageEvent) {
+      const janela = moldura.current?.contentWindow;
+      const d = e.data as Record<string, unknown> | null;
+      if (!janela || e.source !== janela || !d || d.atelier !== 1 || typeof d.pagina !== "string") return;
+      const { editar: ed, sel: s, pagina: pg } = estado.current;
+      if (d.op === "pronto") {
+        if (ed) janela.postMessage({ atelierEditor: 1, op: "ligar", on: true }, "*");
+        if (rolagemPrevia.current) janela.postMessage({ atelierEditor: 1, op: "rolar", y: rolagemPrevia.current }, "*");
+        if (ed && s && s.pagina === d.pagina) janela.postMessage({ atelierEditor: 1, op: "marcar", i: s.i }, "*");
+      } else if (d.op === "rolou" && typeof d.y === "number") {
+        if (d.pagina === pg) rolagemPrevia.current = d.y;
+      } else if (d.op === "sel" && typeof d.i === "number" && d.css && typeof d.css === "object") {
+        setSel({ i: d.i, direto: d.direto === true && d.i >= 0, tag: String(d.tag ?? "").slice(0, 20), texto: String(d.texto ?? ""), html: String(d.html ?? ""), pagina: d.pagina, css: d.css as Selecao["css"] });
+      } else if (d.op === "textoNovo" && typeof d.i === "number" && typeof d.v === "string") {
+        textoNaPrevia.current(d.pagina, d.i, d.v);
+      } else if (d.op === "erro" && typeof d.texto === "string") {
+        const x = { texto: d.texto.slice(0, 300), onde: String(d.onde ?? "").slice(0, 120) };
+        setErros((l) => (l.length >= 5 || l.some((y) => y.texto === x.texto) ? l : [...l, x]));
+      }
+    }
+    window.addEventListener("message", ouvir);
+    return () => window.removeEventListener("message", ouvir);
+  }, []);
+  useEffect(() => setErros([]), [versao, pagina]);
+  useEffect(() => {
+    rolagemPrevia.current = 0;
+  }, [pagina]);
+  useEffect(() => {
+    postar("ligar", { on: editar });
+    if (!editar) setSel(null);
+  }, [editar, postar]);
+
   const desatualizado = Boolean(projeto?.publicadoEm && projeto.atualizado > projeto.publicadoEm);
   // Durante a escrita, a aba Código mostra o arquivo sendo escrito.
   const codigoAoVivo = useMemo(() => {
@@ -455,6 +726,24 @@ export default function Code() {
       aviso={aviso}
       fecharAviso={() => setAviso(null)}
       demo={demo}
+      modo={modo}
+      setModo={setModo}
+      ia={ia}
+      setIa={mudarIa}
+      estilo={estilo}
+      setEstilo={setEstilo}
+      fotos={fotos}
+      tirarFoto={(i) => setFotos((f) => f.filter((_, k) => k !== i))}
+      fotosNoSite={fotosNoSite}
+      setFotosNoSite={setFotosNoSite}
+      anexar={anexar}
+      sel={editar ? sel : null}
+      tirarSel={() => setSel(null)}
+      aprovarPlano={(plano) => {
+        setModo("criar");
+        enviar(`${t.at.planoAprovado}\n\n${plano}`, { modo: "criar" });
+      }}
+      tentar={(p) => enviar(p, { tentativa: true })}
     />
   );
 
@@ -487,6 +776,20 @@ export default function Code() {
             <IconeBotao rotulo={t.celular} ativo={celular} onClick={() => setCelular(true)}>
               <Smartphone size={14} />
             </IconeBotao>
+            <button
+              type="button"
+              onClick={() => setEditar((v) => !v)}
+              title={t.at.editarDica}
+              aria-pressed={editar}
+              className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition ${editar ? "bg-primary text-white" : "text-muted hover:bg-ink/5 hover:text-text"}`}
+            >
+              <MousePointerClick size={14} /> {t.at.editar}
+            </button>
+            {cores.length > 0 && (
+              <IconeBotao rotulo={t.at.cores} ativo={coresAberto} onClick={() => setCoresAberto((v) => !v)}>
+                <Palette size={14} />
+              </IconeBotao>
+            )}
             <IconeBotao rotulo={t.recarregar} onClick={() => setVersao((v) => v + 1)}>
               <RefreshCw size={14} />
             </IconeBotao>
@@ -504,6 +807,7 @@ export default function Code() {
             <div className={`h-full ${celular ? "grid place-items-center overflow-auto p-4" : ""}`}>
               {semBanco ? (
                 <PreviaNoNavegador
+                  moldura={moldura}
                   titulo={t.previa}
                   projetoId={projeto!.id}
                   arquivos={arquivos}
@@ -515,6 +819,7 @@ export default function Code() {
                 />
               ) : (
               <iframe
+                ref={moldura}
                 key={srcPrevia ?? ""}
                 src={srcPrevia ?? undefined}
                 title={t.previa}
@@ -526,6 +831,44 @@ export default function Code() {
           ) : (
             <Vazio icone={<Globe size={22} />} texto={gerando ? t.pensando : t.previaVazia} girando={Boolean(gerando)} />
           ))}
+        {aba === "previa" && temPrevia && (
+          <div className="pointer-events-none absolute inset-2 flex flex-col items-end justify-between gap-2 sm:inset-3">
+            <div className="pointer-events-auto flex max-h-full min-h-0 w-full flex-col items-end gap-2 sm:w-auto">
+              {editar && sel && arquivos[sel.pagina] !== undefined && (
+                <Inspetor
+                  key={`${sel.pagina}:${sel.i}`}
+                  t={t}
+                  sel={sel}
+                  html={arquivos[sel.pagina]}
+                  fotos={fotosProjeto}
+                  mudar={(h, recarregar) => editarArquivo(sel.pagina, h, recarregar)}
+                  vivo={(op, v) => postar(op, { i: sel.i, v })}
+                  pedir={(x) => enviar(x)}
+                  fechar={() => (setSel(null), postar("ligar", { on: true }))}
+                  subir={() => postar("subir", { i: sel.i })}
+                  adicionarFoto={adicionarFoto}
+                />
+              )}
+              {coresAberto && cores.length > 0 && (
+                <PainelCores
+                  t={t}
+                  cores={cores}
+                  vivo={(c, v) => postar("cor", { nome: c.nome, v })}
+                  mudar={(c, v) => editarArquivo(c.arquivo, trocarCor(arquivosRef.current, c, v)[c.arquivo], false)}
+                  fechar={() => setCoresAberto(false)}
+                />
+              )}
+            </div>
+            <div className="pointer-events-auto w-full max-w-md self-start">
+              <ErrosDaPrevia
+                t={t}
+                erros={gerando ? [] : erros}
+                corrigir={() => enviar(`${t.at.pedidoCorrigir}\n${erros.map((x) => `- ${x.texto}${x.onde ? ` (${x.onde})` : ""}`).join("\n")}`, { modo: "criar" })}
+                fechar={() => setErros([])}
+              />
+            </div>
+          </div>
+        )}
         {aba === "codigo" && (
           <VisorCodigo
             t={t}
@@ -535,7 +878,36 @@ export default function Code() {
             salvar={salvarMao}
           />
         )}
-        {aba === "dados" && <PainelDados t={t} chave={semBanco ? null : projeto?.chave ?? null} localId={semBanco ? projeto?.id ?? null : null} colecoes={colecoes} versao={versao + versaoDados} />}
+        {aba === "dados" && (
+          <PainelDados
+            t={t}
+            chave={semBanco ? null : projeto?.chave ?? null}
+            localId={semBanco ? projeto?.id ?? null : null}
+            colecoes={colecoes}
+            versao={versao + versaoDados}
+            temSenha={semBanco ? senhaLocal : Boolean(projeto?.temSenha)}
+            salvarSenha={async (senha) => {
+              if (!projeto) return false;
+              if (semBanco) {
+                try {
+                  if (senha) localStorage.setItem(`aura-code-senha:${projeto.id}`, senha);
+                  else localStorage.removeItem(`aura-code-senha:${projeto.id}`);
+                } catch {
+                  return false;
+                }
+                setSenhaLocal(Boolean(senha));
+                return true;
+              }
+              const r = await fetch(`/api/code/projetos/${projeto.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senhaPainel: senha }) });
+              if (!r.ok) {
+                mostrarErro(((await r.json().catch(() => ({}))) as { erro?: string }).erro ?? "falha");
+                return false;
+              }
+              setProjeto((p) => (p ? { ...p, temSenha: Boolean(senha) } : p));
+              return true;
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -546,9 +918,9 @@ export default function Code() {
       <div className="relative flex h-12 shrink-0 items-center gap-2 border-b border-line bg-elevated px-3">
         <span className="hidden items-center gap-2 pr-1 text-sm font-semibold sm:flex">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-aura-gradient text-white">
-            <Code2 size={15} />
+            {atelier ? <Sparkles size={15} /> : <Code2 size={15} />}
           </span>
-          {t.titulo}
+          {atelier ? t.at.nome : t.titulo}
         </span>
         <span className="hidden text-line-strong sm:inline">/</span>
         <SeletorProjeto
@@ -564,8 +936,37 @@ export default function Code() {
           novo={novoProjeto}
           renomear={renomear}
           apagar={apagarProjeto}
+          duplicar={duplicarProjeto}
         />
+        <div className="ml-2 hidden rounded-lg bg-ink/5 p-0.5 md:inline-flex" role="radiogroup" aria-label={`${t.at.atelier} / ${t.at.avancado}`}>
+          {(["atelier", "avancado"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="radio"
+              aria-checked={layout === l}
+              title={l === "atelier" ? t.at.atelierDica : t.at.avancadoDica}
+              onClick={() => mudarLayout(l)}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${layout === l ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text"}`}
+            >
+              {l === "atelier" ? t.at.atelier : t.at.avancado}
+            </button>
+          ))}
+        </div>
         <div className="ml-auto flex items-center gap-1.5">
+          {projeto && (
+            <IconeBotao rotulo={t.at.regras} ativo={Boolean(arquivos[ARQUIVO_REGRAS])} onClick={() => setRegrasAberto(true)}>
+              <BookText size={15} />
+            </IconeBotao>
+          )}
+          {projeto && (
+            <div className="relative">
+              <IconeBotao rotulo={t.at.historico} ativo={historicoAberto} onClick={() => setHistoricoAberto((v) => !v)}>
+                <History size={15} />
+              </IconeBotao>
+              {historicoAberto && <Historico t={t} carregar={listarVersoes} voltar={voltarParaVersao} favoritar={favoritarVersao} fechar={() => setHistoricoAberto(false)} />}
+            </div>
+          )}
           <button type="button" onClick={baixarZip} disabled={!qtd} className="hidden h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] text-muted transition-colors hover:text-text disabled:opacity-40 sm:inline-flex">
             <Download size={14} /> {t.baixar}
           </button>
@@ -591,6 +992,11 @@ export default function Code() {
                 }}
                 erro={mostrarErro}
                 semBanco={semBanco}
+                achados={achados}
+                corrigir={(lista) => {
+                  setPublicarAberto(false);
+                  enviar(`${t.at.pedidoChecagem}\n${lista.map((a) => `- ${t.at.checar[a.codigo] ?? a.codigo}: ${a.onde}${a.detalhe ? ` (${a.detalhe})` : ""}`).join("\n")}`, { modo: "criar" });
+                }}
               />
             )}
           </div>
@@ -599,7 +1005,7 @@ export default function Code() {
 
       {/* Abas do celular */}
       <div className="flex shrink-0 border-b border-line bg-elevated lg:hidden">
-        {(["conversa", "previa", "arquivos"] as const).map((a) => (
+        {(atelier ? (["conversa", "previa"] as const) : (["conversa", "previa", "arquivos"] as const)).map((a) => (
           <button key={a} type="button" onClick={() => setAbaCel(a)} className={`flex-1 border-b-2 py-2.5 text-[13px] ${abaCel === a ? "border-primary font-medium text-text" : "border-transparent text-muted"}`}>
             {a === "conversa" ? t.conversa : a === "previa" ? t.previa : t.explorador}
           </button>
@@ -609,7 +1015,7 @@ export default function Code() {
       {/* Área principal */}
       <div className="flex min-h-0 flex-1">
         {/* Trilho de ícones (como o do VS Code) */}
-        <nav className="hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-line bg-elevated py-2 lg:flex" aria-label={t.titulo}>
+        <nav className={`hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-line bg-elevated py-2 ${atelier ? "" : "lg:flex"}`} aria-label={t.titulo}>
           <IconeBotao rotulo={t.explorador} ativo={explorador} onClick={() => setExplorador((v) => !v)} grande>
             <Files size={19} />
           </IconeBotao>
@@ -625,7 +1031,7 @@ export default function Code() {
         </nav>
 
         {/* Explorador */}
-        {explorador && (
+        {explorador && !atelier && (
           <aside className={`${abaCel === "arquivos" ? "flex" : "hidden"} w-full shrink-0 flex-col border-r border-line bg-elevated lg:flex lg:w-56`}>
             <p className="flex h-9 shrink-0 items-center justify-between px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
               {t.explorador}
@@ -658,7 +1064,7 @@ export default function Code() {
         )}
 
         {/* Conversa no lugar do editor */}
-        <section className={`${abaCel === "conversa" ? "flex" : "hidden"} min-w-0 flex-1 flex-col lg:flex lg:max-w-[560px] lg:border-r lg:border-line xl:max-w-[620px]`}>{painelConversa}</section>
+        <section className={`${abaCel === "conversa" ? "flex" : "hidden"} min-w-0 flex-1 flex-col lg:flex lg:border-r lg:border-line ${atelier ? "lg:w-[420px] lg:flex-none xl:w-[460px]" : "lg:max-w-[560px] xl:max-w-[620px]"}`}>{painelConversa}</section>
 
         {/* Prévia, código e dados */}
         <section className={`${abaCel === "previa" ? "flex" : "hidden"} min-w-0 flex-1 flex-col lg:flex`}>{painelDireito}</section>
@@ -667,7 +1073,7 @@ export default function Code() {
       {/* Barra de status azul */}
       <footer className="flex h-6 shrink-0 items-center gap-4 bg-[#9f1428] px-3 text-[11px] text-white/90">
         <span className="flex items-center gap-1.5 font-medium">
-          <Code2 size={12} /> Aura Code
+          {atelier ? <Sparkles size={12} /> : <Code2 size={12} />} {atelier ? t.at.nome : "Aura Code"}
         </span>
         {projeto && <span>{t.arquivos(qtd)}</span>}
         {projeto && (
@@ -682,8 +1088,14 @@ export default function Code() {
           </span>
         )}
         <span className="ml-auto hidden sm:inline">{projeto?.publicadoEm ? `● ${t.publicado}${desatualizado ? " *" : ""}` : t.rascunho}</span>
-        {modelo && <span className="hidden sm:inline">{t.modelo(modelo)}</span>}
+        {modelo && (
+          <span className="hidden sm:inline">
+            {t.modelo(modelo)}
+            {nivelUsado ? ` · ${t.at.nivelUsado[nivelUsado]}` : ""}
+          </span>
+        )}
       </footer>
+      {regrasAberto && projeto && <Regras t={t} atual={arquivos[ARQUIVO_REGRAS] ?? ""} salvar={(v) => editarArquivo(ARQUIVO_REGRAS, v ? v : null, false)} fechar={() => setRegrasAberto(false)} />}
     </div>
   );
 }
@@ -763,10 +1175,10 @@ function Arvore({ nos, aberto, escrevendo, mudando, abrir, nivel = 0 }: { nos: N
 }
 
 function SeletorProjeto({
-  t, lista, atual, aberto, setAberto, abrir, novo, renomear, apagar,
+  t, lista, atual, aberto, setAberto, abrir, novo, renomear, apagar, duplicar,
 }: {
   t: TextoCode; lista: Resumo[]; atual: ProjetoCode | null; aberto: boolean; setAberto: (v: boolean) => void;
-  abrir: (id: string) => void; novo: () => void; renomear: (n: string) => void; apagar: (id: string) => void;
+  abrir: (id: string) => void; novo: () => void; renomear: (n: string) => void; apagar: (id: string) => void; duplicar: () => void;
 }) {
   const [editando, setEditando] = useState(false);
   const [nome, setNome] = useState("");
@@ -801,6 +1213,11 @@ function SeletorProjeto({
             <button type="button" onClick={novo} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-primary hover:bg-primary/10">
               <Plus size={15} /> {t.novo}
             </button>
+            {atual && (
+              <button type="button" onClick={duplicar} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-muted hover:bg-ink/5 hover:text-text">
+                <CopyPlus size={15} /> {t.at.duplicarProjeto}
+              </button>
+            )}
             <p className="px-2.5 pb-1 pt-2 text-[11px] uppercase tracking-wider text-muted">{t.projetos}</p>
             <div className="max-h-72 overflow-y-auto">
               {lista.length === 0 && <p className="px-2.5 py-2 text-sm text-muted">{t.semProjetos}</p>}
@@ -831,11 +1248,17 @@ function SeletorProjeto({
 
 function Conversa({
   t, lang, conversa, vivo, gerando, pedido, setPedido, enviar, parar, voltar, abrirArquivo, vazio, aviso, fecharAviso, demo,
+  modo, setModo, ia, setIa, estilo, setEstilo, fotos, tirarFoto, fotosNoSite, setFotosNoSite, anexar, sel, tirarSel, aprovarPlano, tentar,
 }: {
   t: TextoCode; lang: "pt" | "en"; conversa: MensagemCode[]; vivo: ReturnType<typeof lerResposta> | null; gerando: boolean;
   pedido: string; setPedido: (v: string) => void; enviar: (t?: string) => void; parar: () => void; voltar: (i: number) => void;
   abrirArquivo: (c: string) => void; vazio: boolean; aviso: { texto: string; planos?: boolean; entrar?: boolean } | null; fecharAviso: () => void; demo: boolean;
+  modo: ModoCode; setModo: (m: ModoCode) => void; ia: string; setIa: (v: string) => void; estilo: EstiloId | null; setEstilo: (e: EstiloId | null) => void;
+  fotos: Foto[]; tirarFoto: (i: number) => void; fotosNoSite: boolean; setFotosNoSite: (v: boolean) => void; anexar: (f: File[]) => void;
+  sel: Selecao | null; tirarSel: () => void; aprovarPlano: (p: string) => void; tentar: (p: string) => void;
 }) {
+  const caixa = useRef<HTMLTextAreaElement>(null);
+  const ultimaAura = conversa.map((m) => m.papel).lastIndexOf("aura");
   const rolagem = useRef<HTMLDivElement>(null);
   useEffect(() => {
     rolagem.current?.scrollTo({ top: rolagem.current.scrollHeight, behavior: "smooth" });
@@ -858,9 +1281,16 @@ function Conversa({
                 </button>
               ))}
             </div>
+            <EscolhaEstilo t={t} lang={lang} estilo={estilo} setEstilo={setEstilo} />
           </div>
         ) : (
           <ol className="mx-auto max-w-2xl space-y-5">
+            {conversa.length === 0 && !gerando && (
+              <li className="flex flex-col items-center gap-2 pt-10 text-center text-sm text-muted">
+                <MousePointerClick size={20} className="text-primary" />
+                {t.at.editarDica}
+              </li>
+            )}
             {conversa.map((m, i) =>
               m.papel === "voce" ? (
                 <li key={i} className="flex justify-end">
@@ -872,7 +1302,27 @@ function Conversa({
                     <AuraCore size={22} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className={`whitespace-pre-wrap text-sm leading-relaxed ${m.erro ? "text-red-500" : ""}`}>{m.texto}</p>
+                    {m.texto && <p className={`whitespace-pre-wrap text-sm leading-relaxed ${m.erro ? "text-red-500" : ""}`}>{m.texto}</p>}
+                    {m.plano && (
+                      <div className="mt-2.5 rounded-xl border border-primary/30 bg-primary/[0.04] p-3">
+                        <div className="whitespace-pre-wrap text-sm leading-relaxed [&_strong]:font-semibold">{m.plano.replace(/^##\s*/gm, "▸ ").replace(/\*\*/g, "")}</div>
+                        {i === ultimaAura && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            <button type="button" disabled={gerando} onClick={() => aprovarPlano(m.plano!)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-white disabled:opacity-40">
+                              <Check size={13} /> {t.at.aprovarPlano}
+                            </button>
+                            <button type="button" onClick={() => (setModo("planejar"), caixa.current?.focus())} className="h-8 rounded-lg border border-line px-3 text-xs text-muted hover:text-text">
+                              {t.at.ajustarPlano}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {m.tentar && i === ultimaAura && (
+                      <button type="button" disabled={gerando} onClick={() => tentar(m.tentar!)} className="mt-2 inline-flex h-7 items-center gap-1 rounded-lg bg-ink/5 px-2.5 text-xs font-medium hover:bg-primary/10 hover:text-primary disabled:opacity-40">
+                        <Wand2 size={12} /> {t.at.tentarDeNovo}
+                      </button>
+                    )}
                     {(m.mudou?.length || m.apagou?.length) ? (
                       <div className="mt-2.5 rounded-xl border border-line bg-surface p-2.5">
                         <p className="px-1 text-[11px] font-medium uppercase tracking-wider text-muted">{t.mudou((m.mudou?.length ?? 0) + (m.apagou?.length ?? 0))}</p>
@@ -895,6 +1345,18 @@ function Conversa({
                         )}
                       </div>
                     ) : null}
+                    {m.sugestoes && i === ultimaAura && !gerando && (
+                      <div className="mt-3">
+                        <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted">{t.at.sugestoes}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {m.sugestoes.map((x) => (
+                            <button key={x} type="button" onClick={() => enviar(x)} className="rounded-full border border-line bg-surface px-3 py-1.5 text-left text-xs transition hover:border-primary/50 hover:text-primary">
+                              {x}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </li>
               ),
@@ -970,8 +1432,37 @@ function Conversa({
         }}
         className="shrink-0 px-4 pb-4 sm:px-6"
       >
-        <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-2 shadow-sm transition focus-within:border-primary/60">
+        <div
+          className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-2 shadow-sm transition focus-within:border-primary/60"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            const f = [...e.dataTransfer.files].filter((x) => x.type.startsWith("image/"));
+            if (f.length) {
+              e.preventDefault();
+              anexar(f);
+            }
+          }}
+        >
+          {sel && (
+            <div className="mb-1.5 flex items-center gap-1.5 rounded-lg bg-primary/10 px-2 py-1 text-[11px] text-primary">
+              <MousePointerClick size={12} className="shrink-0" />
+              <span className="shrink-0 font-medium">{t.at.selecionado}</span>
+              <span className="min-w-0 truncate font-mono">&lt;{sel.tag}&gt; {sel.texto}</span>
+              <button type="button" onClick={tirarSel} aria-label={t.at.tirarSelecao} className="ml-auto shrink-0 hover:text-text">
+                <X size={12} />
+              </button>
+            </div>
+          )}
+          <BandejaFotos t={t} fotos={fotos} tirar={tirarFoto} noSite={fotosNoSite} setNoSite={setFotosNoSite} />
           <textarea
+            ref={caixa}
+            onPaste={(e) => {
+              const f = [...e.clipboardData.files].filter((x) => x.type.startsWith("image/"));
+              if (f.length) {
+                e.preventDefault();
+                anexar(f);
+              }
+            }}
             value={pedido}
             onChange={(e) => setPedido(e.target.value)}
             onKeyDown={(e) => {
@@ -982,14 +1473,16 @@ function Conversa({
             }}
             rows={2}
             maxLength={4000}
-            placeholder={vazio ? t.caixaVazio : t.caixa}
+            placeholder={modo === "planejar" ? t.at.caixaPlanejar : modo === "conversar" ? t.at.caixaConversar : vazio ? t.caixaVazio : t.caixa}
             aria-label={t.caixa}
             className="block max-h-48 min-h-[3rem] w-full resize-none bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted"
           />
-          <div className="flex items-center justify-between px-1">
-            <span className="flex items-center gap-1.5 text-[11px] text-muted">
-              <MessageSquare size={12} /> Shift + Enter
-              <BotaoVoz onTexto={(x) => setPedido(juntarTexto(pedido, x))} className="ml-1 px-1.5 py-1 text-[11px]" tamanho={13} rotulo />
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="flex min-w-0 flex-wrap items-center gap-1 text-[11px] text-muted">
+              <BotaoAnexar t={t} onFotos={anexar} desligado={fotos.length >= 3} />
+              <SeletorModo t={t} modo={modo} setModo={setModo} />
+              <SeletorIa t={t} ia={ia} setIa={setIa} />
+              <BotaoVoz onTexto={(x) => setPedido(juntarTexto(pedido, x))} className="px-1.5 py-1 text-[11px]" tamanho={13} />
             </span>
             {gerando ? (
               <button type="button" onClick={parar} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-ink/10 px-3 text-xs font-medium hover:bg-ink/15">
@@ -1068,7 +1561,9 @@ function VisorCodigo({ t, caminho, conteudo, aoVivo, salvar }: { t: TextoCode; c
   );
 }
 
-function PainelDados({ t, chave, localId, colecoes, versao }: { t: TextoCode; chave: string | null; localId: string | null; colecoes: string[]; versao: number }) {
+function PainelDados({
+  t, chave, localId, colecoes, versao, temSenha, salvarSenha,
+}: { t: TextoCode; chave: string | null; localId: string | null; colecoes: string[]; versao: number; temSenha: boolean; salvarSenha: (s: string) => Promise<boolean> }) {
   const [atual, setAtual] = useState<string | null>(null);
   const [itens, setItens] = useState<Record<string, unknown>[] | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -1090,7 +1585,13 @@ function PainelDados({ t, chave, localId, colecoes, versao }: { t: TextoCode; ch
     carregar();
   }, [carregar, versao]);
 
-  if ((!chave && !localId) || !col) return <Vazio icone={<Database size={22} />} texto={t.semDados} />;
+  const temPrivada = colecoes.some((c) => c.startsWith("privado-"));
+  if ((!chave && !localId) || !col)
+    return (
+      <div className="h-full overflow-y-auto">
+        <Vazio icone={<Database size={22} />} texto={t.semDados} />
+      </div>
+    );
   const colunas = [...new Set((itens ?? []).flatMap((i) => Object.keys(i)))].filter((k) => !["id", "atualizado"].includes(k)).slice(0, 6);
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -1099,9 +1600,11 @@ function PainelDados({ t, chave, localId, colecoes, versao }: { t: TextoCode; ch
           <Database size={15} className="text-primary" /> {t.dadosTitulo}
         </p>
         <p className="mt-0.5 text-xs text-muted">{t.dadosSub}</p>
+        {temPrivada && <SenhaPainel t={t} temSenha={temSenha} salvar={salvarSenha} />}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {colecoes.map((c) => (
-            <button key={c} type="button" onClick={() => setAtual(c)} className={`rounded-full px-3 py-1 font-mono text-xs ${c === col ? "bg-primary text-white" : "bg-ink/5 text-muted hover:text-text"}`}>
+            <button key={c} type="button" onClick={() => setAtual(c)} title={c.startsWith("privado-") ? t.at.privada : undefined} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-xs ${c === col ? "bg-primary text-white" : "bg-ink/5 text-muted hover:text-text"}`}>
+              {c.startsWith("privado-") && <Lock size={11} />}
               {c}
             </button>
           ))}
@@ -1157,14 +1660,21 @@ function PainelDados({ t, chave, localId, colecoes, versao }: { t: TextoCode; ch
 }
 
 function Publicar({
-  t, projeto, desatualizado, fechar, mudou, erro, semBanco,
-}: { t: TextoCode; projeto: ProjetoCode; desatualizado: boolean; fechar: () => void; mudou: (slug: string | null, publicadoEm: string | null) => void; erro: (c: string) => void; semBanco: boolean }) {
+  t, projeto, desatualizado, fechar, mudou, erro, semBanco, achados, corrigir,
+}: {
+  t: TextoCode; projeto: ProjetoCode; desatualizado: boolean; fechar: () => void; mudou: (slug: string | null, publicadoEm: string | null) => void; erro: (c: string) => void; semBanco: boolean;
+  achados: Achado[]; corrigir: (a: Achado[]) => void;
+}) {
   const [ocupado, setOcupado] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [endereco, setEndereco] = useState(projeto.slug ?? "");
   const link = projeto.slug && projeto.publicadoEm ? `${window.location.origin}/s/${projeto.slug}/` : null;
+  const graves = achados.filter((a) => a.grave && a.codigo !== "dados_abertos" && a.codigo !== "formulario");
+  const enderecoNovo = endereco.trim().toLowerCase();
   async function chamar(publicar: boolean) {
     setOcupado(true);
-    const r = await fetch("/api/code/publicar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: projeto.id, publicar }) });
+    const extra = publicar ? { mesmoAssim: graves.length > 0, endereco: enderecoNovo && enderecoNovo !== projeto.slug ? enderecoNovo : undefined } : {};
+    const r = await fetch("/api/code/publicar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: projeto.id, publicar, ...extra }) });
     const j = (await r.json().catch(() => ({}))) as { slug?: string | null; publicadoEm?: string | null; erro?: string };
     setOcupado(false);
     if (!r.ok) return erro(j.erro ?? "falha");
@@ -1173,9 +1683,24 @@ function Publicar({
   return (
     <>
       <div className="fixed inset-0 z-30" onClick={fechar} />
-      <div className="absolute right-0 top-10 z-40 w-[320px] rounded-2xl border border-line bg-elevated p-4 shadow-elev">
+      <div className="absolute right-0 top-10 z-40 max-h-[80vh] w-[340px] overflow-y-auto rounded-2xl border border-line bg-elevated p-4 shadow-elev">
         <p className="font-semibold">{t.publicarTitulo}</p>
         <p className="mt-1 text-xs leading-relaxed text-muted">{t.publicarSub}</p>
+        {!semBanco && <ListaChecagem t={t} achados={achados} corrigir={() => corrigir(achados)} />}
+        {!semBanco && (
+          <label className="mt-3 block">
+            <span className="text-[11px] font-medium text-muted">{t.at.endereco}</span>
+            <span className="mt-1 flex items-center rounded-lg border border-line bg-bg pl-2.5 font-mono text-xs focus-within:border-primary/60">
+              <span className="text-muted">/s/</span>
+              <input
+                value={endereco}
+                onChange={(e) => setEndereco(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 41))}
+                placeholder={t.at.enderecoDica}
+                className="h-8 min-w-0 flex-1 bg-transparent px-0.5 outline-none"
+              />
+            </span>
+          </label>
+        )}
         {semBanco ? (
           <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-700 dark:text-amber-200">{t.publicarSemBanco}</p>
         ) : link ? (
@@ -1192,7 +1717,7 @@ function Publicar({
             <p className={`mt-2 text-xs ${desatualizado ? "text-amber-600 dark:text-amber-300" : "text-emerald-600 dark:text-emerald-300"}`}>{desatualizado ? t.temMudanca : t.emDia}</p>
             <div className="mt-3 flex gap-2">
               <button type="button" disabled={ocupado} onClick={() => chamar(true)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-medium text-white disabled:opacity-50">
-                {ocupado ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} {t.atualizarSite}
+                {ocupado ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} {graves.length ? t.at.publicarMesmoAssim : t.atualizarSite}
               </button>
               <button type="button" disabled={ocupado} onClick={() => chamar(false)} className="h-9 rounded-lg border border-line px-3 text-sm text-muted hover:text-red-500">
                 {t.tirarDoAr}
@@ -1201,7 +1726,7 @@ function Publicar({
           </>
         ) : (
           <button type="button" disabled={ocupado} onClick={() => chamar(true)} className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-aura-gradient text-sm font-medium text-white shadow-glow disabled:opacity-50">
-            {ocupado ? <Loader2 size={15} className="animate-spin" /> : <Globe size={15} />} {t.publicarAgora}
+            {ocupado ? <Loader2 size={15} className="animate-spin" /> : <Globe size={15} />} {graves.length ? t.at.publicarMesmoAssim : t.publicarAgora}
           </button>
         )}
       </div>
@@ -1214,12 +1739,11 @@ function Publicar({
  * nada) e responde ao Aura Dados e aos links entre páginas pelo postMessage, com os registros guardados no navegador.
  */
 function PreviaNoNavegador({
-  titulo, projetoId, arquivos, pagina, versao, className, mudarPagina, mudouDados,
+  moldura, titulo, projetoId, arquivos, pagina, versao, className, mudarPagina, mudouDados,
 }: {
-  titulo: string; projetoId: string; arquivos: Arquivos; pagina: string; versao: number; className: string;
+  moldura: React.RefObject<HTMLIFrameElement | null>; titulo: string; projetoId: string; arquivos: Arquivos; pagina: string; versao: number; className: string;
   mudarPagina: (p: string) => void; mudouDados: () => void;
 }) {
-  const moldura = useRef<HTMLIFrameElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const nome = useMemo(() => `previa-${Math.random().toString(36).slice(2)}`, []);
   const json = useMemo(() => JSON.stringify(arquivos), [arquivos]);
@@ -1251,7 +1775,7 @@ function PreviaNoNavegador({
     }
     window.addEventListener("message", ouvir);
     return () => window.removeEventListener("message", ouvir);
-  }, [projetoId, mudarPagina, mudouDados]);
+  }, [projetoId, mudarPagina, mudouDados, moldura]);
 
   return (
     <>

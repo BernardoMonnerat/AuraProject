@@ -1,7 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp } from "@/lib/security";
-import { ajudanteAura, CAMINHO_OK, extensao, injetarNoHead, paginaInicial, seloAura, TIPOS } from "@/lib/code";
+import { ajudanteAura, ARQUIVO_REGRAS, CAMINHO_OK, ehImagem, extensao, injetarNoHead, paginaInicial, seloAura, TIPOS } from "@/lib/code";
+import { ajudanteEditor, numerar } from "@/lib/atelier";
 import { projetoPorToken } from "@/lib/code-servidor";
 
 export const runtime = "nodejs";
@@ -30,16 +31,18 @@ export async function GET(req: Request, ctx: Ctx) {
     return Response.redirect(`${url.origin}/s/${token}/${inicio}`, 307);
   }
   const arquivo = caminho.map(decodeURIComponent).join("/");
-  if (!CAMINHO_OK.test(arquivo) || p.arquivos[arquivo] === undefined) return pagina404();
+  if (!CAMINHO_OK.test(arquivo) || arquivo === ARQUIVO_REGRAS || p.arquivos[arquivo] === undefined) return pagina404();
 
   const ext = extensao(arquivo);
   let corpo = p.arquivos[arquivo];
   if (ext === "html") {
+    // Rascunho: elementos numerados e aviso de erros, para a edição visual (só funciona dentro do editor).
+    if (!p.publicado) corpo = injetarNoHead(numerar(corpo), ajudanteEditor(arquivo));
     corpo = injetarNoHead(corpo, ajudanteAura(`${url.origin}/api/code/dados/${token}`));
     if (p.publicado) corpo = corpo.replace(/<\/body>/i, (m) => seloAura(url.origin) + m);
   }
 
-  return new Response(corpo, {
+  return new Response(ehImagem(arquivo) ? new Uint8Array(Buffer.from(corpo, "base64")) : corpo, {
     headers: {
       "Content-Type": TIPOS[ext] ?? "text/plain; charset=utf-8",
       "Content-Security-Policy": [

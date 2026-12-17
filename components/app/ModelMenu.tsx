@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Zap, Brain, Check } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
 import ProviderMark from "@/components/ui/ProviderMark";
-import { modelosVisiveis } from "@/lib/models";
+import { modelosVisiveis, nivelDaIa, type Nivel } from "@/lib/models";
 import { Lock } from "lucide-react";
 import { usePlano } from "./Plano";
 import { useT } from "./Idioma";
@@ -19,6 +19,8 @@ interface Props {
   modelsOnly?: boolean;
   align?: "left" | "right";
 }
+
+const NIVEIS: Nivel[] = ["top", "medio", "leve"];
 
 const PRESETS = [
   { id: "fast", Icon: Zap },
@@ -105,7 +107,10 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
 
       <p className="px-4 pb-1 pt-1.5 text-xs text-muted">{modelsOnly ? t.menuModelos.ias : t.menuModelos.escolherVoce}</p>
       <div className="max-h-[272px] space-y-0.5 overflow-y-auto px-1.5 pb-1.5">
-        {modelosVisiveis(Boolean(uso) && !uso!.premium).map((m) => {
+        {NIVEIS.map((nivel) => (
+          <div key={nivel} role="group" aria-label={t.menuModelos.nivel[nivel]}>
+            <p className="px-2.5 pb-0.5 pt-2 text-[11px] font-medium text-text/80">{t.menuModelos.nivel[nivel]}</p>
+        {modelosVisiveis().filter((m) => nivelDaIa(m) === nivel).map((m) => {
           // IAs top (premium) só com plano pago e cota do mês disponível; o clique leva ao próximo passo.
           const travada = m.premium && Boolean(uso) && !uso!.premium;
           const destino = !uso?.logado ? "/login?next=/app" : uso.premiumEsgotado ? "/app/settings#pacote" : "/app/upgrade";
@@ -139,6 +144,8 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
           </button>
           );
         })}
+          </div>
+        ))}
       </div>
       <p className="border-t border-line px-4 py-2 text-[10px] leading-snug text-muted">{t.modelos.aviso}</p>
     </div>

@@ -99,7 +99,7 @@ const pt = {
     title: "Quanto você gasta hoje com IA?",
     body: "Marque as assinaturas que você paga ou pagaria. A Aura Pro dá acesso a todas essas famílias de IA.",
     items: [
-      { id: "gpt", name: "ChatGPT Plus", price: 110 },
+      { id: "gpt", name: "ChatGPT Plus", price: 100 },
       { id: "claude", name: "Claude Pro", price: 110 },
       { id: "gemini", name: "Google AI Pro (Gemini)", price: 97 },
       { id: "grok", name: "SuperGrok", price: 165 },
@@ -129,7 +129,7 @@ const pt = {
   pricing: {
     kicker: "Planos",
     title: "Todas as IAs pelo preço de menos de uma",
-    body: "Só o ChatGPT Plus custa cerca de R$ 110 por mês. Na Aura você leva GPT, Claude, Gemini, Grok, Llama e Mistral, mais imagens, vídeos e o Aura Code, por menos. E com 7 dias de garantia.",
+    body: "Só o ChatGPT Plus custa cerca de R$ 100 por mês. Na Aura você leva GPT, Claude, Gemini, Grok, Llama e Mistral, mais imagens, vídeos e o Aura Code, quase pelo preço de uma assinatura. E com 7 dias de garantia.",
     separado: "por mês assinando cada IA separado",
     economiza: "economize {valor}/mês",
     monthly: "Mensal",
@@ -142,8 +142,8 @@ const pt = {
     guarantee: "7 dias de garantia: não gostou, devolvemos o valor.",
     tiers: [
       { id: "free", name: "Grátis", desc: "Para conhecer a Aura.", items: ["30 mensagens por dia com as IAs rápidas", "Aura Auto escolhendo a IA, com Raio-X", "Envie PDF, Word e planilhas", "3 buscas na internet por dia, com fontes", "Comparar até 3 IAs com alerta de divergência", "Aura no WhatsApp"], cta: "Começar grátis" },
-      { id: "pro", name: "Pro", desc: "Para quem usa IA todo dia.", items: ["Cerca de 240 mensagens por mês com as IAs top (GPT, Claude, Gemini Pro)", "Depois, segue com as IAs rápidas até cerca de 600 no mês", "30 créditos do Studio por mês: imagens com Nano Banana e vídeos", "Aura Code: crie sites e sistemas conversando com a IA", "40 buscas na internet por dia, com fontes", "Arquivos, síntese e alerta de divergência", "Aura no WhatsApp", "Acabou antes do fim do mês? Pacote extra avulso por R$ 29,90"], cta: "Assinar o Pro" },
-      { id: "business", name: "Business", desc: "Para equipes e empresas.", items: ["Tudo do Pro, com mais uso: cerca de 380 mensagens com as IAs top e 1.000 no total, por pessoa", "40 créditos do Studio por pessoa, por mês", "Aura Code com servidor: sistemas com banco de dados e login", "Painel da equipe: convide pessoas e veja o uso de cada uma", "Cota separada por pessoa: um colega não gasta do outro", "80 buscas na internet por dia, por pessoa", "Pix ou cartão, em reais, para quantas pessoas quiser"], cta: "Assinar o Business" },
+      { id: "pro", name: "Pro", desc: "Para quem usa IA todo dia.", items: ["Cerca de 400 mensagens inteligentes por mês: a Aura usa as IAs top no que é difícil", "Depois, segue com as IAs rápidas até cerca de 1.300 no mês", "30 créditos do Studio por mês: imagens com Nano Banana e vídeos", "Aura Code: crie sites e sistemas conversando com a IA", "40 buscas na internet por dia, com fontes", "Arquivos, síntese e alerta de divergência", "Aura no WhatsApp", "Acabou antes do fim do mês? Pacote extra avulso por R$ 29,90"], cta: "Assinar o Pro" },
+      { id: "business", name: "Business", desc: "Para equipes e empresas.", items: ["Tudo do Pro, com mais uso: cerca de 650 mensagens no Aura Auto e 2.000 no total, por pessoa", "40 créditos do Studio por pessoa, por mês", "Aura Code com servidor: sistemas com banco de dados e área com senha", "Painel da equipe: convide pessoas e veja o uso de cada uma", "Cota separada por pessoa: um colega não gasta do outro", "80 buscas na internet por dia, por pessoa", "Pix ou cartão, em reais, para quantas pessoas quiser"], cta: "Assinar o Business" },
     ],
     perSeat: "por pessoa",
     compara: {
@@ -194,7 +194,7 @@ const pt = {
       { q: "O que é a Aura?", a: "A Aura é um assistente de inteligência artificial que reúne vários modelos, como GPT, Claude, Gemini, Grok, Llama e Mistral, em uma única assinatura. Ela escolhe automaticamente a melhor IA para cada pergunta e mostra qual respondeu." },
       { q: "Qual a diferença entre a Aura e o ChatGPT?", a: "O ChatGPT usa só os modelos da OpenAI. A Aura usa modelos de seis empresas diferentes, escolhe o mais indicado para cada tarefa, permite comparar até três respostas lado a lado e avisa quando as IAs discordam." },
       { q: "Como a Aura escolhe qual IA vai responder?", a: "A Aura lê o pedido e identifica o tipo de tarefa (código, raciocínio, pergunta rápida, texto longo). Depois escolhe o modelo com mais chance de acertar aquele tipo de tarefa. O motivo da escolha aparece no Raio-X da resposta." },
-      { q: "Quanto custa a Aura?", a: "A Aura tem um plano grátis para começar. O plano Pro custa R$ 109,90 por mês, ou R$ 99,90 por mês no plano anual, e inclui cerca de 240 mensagens com as IAs top e 600 no total por mês. O plano Business custa R$ 169,90 por pessoa por mês, ou R$ 149,90 no anual, com cerca de 380 mensagens com as IAs top e 1.000 no total. Os dois planos trazem créditos do Studio todo mês (30 no Pro, 40 por pessoa no Business) para imagens e vídeos, e o Aura Code. Para comparar: assinar só o ChatGPT Plus custa cerca de R$ 110 por mês." },
+      { q: "Quanto custa a Aura?", a: "A Aura tem um plano grátis para começar. O plano Pro custa R$ 109,90 por mês, ou R$ 99,90 por mês no plano anual, e inclui cerca de 400 mensagens no Aura Auto e 1.300 no total por mês. O plano Business custa R$ 169,90 por pessoa por mês, ou R$ 149,90 no anual, com cerca de 650 mensagens no Aura Auto e 2.000 no total. Os dois planos trazem créditos do Studio todo mês (30 no Pro, 40 por pessoa no Business) para imagens e vídeos, e o Aura Code. Para comparar: assinar só o ChatGPT Plus custa cerca de R$ 100 por mês." },
       { q: "Posso pagar com Pix?", a: "Sim. Você pode pagar com Pix ou cartão de crédito, em reais, direto no site. Com Pix a aprovação é na hora." },
       { q: "A Aura tem garantia?", a: "Sim: 7 dias de garantia. Se não gostar nos primeiros 7 dias, devolvemos o valor pago, sem perguntas." },
       { q: "Posso cancelar quando quiser?", a: "Sim. Não há fidelidade. E nos primeiros 7 dias, se não gostar, devolvemos o valor pago." },
@@ -321,7 +321,7 @@ const en: Copy = {
     title: "How much do you spend on AI today?",
     body: "Tick the subscriptions you pay for, or would. Aura Pro gives you access to all of these AI families.",
     items: [
-      { id: "gpt", name: "ChatGPT Plus", price: 110 },
+      { id: "gpt", name: "ChatGPT Plus", price: 100 },
       { id: "claude", name: "Claude Pro", price: 110 },
       { id: "gemini", name: "Google AI Pro (Gemini)", price: 97 },
       { id: "grok", name: "SuperGrok", price: 165 },
@@ -351,7 +351,7 @@ const en: Copy = {
   pricing: {
     kicker: "Pricing",
     title: "Every AI for less than the price of one",
-    body: "ChatGPT Plus alone costs about R$ 110 a month. With Aura you get GPT, Claude, Gemini, Grok, Llama and Mistral, plus images, videos and Aura Code, for less. With a 7-day guarantee.",
+    body: "ChatGPT Plus alone costs about R$ 100 a month. With Aura you get GPT, Claude, Gemini, Grok, Llama and Mistral, plus images, videos and Aura Code, for close to the price of one subscription. With a 7-day guarantee.",
     separado: "a month subscribing to each AI separately",
     economiza: "save {valor}/mo",
     monthly: "Monthly",
@@ -364,8 +364,8 @@ const en: Copy = {
     guarantee: "7-day guarantee: not for you? Full refund.",
     tiers: [
       { id: "free", name: "Free", desc: "To get to know Aura.", items: ["30 messages a day with the fast AIs", "Aura Auto picks the AI, with X-ray", "Send PDF, Word and spreadsheets", "3 web searches a day, with sources", "Compare up to 3 AIs with divergence alert", "Aura on WhatsApp"], cta: "Start free" },
-      { id: "pro", name: "Pro", desc: "For people who use AI every day.", items: ["About 240 messages a month with the top AIs (GPT, Claude, Gemini Pro)", "Then keeps going with the fast AIs, up to about 600 a month", "30 Studio credits a month: Nano Banana images and videos", "Aura Code: build sites and systems by chatting with the AI", "40 web searches a day, with sources", "Files, synthesis and divergence alert", "Aura on WhatsApp", "Ran out before month end? One-off extra pack for R$ 29.90"], cta: "Get Pro" },
-      { id: "business", name: "Business", desc: "For teams and companies.", items: ["Everything in Pro with more usage: about 380 top-AI messages and 1,000 in total, per person", "40 Studio credits per person, a month", "Aura Code with servers: systems with a database and login", "Team dashboard: invite people and see each person's usage", "Separate allowance per person: no one eats into a colleague's", "80 web searches a day, per person", "Pix or card, in reais, for as many people as you need"], cta: "Get Business" },
+      { id: "pro", name: "Pro", desc: "For people who use AI every day.", items: ["About 400 smart messages a month: Aura uses the top AIs for the hard parts", "Then keeps going with the fast AIs, up to about 1,300 a month", "30 Studio credits a month: Nano Banana images and videos", "Aura Code: build sites and systems by chatting with the AI", "40 web searches a day, with sources", "Files, synthesis and divergence alert", "Aura on WhatsApp", "Ran out before month end? One-off extra pack for R$ 29.90"], cta: "Get Pro" },
+      { id: "business", name: "Business", desc: "For teams and companies.", items: ["Everything in Pro with more usage: about 650 Aura Auto messages and 2,000 in total, per person", "40 Studio credits per person, a month", "Aura Code with servers: systems with a database and a password-protected area", "Team dashboard: invite people and see each person's usage", "Separate allowance per person: no one eats into a colleague's", "80 web searches a day, per person", "Pix or card, in reais, for as many people as you need"], cta: "Get Business" },
     ],
     perSeat: "per person",
     compara: {
@@ -416,7 +416,7 @@ const en: Copy = {
       { q: "What is Aura?", a: "Aura is an AI assistant that brings several models, such as GPT, Claude, Gemini, Grok, Llama and Mistral, into a single subscription. It automatically picks the best AI for each question and shows which one answered." },
       { q: "How is Aura different from ChatGPT?", a: "ChatGPT only uses OpenAI's models. Aura uses models from six different companies, picks the best one for each task, lets you compare up to three answers side by side and warns you when the models disagree." },
       { q: "How does Aura choose which AI answers?", a: "Aura reads the request and identifies the type of task (code, reasoning, quick question, long text). It then picks the model most likely to get that kind of task right. The reason appears in the answer's X-ray." },
-      { q: "How much does Aura cost?", a: "Aura has a free plan to get started. Pro costs R$ 109.90 per month, or R$ 99.90 per month billed yearly, and includes about 240 top-model messages and 600 in total each month. Business costs R$ 169.90 per person per month, or R$ 149.90 billed yearly, with about 380 top-model messages and 1,000 in total. Both plans include Studio credits every month (30 on Pro, 40 per person on Business) for images and videos, plus Aura Code. For comparison, ChatGPT Plus alone costs about R$ 110 per month." },
+      { q: "How much does Aura cost?", a: "Aura has a free plan to get started. Pro costs R$ 109.90 per month, or R$ 99.90 per month billed yearly, and includes about 400 Aura Auto messages and 1,300 in total each month. Business costs R$ 169.90 per person per month, or R$ 149.90 billed yearly, with about 650 Aura Auto messages and 2,000 in total. Both plans include Studio credits every month (30 on Pro, 40 per person on Business) for images and videos, plus Aura Code. For comparison, ChatGPT Plus alone costs about R$ 100 per month." },
       { q: "Can I pay with Pix?", a: "Yes. You can pay with Pix or credit card, in Brazilian reais, right on the site. Pix payments are approved instantly." },
       { q: "Does Aura have a guarantee?", a: "Yes: a 7-day guarantee. If you don't like it in the first 7 days, we refund what you paid, no questions asked." },
       { q: "Can I cancel anytime?", a: "Yes. There's no lock-in. And within the first 7 days, if it's not for you, we refund what you paid." },

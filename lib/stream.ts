@@ -15,6 +15,8 @@ export interface MetaEvent {
   category: string;
   reason: string;
   mode: "auto" | "fast" | "think" | "manual";
+  /** Dificuldade da mensagem no Aura Auto. */
+  nivel?: "leve" | "medio" | "top";
   model: ModelInfo;
   needsWeb: boolean;
   fallback: boolean;

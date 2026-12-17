@@ -9,7 +9,15 @@ import { enderecoServico } from "./simulacao";
 export interface ORMessage {
   role: "system" | "user" | "assistant";
   content: string;
+  /** Fotos para a IA ver (data:image/...;base64,...), só em mensagens "user". */
+  imagens?: string[];
 }
+
+/** Formato da OpenRouter: com fotos, o conteúdo vira uma lista de partes. */
+const paraEnvio = (m: ORMessage) =>
+  m.imagens?.length
+    ? { role: m.role, content: [{ type: "text", text: m.content }, ...m.imagens.map((url) => ({ type: "image_url", image_url: { url } }))] }
+    : { role: m.role, content: m.content };
 
 export interface ORUsage {
   prompt_tokens?: number;
@@ -18,7 +26,7 @@ export interface ORUsage {
   cost?: number;
 }
 
-export type ORStreamEvent = { type: "delta"; text: string } | { type: "usage"; usage: ORUsage } | { type: "fontes"; fontes: { url: string; titulo: string }[] };
+export type ORStreamEvent = { type: "delta"; text: string } | { type: "fim"; motivo: string } | { type: "usage"; usage: ORUsage } | { type: "fontes"; fontes: { url: string; titulo: string }[] };
 
 export type ORErrorCode =
   | "not_configured"
@@ -140,7 +148,7 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
       },
       body: JSON.stringify({
         model: opts.model,
-        messages: opts.messages,
+        messages: opts.messages.map(paraEnvio),
         stream: true,
         max_tokens: maxTokens,
         temperature: opts.temperature ?? 0.7,
@@ -230,6 +238,8 @@ export async function* streamCompletion(opts: StreamOptions): AsyncGenerator<ORS
               .map((a) => ({ url: String(a.url_citation!.url).slice(0, 500), titulo: String(a.url_citation!.title ?? "").slice(0, 200) }));
             if (fontes.length) yield { type: "fontes", fontes };
           }
+          const motivo = json.choices?.[0]?.finish_reason;
+          if (typeof motivo === "string" && motivo) yield { type: "fim", motivo };
           if (json.usage && typeof json.usage === "object") yield { type: "usage", usage: json.usage };
         }
       }

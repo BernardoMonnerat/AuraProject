@@ -10,7 +10,7 @@
  */
 import "server-only";
 import { completar, extrairJson } from "./ia-simples";
-import { getModel, type AuraModel } from "./models";
+import { getModel, type AuraModel, type Nivel } from "./models";
 import { serverEnv } from "./env";
 import { log } from "./log";
 
@@ -18,6 +18,8 @@ export type Pergunta = { pergunta: string; opcoes: string[] };
 export type Entendimento = {
   /** Pedido grande (documento, plano, campanha, código, conteúdo longo): ganha revisão. */
   grande: boolean;
+  /** Dificuldade real do pedido: escolhe uma IA leve, média ou top no Aura Auto. */
+  nivel: Nivel | null;
   /** Uma frase, na língua da pessoa, dizendo o que a Aura entendeu. */
   entendi: string;
   /** Briefing completo para a IA que vai responder (em inglês, que todas seguem melhor). */
@@ -46,8 +48,9 @@ export function precisaDeEquipe(prompt: string): boolean {
 const SISTEMA_INTERPRETE = `You are the interpreter on Aura's AI team. People write short, vague requests; your job is to understand what they really want and brief the AI that will answer, so a simple request gets an excellent result.
 
 Return ONLY JSON:
-{"grande": boolean, "entendi": string, "briefing": string, "criterios": string[], "perguntas": [{"pergunta": string, "opcoes": string[]}]}
+{"nivel": "leve" | "medio" | "top", "grande": boolean, "entendi": string, "briefing": string, "criterios": string[], "perguntas": [{"pergunta": string, "opcoes": string[]}]}
 
+- "nivel": how hard the request really is, so the cheapest AI that does it very well is used. "leve": facts, definitions, chit-chat, translations, spelling, short rewrites, captions, simple math, short how-tos. "medio": everyday work such as emails, posts, summaries, explanations, normal code, ordinary plans. "top": only when a weaker AI would likely get it wrong or shallow: legal or financial analysis, hard debugging or system design, long multi-part deliverables, advanced math or science, high-stakes decisions. When torn between two levels, pick the lower one.
 - "grande": true when the person wants something substantial to be built or written (document, plan, strategy, campaign, proposal, contract, course, code/app, long text, list of many items, analysis). false for quick questions, facts, chit-chat, short rewrites.
 - "entendi": ONE short sentence in the user's language, starting with a verb, saying what will be delivered (e.g. "Criar um plano de marketing de 90 dias para uma doceria em bairro."). No flattery.
 - "briefing": in English, 80-220 words, for the answering AI: the real goal; the likely audience; the best format and structure (sections, tables, steps, code files); the depth and length that fit; tone; the language of the answer (the user's language); reasonable assumptions for anything missing, stated as assumptions; what would make the result excellent instead of generic (concrete numbers, examples, next steps, ready-to-use text). Never change what the user asked for.
@@ -62,7 +65,7 @@ export async function entenderPedido(p: {
   signal?: AbortSignal;
 }): Promise<Entendimento | null> {
   if (!disponivel()) return null;
-  const m = getModel("gemini-flash") ?? getModel("gpt-mini");
+  const m = getModel("gpt-mini") ?? getModel("gemini-flash"); // a mais barata: roda em quase toda mensagem
   if (!m) return null;
   const contexto = p.historico
     .slice(-6)
@@ -96,6 +99,7 @@ export async function entenderPedido(p: {
         : [];
     return {
       grande,
+      nivel: j.nivel === "leve" || j.nivel === "medio" || j.nivel === "top" ? j.nivel : null,
       entendi: String(j.entendi ?? "").trim().slice(0, 200),
       briefing: j.briefing.trim().slice(0, 2500),
       criterios: Array.isArray(j.criterios) ? j.criterios.filter((c) => typeof c === "string").slice(0, 6).map((c) => String(c).slice(0, 200)) : [],

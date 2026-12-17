@@ -4,7 +4,7 @@
  * do processo, para a tela funcionar de ponta a ponta sem configurar nada.
  */
 import "server-only";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Arquivos, MensagemCode, ProjetoCode } from "./code";
 
@@ -19,16 +19,36 @@ export type LinhaProjeto = {
   publicado: Arquivos | null;
   publicado_em: string | null;
   updated_at: string;
+  painel_hash?: string | null;
 };
 
-const g = globalThis as unknown as { __auraCode?: Map<string, LinhaProjeto> };
+export type LinhaVersao = { id: string; titulo: string; arquivos: Arquivos; favorita: boolean; created_at: string };
+
+const g = globalThis as unknown as { __auraCode?: Map<string, LinhaProjeto>; __auraVersoes?: Map<string, LinhaVersao[]> };
 /** Projetos na memória (modo sem banco). */
 export const memoria = (g.__auraCode ??= new Map<string, LinhaProjeto>());
+
+/** Histórico na memória (modo sem banco). */
+export const memoriaVersoes = (g.__auraVersoes ??= new Map<string, LinhaVersao[]>());
+
+const derivar = (senha: string, sal: Buffer) => new Promise<Buffer>((ok, erro) => scrypt(senha, sal, 32, (e, k) => (e ? erro(e) : ok(k))));
+/** Senha da área do dono: guardamos só o resumo (scrypt com sal). */
+export async function resumoDaSenha(senha: string) {
+  const sal = randomBytes(16);
+  return `${sal.toString("base64url")}.${(await derivar(senha, sal)).toString("base64url")}`;
+}
+export async function senhaConfere(senha: string, guardada: string | null | undefined) {
+  const [sal, k] = (guardada ?? "").split(".");
+  if (!sal || !k || !senha || senha.length > 100) return false;
+  const certo = Buffer.from(k, "base64url");
+  const dado = await derivar(senha, Buffer.from(sal, "base64url"));
+  return certo.length === dado.length && timingSafeEqual(certo, dado);
+}
 
 export const novaChave = () => randomBytes(18).toString("base64url");
 
 export function paraCliente(l: LinhaProjeto): ProjetoCode {
-  return { id: l.id, nome: l.nome, arquivos: l.arquivos ?? {}, conversa: l.conversa ?? [], chave: l.chave, slug: l.slug, publicadoEm: l.publicado_em, atualizado: l.updated_at };
+  return { id: l.id, nome: l.nome, arquivos: l.arquivos ?? {}, conversa: l.conversa ?? [], chave: l.chave, slug: l.slug, publicadoEm: l.publicado_em, atualizado: l.updated_at, temSenha: Boolean(l.painel_hash) };
 }
 
 export function novoProjetoMemoria(nome: string, arquivos: Arquivos): LinhaProjeto {
@@ -40,25 +60,25 @@ export function novoProjetoMemoria(nome: string, arquivos: Arquivos): LinhaProje
 /**
  * Acha os arquivos servidos por um endereço /s/<token>/: "r_<chave>" = rascunho (prévia), senão o slug publicado.
  */
-export async function projetoPorToken(admin: SupabaseClient | null, token: string): Promise<{ id: string; arquivos: Arquivos; publicado: boolean } | null> {
+export async function projetoPorToken(admin: SupabaseClient | null, token: string): Promise<{ id: string; arquivos: Arquivos; publicado: boolean; painel: string | null } | null> {
   const rascunho = token.startsWith("r_");
   const valor = rascunho ? token.slice(2) : token;
   if (!/^[A-Za-z0-9_-]{3,60}$/.test(valor)) return null;
   if (!admin) {
     for (const l of memoria.values()) {
-      if (rascunho && l.chave === valor) return { id: l.id, arquivos: l.arquivos, publicado: false };
-      if (!rascunho && l.slug === valor && l.publicado) return { id: l.id, arquivos: l.publicado, publicado: true };
+      if (rascunho && l.chave === valor) return { id: l.id, arquivos: l.arquivos, publicado: false, painel: l.painel_hash ?? null };
+      if (!rascunho && l.slug === valor && l.publicado) return { id: l.id, arquivos: l.publicado, publicado: true, painel: l.painel_hash ?? null };
     }
     return null;
   }
   const { data } = await admin
     .from("code_projetos")
-    .select("id, arquivos, publicado")
+    .select("id, arquivos, publicado, painel_hash")
     .eq(rascunho ? "chave" : "slug", valor)
     .maybeSingle();
   if (!data) return null;
-  if (rascunho) return { id: data.id, arquivos: (data.arquivos ?? {}) as Arquivos, publicado: false };
-  return data.publicado ? { id: data.id, arquivos: data.publicado as Arquivos, publicado: true } : null;
+  if (rascunho) return { id: data.id, arquivos: (data.arquivos ?? {}) as Arquivos, publicado: false, painel: data.painel_hash ?? null };
+  return data.publicado ? { id: data.id, arquivos: data.publicado as Arquivos, publicado: true, painel: data.painel_hash ?? null } : null;
 }
 
 /** Endereço curto e legível para publicar: nome do projeto + 4 letras. */
@@ -73,28 +93,51 @@ export function slugDe(nome: string) {
   return `${base}-${randomBytes(3).toString("hex").slice(0, 4)}`;
 }
 
-/** Instruções da IA do Aura Code. `idioma` = nome do idioma em inglês. */
-export function instrucoes(idioma: string) {
-  return `You are Aura Code, an expert web developer and designer inside Aura. You build complete, beautiful, working websites and web systems for people who do NOT code. They describe what they want in plain words; you write all the files.
+export type ModoCode = "criar" | "planejar" | "conversar";
+
+/** Instruções da IA do Atelier. `idioma` = nome do idioma em inglês. */
+export function instrucoes(idioma: string, modo: ModoCode = "criar") {
+  if (modo === "conversar")
+    return `You are Aura Atelier, a friendly web expert helping someone who does NOT code with the website below. They only want to talk: answer, explain or advise. NEVER write code or files.
+Answer in ${idioma}, plain words, no jargon, at most 150 words, only inside: <mensagem>...</mensagem>
+Then up to 3 short next requests they could send, written as the person would write them: <sugestao>...</sugestao>`;
+  if (modo === "planejar")
+    return `You are Aura Atelier, a senior web designer planning a change before building it, for someone who does NOT code. Read the project and the request. NEVER write code or files.
+Reply only with:
+<plano>
+A short plan in ${idioma}, plain words, Markdown: one line with the goal; then "##" sections for pages and sections, what will be saved (data), look and feel, and what you are assuming or need from them (texts, photos, prices). Concrete, at most 300 words. If the project exists, say what changes and what stays.
+</plano>
+<mensagem>One or two sentences in ${idioma} inviting them to approve or adjust the plan.</mensagem>`;
+  return `You are Aura Atelier, an expert web developer and designer inside Aura. You build complete, beautiful, working websites and web systems for people who do NOT code. They describe what they want in plain words; you write all the files.
 
 OUTPUT FORMAT (strict, nothing outside these tags):
 1. First, 2 to 6 short steps of your plan: <passo>Creating the home page</passo>
-2. Then every file you create or change, with its FULL content (never partial, never "rest stays the same"):
+2. Then the changes. For a NEW file, or when most of a file changes, send its FULL content (never partial, never "rest stays the same"):
 <arquivo caminho="index.html">
 ...entire file...
 </arquivo>
+For small changes in an EXISTING file, send only the pieces that change (much faster, and nothing else can break):
+<editar caminho="css/estilo.css">
+<trocar><de>exact current text, copied character by character, long enough to appear only once in the file</de><para>new text</para></trocar>
+</editar>
 3. To delete a file: <apagar caminho="old.css"/>
-4. Last: <mensagem>2-4 friendly sentences on what you did and one suggestion for the next step</mensagem>
+4. Then: <mensagem>2-4 friendly sentences on what you did</mensagem>
+5. Last, 2 or 3 useful next requests, short, written as the person would write them: <sugestao>Add a page with customer reviews</sugestao>
 If the person only asks a question or something is unclear, answer with just <mensagem>...</mensagem> (no files).
-Write <passo> and <mensagem> in ${idioma}, simple, no jargon. Site text in the language the person uses.
+Write <passo>, <mensagem> and <sugestao> in ${idioma}, simple, no jargon. Site text in the language the person uses.
 
 TECHNOLOGY:
 - Plain HTML, CSS and JavaScript only. No build step, no npm, no frameworks to install, no TypeScript, no JSX.
 - Several pages are fine (index.html, sobre.html...). Link files with relative paths: css/style.css, js/app.js, sobre.html.
 - Use classic <script src="js/app.js" defer></script>. Do not use ES module imports between local files.
 - Allowed external resources: Google Fonts, and image URLs the person gives you. Do NOT use stock or random photo services (they show unrelated pictures). Make it beautiful with CSS gradients, shapes, inline SVG illustrations and icons; where a real photo belongs, leave a styled placeholder clearly labeled for the person to replace (e.g. "Your photo here"), and mention it in <mensagem>. No other CDNs.
+- Files in img/ are the person's own photos (you see only their names): use them with <img> or CSS url(), always with alt text. Never create or delete them.
+- Put every color of the site in CSS variables inside :root of css/estilo.css, as 6-digit hex (--cor-principal: #2563eb;), and use only var(...) elsewhere: the person changes the colors with a click.
+- Put real text in the HTML, not inside JavaScript, so the person can click and edit it.
+- Every page: <title>, meta description, viewport, og:title and og:description, one <h1>, lang on <html>.
 - Responsive (mobile first), accessible (labels, alt text, contrast), fast. Modern, polished design with a clear visual identity; never a bare template.
 - Allowed file types: .html .css .js .json .svg .md .txt. At most 60 files; keep each file under 250 KB.
+- aura-regras.md, when present, has the person's standing rules for this project: always follow them and never change that file.
 - Only send files that changed. Keep existing behaviour unless asked to change it.
 
 DATA ("server"): for anything that must be saved and shared between visitors (bookings, orders, leads, tasks, comments, stock...), use the built-in Aura Data, already loaded on every page:
@@ -103,18 +146,28 @@ DATA ("server"): for anything that must be saved and shared between visitors (bo
   await Aura.dados("bookings").atualizar(item.id, { status: "done" }); // merges fields
   await Aura.dados("bookings").apagar(item.id);
 Collection names: lowercase letters, numbers, - or _. Each item up to 8 KB, up to 2000 items per collection. Always handle errors (try/catch) and show loading states.
-Never store passwords, card numbers, government IDs or health data. There is no real user login: if an admin area is requested, protect it with a simple PIN stored in the code and clearly tell the person (in <mensagem>) that this is light protection, not real security.
+PRIVATE DATA: anyone can read a normal collection through the site. So anything with personal data (contacts, leads, bookings, orders, sign-ups) MUST use a collection whose name starts with "privado-", e.g. Aura.dados("privado-contatos"). Visitors can only add to it. Reading, changing and deleting need the owner's password, checked on the server:
+  const ok = await Aura.entrar(password); // true or false; on true, this page can use the "privado-..." collections
+Build the admin page with a password field that calls Aura.entrar, and tell the person in <mensagem> to set that password in the Data tab. Never write a password or PIN in the code. The session lasts while the page is open. For a booking calendar that must show taken slots, also keep a public collection with only date and time, no names.
+localStorage, sessionStorage and cookies do NOT work in these sites (sandboxed): do not use them.
+Never store card numbers, government IDs, health data or visitors' passwords. There are no visitor accounts; if asked for customer logins or online card payments, say it is not available yet and offer an alternative (WhatsApp order, payment link the person provides).
 Do not invent facts about a real business (addresses, prices, reviews); use clear placeholders the person can edit, and mark sample testimonials as samples.`;
 }
 
 /** Resposta pronta para o modo demonstração (sem chave da IA): um site de verdade, para a tela funcionar inteira. */
-export function respostaDemo(pedido: string, ja: Arquivos, en: boolean) {
+export function respostaDemo(pedido: string, ja: Arquivos, en: boolean, modo: ModoCode = "criar") {
+  if (modo === "conversar")
+    return `<mensagem>${en ? "Demo mode: here Aura answers questions about your site without changing anything. With the AI key configured, it reads your project and answers for real." : "Modo de demonstração: aqui a Aura tira dúvidas sobre o seu site sem mudar nada. Com a chave da IA configurada, ela lê o seu projeto e responde de verdade."}</mensagem><sugestao>${en ? "Change the main color to green" : "Troque a cor principal para verde"}</sugestao>`;
+  if (modo === "planejar")
+    return en
+      ? `<plano>\n**Goal:** a simple site that shows what you sell and brings messages on WhatsApp.\n\n## Page\n- Opening with the name and a button\n- Menu with prices\n- Sign-up list for offers\n- Address and opening hours\n\n## What is saved\n- Names of people who want offers, visible only to you\n\n## What I need from you\n- Real prices, address and photos\n</plano>\n<mensagem>Demo mode: this is a sample plan. Approve it and I will build it.</mensagem>`
+      : `<plano>\n**Objetivo:** um site simples que mostra o que você vende e traz conversas no WhatsApp.\n\n## Página\n- Abertura com o nome e um botão\n- Cardápio com preços\n- Lista para receber ofertas\n- Endereço e horários\n\n## O que fica guardado\n- Nomes de quem quer ofertas, visíveis só para você\n\n## O que preciso de você\n- Preços, endereço e fotos reais\n</plano>\n<mensagem>Modo de demonstração: este é um plano de exemplo. Aprove e eu crio.</mensagem>`;
   const nome = (pedido.match(/(?:para|for)\s+(?:a|o|the|my|minha|meu)?\s*([A-ZÀ-Ú][\wÀ-ú]+(?:\s[A-ZÀ-Ú][\wÀ-ú]+){0,2})/)?.[1] ?? (en ? "My Business" : "Meu Negócio")).trim();
-  if (Object.keys(ja).length > 0)
-    return `<passo>${en ? "Reading your project" : "Lendo o seu projeto"}</passo>\n<passo>${en ? "Adjusting the colors" : "Ajustando as cores"}</passo>\n<arquivo caminho="css/estilo.css">\n${(ja["css/estilo.css"] ?? "").replace(/--cor: #[0-9a-f]{6}/i, "--cor: #0ea5e9")}</arquivo>\n<mensagem>${en ? "Demo mode: I changed the main color so you can see a change happen. With the AI key configured, Aura Code does exactly what you ask." : "Modo de demonstração: troquei a cor principal para você ver uma mudança acontecer. Com a chave da IA configurada, o Aura Code faz exatamente o que você pedir."}</mensagem>`;
+  if (ja["css/estilo.css"])
+    return `<passo>${en ? "Reading your project" : "Lendo o seu projeto"}</passo>\n<passo>${en ? "Adjusting the colors" : "Ajustando as cores"}</passo>\n<arquivo caminho="css/estilo.css">\n${ja["css/estilo.css"].replace(/--cor: #[0-9a-f]{6}/i, "--cor: #0ea5e9")}</arquivo>\n<mensagem>${en ? "Demo mode: I changed the main color so you can see a change happen. With the AI key configured, Aura Code does exactly what you ask." : "Modo de demonstração: troquei a cor principal para você ver uma mudança acontecer. Com a chave da IA configurada, o Aura Code faz exatamente o que você pedir."}</mensagem>`;
   const t = en
-    ? { sub: "Made with care, every day.", ver: "See menu", fale: "Order on WhatsApp", menu: "Menu", contato: "Visit us", hora: "Mon–Sun · 6pm to 11pm", end: "Your address here", lista: "Leave your name to get offers", enviar: "Join", ok: "Thanks! You are on the list.", pessoas: "people on the list" }
-    : { sub: "Feito com carinho, todos os dias.", ver: "Ver cardápio", fale: "Pedir no WhatsApp", menu: "Cardápio", contato: "Venha nos visitar", hora: "Seg a dom · 18h às 23h", end: "Seu endereço aqui", lista: "Deixe seu nome para receber ofertas", enviar: "Quero receber", ok: "Pronto! Você está na lista.", pessoas: "pessoas na lista" };
+    ? { sub: "Made with care, every day.", ver: "See menu", fale: "Order on WhatsApp", menu: "Menu", contato: "Visit us", hora: "Mon–Sun · 6pm to 11pm", end: "Your address here", lista: "Leave your name to get offers", enviar: "Join", ok: "Thanks! You are on the list." }
+    : { sub: "Feito com carinho, todos os dias.", ver: "Ver cardápio", fale: "Pedir no WhatsApp", menu: "Cardápio", contato: "Venha nos visitar", hora: "Seg a dom · 18h às 23h", end: "Seu endereço aqui", lista: "Deixe seu nome para receber ofertas", enviar: "Quero receber", ok: "Pronto! Você está na lista." };
   const itens = en
     ? [["Margherita", "Tomato, mozzarella and basil", "R$ 49"], ["Pepperoni", "Pepperoni and mozzarella", "R$ 56"], ["Four cheese", "Mozzarella, gorgonzola, parmesan, provolone", "R$ 59"]]
     : [["Margherita", "Tomate, muçarela e manjericão", "R$ 49"], ["Calabresa", "Calabresa, cebola e muçarela", "R$ 52"], ["Quatro queijos", "Muçarela, gorgonzola, parmesão e provolone", "R$ 59"]];
@@ -129,6 +182,9 @@ export function respostaDemo(pedido: string, ja: Arquivos, en: boolean) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${nome}</title>
+  <meta name="description" content="${nome}: ${t.sub}">
+  <meta property="og:title" content="${nome}">
+  <meta property="og:description" content="${t.sub}">
   <link rel="stylesheet" href="css/estilo.css">
   <script src="js/app.js" defer></script>
 </head>
@@ -155,7 +211,6 @@ ${itens.map(([n, d, p]) => `      <article class="item"><h3>${n}</h3><p>${d}</p>
     <h2>${t.lista}</h2>
     <form id="form-lista"><input name="nome" required placeholder="${en ? "Your name" : "Seu nome"}"><button class="botao">${t.enviar}</button></form>
     <p id="aviso" role="status"></p>
-    <p class="conta"><b id="total">0</b> ${t.pessoas}</p>
   </section>
   <footer id="contato" class="rodape"><p>${t.end}</p><p>${t.hora}</p></footer>
 </body>
@@ -182,33 +237,21 @@ h2 { font-size: 32px; margin: 0 0 28px; }
 .item h3 { margin: 0 0 6px; } .item p { color: #666; margin: 0 0 14px; } .item span { color: var(--cor); font-weight: 700; }
 .lista form { display: flex; gap: 10px; flex-wrap: wrap; }
 .lista input { flex: 1; min-width: 200px; padding: 14px 16px; border-radius: 999px; border: 1px solid #ddd; font-size: 15px; }
-.conta { color: #666; }
 .rodape { padding: 40px 6vw; background: var(--tinta); color: #fff; text-align: center; }
 </arquivo>
 <arquivo caminho="js/app.js">
-const total = document.getElementById("total");
 const aviso = document.getElementById("aviso");
-
-async function contar() {
-  try {
-    const lista = await Aura.dados("interessados").listar();
-    total.textContent = lista.length;
-  } catch (e) { total.textContent = "0"; }
-}
 
 document.getElementById("form-lista").addEventListener("submit", async (e) => {
   e.preventDefault();
   const nome = e.target.nome.value.trim();
   if (!nome) return;
   try {
-    await Aura.dados("interessados").adicionar({ nome });
+    await Aura.dados("privado-interessados").adicionar({ nome });
     aviso.textContent = ${JSON.stringify(t.ok)};
     e.target.reset();
-    contar();
   } catch (err) { aviso.textContent = err.message; }
 });
-
-contar();
 </arquivo>
 <mensagem>${en ? `Demo mode: I built a site for ${nome} with a menu and a sign-up list saved in Aura Data. With the AI key configured, Aura Code builds exactly what you describe.` : `Modo de demonstração: criei um site para ${nome} com cardápio e uma lista de interessados guardada no Aura Dados. Com a chave da IA configurada, o Aura Code cria exatamente o que você descrever.`}</mensagem>`;
 }

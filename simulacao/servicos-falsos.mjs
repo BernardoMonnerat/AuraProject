@@ -44,6 +44,7 @@ function tipoDaChamada(mensagens) {
   if (sis.startsWith("You are the reviewer on Aura's AI team")) return "revisor";
   if (sis.startsWith("You are a short-form video director")) return "roteiro";
   if (sis.startsWith("You compare answers from different AI models")) return "divergencia";
+  if (sis.startsWith("You are Aura Atelier")) return sis.includes("planning a change") ? "atelier-plano" : sis.includes("They only want to talk") ? "atelier-conversa" : "atelier";
   return "chat";
 }
 
@@ -94,6 +95,12 @@ function textoDaResposta(tipo, mensagens, modelo) {
         conferir: "Confira o valor numa fonte oficial.",
       });
     }
+    case "atelier-plano":
+      return "<plano>\n**Objetivo:** site simulado.\n\n## Página\n- Abertura com botão\n- Formulário de contato\n</plano>\n<mensagem>Plano simulado. Aprove para criar.</mensagem>";
+    case "atelier-conversa":
+      return "<mensagem>Resposta simulada sobre o seu site, sem mudar nada.</mensagem><sugestao>Troque a cor principal</sugestao>";
+    case "atelier":
+      return respostaAtelier(pedido);
     case "roteiro":
     case "roteiro-revisor":
       return JSON.stringify({
@@ -110,6 +117,35 @@ function textoDaResposta(tipo, mensagens, modelo) {
       return `**Resposta simulada** do modelo \`${modelo}\`.\n\nVocê pediu: "${curto}".\n\n- Este texto vem do OpenRouter falso da simulação.\n- Ele é determinístico, para os testes conferirem.\n\nFim da resposta simulada.`;
     }
   }
+}
+
+/** Aura Atelier falso: cria um site com área do dono na primeira vez; depois, muda por trecho. */
+function respostaAtelier(pedido) {
+  const existe = pedido.includes('<arquivo caminho="index.html">');
+  if (pedido.includes("trecho-que-nao-existe"))
+    return '<passo>Tentando</passo><editar caminho="css/estilo.css"><trocar><de>isto nao existe no arquivo</de><para>x</para></trocar></editar><mensagem>Tentei.</mensagem>';
+  if (pedido.includes("erro-de-proposito"))
+    return '<passo>Colocando um erro</passo><editar caminho="index.html"><trocar><de></body></de><para><script>funcaoQueNaoExiste()</script>\n</body></para></trocar></editar><mensagem>Feito.</mensagem>';
+  if (existe)
+    return '<passo>Trocando a cor</passo><editar caminho="css/estilo.css"><trocar><de>--cor: #2563eb;</de><para>--cor: #16a34a;</para></trocar></editar><mensagem>Troquei a cor principal para verde.</mensagem><sugestao>Adicione depoimentos</sugestao><sugestao>Mude o título</sugestao>';
+  const cabeca = (titulo) =>
+    `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${titulo}</title>\n<meta name="description" content="Site de teste da simulação do Aura Atelier.">\n<meta property="og:title" content="${titulo}">\n<meta property="og:description" content="Site de teste.">\n<link rel="stylesheet" href="css/estilo.css">\n</head>\n`;
+  return [
+    "<passo>Montando a página</passo>",
+    '<arquivo caminho="index.html">',
+    cabeca("Padaria Teste") +
+      '<body>\n<header><h1 id="titulo">Padaria Teste</h1><p class="sub">Pão quentinho todo dia</p></header>\n<main>\n<a class="botao" href="admin.html">Área do dono</a>\n<form id="form-contato"><input name="nome" placeholder="Nome" required><button>Enviar</button></form>\n<p id="ok"></p>\n</main>\n<script>\ndocument.getElementById("form-contato").addEventListener("submit", async (e) => {\n  e.preventDefault();\n  await Aura.dados("privado-contatos").adicionar({ nome: e.target.nome.value });\n  document.getElementById("ok").textContent = "Recebido!";\n});\n</script>\n</body>\n</html>',
+    "</arquivo>",
+    '<arquivo caminho="admin.html">',
+    cabeca("Área do dono") +
+      '<body>\n<h1>Área do dono</h1>\n<form id="entrar"><input type="password" name="senha"><button>Entrar</button></form>\n<ul id="lista"></ul>\n<script>\ndocument.getElementById("entrar").addEventListener("submit", async (e) => {\n  e.preventDefault();\n  const ok = await Aura.entrar(e.target.senha.value);\n  if (!ok) return (document.getElementById("lista").textContent = "Senha incorreta");\n  const itens = await Aura.dados("privado-contatos").listar();\n  document.getElementById("lista").innerHTML = itens.map((i) => "<li>" + i.nome + "</li>").join("");\n});\n</script>\n</body>\n</html>',
+    "</arquivo>",
+    '<arquivo caminho="css/estilo.css">',
+    ":root {\n  --cor: #2563eb;\n  --fundo: #ffffff;\n}\nbody { font-family: sans-serif; background: var(--fundo); }\nh1 { color: var(--cor); }\n.botao { background: var(--cor); color: #fff; padding: 8px 12px; }\n",
+    "</arquivo>",
+    "<mensagem>Criei o site da padaria com formulário de contato e área do dono.</mensagem>",
+    "<sugestao>Adicione o cardápio</sugestao>",
+  ].join("\n");
 }
 
 /** Divide o texto em N pedaços (o último pedaço do stream leva o usage). */
@@ -162,6 +198,7 @@ async function tratarOpenRouter(req, res, rota) {
     stream: !!b.stream,
     caracteresPrompt: caracteres,
     mensagens: mensagens.length,
+    imagens: mensagens.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.filter((x) => x?.type === "image_url").length : 0), 0),
     max_tokens: b.max_tokens,
     web: Array.isArray(b.plugins) && b.plugins.some((p) => p?.id === "web"),
     referer: req.headers["http-referer"] ?? null,

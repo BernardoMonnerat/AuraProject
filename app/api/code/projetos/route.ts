@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: { "Cache-Control": "no-store" } });
-const CAMPOS = "id, user_id, nome, arquivos, conversa, chave, slug, publicado, publicado_em, updated_at";
+const CAMPOS = "id, user_id, nome, arquivos, conversa, chave, slug, publicado, publicado_em, updated_at, painel_hash";
 
 /** Projetos do Aura Code: GET lista os da conta, POST cria um novo ({ nome, arquivos? }). */
 export async function GET() {

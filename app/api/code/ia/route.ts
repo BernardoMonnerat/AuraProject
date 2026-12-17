@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getModel } from "@/lib/models";
+import { getModel, nivelDaIa, type AuraModel, type Nivel } from "@/lib/models";
+import { nivelDaTarefa } from "@/lib/router";
 import { OpenRouterError, streamCompletion, type ORMessage } from "@/lib/openrouter";
 import { serverEnv } from "@/lib/env";
 import { hit } from "@/lib/ratelimit";
@@ -9,8 +10,9 @@ import { isRecord } from "@/lib/validate";
 import { planoDaConta } from "@/lib/plano-conta";
 import { somarCustoGratis } from "@/lib/visitante";
 import { limitesDaConta, limitesDeRitmo } from "@/app/api/chat/limites";
-import { arquivosValidos, LIMITES_CODE, tamanhoProjeto, type Arquivos } from "@/lib/code";
-import { instrucoes, respostaDemo } from "@/lib/code-servidor";
+import { ARQUIVO_REGRAS, arquivosValidos, ehImagem, LIMITES_CODE, tamanhoTexto, type Arquivos } from "@/lib/code";
+import { ESTILOS, IA_CODIGO } from "@/lib/atelier";
+import { instrucoes, respostaDemo, type ModoCode } from "@/lib/code-servidor";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -31,18 +33,46 @@ function chaveIa() {
   }
 }
 
-/** O projeto inteiro em texto, para a IA ler. */
+/** O projeto inteiro em texto, para a IA ler. Fotos vão só pelo nome (o conteúdo não serve para a IA). */
 function projetoEmTexto(a: Arquivos) {
   const nomes = Object.keys(a).sort();
   if (!nomes.length) return "The project is empty: create it from scratch.";
-  return `Current project files (${nomes.length}):\n` + nomes.map((n) => `<arquivo caminho="${n}">\n${a[n]}</arquivo>`).join("\n");
+  const fotos = nomes.filter(ehImagem);
+  const texto = nomes.filter((n) => !ehImagem(n));
+  return (
+    `Current project files (${nomes.length}):\n` +
+    texto.map((n) => `<arquivo caminho="${n}">\n${a[n]}</arquivo>`).join("\n") +
+    (fotos.length ? `\nThe person's photos in the project (use these paths): ${fotos.join(", ")}` : "")
+  );
+}
+
+const ESCOLHIVEIS = new Set<string>(Object.values(IA_CODIGO).flat());
+
+/**
+ * Aura Auto no Atelier: conversar e pedidos pequenos vão para uma IA leve; criar e mudar o site, para uma intermediária;
+ * sistemas grandes, ou quando a mesma correção falhou, para a top. A pessoa também pode escolher a IA.
+ */
+function nivelDoPedido(pedido: string, modo: ModoCode, vazio: boolean, tentativa: boolean): Nivel {
+  if (tentativa) return "top";
+  if (modo === "conversar") return "leve";
+  const n = nivelDaTarefa(pedido, "coding");
+  if (n === "top" || /\b(sistema|painel|admin|loja|login|agenda|agendamento|kanban|dashboard|system|store|booking)\b/i.test(pedido) && pedido.length > 280) return "top";
+  if (!vazio && pedido.length < 70 && /\b(cor|cores|fonte|texto|título|titulo|botão|botao|tamanho|maior|menor|negrito|color|font|text|title|button|bigger|smaller|bold)\b/i.test(pedido)) return "leve";
+  return "medio";
+}
+
+/** Até 3 fotos, cada uma até ~1,4 MB em data:image (o navegador já reduz antes). */
+function fotosValidas(x: unknown): string[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter((f): f is string => typeof f === "string" && f.length < 1_400_000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(f)).slice(0, 3);
 }
 
 /**
- * Pedido ao Aura Code: { pedido, arquivos, conversa: [{ papel, texto }], lang, aberto? }.
+ * Pedido ao Atelier: { pedido, arquivos, conversa: [{ papel, texto }], lang, aberto?, modo?, ia?, fotos?, selecionado?, estilo?, tentativa? }.
  * Responde em linhas JSON: { t: "texto", d } enquanto a IA escreve e { t: "fim", modelo } no final, ou { t: "erro", code }.
  * Mesmas regras do chat (plano, cotas do dia e do mês, ritmo); o custo entra no registro com kind "code".
- * IA: Claude Fable (id "claude-sonnet") nos planos pagos (cai para o Claude Haiku quando a cota das IAs top do mês acaba) e Claude Haiku no grátis.
+ * IA: Aura Auto escolhe leve, intermediária ou top pelo pedido (nivelDoPedido), ou a que a pessoa escolheu. As premium
+ * só com plano pago e cota do mês; sem cota, cai para a leve da mesma empresa. Resposta cortada por tamanho continua sozinha (até 2 vezes).
  */
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -50,15 +80,21 @@ export async function POST(req: Request) {
   if (!isJson(req)) return erro("formato", 415);
   if (!hit(`code-ia:${ip}`, 12, 60_000).ok) return erro("devagar", 429);
 
-  const corpo = await lerJson(req, LIMITES_CODE.bytesProjeto + 80_000);
+  const corpo = await lerJson(req, LIMITES_CODE.bytesProjeto + 4_400_000);
   if (!corpo.ok || !isRecord(corpo.dados)) return erro("pedido", corpo.ok ? 400 : corpo.status);
   const raw = corpo.dados;
   const pedido = typeof raw.pedido === "string" ? raw.pedido.trim().slice(0, LIMITES_CODE.pedido) : "";
   if (!pedido) return erro("pedido", 400);
   const arquivos = arquivosValidos(raw.arquivos ?? {});
   if (!arquivos) return erro("arquivos", 400);
-  if (tamanhoProjeto(arquivos) > MAX_PROJETO_IA) return erro("projeto_grande", 413);
+  if (tamanhoTexto(arquivos) > MAX_PROJETO_IA) return erro("projeto_grande", 413);
   const en = raw.lang === "en";
+  const modo: ModoCode = raw.modo === "planejar" || raw.modo === "conversar" ? raw.modo : "criar";
+  const fotos = fotosValidas(raw.fotos);
+  const tentativa = raw.tentativa === true;
+  const estilo = ESTILOS.find((e) => e.id === raw.estilo);
+  const selecionado = typeof raw.selecionado === "string" ? raw.selecionado.slice(0, 900) : "";
+  const escolhida = typeof raw.ia === "string" && ESCOLHIVEIS.has(raw.ia) ? getModel(raw.ia) : undefined;
   const aberto = typeof raw.aberto === "string" && arquivos[raw.aberto] !== undefined ? raw.aberto : null;
   const conversa = (Array.isArray(raw.conversa) ? raw.conversa : [])
     .filter(isRecord)
@@ -68,7 +104,7 @@ export async function POST(req: Request) {
 
   // Sem chave da IA: demonstração (escreve uma resposta pronta aos poucos, como a IA faria).
   if (!chaveIa()) {
-    const texto = respostaDemo(pedido, arquivos, en);
+    const texto = respostaDemo(pedido, arquivos, en, modo);
     const stream = new ReadableStream({
       async start(c) {
         for (let i = 0; i < texto.length; i += 90) {
@@ -95,14 +131,30 @@ export async function POST(req: Request) {
   const b = bloqueio ?? ritmo;
   if (b) return erro(b.code, b.status);
 
-  const topo = conta.limites.premiumModels && monthCost < conta.limites.monthlyPremiumUsd;
-  const modelo = (topo ? getModel("claude-sonnet") : getModel("claude-haiku")) ?? getModel("gpt-mini")!;
+  const podeTop = conta.limites.premiumModels && monthCost < conta.limites.monthlyPremiumUsd;
+  const vazio = Object.keys(arquivos).length === 0;
+  const nivel: Nivel = escolhida ? nivelDaIa(escolhida) : nivelDoPedido(pedido, modo, vazio, tentativa);
+  let modelo: AuraModel = escolhida ?? getModel(IA_CODIGO[nivel][0])!;
+  if (modelo.premium && !podeTop) {
+    // Escolha manual de IA premium sem plano: avisa. No Auto, segue com a leve da mesma empresa.
+    if (escolhida) return erro(conta.limites.premiumModels ? "premium_quota" : "plan_required", 403);
+    modelo = getModel(modelo.provider === "openai" ? "gpt-mini" : "claude-haiku")!;
+  }
   const idioma = en ? "English" : "Brazilian Portuguese";
+  const regras = arquivos[ARQUIVO_REGRAS]?.trim();
+  const extras = [
+    regras ? `The owner's standing rules for this project (from ${ARQUIVO_REGRAS}), always follow them:\n${regras.slice(0, 4_000)}` : "",
+    estilo && vazio ? `Visual direction chosen by the person: ${estilo.ia}.` : "",
+    selecionado ? `The person selected this element in the preview, so the request is about it (find it in the files and change only what they asked):\n${selecionado}` : "",
+    aberto ? `(The person is looking at ${aberto}.)` : "",
+    fotos.length ? `The person attached ${fotos.length} image(s) as reference (a design to imitate, a screenshot of a problem, or a photo to describe).` : "",
+  ].filter(Boolean);
   const mensagens: ORMessage[] = [
-    { role: "system", content: instrucoes(idioma) },
+    { role: "system", content: instrucoes(idioma, modo) },
     ...conversa,
-    { role: "user", content: `${projetoEmTexto(arquivos)}\n\n${aberto ? `(The person is looking at ${aberto}.)\n\n` : ""}Request:\n${pedido}` },
+    { role: "user", content: `${projetoEmTexto(arquivos)}\n\n${extras.join("\n\n")}${extras.length ? "\n\n" : ""}Request:\n${pedido}`, imagens: fotos },
   ];
+  const maxTokens = modo === "criar" ? (nivel === "leve" ? 8_000 : 16_000) : 2_000;
 
   const stream = new ReadableStream({
     async start(c) {
@@ -111,15 +163,25 @@ export async function POST(req: Request) {
       let saida = 0;
       let status = "ok";
       try {
-        for await (const ev of streamCompletion({ model: modelo.openRouterId, messages: mensagens, maxTokens: topo ? 16_000 : 8_000, temperature: 0.3, signal: req.signal })) {
-          if (ev.type === "delta") c.enqueue(linha({ t: "texto", d: ev.text }));
-          else if (ev.type === "usage") {
-            custo = typeof ev.usage.cost === "number" ? ev.usage.cost : 0;
-            entrada = ev.usage.prompt_tokens ?? 0;
-            saida = ev.usage.completion_tokens ?? 0;
+        // Resposta longa cortada pelo limite: pede para continuar de onde parou (até 2 vezes), e o navegador recebe tudo seguido.
+        let ate = "";
+        for (let parte = 0; parte < 3; parte++) {
+          let motivo = "";
+          const msgs: ORMessage[] = parte === 0 ? mensagens : [...mensagens, { role: "assistant", content: ate }, { role: "user", content: "You were cut off by the length limit. Continue EXACTLY where you stopped, character by character, with no repetition and no preamble." }];
+          for await (const ev of streamCompletion({ model: modelo.openRouterId, messages: msgs, maxTokens, temperature: 0.3, signal: req.signal })) {
+            if (ev.type === "delta") {
+              ate += ev.text;
+              c.enqueue(linha({ t: "texto", d: ev.text }));
+            } else if (ev.type === "fim") motivo = ev.motivo;
+            else if (ev.type === "usage") {
+              custo += typeof ev.usage.cost === "number" ? ev.usage.cost : 0;
+              entrada += ev.usage.prompt_tokens ?? 0;
+              saida += ev.usage.completion_tokens ?? 0;
+            }
           }
+          if (motivo !== "length" || modo !== "criar" || /<\/mensagem>/.test(ate)) break;
         }
-        c.enqueue(linha({ t: "fim", modelo: modelo.id }));
+        c.enqueue(linha({ t: "fim", modelo: modelo.id, rotulo: modelo.label, nivel }));
       } catch (err) {
         const code = err instanceof OpenRouterError ? err.code : "falhou";
         status = code === "stopped" ? "parado" : "error";
@@ -131,7 +193,7 @@ export async function POST(req: Request) {
         }
       } finally {
         // Custo na conta de quem pediu (mesma tabela e cota do chat).
-        const r = { user_id: user.id, kind: "code", requested_mode: modelo.id, route_category: "coding", provider: modelo.provider, model: modelo.openRouterId, prompt_tokens: entrada, completion_tokens: saida, estimated_cost: custo, status };
+        const r = { user_id: user.id, kind: "code", requested_mode: modelo.id, route_category: modo === "criar" ? "coding" : modo, provider: modelo.provider, model: modelo.openRouterId, prompt_tokens: entrada, completion_tokens: saida, estimated_cost: custo, status };
         const { error } = await (admin ?? supabase).from("model_requests").insert(r);
         if (error) log.warn("code_registro_falhou", { err: error });
         if (conta.id === "free" && custo > 0) await somarCustoGratis(custo).catch(() => {});
