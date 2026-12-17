@@ -201,6 +201,7 @@ async function tratarOpenRouter(req, res, rota) {
     stream: !!b.stream,
     caracteresPrompt: caracteres,
     mensagens: mensagens.length,
+    documentos: mensagens.flatMap((m) => [...textoDe(m.content).matchAll(/<documento caminho="[^"]+">\n?([\s\S]{0,200})/g)].map((x) => x[1])),
     imagens: mensagens.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.filter((x) => x?.type === "image_url").length : 0), 0),
     max_tokens: b.max_tokens,
     web: Array.isArray(b.plugins) && b.plugins.some((p) => p?.id === "web"),

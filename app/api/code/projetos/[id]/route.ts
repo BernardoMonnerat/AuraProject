@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { apagarMidiaDoProjeto } from "@/lib/code-midia";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
@@ -114,5 +115,8 @@ export async function DELETE(req: Request, ctx: Ctx) {
     return resp({ ok: true });
   }
   const { error } = await d.admin.from("code_projetos").delete().eq("id", id);
-  return error ? resp({ erro: "banco" }, 500) : resp({ ok: true });
+  if (error) return resp({ erro: "banco" }, 500);
+  // Vídeos e documentos do projeto: o armazenamento não apaga em cascata.
+  if (!(await apagarMidiaDoProjeto(d.admin, id))) log.warn("code_midia_sobrou", { projeto: id });
+  return resp({ ok: true });
 }

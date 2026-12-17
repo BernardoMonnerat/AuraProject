@@ -54,6 +54,12 @@ export const LIMITES_CODE = {
   bytesProjeto: 3_000_000,
   /** Fotos da pessoa guardadas no projeto (em base64). */
   imagens: 20,
+  /** Vídeos, áudios e documentos por projeto; tamanho de cada um; total guardado por projeto. */
+  midias: 30,
+  bytesMidia: 50 * 1024 * 1024,
+  cotaMidia: 500 * 1024 * 1024,
+  /** Sem banco, a mídia fica dentro do projeto: até ~1,5 MB cada (em base64). */
+  bytesMidiaLocal: 2_100_000,
   /** Versões guardadas no histórico (as favoritas não contam). */
   versoes: 30,
   pedido: 4_000,
@@ -70,7 +76,36 @@ export const LIMITES_CODE = {
 } as const;
 
 /** Caminhos aceitos: letras, números, - _ . e pastas; sem "..", sem começar com "/". */
-export const CAMINHO_OK = /^(?!.*\.\.)(?!\/)[a-zA-Z0-9_\-./]{1,120}\.(html|css|js|json|svg|md|txt|webp|png|jpg)$/;
+export const CAMINHO_OK = /^(?!.*\.\.)(?!\/)[a-zA-Z0-9_\-./]{1,120}\.(html|css|js|json|svg|md|txt|webp|png|jpg|mp4|webm|mov|mp3|m4a|wav|ogg|pdf|docx|xlsx|pptx|csv|gif)$/;
+
+/**
+ * Vídeos, áudios e documentos da pessoa (pasta midia/). Com banco, o arquivo fica no armazenamento privado "code" e o
+ * projeto guarda só a referência "aura-midia:code/<projeto>/<id>.<ext>|<bytes>"; o site recebe um link assinado.
+ * Sem banco (vitrine), arquivos pequenos ficam dentro do projeto como "data:<tipo>;base64,...".
+ */
+export const MIDIA: Record<string, string> = {
+  mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime",
+  mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg",
+  pdf: "application/pdf", csv: "text/csv", gif: "image/gif",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+export const ehMidia = (c: string) => c.startsWith("midia/") && extensao(c) in MIDIA;
+export const tipoDaMidia = (c: string): "video" | "audio" | "documento" | "imagem" => {
+  const m = MIDIA[extensao(c)] ?? "";
+  return m.startsWith("video/") ? "video" : m.startsWith("audio/") ? "audio" : m.startsWith("image/") ? "imagem" : "documento";
+};
+const REF_MIDIA = /^aura-midia:(code\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]{2,4})\|(\d{1,9})$/;
+const LOCAL_MIDIA = /^data:([\w.+/-]{3,90});base64,([A-Za-z0-9+/]+=*)$/;
+export const refMidia = (caminho: string, bytes: number) => `aura-midia:${caminho}|${bytes}`;
+/** Lê o valor guardado de um arquivo de mídia. */
+export function lerMidia(v: string): { onde: "armazenamento"; caminho: string; bytes: number } | { onde: "local"; tipo: string; base64: string; bytes: number } | null {
+  const r = REF_MIDIA.exec(v);
+  if (r) return { onde: "armazenamento", caminho: r[1], bytes: Number(r[2]) };
+  const l = v.length <= LIMITES_CODE.bytesMidiaLocal ? LOCAL_MIDIA.exec(v) : null;
+  return l ? { onde: "local", tipo: l[1], base64: l[2], bytes: Math.floor((l[2].length * 3) / 4) } : null;
+}
 
 /** Fotos: no projeto ficam em base64 (sem o "data:"); o servidor devolve a imagem de verdade. */
 export const ehImagem = (c: string) => /\.(webp|png|jpg)$/.test(c);
@@ -88,11 +123,12 @@ export const TIPOS: Record<string, string> = {
   webp: "image/webp",
   png: "image/png",
   jpg: "image/jpeg",
+  ...MIDIA,
 };
 export const extensao = (c: string) => c.slice(c.lastIndexOf(".") + 1).toLowerCase();
 
 /** Só o texto do projeto (o que a IA lê; fotos ficam de fora). */
-export const tamanhoTexto = (a: Arquivos) => Object.entries(a).reduce((n, [k, v]) => n + (ehImagem(k) ? 0 : k.length + v.length), 0);
+export const tamanhoTexto = (a: Arquivos) => Object.entries(a).reduce((n, [k, v]) => n + (ehImagem(k) ? 0 : ehMidia(k) ? (v.startsWith("aura-midia:") ? 0 : v.length) : k.length + v.length), 0);
 
 export function tamanhoProjeto(a: Arquivos) {
   let n = 0;
@@ -107,8 +143,15 @@ export function arquivosValidos(x: unknown): Arquivos | null {
   const entradas = Object.entries(x as Record<string, unknown>);
   if (entradas.length > LIMITES_CODE.arquivos) return null;
   let fotos = 0;
+  let midias = 0;
   for (const [k, v] of entradas) {
-    if (!CAMINHO_OK.test(k) || typeof v !== "string" || v.length > LIMITES_CODE.bytesArquivo) return null;
+    if (!CAMINHO_OK.test(k) || typeof v !== "string") return null;
+    if (ehMidia(k)) {
+      if (!lerMidia(v) || ++midias > LIMITES_CODE.midias) return null;
+      out[k] = v;
+      continue;
+    }
+    if (k.startsWith("midia/") || v.length > LIMITES_CODE.bytesArquivo) return null;
     if (ehImagem(k) && (!/^[A-Za-z0-9+/]+=*$/.test(v) || ++fotos > LIMITES_CODE.imagens)) return null;
     out[k] = v;
   }
@@ -131,16 +174,16 @@ export function lerResposta(texto: string): RespostaIa {
   const arquivos: Arquivos = {};
   for (const m of texto.matchAll(/<arquivo caminho="([^"]+)">\n?([\s\S]*?)<\/arquivo>/g)) {
     const caminho = m[1].trim().replace(/^\.?\//, "");
-    if (CAMINHO_OK.test(caminho) && !ehImagem(caminho)) arquivos[caminho] = limparCerca(m[2]);
+    if (CAMINHO_OK.test(caminho) && !ehImagem(caminho) && !caminho.startsWith("midia/")) arquivos[caminho] = limparCerca(m[2]);
   }
   const edicoes: Record<string, Troca[]> = {};
   for (const m of texto.matchAll(/<editar caminho="([^"]+)">([\s\S]*?)<\/editar>/g)) {
     const caminho = m[1].trim().replace(/^\.?\//, "");
-    if (!CAMINHO_OK.test(caminho) || ehImagem(caminho)) continue;
+    if (!CAMINHO_OK.test(caminho) || ehImagem(caminho) || caminho.startsWith("midia/")) continue;
     const trocas = [...m[2].matchAll(/<trocar>\s*<de>([\s\S]*?)<\/de>\s*<para>([\s\S]*?)<\/para>\s*<\/trocar>/g)].map((t) => ({ de: t[1], para: t[2] }));
     if (trocas.length) edicoes[caminho] = [...(edicoes[caminho] ?? []), ...trocas];
   }
-  const apagar = [...texto.matchAll(/<apagar caminho="([^"]+)"\s*\/?>/g)].map((m) => m[1].trim()).filter((c) => CAMINHO_OK.test(c));
+  const apagar = [...texto.matchAll(/<apagar caminho="([^"]+)"\s*\/?>/g)].map((m) => m[1].trim()).filter((c) => CAMINHO_OK.test(c) && !ehImagem(c) && !ehMidia(c));
   // Arquivo aberto e ainda sem fim: é o que está sendo escrito agora.
   const aberturas = [...texto.matchAll(/<(arquivo|editar) caminho="([^"]+)">/g)];
   const ultimo = aberturas[aberturas.length - 1];

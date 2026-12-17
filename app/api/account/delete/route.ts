@@ -1,5 +1,6 @@
 import { contaComIdentidadeRecente, pedirConfirmacao } from "@/lib/conta-segura";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { apagarMidiaDoProjeto } from "@/lib/code-midia";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
@@ -125,6 +126,9 @@ export async function POST(req: Request) {
     // Arquivos do Studio (fotos enviadas, logos e vídeos gerados) ficam no armazenamento, fora das tabelas:
     // apagamos antes da conta. Se falhar, segue e registra, para não travar o pedido do titular.
     await apagarArquivosStudio(admin, user.id);
+    // Vídeos e documentos dos sites do Aura Code (armazenamento "code", uma pasta por projeto).
+    const { data: projetos } = await admin.from("code_projetos").select("id").eq("user_id", user.id);
+    for (const p of projetos ?? []) if (!(await apagarMidiaDoProjeto(admin, p.id))) log.error("account_delete_code_midia_failed", { userId: user.id, projeto: p.id });
 
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) {

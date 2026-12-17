@@ -10,13 +10,14 @@ import {
 } from "lucide-react";
 import { useIdioma } from "@/components/app/Idioma";
 import { avisarUso } from "@/components/app/Plano";
+import { createClient } from "@/lib/supabase/client";
 import { AuraCore } from "@/components/brand/AuraMark";
 import {
-  aplicar, ARQUIVO_REGRAS, arvore, ehImagem, IDEIAS, LIMITES_CODE, lerResposta, paginaInicial, tamanhoProjeto, type Arquivos, type MensagemCode, type No, type ProjetoCode,
+  aplicar, ARQUIVO_REGRAS, arvore, ehImagem, ehMidia, lerMidia, MIDIA, tipoDaMidia, IDEIAS, LIMITES_CODE, lerResposta, paginaInicial, tamanhoProjeto, type Arquivos, type MensagemCode, type No, type ProjetoCode,
 } from "@/lib/code";
 import { colecoesDe, conferir, coresDoSite, textoEditavel, trocarCor, trocarTexto, type Achado, type EstiloId } from "@/lib/atelier";
 import {
-  BandejaFotos, BotaoAnexar, ErrosDaPrevia, EscolhaEstilo, fotosDoProjeto, Historico, Inspetor, ListaChecagem, nomeDeFoto, PainelCores, reduzirFoto, Regras,
+  BandejaAnexos, BandejaFotos, BotaoAnexar, extDeMidia, nomeDeMidia, type Anexo, ErrosDaPrevia, EscolhaEstilo, fotosDoProjeto, Historico, Inspetor, ListaChecagem, nomeDeFoto, PainelCores, reduzirFoto, Regras,
   SeletorIa, SeletorModo, SenhaPainel, type Foto, type ModoCode, type Selecao, type Versao,
 } from "./Atelier";
 import { TEXTO_CODE, type TextoCode } from "./texto";
@@ -186,6 +187,7 @@ export default function Code() {
   const [estilo, setEstilo] = useState<EstiloId | null>(null);
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [fotosNoSite, setFotosNoSite] = useState(true);
+  const [anexosArq, setAnexosArq] = useState<Anexo[]>([]);
   const [editar, setEditar] = useState(false);
   const [sel, setSel] = useState<Selecao | null>(null);
   const [coresAberto, setCoresAberto] = useState(false);
@@ -421,7 +423,81 @@ export default function Code() {
     return nome;
   }
 
-  async function anexar(lista: File[]) {
+  /**
+   * Vídeo, áudio ou documento: com banco, vai direto do navegador para o armazenamento privado (endereço de uso único) e
+   * o projeto guarda só a referência; sem banco (versão de teste), arquivos pequenos ficam dentro do projeto.
+   */
+  async function enviarArquivo(f: File) {
+    const ext = extDeMidia(f);
+    if (!ext) return setAviso({ texto: t.at.arquivoTipo });
+    if (f.size > LIMITES_CODE.bytesMidia) return setAviso({ texto: t.at.arquivoGrande });
+    if (Object.keys(arquivosRef.current).filter(ehMidia).length >= LIMITES_CODE.midias) return setAviso({ texto: t.at.arquivosDemais });
+    if (!logado && !demo) return mostrarErro("conta");
+    let proj = projeto;
+    if (!proj) {
+      proj = await criarProjeto(f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Meu site");
+      if (!proj) return;
+    }
+    const caminho = nomeDeMidia(f.name, ext, arquivosRef.current);
+    const tipoMidia = MIDIA[ext];
+    const item: Anexo = { nome: f.name, caminho, tipo: tipoDaMidia(caminho), estado: "enviando" };
+    setAnexosArq((x) => [...x, item]);
+    const marcar = (estado: Anexo["estado"]) => setAnexosArq((x) => x.map((a) => (a.caminho === caminho ? { ...a, estado } : a)));
+    const dentro = async () => {
+      if (f.size > 1_500_000) {
+        setAviso({ texto: t.at.arquivoGrandeLocal });
+        return null;
+      }
+      const b = new Uint8Array(await f.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000));
+      return `data:${tipoMidia};base64,${btoa(bin)}`;
+    };
+    let valor: string | null = null;
+    try {
+      if (local.current) valor = await dentro();
+      else {
+        const r = await fetch("/api/code/midia", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projeto: proj.id, tipo: tipoMidia, tamanho: f.size }) });
+        const j = (await r.json().catch(() => ({}))) as { semBanco?: boolean; erro?: string; ref?: string; caminho?: string; token?: string };
+        if (j.semBanco) valor = await dentro();
+        else if (!r.ok || !j.ref || !j.caminho || !j.token) {
+          mostrarErro(j.erro ?? "falha");
+        } else {
+          const { error } = await createClient().storage.from("code").uploadToSignedUrl(j.caminho, j.token, f, { contentType: tipoMidia });
+          if (error) setAviso({ texto: t.at.arquivoFalhou });
+          else valor = j.ref;
+        }
+      }
+    } catch {
+      setAviso({ texto: t.at.arquivoFalhou });
+    }
+    if (!valor) {
+      setAnexosArq((x) => x.filter((a) => a.caminho !== caminho));
+      return;
+    }
+    const novos = { ...arquivosRef.current, [caminho]: valor };
+    if (tamanhoProjeto(novos) > LIMITES_CODE.bytesProjeto) {
+      setAnexosArq((x) => x.filter((a) => a.caminho !== caminho));
+      return mostrarErro("grande_demais");
+    }
+    arquivosRef.current = novos;
+    setArquivos(novos);
+    clearTimeout(esperaSalvar.current);
+    await salvar(proj.id, { arquivos: novos });
+    marcar("pronto");
+  }
+
+  function tirarAnexo(caminho: string) {
+    setAnexosArq((x) => x.filter((a) => a.caminho !== caminho));
+    // Ainda não usado em nenhuma mensagem: sai do projeto também.
+    if (arquivosRef.current[caminho] !== undefined && projeto) editarArquivo(caminho, null, false);
+  }
+
+  async function anexar(todos: File[]) {
+    // Fotos comuns são reduzidas no navegador; GIF (animação), vídeos e documentos vão inteiros para midia/.
+    const lista = todos.filter((f) => /^image\/(png|jpeg|webp)$/.test(f.type));
+    for (const f of todos.filter((x) => !lista.includes(x))) void enviarArquivo(f);
+    if (!lista.length) return;
     const livres = 3 - fotos.length;
     if (lista.length > livres) setAviso({ texto: t.at.fotosDemais });
     const novas: Foto[] = [];
@@ -438,7 +514,7 @@ export default function Code() {
   // ---------- conversar ----------
   async function enviar(texto?: string, op: { modo?: ModoCode; tentativa?: boolean } = {}) {
     const p = (texto ?? pedido).trim();
-    if (!p || gerando) return;
+    if (!p || gerando || anexosArq.some((a) => a.estado === "enviando")) return;
     if (!logado && !demo) {
       mostrarErro("conta");
       return;
@@ -451,6 +527,7 @@ export default function Code() {
     }
     const modoUsado = op.modo ?? modo;
     const anexos = fotos;
+    const arqs = anexosArq.filter((a) => a.estado === "pronto").map((a) => a.caminho);
     const selecionado = sel && editar ? descreverSel(sel) : undefined;
     clearTimeout(esperaSalvar.current);
     let antes = arquivosRef.current;
@@ -462,11 +539,12 @@ export default function Code() {
       antes = extra;
       setArquivos(antes);
     }
-    const minha: MensagemCode = { papel: "voce", texto: anexos.length ? `${p}\n📎 ${anexos.length}` : p, quando: new Date().toISOString() };
+    const minha: MensagemCode = { papel: "voce", texto: anexos.length + arqs.length ? `${p}\n📎 ${anexos.length + arqs.length}` : p, quando: new Date().toISOString() };
     const historico = [...conversa, minha];
     setConversa(historico);
     if (texto === undefined) setPedido("");
     setFotos([]);
+    setAnexosArq([]);
     setSel(null);
     setAbaCel("conversa");
     const ctrl = new AbortController();
@@ -481,7 +559,7 @@ export default function Code() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           pedido: p, arquivos: antes, conversa: conversa.map((m) => ({ papel: m.papel, texto: m.plano ? `${m.texto}\n<plano>${m.plano}</plano>` : m.texto })), lang, aberto,
-          modo: modoUsado, ia: ia === "auto" ? undefined : ia, fotos: anexos.map((f) => f.paraIa), estilo: estilo ?? undefined, selecionado, tentativa: op.tentativa,
+          modo: modoUsado, ia: ia === "auto" ? undefined : ia, fotos: anexos.map((f) => f.paraIa), anexos: arqs, projeto: proj.id, estilo: estilo ?? undefined, selecionado, tentativa: op.tentativa,
         }),
         signal: ctrl.signal,
       });
@@ -598,7 +676,14 @@ export default function Code() {
   async function baixarZip() {
     const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
-    for (const [c, v] of Object.entries(arquivos)) zip.file(c, v, { base64: ehImagem(c) });
+    for (const [c, v] of Object.entries(arquivos)) {
+      if (ehMidia(c)) {
+        const m = lerMidia(v);
+        if (m?.onde === "local") zip.file(c, m.base64, { base64: true });
+        continue; // os guardados no armazenamento ficam de fora do zip (baixe pelo site)
+      }
+      zip.file(c, v, { base64: ehImagem(c) });
+    }
     const blob = await zip.generateAsync({ type: "blob" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -737,6 +822,8 @@ export default function Code() {
       fotosNoSite={fotosNoSite}
       setFotosNoSite={setFotosNoSite}
       anexar={anexar}
+      anexosArq={anexosArq}
+      tirarAnexo={tirarAnexo}
       sel={editar ? sel : null}
       tirarSel={() => setSel(null)}
       aprovarPlano={(plano) => {
@@ -1248,13 +1335,14 @@ function SeletorProjeto({
 
 function Conversa({
   t, lang, conversa, vivo, gerando, pedido, setPedido, enviar, parar, voltar, abrirArquivo, vazio, aviso, fecharAviso, demo,
-  modo, setModo, ia, setIa, estilo, setEstilo, fotos, tirarFoto, fotosNoSite, setFotosNoSite, anexar, sel, tirarSel, aprovarPlano, tentar,
+  modo, setModo, ia, setIa, estilo, setEstilo, fotos, tirarFoto, fotosNoSite, setFotosNoSite, anexar, anexosArq, tirarAnexo, sel, tirarSel, aprovarPlano, tentar,
 }: {
   t: TextoCode; lang: "pt" | "en"; conversa: MensagemCode[]; vivo: ReturnType<typeof lerResposta> | null; gerando: boolean;
   pedido: string; setPedido: (v: string) => void; enviar: (t?: string) => void; parar: () => void; voltar: (i: number) => void;
   abrirArquivo: (c: string) => void; vazio: boolean; aviso: { texto: string; planos?: boolean; entrar?: boolean } | null; fecharAviso: () => void; demo: boolean;
   modo: ModoCode; setModo: (m: ModoCode) => void; ia: string; setIa: (v: string) => void; estilo: EstiloId | null; setEstilo: (e: EstiloId | null) => void;
   fotos: Foto[]; tirarFoto: (i: number) => void; fotosNoSite: boolean; setFotosNoSite: (v: boolean) => void; anexar: (f: File[]) => void;
+  anexosArq: Anexo[]; tirarAnexo: (c: string) => void;
   sel: Selecao | null; tirarSel: () => void; aprovarPlano: (p: string) => void; tentar: (p: string) => void;
 }) {
   const caixa = useRef<HTMLTextAreaElement>(null);
@@ -1436,7 +1524,7 @@ function Conversa({
           className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-2 shadow-sm transition focus-within:border-primary/60"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
-            const f = [...e.dataTransfer.files].filter((x) => x.type.startsWith("image/"));
+            const f = [...e.dataTransfer.files];
             if (f.length) {
               e.preventDefault();
               anexar(f);
@@ -1454,10 +1542,11 @@ function Conversa({
             </div>
           )}
           <BandejaFotos t={t} fotos={fotos} tirar={tirarFoto} noSite={fotosNoSite} setNoSite={setFotosNoSite} />
+          <BandejaAnexos t={t} anexos={anexosArq} tirar={tirarAnexo} />
           <textarea
             ref={caixa}
             onPaste={(e) => {
-              const f = [...e.clipboardData.files].filter((x) => x.type.startsWith("image/"));
+              const f = [...e.clipboardData.files];
               if (f.length) {
                 e.preventDefault();
                 anexar(f);
@@ -1479,7 +1568,7 @@ function Conversa({
           />
           <div className="flex items-center justify-between gap-2 px-1">
             <span className="flex min-w-0 flex-wrap items-center gap-1 text-[11px] text-muted">
-              <BotaoAnexar t={t} onFotos={anexar} desligado={fotos.length >= 3} />
+              <BotaoAnexar t={t} onFotos={anexar} desligado={gerando} />
               <SeletorModo t={t} modo={modo} setModo={setModo} />
               <SeletorIa t={t} ia={ia} setIa={setIa} />
               <BotaoVoz onTexto={(x) => setPedido(juntarTexto(pedido, x))} className="px-1.5 py-1 text-[11px]" tamanho={13} />
@@ -1489,7 +1578,7 @@ function Conversa({
                 <Square size={11} className="fill-current" /> {t.parar}
               </button>
             ) : (
-              <button type="submit" disabled={!pedido.trim()} aria-label={t.enviar} className="grid h-8 w-8 place-items-center rounded-full bg-primary text-white transition hover:brightness-110 disabled:opacity-40">
+              <button type="submit" disabled={!pedido.trim() || anexosArq.some((a) => a.estado === "enviando")} aria-label={t.enviar} className="grid h-8 w-8 place-items-center rounded-full bg-primary text-white transition hover:brightness-110 disabled:opacity-40">
                 <ArrowUp size={16} />
               </button>
             )}
@@ -1509,6 +1598,7 @@ function VisorCodigo({ t, caminho, conteudo, aoVivo, salvar }: { t: TextoCode; c
     if (aoVivo) fim.current?.scrollIntoView({ block: "end" });
   }, [aoVivo, conteudo]);
   if (!caminho || conteudo === null) return <Vazio icone={<Code2 size={22} />} texto={t.escolhaArquivo} />;
+  if (ehMidia(caminho)) return <Vazio icone={<Code2 size={22} />} texto={`${caminho}: ${t.at.arquivoDoSite}`} />;
   const linhas = conteudo.replace(/\n$/, "").split("\n");
   return (
     <div className="flex h-full min-h-0 flex-col">

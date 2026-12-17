@@ -1,7 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp } from "@/lib/security";
-import { ajudanteAura, ARQUIVO_REGRAS, CAMINHO_OK, ehImagem, extensao, injetarNoHead, paginaInicial, seloAura, TIPOS } from "@/lib/code";
+import { ajudanteAura, ARQUIVO_REGRAS, CAMINHO_OK, ehImagem, extensao, injetarNoHead, paginaInicial, seloAura, TIPOS, ehMidia, lerMidia, MIDIA } from "@/lib/code";
+import { doProjeto, linkDaMidia } from "@/lib/code-midia";
 import { ajudanteEditor, numerar } from "@/lib/atelier";
 import { projetoPorToken } from "@/lib/code-servidor";
 
@@ -35,6 +36,15 @@ export async function GET(req: Request, ctx: Ctx) {
 
   const ext = extensao(arquivo);
   let corpo = p.arquivos[arquivo];
+  // Vídeo, áudio ou documento: vai para um link assinado do armazenamento (só se for deste projeto).
+  if (ehMidia(arquivo)) {
+    const m = lerMidia(corpo);
+    if (m?.onde === "local") return new Response(new Uint8Array(Buffer.from(m.base64, "base64")), { headers: { "Content-Type": MIDIA[ext] ?? "application/octet-stream", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox; default-src 'none'", "Cache-Control": "no-store" } });
+    const admin = createAdminClient();
+    const link = m && admin && doProjeto(m.caminho, p.id) ? await linkDaMidia(admin, m.caminho) : null;
+    if (!link) return pagina404();
+    return new Response(null, { status: 302, headers: { Location: link, "Cache-Control": "private, max-age=600", "Referrer-Policy": "no-referrer" } });
+  }
   if (ext === "html") {
     // Rascunho: elementos numerados e aviso de erros, para a edição visual (só funciona dentro do editor).
     if (!p.publicado) corpo = injetarNoHead(numerar(corpo), ajudanteEditor(arquivo));

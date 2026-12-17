@@ -2,7 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp, sameOriginStrict } from "@/lib/security";
 import { ajudanteEditor, numerar } from "@/lib/atelier";
-import { arquivosValidos, CAMINHO_OK, ehImagem, extensao, injetarNoHead, LIMITES_CODE, tamanhoProjeto, TIPOS } from "@/lib/code";
+import { arquivosValidos, CAMINHO_OK, ehImagem, ehMidia, lerMidia, extensao, injetarNoHead, LIMITES_CODE, tamanhoProjeto, TIPOS } from "@/lib/code";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,6 +69,12 @@ export async function POST(req: Request) {
     return d ? `${attr}="${d}"` : tag;
   });
   html = fotosNoCss(html, pasta);
+  // Vídeos, áudios e documentos guardados no próprio projeto (modo sem banco) viram endereços data:.
+  html = html.replace(/\b(src|href|poster)=["']([^"']*midia\/[^"']+)["']/gi, (tag, attr: string, src: string) => {
+    const c = resolver(src);
+    const m = c && ehMidia(c) && a[c] !== undefined ? lerMidia(a[c]) : null;
+    return m?.onde === "local" ? `${attr}="data:${m.tipo};base64,${m.base64}"` : tag;
+  });
   const paginas = Object.keys(a).filter((c) => c.endsWith(".html"));
   html = injetarNoHead(html, ajudanteEditor(pagina) + ajudanteLocal(pagina, paginas));
   return new Response(html, { headers: cabecalhos() });

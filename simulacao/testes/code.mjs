@@ -118,6 +118,49 @@ t.cenario("API: rascunho numerado, fotos, regras, histórico e publicar com chec
   conferir(reservado.status === 400, `endereço que imita marca é recusado (${reservado.status})`);
 });
 
+t.cenario("API: vídeos e documentos no chat e no site, só do próprio projeto", async () => {
+  const u = await novaConta("Atelier Midia");
+  await definirPlano(u.id, "pro");
+  const p = await projetoComSite(u, "Padaria Midia");
+  const csv = "produto,preco\nPao de queijo,R$ 4,50\nBolo de cenoura,R$ 25,00\n";
+  const proibido = await pedir(u, "/api/code/midia", { json: { projeto: p.id, tipo: "application/x-msdownload", tamanho: 10 } });
+  conferir(proibido.status === 400, `programa (.exe) é recusado (${proibido.status})`);
+  const grande = await pedir(u, "/api/code/midia", { json: { projeto: p.id, tipo: "video/mp4", tamanho: 60 * 1024 * 1024 } });
+  conferir(grande.status === 413, `vídeo acima de 50 MB é recusado (${grande.status})`);
+  const a = await json(await pedir(u, "/api/code/midia", { json: { projeto: p.id, tipo: "text/csv", tamanho: Buffer.byteLength(csv) } }));
+  conferir(a.ref?.startsWith("aura-midia:code/") && a.envio, `autorizou o envio direto (${JSON.stringify(a).slice(0, 100)})`);
+  const up = await fetch(a.envio, { method: "PUT", body: csv, headers: { "Content-Type": "text/csv" } });
+  conferir(up.ok, `arquivo enviado ao armazenamento (${up.status})`);
+  const arquivos = { ...p.arquivos, "midia/cardapio.csv": a.ref };
+  conferir((await salvar(u, p.id, { arquivos })).ok, "o projeto guarda só a referência do arquivo");
+
+  await ia(u, { pedido: "Coloque o cardápio no site", arquivos, anexos: ["midia/cardapio.csv"], projeto: p.id });
+  const ch = (await sim.chamadasOpenRouter()).filter((c) => c.tipo === "atelier").pop();
+  conferir(ch?.documentos?.some((d) => d.includes("Pao de queijo")), "a IA recebeu o conteúdo do documento anexado");
+
+  const s = await pedir(u, `/s/r_${p.chave}/midia/cardapio.csv`);
+  const destino = s.headers.get("location");
+  conferir(s.status === 302 && destino, `o site manda para um link seguro do arquivo (${s.status})`);
+  const baixado = destino ? await fetch(destino) : null;
+  conferir(baixado?.ok && (await baixado.text()).includes("Bolo de cenoura"), "o link entrega o arquivo de verdade");
+
+  // Outra conta copiando a referência não chega ao arquivo nem faz a IA ler.
+  const outra = await novaConta("Bisbilhoteira");
+  await definirPlano(outra.id, "pro");
+  const p2 = await novoProjeto(outra, "Espia");
+  const copia = { "index.html": "<!doctype html><html lang=pt><head><title>x</title></head><body><h1>x</h1></body></html>", "midia/roubado.csv": a.ref };
+  conferir((await salvar(outra, p2.id, { arquivos: copia })).ok, "salvou o projeto com a referência copiada");
+  conferir((await pedir(outra, `/s/r_${p2.chave}/midia/roubado.csv`)).status === 404, "arquivo de outro projeto não abre pelo site");
+  await ia(outra, { pedido: "Use a planilha", arquivos: copia, anexos: ["midia/roubado.csv"], projeto: p.id });
+  const ch2 = (await sim.chamadasOpenRouter()).filter((c) => c.tipo === "atelier").pop();
+  conferir(!ch2?.documentos?.some((d) => d.includes("Pao de queijo")), "a IA não lê documento de projeto de outra conta");
+
+  // Apagar o projeto apaga os arquivos dele.
+  conferir((await pedir(u, `/api/code/projetos/${p.id}`, { metodo: "DELETE" })).ok, "apagou o projeto");
+  const depois = destino ? await fetch(destino) : null;
+  conferir(depois && !depois.ok, `o arquivo sumiu do armazenamento junto com o projeto (${depois?.status})`);
+});
+
 t.cenario("API: coleção privada só abre com a senha do dono", async () => {
   const u = await novaConta("Atelier Dados");
   await definirPlano(u.id, "pro");

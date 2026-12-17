@@ -10,7 +10,9 @@ import { isRecord } from "@/lib/validate";
 import { planoDaConta } from "@/lib/plano-conta";
 import { somarCustoGratis } from "@/lib/visitante";
 import { limitesDaConta, limitesDeRitmo } from "@/app/api/chat/limites";
-import { ARQUIVO_REGRAS, arquivosValidos, ehImagem, LIMITES_CODE, tamanhoTexto, type Arquivos } from "@/lib/code";
+import { ARQUIVO_REGRAS, arquivosValidos, ehImagem, ehMidia, extensao, lerMidia, LIMITES_CODE, tamanhoTexto, tipoDaMidia, type Arquivos } from "@/lib/code";
+import { baixarMidia, doProjeto } from "@/lib/code-midia";
+import { extrairTexto, tipoDe } from "@/lib/arquivos";
 import { ESTILOS, IA_CODIGO } from "@/lib/atelier";
 import { instrucoes, instrucoesDiretor, respostaDemo, type ModoCode } from "@/lib/code-servidor";
 import { completar } from "@/lib/ia-simples";
@@ -39,12 +41,44 @@ function projetoEmTexto(a: Arquivos) {
   const nomes = Object.keys(a).sort();
   if (!nomes.length) return "The project is empty: create it from scratch.";
   const fotos = nomes.filter(ehImagem);
-  const texto = nomes.filter((n) => !ehImagem(n));
+  const midias = nomes.filter(ehMidia);
+  const texto = nomes.filter((n) => !ehImagem(n) && !ehMidia(n));
   return (
     `Current project files (${nomes.length}):\n` +
     texto.map((n) => `<arquivo caminho="${n}">\n${a[n]}</arquivo>`).join("\n") +
-    (fotos.length ? `\nThe person's photos in the project (use these paths): ${fotos.join(", ")}` : "")
+    (fotos.length ? `\nThe person's photos in the project (use these paths): ${fotos.join(", ")}` : "") +
+    (midias.length ? `\nThe person's videos, audio and documents in the project (use these paths): ${midias.map((m) => `${m} (${tipoDaMidia(m)})`).join(", ")}` : "")
   );
+}
+
+/**
+ * Texto dos documentos anexados nesta mensagem (PDF, Word, planilha, CSV), para a IA usar o conteúdo no site
+ * (cardápio, tabela de preços, currículo...). Até 3 documentos e 40 mil caracteres no total.
+ */
+async function textoDosAnexos(anexos: string[], a: Arquivos, projeto: string | null) {
+  const partes: string[] = [];
+  let total = 0;
+  for (const caminho of anexos.slice(0, 3)) {
+    if (!tipoDe(caminho) || a[caminho] === undefined) continue;
+    const m = lerMidia(a[caminho]);
+    let buf: Buffer | null = null;
+    if (m?.onde === "local") buf = Buffer.from(m.base64, "base64");
+    else if (m?.onde === "armazenamento" && projeto && doProjeto(m.caminho, projeto)) {
+      const admin = createAdminClient();
+      buf = admin ? await baixarMidia(admin, m.caminho).catch(() => null) : null;
+    }
+    if (!buf) continue;
+    try {
+      const { texto } = await extrairTexto(caminho, buf);
+      const trecho = texto.slice(0, Math.max(0, 40_000 - total));
+      if (!trecho) break;
+      total += trecho.length;
+      partes.push(`<documento caminho="${caminho}">\n${trecho}\n</documento>`);
+    } catch {
+      partes.push(`(${caminho}: could not read this document's text.)`);
+    }
+  }
+  return partes.join("\n");
 }
 
 const ESCOLHIVEIS = new Set<string>(Object.values(IA_CODIGO).flat());
@@ -97,6 +131,8 @@ export async function POST(req: Request) {
   const tentativa = raw.tentativa === true;
   const estilo = ESTILOS.find((e) => e.id === raw.estilo);
   const selecionado = typeof raw.selecionado === "string" ? raw.selecionado.slice(0, 900) : "";
+  const anexos = Array.isArray(raw.anexos) ? raw.anexos.filter((x): x is string => typeof x === "string" && ehMidia(x)).slice(0, 10) : [];
+  const projetoId = typeof raw.projeto === "string" && /^[0-9a-f-]{36}$/.test(raw.projeto) ? raw.projeto : null;
   const escolhida = typeof raw.ia === "string" && ESCOLHIVEIS.has(raw.ia) ? getModel(raw.ia) : undefined;
   const aberto = typeof raw.aberto === "string" && arquivos[raw.aberto] !== undefined ? raw.aberto : null;
   const conversa = (Array.isArray(raw.conversa) ? raw.conversa : [])
@@ -150,8 +186,17 @@ export async function POST(req: Request) {
     estilo && vazio ? `Visual direction chosen by the person: ${estilo.ia}.` : "",
     selecionado ? `The person selected this element in the preview, so the request is about it (find it in the files and change only what they asked):\n${selecionado}` : "",
     aberto ? `(The person is looking at ${aberto}.)` : "",
-    fotos.length ? `The person attached ${fotos.length} image(s) as reference (a design to imitate, a screenshot of a problem, or a photo to describe).` : "",
+    fotos.length ? `The person attached ${fotos.length} image(s) in this message. Photos saved in img/ are for the site; any other image is a reference (a design to imitate, a screenshot of a problem).` : "",
+    anexos.length ? `The person attached these files in this message (already in the project, use them in the site where they fit unless the person says otherwise): ${anexos.map((m) => `${m} (${tipoDaMidia(m)}, .${extensao(m)})`).join(", ")}` : "",
   ].filter(Boolean);
+  // Documento guardado no armazenamento: só se o projeto for desta conta (o id vem do navegador).
+  let projetoDaConta: string | null = null;
+  if (projetoId && admin) {
+    const { data: dono } = await admin.from("code_projetos").select("user_id").eq("id", projetoId).maybeSingle();
+    if (dono?.user_id === user.id) projetoDaConta = projetoId;
+  }
+  const docs = anexos.length && arquivos ? await textoDosAnexos(anexos, arquivos, projetoDaConta) : "";
+  if (docs) extras.push(`Content of the attached documents (use the real information: names, prices, items, hours; do not invent other data):\n${docs}`);
   const mensagens: ORMessage[] = [
     { role: "system", content: instrucoes(idioma, modo) },
     ...conversa,
