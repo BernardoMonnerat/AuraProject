@@ -12,7 +12,8 @@ import { somarCustoGratis } from "@/lib/visitante";
 import { limitesDaConta, limitesDeRitmo } from "@/app/api/chat/limites";
 import { ARQUIVO_REGRAS, arquivosValidos, ehImagem, LIMITES_CODE, tamanhoTexto, type Arquivos } from "@/lib/code";
 import { ESTILOS, IA_CODIGO } from "@/lib/atelier";
-import { instrucoes, respostaDemo, type ModoCode } from "@/lib/code-servidor";
+import { instrucoes, instrucoesDiretor, respostaDemo, type ModoCode } from "@/lib/code-servidor";
+import { completar } from "@/lib/ia-simples";
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -54,6 +55,8 @@ const ESCOLHIVEIS = new Set<string>(Object.values(IA_CODIGO).flat());
  */
 function nivelDoPedido(pedido: string, modo: ModoCode, vazio: boolean, tentativa: boolean): Nivel {
   if (tentativa) return "top";
+  // A primeira versão do site é a que mais importa: sai da IA top (o diretor criativo já planejou tudo).
+  if (vazio && modo === "criar") return "top";
   if (modo === "conversar") return "leve";
   const n = nivelDaTarefa(pedido, "coding");
   if (n === "top" || /\b(sistema|painel|admin|loja|login|agenda|agendamento|kanban|dashboard|system|store|booking)\b/i.test(pedido) && pedido.length > 280) return "top";
@@ -155,6 +158,9 @@ export async function POST(req: Request) {
     { role: "user", content: `${projetoEmTexto(arquivos)}\n\n${extras.join("\n\n")}${extras.length ? "\n\n" : ""}Request:\n${pedido}`, imagens: fotos },
   ];
   const maxTokens = modo === "criar" ? (nivel === "leve" ? 8_000 : 16_000) : 2_000;
+  // Projeto sem página ainda: o diretor criativo transforma o pedido (por pior que seja) num plano completo antes.
+  const comDiretor = modo === "criar" && !Object.keys(arquivos).some((c) => c.endsWith(".html"));
+  const diretor = getModel(podeTop ? "claude-medio" : "claude-haiku")!;
 
   const stream = new ReadableStream({
     async start(c) {
@@ -164,8 +170,36 @@ export async function POST(req: Request) {
       let status = "ok";
       try {
         // Resposta longa cortada pelo limite: pede para continuar de onde parou (até 2 vezes), e o navegador recebe tudo seguido.
+        if (comDiretor) {
+          c.enqueue(linha({ t: "texto", d: `<passo>${en ? "Understanding what you want and planning the site" : "Entendendo o que você quer e planejando o site"}</passo>\n` }));
+          try {
+            const d = await completar({
+              modelo: diretor.openRouterId,
+              mensagens: [
+                { role: "system", content: instrucoesDiretor(idioma) },
+                { role: "user", content: `${extras.join("\n\n")}${extras.length ? "\n\n" : ""}Request:\n${pedido}`, imagens: fotos },
+              ],
+              maxTokens: 2_500,
+              temperatura: 0.6,
+              signal: req.signal,
+            });
+            custo += d.custo;
+            entrada += d.tokensEntrada;
+            saida += d.tokensSaida;
+            const briefing = d.texto.match(/<briefing>([\s\S]*?)(<\/briefing>|$)/)?.[1].trim();
+            const resumo = d.texto.match(/<resumo>([\s\S]*?)<\/resumo>/)?.[1].replace(/[<>]/g, "").trim();
+            if (resumo) c.enqueue(linha({ t: "texto", d: `<passo>${resumo.slice(0, 300)}</passo>\n` }));
+            if (briefing) {
+              const ultima = mensagens[mensagens.length - 1];
+              ultima.content += `\n\nCreative brief (follow it fully; the person's request above stays the priority):\n${briefing.slice(0, 8_000)}`;
+            }
+          } catch (e) {
+            if (req.signal.aborted) throw e;
+            // Sem o plano, segue só com o pedido.
+          }
+        }
         let ate = "";
-        for (let parte = 0; parte < 3; parte++) {
+        for (let parte = 0; parte < (comDiretor ? 4 : 3); parte++) {
           let motivo = "";
           const msgs: ORMessage[] = parte === 0 ? mensagens : [...mensagens, { role: "assistant", content: ate }, { role: "user", content: "You were cut off by the length limit. Continue EXACTLY where you stopped, character by character, with no repetition and no preamble." }];
           for await (const ev of streamCompletion({ model: modelo.openRouterId, messages: msgs, maxTokens, temperature: 0.3, signal: req.signal })) {
