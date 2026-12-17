@@ -6,6 +6,8 @@ export interface MessageMeta {
   model?: ModelInfo;
   category?: string;
   mode?: "auto" | "fast" | "think" | "manual";
+  /** Dificuldade que a Aura viu na mensagem (modo Auto). */
+  nivel?: "leve" | "medio" | "top";
   reason?: string;
   latencyMs?: number;
   fallback?: boolean;

@@ -17,6 +17,8 @@ export interface AuraModel {
   strength: string;
   /** IA econômica que roda por trás (Auto, grátis, depois da cota). Não aparece nas listas para quem tem as IAs top. */
   rapida?: boolean;
+  /** IA intermediária: o Auto usa nas tarefas do dia a dia e guarda as top para as difíceis. */
+  media?: boolean;
 }
 
 export type Tier = keyof typeof catalog.tiers;
@@ -39,15 +41,16 @@ export const FALLBACK_MODEL: AuraModel = {
   strength: "Automatic provider-side routing",
 };
 
-/** O melhor modelo de cada empresa: os únicos mostrados no site e para quem tem plano pago. */
-export const MODELOS_TOP: AuraModel[] = MODELS.filter((m) => !m.rapida);
+/** O melhor modelo de cada empresa: os mostrados no site. */
+export const MODELOS_TOP: AuraModel[] = MODELS.filter((m) => !m.rapida && !m.media);
 
-/**
- * O que aparece nos seletores do app: o melhor de cada empresa. Quem não tem as IAs top (grátis, visitante, cota
- * acabada) vê também as rápidas, que são as que pode usar; as top aparecem com cadeado.
- */
-export function modelosVisiveis(semPremium: boolean): AuraModel[] {
-  return semPremium ? MODELS : MODELOS_TOP;
+/** Nível de uma IA: leve (perguntas simples), média (dia a dia) ou top (tarefas difíceis). */
+export type Nivel = "leve" | "medio" | "top";
+export const nivelDaIa = (m: AuraModel): Nivel => (m.rapida ? "leve" : m.media ? "medio" : "top");
+
+/** Seletores do app: todas as IAs, para a pessoa escolher a que quiser. As premium aparecem com cadeado para quem não pode usar. */
+export function modelosVisiveis(): AuraModel[] {
+  return MODELS;
 }
 
 export function getModel(id: string): AuraModel | undefined {

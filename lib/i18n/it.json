@@ -197,7 +197,7 @@
     {
      "id": "gpt",
      "name": "ChatGPT Plus",
-     "price": 110
+     "price": 100
     },
     {
      "id": "claude",
@@ -300,7 +300,7 @@
   "pricing": {
    "kicker": "Prezzi",
    "title": "Tutte le IA a meno del prezzo di una",
-   "body": "Solo ChatGPT Plus costa circa R$ 110 al mese. Con Aura hai GPT, Claude, Gemini, Grok, Llama e Mistral, più immagini, video e Aura Code, a meno. Con 7 giorni di garanzia.",
+   "body": "Solo ChatGPT Plus costa circa R$ 100 al mese. Con Aura hai GPT, Claude, Gemini, Grok, Llama e Mistral, più immagini, video e Aura Code, quasi al prezzo di un solo abbonamento. Con 7 giorni di garanzia.",
    "monthly": "Mensile",
    "yearly": "Annuale",
    "save": "risparmia fino al 12%",
@@ -329,8 +329,8 @@
      "name": "Pro",
      "desc": "Per chi usa l'IA ogni giorno.",
      "items": [
-      "Circa 240 messaggi al mese con le IA migliori (GPT, Claude, Gemini Pro)",
-      "Poi continua con le IA veloci, fino a circa 600 al mese",
+      "Circa 400 messaggi intelligenti al mese: Aura usa le IA migliori per le cose difficili",
+      "Poi continua con le IA veloci, fino a circa 1.300 al mese",
       "30 crediti Studio al mese: immagini e video con Nano Banana",
       "Aura Code: crea siti e sistemi chattando con la IA",
       "40 ricerche web al giorno, con fonti",
@@ -345,9 +345,9 @@
      "name": "Business",
      "desc": "Per team e aziende.",
      "items": [
-      "Tutto Pro con più utilizzo: circa 380 messaggi con le IA migliori e 1.000 in totale, per persona",
+      "Tutto Pro con più utilizzo: circa 650 messaggi con Aura Auto e 2.000 in totale, per persona",
       "40 crediti Studio per persona al mese",
-      "Aura Code con server: sistemi con database e login",
+      "Aura Code con server: sistemi con database e area protetta da password",
       "Dashboard del team: invita le persone e vedi l'utilizzo di ciascuna",
       "Quota separata per persona: nessuno consuma quella di un collega",
       "80 ricerche web al giorno, per persona",
@@ -431,7 +431,7 @@
     },
     {
      "q": "Quanto costa Aura?",
-     "a": "Aura ha un piano gratuito per iniziare. Pro costa R$ 109,90 al mese, oppure R$ 99,90 al mese con fatturazione annuale, e include circa 240 messaggi con i modelli migliori e 600 in totale ogni mese. Business costa R$ 169,90 a persona al mese, oppure R$ 149,90 con fatturazione annuale, con circa 380 messaggi con i modelli migliori e 1.000 in totale. Entrambi i piani includono crediti Studio ogni mese (30 con Pro, 40 a persona con Business) per immagini e video, oltre ad Aura Code. Per confronto, ChatGPT Plus da solo costa circa R$ 110 al mese."
+     "a": "Aura ha un piano gratuito per iniziare. Pro costa R$ 109,90 al mese, oppure R$ 99,90 al mese con fatturazione annuale, e include circa 400 messaggi con Aura Auto e 1.300 in totale ogni mese. Business costa R$ 169,90 a persona al mese, oppure R$ 149,90 con fatturazione annuale, con circa 650 messaggi con Aura Auto e 2.000 in totale. Entrambi i piani includono crediti Studio ogni mese (30 con Pro, 40 a persona con Business) per immagini e video, oltre ad Aura Code. Per confronto, ChatGPT Plus da solo costa circa R$ 100 al mese."
     },
     {
      "q": "Posso pagare con Pix?",
@@ -794,13 +794,13 @@
     [
      "Messaggi con i modelli top",
      "—",
-     "≈ 240 al mese",
-     "≈ 380 al mese"
+     "≈ 400 al mese",
+     "≈ 650 al mese"
     ],
     [
      "Messaggi totali",
      "30 al giorno",
-     "≈ 600 al mese",
+     "≈ 1.300 al mese",
      "≈ 1.000 al mese"
     ],
     [
@@ -925,7 +925,7 @@
     },
     {
      "q": "Quanto costa?",
-     "a": "Pro costa R$ 109,90 al mese (R$ 99,90 con fatturazione annuale) con circa 240 messaggi al mese con i modelli migliori. Puoi iniziare gratis."
+     "a": "Pro costa R$ 109,90 al mese (R$ 99,90 con fatturazione annuale) con circa 400 messaggi al mese con Aura Auto. Puoi iniziare gratis."
     },
     {
      "q": "I miei documenti vengono conservati?",
@@ -1127,7 +1127,7 @@
     },
     {
      "q": "Quanti messaggi ricevo?",
-     "a": "Con Pro circa 240 messaggi con i modelli migliori al mese e 600 in totale. Business ne dà circa 380 e 1.000."
+     "a": "Con Pro circa 400 messaggi con Aura Auto al mese e 1.300 in totale. Business ne dà circa 650 e 2.000."
     },
     {
      "q": "Quanto costa?",
@@ -1321,7 +1321,7 @@
    "faq": [
     {
      "q": "Come funziona la fatturazione per persona?",
-     "a": "Ogni membro del team riceve il proprio accesso Business a R$ 169,90 al mese (R$ 149,90 con fatturazione annuale), con più utilizzo rispetto a Pro (circa 380 messaggi al mese con i modelli migliori). Il responsabile sceglie quanti posti, invita il team tramite link e segue l'utilizzo di ciascuno nella dashboard."
+     "a": "Ogni membro del team riceve il proprio accesso Business a R$ 169,90 al mese (R$ 149,90 con fatturazione annuale), con più utilizzo rispetto a Pro (circa 650 messaggi al mese con Aura Auto). Il responsabile sceglie quanti posti, invita il team tramite link e segue l'utilizzo di ciascuno nella dashboard."
     },
     {
      "q": "L'utilizzo di una persona influisce su quello di un'altra?",
@@ -1667,7 +1667,7 @@
     "itens": [
      {
       "titulo": "Aura Code con server",
-      "texto": "Crea strumenti interni con database e login conversando: moduli per preventivi, prenotazioni, monitoraggio degli ordini."
+      "texto": "Crea strumenti interni con database e area protetta da password conversando: moduli per preventivi, prenotazioni, monitoraggio degli ordini."
      },
      {
       "titulo": "Il codice è dell'azienda",
@@ -1693,12 +1693,12 @@
     "nome": "Team",
     "desc": "Da 2 a 9 persone.",
     "itens": [
-     "Circa 380 messaggi con le migliori IA e 1.000 in totale, a persona",
+     "Circa 650 messaggi con Aura Auto e 2.000 in totale, a persona",
      "40 crediti Studio a persona, ogni mese",
      "Pannello del responsabile e istruzioni aziendali",
      "Centrale di marketing e advertising a pagamento",
      "Bacheca attività con IA",
-     "Aura Code con database e login"
+     "Aura Code con database e area protetta da password"
     ],
     "cta": "Scegli Team"
    },
@@ -1727,7 +1727,7 @@
     "ctaSemContato": "Inizia con 50 persone"
    }
   },
-  "economia": "Da solo, ChatGPT Plus costa circa R$ 110 a persona. Aura include tutte le IA, Studio, Aura Code, marketing e attività.",
+  "economia": "Da solo, ChatGPT Plus costa circa R$ 100 a persona. Aura include tutte le IA, Studio, Aura Code, marketing e attività.",
   "faqTitulo": "Domande delle aziende",
   "faq": [
    [

@@ -182,7 +182,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             role: "assistant",
             content: "",
             createdAt: new Date().toISOString(),
-            meta: m ? { model: m.model, category: m.category, mode: m.mode, reason: m.reason, fallback: m.fallback, web: m.web, fontes: state.fontes.length ? state.fontes : undefined, equipe: m.equipe ? { entendi: m.equipe.entendi } : undefined } : undefined,
+            meta: m ? { model: m.model, category: m.category, mode: m.mode, nivel: m.nivel, reason: m.reason, fallback: m.fallback, web: m.web, fontes: state.fontes.length ? state.fontes : undefined, equipe: m.equipe ? { entendi: m.equipe.entendi } : undefined } : undefined,
           },
         ]);
         setStreamingId(assistantId);

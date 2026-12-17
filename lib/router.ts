@@ -1,4 +1,4 @@
-import { getModel, modelForTier, type AuraModel, type Tier } from "./models";
+import { getModel, modelForTier, nivelDaIa, type AuraModel, type Nivel } from "./models";
 
 export type TaskCategory =
   | "simple"
@@ -28,6 +28,8 @@ export interface RouteDecision {
   confidence: number;
   needsWeb: boolean;
   mode: RouteMode;
+  /** Dificuldade da mensagem: decide se responde uma IA leve, média ou top. */
+  nivel: Nivel;
 }
 
 // Signals (English + Portuguese). Deliberately simple: rules first, learning later.
@@ -82,21 +84,52 @@ export function classifyTask(
   return { category: "simple", confidence: 0.65, needsWeb };
 }
 
-const TIER_BY_CATEGORY: Record<TaskCategory, Tier> = {
-  simple: "fast",
-  reasoning: "reasoning",
-  coding: "coding",
-  research: "research",
-  creative: "creative",
-  long_context: "long_context",
-  synthesis: "judge",
+/**
+ * Qual IA responde: a empresa vem do tipo da tarefa e o tamanho da IA vem da dificuldade.
+ * Pergunta boba não gasta IA cara; a top fica para o que é difícil de verdade.
+ */
+const IA_POR_NIVEL: Record<TaskCategory, Record<Nivel, string>> = {
+  simple: { leve: "gpt-mini", medio: "gpt-medio", top: "gpt" },
+  reasoning: { leve: "gpt-mini", medio: "gpt-medio", top: "gpt" },
+  research: { leve: "gpt-mini", medio: "gpt-medio", top: "gpt" },
+  coding: { leve: "claude-haiku", medio: "claude-medio", top: "claude-sonnet" },
+  creative: { leve: "claude-haiku", medio: "claude-medio", top: "claude-sonnet" },
+  long_context: { leve: "gemini-flash", medio: "gemini-medio", top: "gemini-pro" },
+  synthesis: { leve: "claude-medio", medio: "claude-medio", top: "claude-medio" },
 };
+export const iaPara = (categoria: TaskCategory, nivel: Nivel): AuraModel => getModel(IA_POR_NIVEL[categoria][nivel]) ?? modelForTier("fast");
+
+/** Sinais de tarefa difícil: erro custa caro, muitas partes, ou a pessoa pede profundidade. */
+const DIFICIL: RegExp[] = [
+  /\b(contrato|cláusula|clausula|parecer|jurídic[oa]|juridic[oa]|petição|peticao|contract|clause|legal (brief|opinion)|lawsuit)\b/i,
+  /\b(arquitetura|refator\w*|segurança do sistema|concorrência|algoritmo|otimiz\w*|architecture|refactor\w*|race condition|concurrency|algorithm|optimi[sz]e)\b/i,
+  /\b(demonstre|prove|provar|teorema|derivada|integral|equação diferencial|theorem|proof|derive|differential equation)\b/i,
+  /\b(a fundo|aprofundad[oa]|detalhad[oa]|complet[oa]|complex[oa]|passo a passo|in[- ]depth|thorough|comprehensive|complete|complex)\b/i,
+  /\b(plano de (negócio|negocio|marketing)|planejamento|estratégia|estrategia|viabilidade|valuation|projeção|projeções|business plan|strategy|feasibility|forecast|financial model)\b/i,
+  /\b(compar\w+|avali\w+|analis\w+|analy[sz]e|evaluate|trade-?offs?|prós e contras|pros and cons)\b/i,
+];
+/** Pedidos rápidos mesmo quando têm palavra de "raciocínio" (por que, traduza, resuma em uma frase...). */
+const RAPIDO = /^(o que é|o que significa|quem (é|foi)|quando|onde|qual (é|a|o)|quais são|quanto (é|custa)|traduz\w*|corrij\w*|corrig\w*|resum\w*|sinônimo|me d[êe]|what('s| is| does)|who|when|where|which|translate|fix|correct|summari[sz]e|define)(?![\p{L}\p{N}])/iu;
+
+/** Quão difícil é a mensagem, só pelas regras (sem gastar IA). No chat, o intérprete confirma ou corrige este nível. */
+export function nivelDaTarefa(prompt: string, categoria: TaskCategory): Nivel {
+  const t = prompt.trim();
+  const dificeis = count(DIFICIL, t);
+  const codigoLongo = /```/.test(t) && t.length > 1_500;
+  if (dificeis >= 2 || codigoLongo || t.length > 3_000) return "top";
+  if (dificeis === 1) return t.length > 400 ? "top" : "medio";
+  if (categoria === "simple") return "leve";
+  if (categoria === "long_context") return t.length < 120 ? "leve" : "medio";
+  if (t.length < 90 && RAPIDO.test(t)) return "leve";
+  if (categoria === "reasoning" && t.length < 60) return "leve";
+  return "medio";
+}
 
 const REASON_BY_CATEGORY: Record<TaskCategory, string> = {
-  simple: "Short, direct request. Routed to a fast model.",
+  simple: "Short, direct request. Routed to a light model.",
   reasoning: "Multi-step reasoning detected. Routed to a reasoning-strong model.",
   coding: "Code detected. Routed to a coding-strong model.",
-  research: "Looks like it needs current information. Routed to a broad-knowledge model (web search is coming soon).",
+  research: "Looks like it needs current information. Routed to a broad-knowledge model.",
   creative: "Creative writing. Routed to a model strong at natural prose.",
   long_context: "Large amount of context. Routed to a long-context model.",
   synthesis: "Synthesis uses Aura's judge model.",
@@ -112,32 +145,35 @@ export function routeTask(input: RouteInput): RouteDecision {
   if (kind === "synthesis") {
     return {
       category: "synthesis",
-      model: modelForTier("judge"),
+      model: iaPara("synthesis", "medio"),
       reason: REASON_BY_CATEGORY.synthesis,
       confidence: 1,
       needsWeb: false,
       mode: "auto",
+      nivel: "medio",
     };
   }
 
   const c = classifyTask(prompt, conversation);
 
   if (requestedMode === "fast") {
-    return { category: c.category, model: modelForTier("fast"), reason: "Fast mode: optimized for speed.", confidence: 1, needsWeb: c.needsWeb, mode: "fast" };
+    return { category: c.category, model: modelForTier("fast"), reason: "Fast mode: optimized for speed.", confidence: 1, needsWeb: c.needsWeb, mode: "fast", nivel: "leve" };
   }
   if (requestedMode === "think") {
-    return { category: c.category, model: modelForTier("reasoning"), reason: "Think mode: optimized for complex reasoning.", confidence: 1, needsWeb: c.needsWeb, mode: "think" };
+    return { category: c.category, model: modelForTier("reasoning"), reason: "Think mode: optimized for complex reasoning.", confidence: 1, needsWeb: c.needsWeb, mode: "think", nivel: "top" };
   }
   if (requestedMode !== "auto") {
     const manual = getModel(requestedMode);
     if (manual) {
-      return { category: c.category, model: manual, reason: "Model chosen manually.", confidence: 1, needsWeb: c.needsWeb, mode: "manual" };
+      return { category: c.category, model: manual, reason: "Model chosen manually.", confidence: 1, needsWeb: c.needsWeb, mode: "manual", nivel: nivelDaIa(manual) };
     }
   }
 
+  const nivel = nivelDaTarefa(prompt, c.category);
   return {
     category: c.category,
-    model: modelForTier(TIER_BY_CATEGORY[c.category]),
+    nivel,
+    model: iaPara(c.category, nivel),
     reason: REASON_BY_CATEGORY[c.category],
     confidence: c.confidence,
     needsWeb: c.needsWeb,

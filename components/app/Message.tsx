@@ -114,6 +114,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
           >
             <ProviderMark provider={meta.model.provider} size={16} />
             {meta.mode === "manual" ? t.mensagem.usando(meta.model.label) : t.mensagem.escolheu(meta.model.label)}
+            {meta.mode === "auto" && meta.nivel && <span className="text-muted/80">· {t.roteamento.nivel[meta.nivel]}</span>}
           </span>
         )}
         {meta?.equipe && (

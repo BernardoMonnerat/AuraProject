@@ -197,7 +197,7 @@
     {
      "id": "gpt",
      "name": "ChatGPT Plus",
-     "price": 110
+     "price": 100
     },
     {
      "id": "claude",
@@ -300,7 +300,7 @@
   "pricing": {
    "kicker": "Preise",
    "title": "Alle KIs für weniger als den Preis von einer",
-   "body": "ChatGPT Plus allein kostet etwa R$ 110 im Monat. Mit Aura bekommst du GPT, Claude, Gemini, Grok, Llama und Mistral, dazu Bilder, Videos und Aura Code, für weniger. Mit 7 Tagen Geld-zurück-Garantie.",
+   "body": "ChatGPT Plus allein kostet etwa R$ 100 im Monat. Mit Aura bekommst du GPT, Claude, Gemini, Grok, Llama und Mistral, dazu Bilder, Videos und Aura Code, fast zum Preis eines einzigen Abos. Mit 7 Tagen Geld-zurück-Garantie.",
    "monthly": "Monatlich",
    "yearly": "Jährlich",
    "save": "bis zu 12 % sparen",
@@ -329,8 +329,8 @@
      "name": "Pro",
      "desc": "Für alle, die täglich KI nutzen.",
      "items": [
-      "Etwa 240 Nachrichten pro Monat mit den Top-KIs (GPT, Claude, Gemini Pro)",
-      "Danach geht es mit den schnellen KIs weiter, bis zu etwa 600 pro Monat",
+      "Etwa 400 smarte Nachrichten pro Monat: Aura nutzt die Top-KIs für das Schwierige",
+      "Danach geht es mit den schnellen KIs weiter, bis zu etwa 1.300 pro Monat",
       "30 Studio-Credits pro Monat: Bilder und Videos mit Nano Banana",
       "Aura Code: Websites und Systeme im Gespräch mit der KI bauen",
       "40 Websuchen pro Tag, mit Quellen",
@@ -345,7 +345,7 @@
      "name": "Business",
      "desc": "Für Teams und Unternehmen.",
      "items": [
-      "Alles aus Pro mit mehr Nutzung: etwa 380 Top-KI-Nachrichten und insgesamt 1.000, pro Person",
+      "Alles aus Pro mit mehr Nutzung: etwa 650 Nachrichten in Aura Auto und insgesamt 2.000, pro Person",
       "40 Studio-Credits pro Person und Monat",
       "Aura Code mit Servern: Systeme mit Datenbank und Login",
       "Team-Dashboard: Personen einladen und die Nutzung jeder Person sehen",
@@ -431,7 +431,7 @@
     },
     {
      "q": "Was kostet Aura?",
-     "a": "Aura hat einen kostenlosen Tarif zum Einstieg. Pro kostet R$ 109,90 pro Monat oder R$ 99,90 pro Monat bei jährlicher Abrechnung und enthält etwa 240 Nachrichten mit Top-Modellen und insgesamt 600 pro Monat. Business kostet R$ 169,90 pro Person und Monat oder R$ 149,90 bei jährlicher Abrechnung, mit etwa 380 Nachrichten mit Top-Modellen und insgesamt 1.000. Beide Tarife enthalten jeden Monat Studio-Credits (30 bei Pro, 40 pro Person bei Business) für Bilder und Videos sowie Aura Code. Zum Vergleich: ChatGPT Plus allein kostet etwa R$ 110 pro Monat."
+     "a": "Aura hat einen kostenlosen Tarif zum Einstieg. Pro kostet R$ 109,90 pro Monat oder R$ 99,90 pro Monat bei jährlicher Abrechnung und enthält etwa 400 Nachrichten in Aura Auto und insgesamt 1.300 pro Monat. Business kostet R$ 169,90 pro Person und Monat oder R$ 149,90 bei jährlicher Abrechnung, mit etwa 650 Nachrichten in Aura Auto und insgesamt 2.000. Beide Tarife enthalten jeden Monat Studio-Credits (30 bei Pro, 40 pro Person bei Business) für Bilder und Videos sowie Aura Code. Zum Vergleich: ChatGPT Plus allein kostet etwa R$ 100 pro Monat."
     },
     {
      "q": "Kann ich mit Pix bezahlen?",
@@ -794,13 +794,13 @@
     [
      "Nachrichten mit Top-Modellen",
      "—",
-     "≈ 240 pro Monat",
-     "≈ 380 pro Monat"
+     "≈ 400 pro Monat",
+     "≈ 650 pro Monat"
     ],
     [
      "Nachrichten insgesamt",
      "30 pro Tag",
-     "≈ 600 pro Monat",
+     "≈ 1.300 pro Monat",
      "≈ 1.000 pro Monat"
     ],
     [
@@ -925,7 +925,7 @@
     },
     {
      "q": "Was kostet es?",
-     "a": "Pro kostet R$ 109,90 im Monat (R$ 99,90 bei jährlicher Abrechnung) mit etwa 240 Nachrichten mit Top-Modellen pro Monat. Du kannst kostenlos starten."
+     "a": "Pro kostet R$ 109,90 im Monat (R$ 99,90 bei jährlicher Abrechnung) mit etwa 400 Nachrichten in Aura Auto pro Monat. Du kannst kostenlos starten."
     },
     {
      "q": "Werden meine Dokumente gespeichert?",
@@ -1127,7 +1127,7 @@
     },
     {
      "q": "Wie viele Nachrichten bekomme ich?",
-     "a": "Mit Pro etwa 240 Nachrichten mit Top-Modellen pro Monat und insgesamt 600. Business bietet etwa 380 und 1.000."
+     "a": "Mit Pro etwa 400 Nachrichten in Aura Auto pro Monat und insgesamt 1.300. Business bietet etwa 650 und 2.000."
     },
     {
      "q": "Was kostet es?",
@@ -1321,7 +1321,7 @@
    "faq": [
     {
      "q": "Wie funktioniert die Abrechnung pro Person?",
-     "a": "Jedes Teammitglied erhält einen eigenen Business-Zugang für R$ 169,90 im Monat (R$ 149,90 bei jährlicher Abrechnung), mit mehr Nutzung als Pro (etwa 380 Nachrichten mit Top-Modellen pro Monat). Die verantwortliche Person wählt die Anzahl der Plätze, lädt das Team per Link ein und verfolgt die Nutzung jeder Person im Dashboard."
+     "a": "Jedes Teammitglied erhält einen eigenen Business-Zugang für R$ 169,90 im Monat (R$ 149,90 bei jährlicher Abrechnung), mit mehr Nutzung als Pro (etwa 650 Nachrichten in Aura Auto pro Monat). Die verantwortliche Person wählt die Anzahl der Plätze, lädt das Team per Link ein und verfolgt die Nutzung jeder Person im Dashboard."
     },
     {
      "q": "Beeinflusst die Nutzung einer Person die einer anderen?",
@@ -1693,7 +1693,7 @@
     "nome": "Team",
     "desc": "2 bis 9 Personen.",
     "itens": [
-     "Rund 380 Nachrichten mit Top-KIs und insgesamt 1.000, pro Person",
+     "Rund 650 Nachrichten in Aura Auto und insgesamt 2.000, pro Person",
      "40 Studio-Credits pro Person, jeden Monat",
      "Dashboard für Verantwortliche und Unternehmensanweisungen",
      "Zentrale für Marketing und bezahlte Werbung",
@@ -1727,7 +1727,7 @@
     "ctaSemContato": "Mit 50 Personen starten"
    }
   },
-  "economia": "Allein ChatGPT Plus kostet rund R$ 110 pro Person. Aura enthält alle KIs, Studio, Aura Code, Marketing und Aufgaben.",
+  "economia": "Allein ChatGPT Plus kostet rund R$ 100 pro Person. Aura enthält alle KIs, Studio, Aura Code, Marketing und Aufgaben.",
   "faqTitulo": "Fragen von Unternehmen",
   "faq": [
    [

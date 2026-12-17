@@ -1,16 +1,16 @@
 {
-  "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing. \"rapida\": true = IA econômica usada por trás (Auto, plano grátis, depois da cota); só aparece nas listas para quem não tem as IAs top. As demais são o melhor modelo de cada empresa.",
-  "lastVerified": "2026-12-14",
+  "_comment": "Single source of truth for the models Aura exposes. openRouterId must match https://openrouter.ai/models exactly. Traits are editorial (not benchmarks). Run `npm run models:check` after editing. \"rapida\": true = IA econômica usada por trás (Auto, plano grátis, depois da cota); só aparece nas listas para quem não tem as IAs top. \"media\": true = IA intermediária, usada pelo Auto nas tarefas do dia a dia (lib/router.ts); aparece nos seletores do app, não nas listas do site. As demais são o melhor modelo de cada empresa.",
+  "lastVerified": "2026-12-17",
   "fallbackAuto": "openrouter/auto",
   "tiers": {
     "fast": "gpt-mini",
-    "balanced": "claude-sonnet",
+    "balanced": "claude-medio",
     "reasoning": "gpt",
     "coding": "claude-sonnet",
     "research": "gpt",
     "creative": "claude-sonnet",
     "long_context": "gemini-pro",
-    "judge": "claude-sonnet"
+    "judge": "claude-medio"
   },
   "models": [
     {
@@ -30,6 +30,25 @@
       },
       "description": "OpenAI's newest flagship (GPT-6.3 Astra) for the hardest reasoning, analysis and writing.",
       "strength": "Top-tier reasoning and analysis"
+    },
+    {
+      "id": "gpt-medio",
+      "label": "GPT-6.2 Sol",
+      "family": "GPT",
+      "provider": "openai",
+      "providerLabel": "OpenAI",
+      "openRouterId": "openai/gpt-6.2-sol",
+      "premium": true,
+      "traits": {
+        "speed": "high",
+        "reasoning": "high",
+        "coding": "high",
+        "cost": "medium",
+        "context": "very long"
+      },
+      "description": "Everyday GPT: strong answers at a quarter of the cost of the flagship.",
+      "strength": "Balanced for everyday work",
+      "media": true
     },
     {
       "id": "gpt-mini",
@@ -69,6 +88,25 @@
       "strength": "Most capable for coding, reasoning and writing"
     },
     {
+      "id": "claude-medio",
+      "label": "Claude Sonnet 5.5",
+      "family": "Claude",
+      "provider": "anthropic",
+      "providerLabel": "Anthropic",
+      "openRouterId": "anthropic/claude-sonnet-5.5",
+      "premium": true,
+      "traits": {
+        "speed": "high",
+        "reasoning": "high",
+        "coding": "high",
+        "cost": "medium",
+        "context": "very long"
+      },
+      "description": "Everyday Claude: natural writing and solid code at a quarter of the cost of the flagship.",
+      "strength": "Everyday writing and code",
+      "media": true
+    },
+    {
       "id": "claude-haiku",
       "label": "Claude Haiku 5.5",
       "family": "Claude",
@@ -104,6 +142,25 @@
       },
       "description": "Google's flagship reasoning model (Gemini 4 Argon); very large context, strong at long documents and multimodal input.",
       "strength": "Long documents and multimodal input"
+    },
+    {
+      "id": "gemini-medio",
+      "label": "Gemini 4 Hydrogen",
+      "family": "Gemini",
+      "provider": "google",
+      "providerLabel": "Google",
+      "openRouterId": "google/gemini-4-hydrogen",
+      "premium": true,
+      "traits": {
+        "speed": "high",
+        "reasoning": "high",
+        "coding": "high",
+        "cost": "medium",
+        "context": "very long"
+      },
+      "description": "Everyday Gemini with a large context window.",
+      "strength": "Everyday long documents",
+      "media": true
     },
     {
       "id": "gemini-flash",

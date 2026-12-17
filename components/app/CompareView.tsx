@@ -277,7 +277,7 @@ export default function CompareView() {
             </div>
 
             <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap" role="group" aria-label={t.comparar.iasAria}>
-              {modelosVisiveis(semPremium).map((m) => {
+              {modelosVisiveis().map((m) => {
                 const on = selected.includes(m.id);
                 const full = !on && selected.length >= MAX_MODELS;
                 const travada = m.premium && semPremium;

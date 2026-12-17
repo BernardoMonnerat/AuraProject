@@ -2,7 +2,7 @@ import { after, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { routeTask } from "@/lib/router";
+import { iaPara, routeTask } from "@/lib/router";
 import { streamCompletion, OpenRouterError, estimarCusto, caracteresDe, tokensEstimados, type ORMessage, type ORUsage } from "@/lib/openrouter";
 import { FALLBACK_MODEL, MODELS, getModel, modelForTier, type AuraModel } from "@/lib/models";
 import { type PlanLimits } from "@/lib/plans";
@@ -347,6 +347,12 @@ async function handle(req: NextRequest) {
         return Response.json({ perguntas: e.perguntas, entendi: e.entendi }, { headers: { "Cache-Control": "no-store" } });
       }
     }
+    // No Auto, o intérprete leu o pedido de verdade: a dificuldade que ele viu vale mais que a das regras.
+    if (decision.mode === "auto" && kind === "chat" && entendimento?.nivel && entendimento.nivel !== decision.nivel) {
+      decision.nivel = entendimento.nivel;
+      const outra = enforcePlan(iaPara(decision.category, entendimento.nivel), { ...plan, premiumModels: premiumOk }, false);
+      if (outra !== "plan_required") model = outra;
+    }
     // Instruções da empresa (Business): tom de voz e regras que o gestor definiu valem para toda a equipe.
     const empresa = admin && conta.id === "business" ? await equipeDaPessoa(admin, userId).catch(() => null) : null;
     const blocoEmpresa = empresa ? blocoInstrucoesEmpresa(empresa.nome, empresa.instrucoes) : "";
@@ -426,6 +432,7 @@ async function handle(req: NextRequest) {
             category: decision.category,
             reason: decision.reason,
             mode: decision.mode,
+            nivel: decision.nivel,
             model: { id: model.id, label: model.label, openRouterId: model.openRouterId, provider: model.provider, providerLabel: model.providerLabel },
             needsWeb: decision.needsWeb,
             fallback,
