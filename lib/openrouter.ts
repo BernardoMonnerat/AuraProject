@@ -298,3 +298,67 @@ export async function fetchAvailableModelIds(): Promise<Set<string> | null> {
     return null;
   }
 }
+
+
+/** Ferramenta no formato da OpenRouter (chamada de função). */
+export type ORFerramenta = { type: "function"; function: { name: string; description: string; parameters: Record<string, unknown> } };
+export type ORChamada = { id: string; type: "function"; function: { name: string; arguments: string } };
+/** Mensagem crua no formato da OpenRouter (inclui as de ferramenta). */
+export type ORMensagemCrua = Record<string, unknown>;
+export const mensagemCrua = (m: ORMessage): ORMensagemCrua => paraEnvio(m);
+
+/**
+ * Uma chamada sem streaming, com ferramentas: devolve o texto e as ferramentas que a IA quer usar.
+ * Usada pelos conectores no chat (a IA consulta o serviço e depois responde).
+ */
+export async function completarComFerramentas(opts: { model: string; messages: ORMensagemCrua[]; tools?: ORFerramenta[]; maxTokens?: number; signal?: AbortSignal }) {
+  let key: string | null;
+  let referer: string;
+  try {
+    const env = serverEnv();
+    key = env.openRouterApiKey;
+    referer = env.siteUrl;
+  } catch {
+    throw new OpenRouterError(500, "Server configuration incomplete.", "not_configured");
+  }
+  if (!key) throw new OpenRouterError(500, "OPENROUTER_API_KEY is not configured on the server.", "not_configured");
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 120_000);
+  const parar = () => ac.abort();
+  opts.signal?.addEventListener("abort", parar, { once: true });
+  try {
+    const res = await fetch(COMPLETIONS(), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "HTTP-Referer": referer, "X-Title": "Aura" },
+      body: JSON.stringify({
+        model: opts.model,
+        messages: opts.messages,
+        ...(opts.tools?.length ? { tools: opts.tools } : {}),
+        max_tokens: Math.min(Math.max(256, opts.maxTokens ?? 4096), 16_384),
+        temperature: 0.3,
+        usage: { include: true },
+      }),
+      signal: ac.signal,
+    });
+    const raw = await res.text();
+    let j: { choices?: { message?: { content?: string | null; tool_calls?: ORChamada[] }; finish_reason?: string }[]; usage?: ORUsage; error?: { message?: string } } = {};
+    try {
+      j = JSON.parse(raw);
+    } catch {
+      /* corpo inválido: tratado abaixo */
+    }
+    if (!res.ok || j.error) {
+      const msg = j.error?.message ?? `Provider layer returned ${res.status}.`;
+      throw new OpenRouterError(res.status || 502, msg, mapStatus(res.status || 502, msg));
+    }
+    const m = j.choices?.[0]?.message ?? {};
+    return { texto: m.content ?? "", chamadas: m.tool_calls ?? [], usage: j.usage ?? null };
+  } catch (err) {
+    if (err instanceof OpenRouterError) throw err;
+    if (opts.signal?.aborted) throw new OpenRouterError(499, "Stopped.", "stopped");
+    throw new OpenRouterError(502, (err as Error)?.message || "Could not reach the provider layer.", "provider_error");
+  } finally {
+    clearTimeout(timer);
+    opts.signal?.removeEventListener("abort", parar);
+  }
+}

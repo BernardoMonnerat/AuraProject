@@ -1014,6 +1014,25 @@ create index if not exists code_versoes_projeto_idx on public.code_versoes (proj
 alter table public.code_versoes enable row level security;
 revoke select, insert, update, delete on public.code_versoes from anon, authenticated;
 
+-- ===== Conexões (igual a migrations/2026-12-27_conexoes.sql) =====
+-- Aura: conexões com serviços de fora (Brevo, Notion, Canva...). Segredos (tokens e chaves) ficam cifrados pelo
+-- servidor (AES-256-GCM); a tabela só é lida e gravada pelo servidor (chave de serviço), nunca pelo navegador.
+create table if not exists public.conexoes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  servico text not null check (servico ~ '^[a-z0-9-]{2,30}$'),
+  nome text not null default '' check (length(nome) <= 120),
+  url text check (url is null or length(url) <= 500),
+  segredo text check (segredo is null or length(segredo) <= 60000),
+  estado text not null default 'pendente' check (estado in ('pendente', 'ok', 'erro')),
+  estado_login text unique,
+  criado timestamptz not null default now(),
+  atualizado timestamptz not null default now()
+);
+create index if not exists conexoes_user_idx on public.conexoes (user_id);
+alter table public.conexoes enable row level security;
+revoke all on public.conexoes from anon, authenticated;
+
 -- ===== Aura Atelier: mídia (igual a migrations/2026-12-26_atelier_midia.sql) =====
 -- Aura Atelier: vídeos, áudios e documentos dos sites (armazenamento privado "code", até 50 MB por arquivo).
 -- Só o servidor lê e grava; o navegador envia com endereço de uso único e o site recebe links assinados de 1 hora.

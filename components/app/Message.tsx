@@ -9,7 +9,8 @@ import ModelMenu from "./ModelMenu";
 import { createClient } from "@/lib/supabase/client";
 import { cn, isUuid } from "@/lib/utils";
 import type { ChatMessage } from "@/lib/types";
-import { useT } from "./Idioma";
+import { useIdioma, useT } from "./Idioma";
+import { CartaoAcao, textoConexoes } from "./Conexoes";
 
 interface Props {
   message: ChatMessage;
@@ -51,6 +52,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
   const [verEquipe, setVerEquipe] = useState(false);
   const meta = message.meta;
   const t = useT();
+  const tc = textoConexoes(useIdioma());
   /** Motivo da escolha, traduzido a partir do modo/categoria (o servidor manda em inglês). */
   const motivo = !meta?.reason
     ? undefined
@@ -169,7 +171,7 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
       {streaming && meta?.etapa && (
         <div role="status" className="fade-in mb-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/[0.07] px-3 py-1.5 text-[13px]">
           <Loader2 size={14} className="animate-spin text-primary" />
-          {meta.etapa.tipo === "revisando" ? t.equipe.revisando(meta.etapa.revisor) : t.equipe.reescrevendo(meta.etapa.revisor)}
+          {meta.etapa.tipo === "conector" ? tc.consultando(meta.etapa.revisor) : meta.etapa.tipo === "revisando" ? t.equipe.revisando(meta.etapa.revisor) : t.equipe.reescrevendo(meta.etapa.revisor)}
         </div>
       )}
 
@@ -180,6 +182,11 @@ function AssistantMessage({ message, streaming, isLast, busy, onRegenerate, onTr
           <span className="text-muted">…</span>
         )}
       </div>
+
+      {meta?.conexoesFalharam && <p className="mt-2 text-xs text-amber-500">{tc.falhouUsar(meta.conexoesFalharam)}</p>}
+      {meta?.acoes?.map((a) => (
+        <CartaoAcao key={a.token} acao={a} />
+      ))}
 
       {meta?.fontes?.length ? (
         <div className="mt-3">

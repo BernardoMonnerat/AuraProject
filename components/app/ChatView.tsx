@@ -6,6 +6,7 @@ import { AlertTriangle } from "lucide-react";
 import Composer, { type AnexoTela } from "./Composer";
 import { mensagemErroConector } from "./BotaoConectores";
 import { usePlugins } from "@/lib/use-plugins";
+import { useConexoes } from "./Conexoes";
 import type { ConectorId } from "@/lib/plugins";
 import { BarraPlano, usePlano, avisarUso } from "./Plano";
 import EmptyState from "./EmptyState";
@@ -55,6 +56,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
     localStorage.setItem("aura-equipe", v ? "1" : "0");
   };
   const { logado } = usePlano();
+  const conexoes = useConexoes(logado);
   const tn = t.novo;
 
   /** Envia cada arquivo para /api/arquivo, que devolve só o texto (a IA lê o texto). */
@@ -234,6 +236,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             ...(logado ? { equipe } : {}),
             ...(opts?.seguir ? { seguir: true } : {}),
             ...(skillsAtivas.length ? { skills: skillsAtivas } : {}),
+            ...(logado && conexoes.paraEnviar.length ? { conexoes: conexoes.paraEnviar } : {}),
           }),
           signal: controller.signal,
         });
@@ -289,7 +292,16 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             flush();
           } else if (ev.type === "etapa") {
             ensureAssistant();
-            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), etapa: { tipo: "revisando", revisor: ev.revisor } } } : m)));
+            if (ev.etapa === "conector" && ev.revisor.startsWith("!")) {
+              const falhou = ev.revisor.slice(1);
+              setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), conexoesFalharam: falhou } } : m)));
+            } else {
+              const tipo = ev.etapa === "conector" ? "conector" : "revisando";
+              setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), etapa: { tipo, revisor: ev.revisor } } } : m)));
+            }
+          } else if (ev.type === "acao") {
+            ensureAssistant();
+            setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, meta: { ...(m.meta ?? {}), acoes: [...(m.meta?.acoes ?? []), ev.acao] } } : m)));
           } else if (ev.type === "reescrever") {
             // A revisão pediu ajustes: some o rascunho e a versão final chega no lugar.
             state.pending = "";
@@ -332,7 +344,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe, plugins],
+    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe, plugins, conexoes.paraEnviar],
   );
 
   const stop = () => abortRef.current?.abort();

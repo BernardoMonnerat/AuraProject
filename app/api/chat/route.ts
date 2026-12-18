@@ -16,6 +16,9 @@ import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord, str, oneOf, bool, uuidOrNull, rejectUnknownKeys, cleanText, ValidationError } from "@/lib/validate";
 import { chatVisitante } from "./visitante";
 import { blocoSkills, lerSkills, type SkillEnviada } from "@/lib/plugins";
+import { MAX_CONEXOES_ATIVAS } from "@/lib/conexoes";
+import { ferramentasDe } from "@/lib/conexoes-servidor";
+import { INSTRUCOES_CONEXOES, responderComFerramentas } from "@/lib/ferramentas-chat";
 import { limitesDaConta, limitesDeRitmo } from "./limites";
 import { somarCustoGratis } from "@/lib/visitante";
 import { entenderPedido, escolherRevisor, instrucaoDoBriefing, pedidoDeReescrita, precisaDeEquipe, revisarResposta, type Entendimento } from "@/lib/equipe";
@@ -51,7 +54,7 @@ const MAX_BODY_BYTES = 512_000;
 const HISTORY_LIMIT = 20;
 const BURST_LIMIT = 6;
 const BURST_WINDOW_MS = 5_000;
-const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir", "skills"] as const;
+const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir", "skills", "conexoes"] as const;
 const MAX_ANEXOS = 5;
 type Anexo = { nome: string; texto: string };
 const KINDS = ["chat", "compare", "synthesis"] as const;
@@ -187,6 +190,7 @@ async function handle(req: NextRequest) {
   let equipeLigada = true;
   let seguir = false;
   let skills: SkillEnviada[] = [];
+  let conexoesPedidas: string[] = [];
   try {
     rejectUnknownKeys(raw, ALLOWED_KEYS);
     prompt = str(raw.prompt, { field: "Message", max: MAX_PROMPT_CHARS, min: 1 });
@@ -201,6 +205,7 @@ async function handle(req: NextRequest) {
     equipeLigada = bool(raw.equipe, true);
     seguir = bool(raw.seguir, false);
     skills = lerSkills(raw.skills);
+    if (Array.isArray(raw.conexoes)) conexoesPedidas = raw.conexoes.map((x) => uuidOrNull(x)).filter((x): x is string => !!x).slice(0, MAX_CONEXOES_ATIVAS);
     if (raw.anexos !== undefined) {
       if (!Array.isArray(raw.anexos) || raw.anexos.length > MAX_ANEXOS) throw new ValidationError("Too many files.");
       anexos = raw.anexos
@@ -456,7 +461,31 @@ async function handle(req: NextRequest) {
         let errorCode: string | null = null;
         const custoValido = (u: ORUsage | null) => (u && typeof u.cost === "number" && u.cost >= 0 ? u.cost : null);
 
+        // Conexões ligadas nesta mensagem (Brevo, Notion...): a IA consulta antes de responder.
+        const kit = conexoesPedidas.length && admin ? await ferramentasDe(admin, userId, conexoesPedidas).catch(() => null) : null;
+        if (kit?.avisos.length) send({ type: "etapa", etapa: "conector", revisor: `!${kit.avisos.join(", ")}` });
+        const usaConexoes = !!kit?.ferramentas.length;
+        if (usaConexoes) messages[0] = { role: "system", content: messages[0].content + INSTRUCOES_CONEXOES([...new Set(kit!.ferramentas.map((f) => f.servico))]) };
+
         const run = async (openRouterId: string) => {
+          if (usaConexoes) {
+            const r = await responderComFerramentas({
+              modelo: openRouterId,
+              mensagens: messages,
+              ferramentas: kit!.ferramentas,
+              executar: kit!.executar,
+              userId,
+              maxTokens: plan.maxOutputTokens,
+              signal: req.signal,
+              avisar: (servico) => send({ type: "etapa", etapa: "conector", revisor: servico }),
+              propor: (acao) => send({ type: "acao", acao }),
+            });
+            acc.usage = { cost: r.custo, prompt_tokens: r.entrada, completion_tokens: r.saida };
+            text = r.texto;
+            for (let i = 0; i < text.length; i += 80) send({ type: "delta", text: text.slice(i, i + 80) });
+            if (!text && !req.signal.aborted) throw new OpenRouterError(502, "The model returned an empty answer.", "empty");
+            return;
+          }
           for await (const ev of streamCompletion({ model: openRouterId, messages, signal: req.signal, maxTokens: plan.maxOutputTokens, web: resultadosWeb })) {
             if (ev.type === "delta") {
               text += ev.text;
@@ -502,7 +531,7 @@ async function handle(req: NextRequest) {
         }
 
         // ---- Equipe de IAs: revisão por uma IA de outra empresa e reescrita com os ajustes (só em pedido grande) ----
-        const revisor = entendimento?.grande && conta.id !== "free" && status === "ok" && text && !req.signal.aborted && Date.now() - startedAt < REVISAO_ATE_MS ? escolherRevisor(model) : null;
+        const revisor = !usaConexoes && entendimento?.grande && conta.id !== "free" && status === "ok" && text && !req.signal.aborted && Date.now() - startedAt < REVISAO_ATE_MS ? escolherRevisor(model) : null;
         if (revisor && entendimento && equipeFinal) {
           send({ type: "etapa", etapa: "revisando", revisor: revisor.label });
           const rev = await revisarResposta({ prompt, entendimento, resposta: text, revisor, signal: req.signal });

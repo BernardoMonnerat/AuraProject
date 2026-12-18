@@ -149,6 +149,7 @@ function escreverEnv() {
     `AURA_SIM_FAL_RUN_URL=${URL_SERVICOS}/fal/run`,
     `AURA_SIM_WHATSAPP_URL=${URL_SERVICOS}/whatsapp/v21.0`,
     `AURA_SIM_RESEND_URL=${URL_SERVICOS}/resend`,
+    `AURA_SIM_BREVO_URL=${URL_SERVICOS}/brevo/v3`,
     "",
   ];
   fs.writeFileSync(ARQUIVO_ENV, linhas.join("\n"));

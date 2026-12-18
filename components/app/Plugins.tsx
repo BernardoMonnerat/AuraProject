@@ -1,5 +1,6 @@
 "use client";
 
+import { PainelConexoes } from "./Conexoes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -291,6 +292,10 @@ export default function Plugins() {
           <Plus size={16} aria-hidden="true" /> {t.criar}
         </button>
       </header>
+
+      <div className="mt-8">
+        <PainelConexoes />
+      </div>
 
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="relative flex-1">
