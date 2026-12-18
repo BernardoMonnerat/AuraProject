@@ -270,7 +270,9 @@ export default function Code() {
       try {
         ultimo = localStorage.getItem("aura-code-ultimo");
       } catch {}
-      const alvo = ps.find((p) => p.id === ultimo) ?? ps[0];
+      // Link do WhatsApp (/app/code?projeto=<id>) abre aquele site.
+      const pedido = new URLSearchParams(window.location.search).get("projeto");
+      const alvo = ps.find((p) => p.id === pedido) ?? ps.find((p) => p.id === ultimo) ?? ps[0];
       if (alvo) abrirProjeto(alvo.id);
     });
   }, [carregarLista, abrirProjeto]);

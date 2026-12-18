@@ -44,6 +44,7 @@ function tipoDaChamada(mensagens) {
   if (sis.startsWith("You are the reviewer on Aura's AI team")) return "revisor";
   if (sis.startsWith("You are a short-form video director")) return "roteiro";
   if (sis.startsWith("You compare answers from different AI models")) return "divergencia";
+  if (sis.startsWith("Classify a WhatsApp message sent to an AI assistant that can build websites")) return "whatsapp-site";
   if (sis.startsWith("You are the creative director of Aura Atelier")) return "atelier-diretor";
   if (sis.startsWith("You are Aura Atelier")) return sis.includes("planning a change") ? "atelier-plano" : sis.includes("They only want to talk") ? "atelier-conversa" : "atelier";
   return "chat";
@@ -95,6 +96,14 @@ function textoDaResposta(tipo, mensagens, modelo) {
         pontos: [{ tema: "Valor citado", posicoes: nomes.slice(0, 2).map((n, i) => ({ modelo: n, diz: i ? "Diz 10." : "Diz 12." })) }],
         conferir: "Confira o valor numa fonte oficial.",
       });
+    }
+    case "whatsapp-site": {
+      // Site pelo WhatsApp: decide pelo texto (determinístico para o teste).
+      const t = pedido.toLowerCase();
+      if (/quanto custa/.test(t)) return '{"acao":"conversa"}';
+      if (/troca|muda|cor/.test(t)) return '{"acao":"mudar"}';
+      if (/publica/.test(t)) return '{"acao":"publicar"}';
+      return '{"acao":"novo"}';
     }
     case "atelier-plano":
       return "<plano>\n**Objetivo:** site simulado.\n\n## Página\n- Abertura com botão\n- Formulário de contato\n</plano>\n<mensagem>Plano simulado. Aprove para criar.</mensagem>";

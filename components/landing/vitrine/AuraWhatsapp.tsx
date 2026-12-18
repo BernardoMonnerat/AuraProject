@@ -35,6 +35,19 @@ const TXT: Record<"pt" | "en", Textos> = {
     encaminhada: "Encaminhada",
     itens: [
       {
+        pergunta: "Precisa de um site?",
+        pedido: "“Aura, faz um site pra minha barbearia.”",
+        conversa: [
+          { de: "eu", tipo: "audio", duracao: "0:18" },
+          {
+            de: "aura",
+            tipo: "texto",
+            ia: "Aura Code",
+            linhas: ["✅ *Seu site ficou pronto!*", "👀 Veja: …/s/barbearia-do-ze", "", "Tem os preços, o botão de marcar horário e o seu WhatsApp.", "", "Quer mudar algo? Mande outro áudio, por exemplo: “troca a cor para azul”.", "Gostou? Responda *publicar* que eu coloco no ar."],
+          },
+        ],
+      },
+      {
         pergunta: "Recebeu um áudio enorme?",
         pedido: "“Aura, resuma esse áudio para mim.”",
         conversa: [
@@ -100,6 +113,19 @@ const TXT: Record<"pt" | "en", Textos> = {
     mensagem: "Message",
     encaminhada: "Forwarded",
     itens: [
+      {
+        pergunta: "Need a website?",
+        pedido: "“Aura, make a website for my barbershop.”",
+        conversa: [
+          { de: "eu", tipo: "audio", duracao: "0:18" },
+          {
+            de: "aura",
+            tipo: "texto",
+            ia: "Aura Code",
+            linhas: ["✅ *Your website is ready!*", "👀 View: …/s/joes-barbershop", "", "It has prices, a booking button and your WhatsApp.", "", "Want a change? Send another voice note, e.g. “make it blue”.", "Like it? Reply *publish* and I'll put it online."],
+          },
+        ],
+      },
       {
         pergunta: "Got a very long voice note?",
         pedido: "“Aura, summarize this audio for me.”",
@@ -312,7 +338,7 @@ export default function AuraWhatsapp({ lang }: { lang: Lang }) {
   const item = t.itens[ativo];
 
   return (
-    <section ref={ref} aria-labelledby="whatsapp-titulo" className="relative overflow-hidden py-24 sm:py-28">
+    <section ref={ref} id="whatsapp-site" aria-labelledby="whatsapp-titulo" className="relative scroll-mt-20 overflow-hidden py-24 sm:py-28">
       <div aria-hidden className="pointer-events-none absolute right-[8%] top-1/2 size-[520px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(227,169,63,0.16),transparent_65%)] blur-2xl" />
       <div className="relative mx-auto max-w-6xl px-5">
         <div className="mx-auto max-w-2xl text-center">

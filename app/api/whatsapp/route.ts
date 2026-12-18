@@ -13,10 +13,13 @@ import { siteUrl } from "@/lib/seo";
 import { hit } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
 import { gratisNoTeto, somarCustoGratis } from "@/lib/visitante";
+import { saldoCode } from "@/lib/code-creditos";
+import { atenderSite, classificar, siteRecente, talvezSite } from "@/lib/whatsapp-site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// Site pelo WhatsApp: criar um site leva 1 a 3 minutos (roda depois da resposta à Meta, com after()).
+export const maxDuration = 300;
 
 /**
  * Aviso automático (webhook) do WhatsApp Cloud API.
@@ -96,7 +99,7 @@ async function atender(m: MsgWa) {
   }
 
   // 2) Quem é?
-  const { data: vinc } = await admin.from("whatsapp_vinculos").select("user_id, chat_id").eq("telefone", de).maybeSingle();
+  const { data: vinc } = await admin.from("whatsapp_vinculos").select("user_id, chat_id, code_projeto, code_projeto_em").eq("telefone", de).maybeSingle();
   if (!vinc) {
     await enviarTexto(de, `Oi! Eu sou a Aura. Para conversar comigo aqui, ligue este número à sua conta (grátis): entre em ${siteUrl()}/app/settings, toque em "Ligar WhatsApp" e me mande o código.`);
     return;
@@ -117,12 +120,15 @@ async function atender(m: MsgWa) {
   const { data: linhas } = await admin.from("usage").select("day, requests, estimated_cost").eq("user_id", userId).gte("day", `${hoje.slice(0, 7)}-01`);
   const dia = (linhas ?? []).find((l) => l.day === hoje);
   const mes = (linhas ?? []).reduce((t, l) => t + Number(l.estimated_cost ?? 0), 0);
-  if (Number(dia?.requests ?? 0) >= plan.dailyRequests || Number(dia?.estimated_cost ?? 0) >= plan.dailyCostUsd) {
-    await enviarTexto(de, `Você chegou ao limite de hoje do plano ${nomePlano}. Amanhã libera de novo, ou veja os planos: ${siteUrl()}/precos`);
-    return;
-  }
-  if (mes >= plan.monthlyMaxUsd) {
-    await enviarTexto(de, `Você chegou ao limite deste mês do plano ${nomePlano}. Dá para comprar um pacote extra em ${siteUrl()}/app/settings`);
+  const limiteDia = Number(dia?.requests ?? 0) >= plan.dailyRequests || Number(dia?.estimated_cost ?? 0) >= plan.dailyCostUsd;
+  const limiteMes = mes >= plan.monthlyMaxUsd;
+  const avisoLimite = limiteDia
+    ? `Você chegou ao limite de hoje do plano ${nomePlano}. Amanhã libera de novo, ou veja os planos: ${siteUrl()}/precos`
+    : `Você chegou ao limite deste mês do plano ${nomePlano}. Dá para comprar um pacote extra em ${siteUrl()}/app/settings`;
+  // Com o limite batido, só segue quem tem créditos do Aura Code (e só para pedido de site).
+  const bloqueado = limiteDia || limiteMes;
+  if (bloqueado && (await saldoCode(admin, userId)) <= 0) {
+    await enviarTexto(de, avisoLimite);
     return;
   }
 
@@ -170,7 +176,39 @@ async function atender(m: MsgWa) {
     if (conta.id === "free") await somarCustoGratis(p.custo).catch((err) => log.error("teto_gratis_soma_falhou", { err }));
   };
 
-  // 6) Agenda: "coloque na minha agenda" → tarefa na Aura + arquivo .ics que abre na agenda do celular.
+  // 6) Site pelo WhatsApp (como o Mago): "quero um site pra minha barbearia", "troca a cor", "publicar".
+  const pedidoSite = entrada.imagem ? "" : entrada.pedidoCurto;
+  if (pedidoSite && talvezSite(pedidoSite, siteRecente(vinc))) {
+    const { acao, custo: custoDecisao } = await classificar(LEVE.openRouterId, pedidoSite, Boolean(vinc.code_projeto));
+    if (acao !== "conversa") {
+      if (acao !== "publicar" && !hit(`wa-site:${userId}`, 1, 90_000).ok) {
+        await enviarTexto(de, "Ainda estou terminando o pedido anterior do site. Assim que acabar, mande o próximo.");
+        return;
+      }
+      const inicio = Date.now();
+      try {
+        const resposta = await atenderSite({
+          admin, userId, conta, gastoMes: mes, bloqueado, acao, pedido: pedidoSite,
+          projetoAtual: (vinc.code_projeto as string | null) ?? null,
+          enviar: (t) => enviarTexto(de, t),
+        });
+        await enviarTexto(de, resposta);
+        if (chatId) await admin.from("messages").insert({ chat_id: chatId, user_id: userId, role: "assistant", content: resposta, provider: LEVE.provider, model: "aura-code", route_category: "site" });
+        const custo = custoDecisao + entrada.custo;
+        if (custo > 0) await admin.from("model_requests").insert({ user_id: userId, chat_id: chatId, kind: "whatsapp", requested_mode: "auto", route_category: "site-decisao", provider: LEVE.provider, model: LEVE.openRouterId, prompt_tokens: 0, completion_tokens: 0, estimated_cost: custo, latency_ms: Date.now() - inicio, status: "ok" });
+      } catch (err) {
+        log.warn("whatsapp_site_falhou", { err: (err as Error)?.message });
+        await enviarTexto(de, "Tive um problema com o site agora. Tente de novo em alguns minutos.").catch(() => undefined);
+      }
+      return;
+    }
+  }
+  if (bloqueado) {
+    await enviarTexto(de, avisoLimite);
+    return;
+  }
+
+  // 7) Agenda: "coloque na minha agenda" → tarefa na Aura + arquivo .ics que abre na agenda do celular.
   if (entrada.pedidoCurto && pareceAgenda(entrada.pedidoCurto)) {
     const inicio = Date.now();
     try {
@@ -186,7 +224,7 @@ async function atender(m: MsgWa) {
     }
   }
 
-  // 7) Foto: vai para uma IA que enxerga imagens.
+  // 8) Foto: vai para uma IA que enxerga imagens.
   if (entrada.imagem) {
     const inicio = Date.now();
     try {
@@ -206,7 +244,7 @@ async function atender(m: MsgWa) {
     return;
   }
 
-  // 8) Roteamento com as regras do plano (premium só com cota)
+  // 9) Roteamento com as regras do plano (premium só com cota)
   const decision = routeTask({ prompt: entrada.pedido, conversation: historico, requestedMode: "auto", kind: "chat" });
   const premiumOk = plan.premiumModels && mes < plan.monthlyPremiumUsd;
   let model: AuraModel = decision.model;
