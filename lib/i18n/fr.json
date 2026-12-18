@@ -1,8 +1,8 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura : les meilleures IA du monde au même endroit",
-   "description": "Aura réunit GPT, Claude, Gemini, Grok, Llama et Mistral dans un seul abonnement. Elle choisit la meilleure IA pour chaque question, compare les réponses et vous prévient quand les modèles ne sont pas d'accord.",
+   "title": "Aura : créez le site de votre entreprise en quelques minutes, même par vocal WhatsApp",
+   "description": "Décrivez votre activité par écrit ou par message vocal WhatsApp et recevez un site complet en quelques minutes, avec prix, photos, réservations, commandes et bouton WhatsApp. Sans développeur, gratuit pour commencer. Et les meilleures IA (GPT, Claude, Gemini) dans un seul abonnement.",
    "keywords": [
     "IA",
     "intelligence artificielle",
@@ -417,6 +417,18 @@
    "kicker": "FAQ",
    "title": "Questions et réponses",
    "items": [
+    {
+     "q": "Faut-il savoir coder pour créer le site ?",
+     "a": "Non. Vous décrivez votre activité à votre façon, par écrit dans l'app ou par message vocal WhatsApp, et Aura construit tout le site : textes, couleurs, sections, prix, bouton WhatsApp et formulaires. Pour le modifier, demandez simplement avec vos mots, comme « change la photo du haut »."
+    },
+    {
+     "q": "Comment demander le site sur WhatsApp ?",
+     "a": "Reliez WhatsApp à votre compte dans les Paramètres d'Aura (gratuit) et envoyez un vocal ou un texte décrivant ce que vous voulez. En 1 à 3 minutes, vous recevez le lien du site. Pour changer quelque chose, envoyez un autre vocal ; pour le mettre en ligne, répondez « publier ». Le site est aussi enregistré dans Aura Code pour continuer sur ordinateur."
+    },
+    {
+     "q": "Le site est-il vraiment en ligne ? Puis-je utiliser mon domaine ?",
+     "a": "Oui. À la publication, le site reçoit une adresse Aura à partager avec vos clients et reste en ligne aussi longtemps que vous le souhaitez. Les domaines personnalisés (comme votreentreprise.fr) ne sont pas encore disponibles."
+    },
     {
      "q": "Qu'est-ce qu'Aura ?",
      "a": "Aura est un assistant IA qui réunit plusieurs modèles, comme GPT, Claude, Gemini, Grok, Llama et Mistral, dans un seul abonnement. Elle choisit automatiquement la meilleure IA pour chaque question et vous montre laquelle a répondu."
@@ -1757,5 +1769,174 @@
   ],
   "finalTitulo": "Offrez dès aujourd'hui la meilleure IA à toute votre équipe.",
   "finalTexto": "Choisissez le nombre de personnes, payez par Pix ou carte et invitez l'équipe par lien."
+ },
+ "sites": {
+  "topo": {
+   "leque": "GPT, Claude, Gemini, Grok, Llama et Mistral dans un seul abonnement, au service de votre site.",
+   "selo": "Nouveau : demandez votre site par message vocal WhatsApp",
+   "titulo": [
+    "Votre entreprise avec son propre site",
+    "en quelques minutes. Sans développeur."
+   ],
+   "sub": "Parlez de votre activité à votre façon, par écrit ou dans un message vocal WhatsApp. Aura crée un site complet et soigné, avec prix, photos, bouton WhatsApp, réservations ou commandes, et vous envoie le lien prêt à partager avec vos clients.",
+   "cta": "Créer mon site gratuitement",
+   "cta2": "Comment demander sur WhatsApp",
+   "abaixo": "Gratuit pour commencer, sans carte · Garantie de 7 jours sur les offres",
+   "pontos": [
+    "Aucune compétence technique nécessaire",
+    "Prêt en 1 à 3 minutes",
+    "Vous le modifiez en parlant : « mets la couleur en vert »"
+   ],
+   "demo": {
+    "selo": "Exemple illustratif",
+    "online": "en ligne",
+    "transcricao": "« Je veux un site pour mon salon de coiffure, avec les prix et la prise de rendez-vous. »",
+    "criando": "🎨 C'est parti ! Je crée votre site. Je vous envoie le lien tout de suite.",
+    "pronto": "✅ Votre site est prêt !",
+    "link": "Salon · voir le site",
+    "publicar": "Il vous plaît ? Répondez *publier* et je le mets en ligne.",
+    "site": {
+     "frase": "Une coupe nette, sans attente.",
+     "botao": "Prendre rendez-vous",
+     "whats": "Écrire sur WhatsApp"
+    }
+   }
+  },
+  "negocios": {
+   "rotulo": "Pour votre activité",
+   "titulo": [
+    "Parlez à votre façon.",
+    "Aura livre le site dont vos clients ont besoin."
+   ],
+   "sub": "Choisissez votre secteur et voyez ce que vous pouvez demander. Ce sont des exemples : demandez avec vos propres mots.",
+   "voceFala": "Vous dites",
+   "voceRecebe": "Vous recevez",
+   "nota": "Exemples illustratifs. Le site dépend de votre demande et peut être différent.",
+   "itens": [
+    {
+     "ramo": "Barbier et salon",
+     "pedido": "Fais un site pour mon salon avec les prix et un moyen de prendre rendez-vous.",
+     "recebe": [
+      "Services et prix",
+      "Formulaire de prise de rendez-vous",
+      "Espace propriétaire, avec mot de passe, pour voir les rendez-vous",
+      "Bouton WhatsApp",
+      "Photos de votre travail"
+     ]
+    },
+    {
+     "ramo": "Restaurant et snack",
+     "pedido": "Je veux un menu en ligne pour mon snack à envoyer sur WhatsApp, avec les plats et les prix.",
+     "recebe": [
+      "Menu avec photos et prix",
+      "Commande sur le site ou directement sur WhatsApp",
+      "Horaires et adresse avec carte",
+      "Espace propriétaire pour voir les commandes"
+     ]
+    },
+    {
+     "ramo": "Clinique et cabinet",
+     "pedido": "J'ai besoin d'un site pour mon cabinet de kinésithérapie, avec les soins et la demande de rendez-vous.",
+     "recebe": [
+      "Soins expliqués simplement",
+      "Demande de rendez-vous avec jour et heure souhaités",
+      "À propos de vous et de votre formation",
+      "Espace propriétaire avec les demandes"
+     ]
+    },
+    {
+     "ramo": "Boutique",
+     "pedido": "Fais une vitrine de ma boutique de vêtements avec les pièces et les prix, et le client achète sur WhatsApp.",
+     "recebe": [
+      "Vitrine avec photos et prix",
+      "Bouton « je le veux » qui ouvre WhatsApp avec le nom de l'article",
+      "Page des nouveautés",
+      "Facile à mettre à jour : « ajoute cette nouvelle pièce »"
+     ]
+    },
+    {
+     "ramo": "Services et travaux",
+     "pedido": "Je suis électricien, je veux un site pour recevoir des demandes de devis et montrer mes chantiers.",
+     "recebe": [
+      "Vos services et la zone desservie",
+      "Demandes de devis bien organisées",
+      "Photos des travaux réalisés",
+      "Bouton WhatsApp"
+     ]
+    },
+    {
+     "ramo": "Cours et coachs",
+     "pedido": "Je donne des cours particuliers de maths, je veux un site pour me faire connaître et que les parents me contactent.",
+     "recebe": [
+      "Déroulement des cours et tarifs",
+      "Formulaire d'intérêt",
+      "Questions fréquentes des parents",
+      "Bouton WhatsApp"
+     ]
+    }
+   ]
+  },
+  "passos": {
+   "rotulo": "Comment ça marche",
+   "titulo": [
+    "Trois étapes.",
+    "Aucune n'est technique."
+   ],
+   "itens": [
+    {
+     "titulo": "Parlez de votre activité",
+     "texto": "Écrivez dans l'app ou envoyez un vocal WhatsApp, comme vous le raconteriez à un ami. Dans l'app, vous pouvez aussi envoyer vos photos et votre menu."
+    },
+    {
+     "titulo": "Aura s'occupe de tout",
+     "texto": "Avant de créer, Aura planifie tout le site : textes, couleurs, sections et ce que vos clients doivent voir. Il est prêt en 1 à 3 minutes."
+    },
+    {
+     "titulo": "Publiez et partagez le lien",
+     "texto": "Il vous plaît ? Un geste et le site est en ligne avec une adresse à envoyer à vos clients. Un changement ? Dites-le : « change la photo du haut »."
+    }
+   ],
+   "chips": [
+    "Fonctionne sur mobile",
+    "Demandes enregistrées dans l'espace propriétaire",
+    "Revenez à n'importe quelle version",
+    "Continuez sur ordinateur quand vous voulez"
+   ]
+  },
+  "preco": {
+   "rotulo": "Combien ça coûte",
+   "titulo": [
+    "Un site d'agence coûte cher.",
+    "Avec Aura, ça tient dans le mois."
+   ],
+   "agencia": {
+    "titulo": "Agence ou développeur",
+    "itens": [
+     "Coûte souvent des centaines à des milliers d'euros",
+     "Chaque modification est une nouvelle demande, et plus d'attente",
+     "Des jours ou des semaines avant d'être prêt"
+    ]
+   },
+   "aura": {
+    "titulo": "Aura",
+    "itens": [
+     "Site simple gratuit, pour commencer",
+     "Sites complets avec les meilleures IA dès R$ 99,90/mois",
+     "Prêt en quelques minutes, modifiable à l'instant en parlant",
+     "Inclus : chat avec 6 familles d'IA, images et vidéos"
+    ]
+   },
+   "creditos": "Beaucoup de sites ou de systèmes à créer ? Crédits Aura Code dès R$ 49,90, sans date d'expiration.",
+   "nota": "Les prix d'agence sont des fourchettes courantes du marché et peuvent varier.",
+   "cta": "Créer mon site gratuitement"
+  },
+  "mais": {
+   "rotulo": "Et ce n'est pas tout",
+   "titulo": [
+    "Au-delà du site,",
+    "Aura vous aide au quotidien."
+   ],
+   "sub": "Les meilleures IA du monde dans une seule conversation, images, vidéos et WhatsApp, dans le même abonnement."
+  }
  }
 }

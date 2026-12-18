@@ -8,6 +8,7 @@ import { traduzir } from "./i18n";
  */
 const pt = {
   topo: {
+    leque: "GPT, Claude, Gemini, Grok, Llama e Mistral numa assinatura só, trabalhando no seu site.",
     selo: "Novo: peça seu site por áudio no WhatsApp",
     titulo: ["Seu negócio com site próprio", "em minutos. Sem programador."],
     sub: "Conte do seu negócio do seu jeito, por escrito ou num áudio no WhatsApp. A Aura monta um site completo e bonito, com preços, fotos, botão de WhatsApp, agenda ou pedidos, e te manda o link pronto para mandar aos clientes.",
@@ -109,6 +110,7 @@ const pt = {
 
 const en: typeof pt = {
   topo: {
+    leque: "GPT, Claude, Gemini, Grok, Llama and Mistral in one subscription, working on your website.",
     selo: "New: ask for your website with a WhatsApp voice note",
     titulo: ["Your business with its own website", "in minutes. No developer."],
     sub: "Tell Aura about your business your way, in writing or in a WhatsApp voice note. Aura builds a complete, good-looking website, with prices, photos, a WhatsApp button, bookings or orders, and sends you the link ready to share with customers.",

@@ -1,8 +1,8 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura: die besten KI-Modelle der Welt an einem Ort",
-   "description": "Aura vereint GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo. Es wählt die beste KI für jede Frage, vergleicht Antworten und warnt dich, wenn die Modelle sich widersprechen.",
+   "title": "Aura: Erstelle die Website deines Geschäfts in Minuten, sogar per WhatsApp-Sprachnachricht",
+   "description": "Beschreibe dein Geschäft schriftlich oder per WhatsApp-Sprachnachricht und erhalte in Minuten eine vollständige Website mit Preisen, Fotos, Terminen, Bestellungen und WhatsApp-Button. Ohne Programmierer, kostenlos starten. Dazu die besten KIs (GPT, Claude, Gemini) in einem Abo.",
    "keywords": [
     "KI",
     "Künstliche Intelligenz",
@@ -417,6 +417,18 @@
    "kicker": "FAQ",
    "title": "Fragen und Antworten",
    "items": [
+    {
+     "q": "Muss ich programmieren können, um die Website zu erstellen?",
+     "a": "Nein. Du beschreibst dein Geschäft, wie du willst, in der App oder per WhatsApp-Sprachnachricht, und Aura baut die ganze Website: Texte, Farben, Abschnitte, Preise, WhatsApp-Button und Formulare. Zum Ändern fragst du einfach mit deinen Worten, etwa „tausch das Foto oben aus“."
+    },
+    {
+     "q": "Wie frage ich die Website per WhatsApp an?",
+     "a": "Verbinde WhatsApp in den Aura-Einstellungen mit deinem Konto (kostenlos) und schick eine Sprachnachricht oder einen Text mit deinem Wunsch. Nach 1 bis 3 Minuten kommt der Link zur Website. Für Änderungen schickst du eine weitere Sprachnachricht; zum Veröffentlichen antwortest du „veröffentlichen“. Die Website liegt auch in Aura Code, um am Computer weiterzumachen."
+    },
+    {
+     "q": "Ist die Website wirklich online? Kann ich meine eigene Domain nutzen?",
+     "a": "Ja. Beim Veröffentlichen bekommt die Website eine Aura-Adresse für deine Kunden und bleibt online, solange du willst. Eigene Domains (wie deinfirma.de) gibt es noch nicht."
+    },
     {
      "q": "Was ist Aura?",
      "a": "Aura ist ein KI-Assistent, der mehrere Modelle wie GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo vereint. Es wählt automatisch die beste KI für jede Frage und zeigt dir, welche geantwortet hat."
@@ -1757,5 +1769,174 @@
   ],
   "finalTitulo": "Bringen Sie noch heute Ihr ganzes Team auf die beste KI.",
   "finalTexto": "Anzahl der Personen wählen, mit Pix oder Karte zahlen und das Team per Link einladen."
+ },
+ "sites": {
+  "topo": {
+   "leque": "GPT, Claude, Gemini, Grok, Llama und Mistral in einem Abo, im Einsatz für deine Website.",
+   "selo": "Neu: Website per WhatsApp-Sprachnachricht anfragen",
+   "titulo": [
+    "Dein Geschäft mit eigener Website",
+    "in Minuten. Ohne Programmierer."
+   ],
+   "sub": "Erzähl Aura von deinem Geschäft, wie du willst, schriftlich oder per WhatsApp-Sprachnachricht. Aura baut eine vollständige, schöne Website mit Preisen, Fotos, WhatsApp-Button, Terminen oder Bestellungen und schickt dir den fertigen Link für deine Kunden.",
+   "cta": "Meine Website kostenlos erstellen",
+   "cta2": "So geht's per WhatsApp",
+   "abaixo": "Kostenlos starten, ohne Karte · 7 Tage Garantie auf die Pläne",
+   "pontos": [
+    "Keine Technikkenntnisse nötig",
+    "Fertig in 1 bis 3 Minuten",
+    "Ändern per Sprache: „mach die Farbe grün“"
+   ],
+   "demo": {
+    "selo": "Beispiel zur Veranschaulichung",
+    "online": "online",
+    "transcricao": "„Ich will eine Website für meinen Barbershop, mit Preisen und Terminbuchung.“",
+    "criando": "🎨 Los geht's! Ich erstelle jetzt deine Website. Den Link schicke ich gleich.",
+    "pronto": "✅ Deine Website ist fertig!",
+    "link": "Barbershop · Website ansehen",
+    "publicar": "Gefällt sie dir? Antworte *veröffentlichen* und ich stelle sie online.",
+    "site": {
+     "frase": "Scharfe Schnitte, ohne Warten.",
+     "botao": "Termin buchen",
+     "whats": "Auf WhatsApp schreiben"
+    }
+   }
+  },
+  "negocios": {
+   "rotulo": "Für dein Geschäft",
+   "titulo": [
+    "Sag es, wie du willst.",
+    "Aura liefert die Website, die deine Kunden brauchen."
+   ],
+   "sub": "Wähle deine Branche und sieh, was du anfragen kannst. Das sind Beispiele: Frag mit deinen eigenen Worten.",
+   "voceFala": "Du sagst",
+   "voceRecebe": "Du bekommst",
+   "nota": "Beispiele zur Veranschaulichung. Die Website hängt von deiner Anfrage ab und kann anders aussehen.",
+   "itens": [
+    {
+     "ramo": "Barbershop und Salon",
+     "pedido": "Mach eine Website für meinen Barbershop mit Preisen und einer Möglichkeit, Termine zu buchen.",
+     "recebe": [
+      "Leistungen und Preise",
+      "Formular zur Terminbuchung",
+      "Inhaberbereich mit Passwort, um Termine zu sehen",
+      "WhatsApp-Button",
+      "Fotos deiner Arbeit"
+     ]
+    },
+    {
+     "ramo": "Restaurant und Imbiss",
+     "pedido": "Ich will eine Online-Speisekarte für meinen Imbiss zum Teilen auf WhatsApp, mit Gerichten und Preisen.",
+     "recebe": [
+      "Speisekarte mit Fotos und Preisen",
+      "Bestellung auf der Website oder direkt per WhatsApp",
+      "Öffnungszeiten und Adresse mit Karte",
+      "Inhaberbereich für Bestellungen"
+     ]
+    },
+    {
+     "ramo": "Praxis",
+     "pedido": "Ich brauche eine Website für meine Physiotherapiepraxis, mit den Behandlungen und Terminanfragen.",
+     "recebe": [
+      "Behandlungen einfach erklärt",
+      "Terminanfrage mit Wunschtag und -uhrzeit",
+      "Über dich und deine Ausbildung",
+      "Inhaberbereich mit den Anfragen"
+     ]
+    },
+    {
+     "ramo": "Laden",
+     "pedido": "Mach ein Schaufenster für meinen Modeladen mit den Teilen und Preisen, Kunden kaufen über WhatsApp.",
+     "recebe": [
+      "Schaufenster mit Fotos und Preisen",
+      "„Will ich haben“-Button, der WhatsApp mit dem Artikelnamen öffnet",
+      "Seite mit Neuheiten",
+      "Leicht zu aktualisieren: „füg dieses neue Teil hinzu“"
+     ]
+    },
+    {
+     "ramo": "Handwerk und Service",
+     "pedido": "Ich bin Elektriker und will eine Website für Angebotsanfragen und meine bisherigen Arbeiten.",
+     "recebe": [
+      "Deine Leistungen und dein Einsatzgebiet",
+      "Angebotsanfragen, die geordnet ankommen",
+      "Fotos erledigter Arbeiten",
+      "WhatsApp-Button"
+     ]
+    },
+    {
+     "ramo": "Nachhilfe und Training",
+     "pedido": "Ich gebe Mathe-Nachhilfe und will eine Website, damit Eltern mich finden und kontaktieren.",
+     "recebe": [
+      "Wie der Unterricht läuft und was er kostet",
+      "Interessenformular",
+      "Häufige Fragen der Eltern",
+      "WhatsApp-Button"
+     ]
+    }
+   ]
+  },
+  "passos": {
+   "rotulo": "So funktioniert's",
+   "titulo": [
+    "Drei Schritte.",
+    "Keiner davon technisch."
+   ],
+   "itens": [
+    {
+     "titulo": "Erzähl von deinem Geschäft",
+     "texto": "Schreib in der App oder schick eine WhatsApp-Sprachnachricht, so wie du es einem Freund erzählen würdest. In der App kannst du auch deine Fotos und Speisekarte schicken."
+    },
+    {
+     "titulo": "Aura baut alles",
+     "texto": "Vor dem Bauen plant Aura die ganze Website: Texte, Farben, Abschnitte und was deine Kunden sehen müssen. In 1 bis 3 Minuten ist sie fertig."
+    },
+    {
+     "titulo": "Veröffentlichen und Link teilen",
+     "texto": "Gefällt sie dir? Ein Tipp und die Website ist online, mit einer Adresse für deine Kunden. Änderung gewünscht? Sag einfach: „tausch das Foto oben aus“."
+    }
+   ],
+   "chips": [
+    "Funktioniert auf dem Handy",
+    "Anfragen im Inhaberbereich gespeichert",
+    "Zurück zu jeder früheren Version",
+    "Jederzeit am Computer weitermachen"
+   ]
+  },
+  "preco": {
+   "rotulo": "Was es kostet",
+   "titulo": [
+    "Agentur-Websites sind teuer.",
+    "Mit Aura passt es in deinen Monat."
+   ],
+   "agencia": {
+    "titulo": "Agentur oder Programmierer",
+    "itens": [
+     "Kostet oft Hunderte bis Tausende Euro",
+     "Jede Änderung ist ein neuer Auftrag, mit Warten",
+     "Tage oder Wochen bis zur Fertigstellung"
+    ]
+   },
+   "aura": {
+    "titulo": "Aura",
+    "itens": [
+     "Einfache Website kostenlos, zum Start",
+     "Vollständige Websites mit den besten KIs ab R$ 99,90/Monat",
+     "In Minuten fertig, und sofort per Sprache änderbar",
+     "Inklusive: Chat mit 6 KI-Familien, Bilder und Videos"
+    ]
+   },
+   "creditos": "Viele Websites oder Systeme geplant? Aura-Code-Guthaben ab R$ 49,90, das nicht verfällt.",
+   "nota": "Agenturpreise sind übliche Marktspannen und können variieren.",
+   "cta": "Meine Website kostenlos erstellen"
+  },
+  "mais": {
+   "rotulo": "Und noch mehr",
+   "titulo": [
+    "Über die Website hinaus",
+    "hilft Aura im Geschäftsalltag."
+   ],
+   "sub": "Die besten KIs der Welt in einem Chat, Bilder, Videos und WhatsApp, alles im selben Abo."
+  }
  }
 }
