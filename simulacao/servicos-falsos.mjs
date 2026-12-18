@@ -910,7 +910,7 @@ async function tratarWhatsapp(req, res, rota) {
 async function receberWhatsapp(b) {
   const de = String(b.de ?? "5521988887777").replace(/\D/g, "");
   const mensagem = b.tipo === "imagem"
-    ? { from: de, id: `wamid.${randomBytes(10).toString("hex")}`, timestamp: String(Math.floor(Date.now() / 1000)), type: "image", image: { id: "123", mime_type: "image/jpeg" } }
+    ? { from: de, id: `wamid.${randomBytes(10).toString("hex")}`, timestamp: String(Math.floor(Date.now() / 1000)), type: "image", image: { id: "123", mime_type: "image/jpeg", ...(b.legenda ? { caption: String(b.legenda) } : {}) } }
     : { from: de, id: `wamid.${randomBytes(10).toString("hex")}`, timestamp: String(Math.floor(Date.now() / 1000)), text: { body: String(b.texto ?? "Oi") }, type: "text" };
   const corpo = JSON.stringify({
     object: "whatsapp_business_account",

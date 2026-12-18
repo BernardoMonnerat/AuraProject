@@ -14,7 +14,7 @@ import { hit } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
 import { gratisNoTeto, somarCustoGratis } from "@/lib/visitante";
 import { saldoCode } from "@/lib/code-creditos";
-import { atenderSite, classificar, siteRecente, talvezSite } from "@/lib/whatsapp-site";
+import { atenderSite, classificar, MAX_FOTO_SITE, siteRecente, talvezSite, type AcaoSite, type FotoSite } from "@/lib/whatsapp-site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -177,18 +177,30 @@ async function atender(m: MsgWa) {
   };
 
   // 6) Site pelo WhatsApp (como o Mago): "quero um site pra minha barbearia", "troca a cor", "publicar".
-  const pedidoSite = entrada.imagem ? "" : entrada.pedidoCurto;
-  if (pedidoSite && talvezSite(pedidoSite, siteRecente(vinc))) {
-    const { acao, custo: custoDecisao } = await classificar(LEVE.openRouterId, pedidoSite, Boolean(vinc.code_projeto));
-    if (acao !== "conversa") {
-      if (acao !== "publicar" && !hit(`wa-site:${userId}`, 1, 90_000).ok) {
+  // Foto: com legenda sobre site, ou logo depois de mexer num site, vai para o site (img/whats-<hora>.jpg).
+  const pedidoSite = entrada.pedidoCurto;
+  const fotoMatch = entrada.imagem?.match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
+  const foto: FotoSite | null = fotoMatch ? { caminho: `img/whats-${Date.now().toString(36)}.${fotoMatch[1] === "jpeg" ? "jpg" : fotoMatch[1]}`, base64: fotoMatch[2] } : null;
+  const recente = siteRecente(vinc);
+  const fotoParaSite = Boolean(foto && (recente || (pedidoSite && talvezSite(pedidoSite, recente))));
+  if (fotoParaSite && foto && foto.base64.length * 0.75 > MAX_FOTO_SITE) {
+    await enviarTexto(de, `Essa foto é grande demais para o site por aqui. Mande uma menor ou coloque pelo computador: ${siteUrl()}/app/code`);
+    return;
+  }
+  if ((pedidoSite && !foto && talvezSite(pedidoSite, recente)) || fotoParaSite) {
+    const { acao, custo: custoDecisao } =
+      foto && !pedidoSite ? { acao: "foto" as const, custo: 0 } : await classificar(LEVE.openRouterId, pedidoSite, Boolean(vinc.code_projeto));
+    if (acao !== "conversa" || foto) {
+      if (acao !== "publicar" && acao !== "foto" && !hit(`wa-site:${userId}`, 1, 90_000).ok) {
         await enviarTexto(de, "Ainda estou terminando o pedido anterior do site. Assim que acabar, mande o próximo.");
         return;
       }
       const inicio = Date.now();
       try {
         const resposta = await atenderSite({
-          admin, userId, conta, gastoMes: mes, bloqueado, acao, pedido: pedidoSite,
+          admin, userId, conta, gastoMes: mes, bloqueado, pedido: pedidoSite || "Use this photo on the site.", foto,
+          // Foto com legenda que não é pedido de site (ex.: "linda, né?") só é guardada.
+          acao: (foto && acao === "conversa" ? "foto" : acao) as Exclude<AcaoSite, "conversa">,
           projetoAtual: (vinc.code_projeto as string | null) ?? null,
           enviar: (t) => enviarTexto(de, t),
         });

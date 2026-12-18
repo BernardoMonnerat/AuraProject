@@ -6,7 +6,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { conferir } from "@/lib/atelier";
-import { LIMITES_CODE, paginaInicial, type Arquivos } from "@/lib/code";
+import { LIMITES_CODE, paginaInicial, tamanhoProjeto, type Arquivos } from "@/lib/code";
 import { novaChave, slugDe } from "@/lib/code-servidor";
 import { gerarSiteNoServidor } from "@/lib/code-gerar";
 import { completar, extrairJson } from "@/lib/ia-simples";
@@ -14,7 +14,11 @@ import type { PlanoConta } from "@/lib/plano-conta";
 import { siteUrl } from "@/lib/seo";
 import { log } from "@/lib/log";
 
-export type AcaoSite = "novo" | "mudar" | "publicar" | "conversa";
+export type AcaoSite = "novo" | "mudar" | "publicar" | "conversa" | "foto";
+/** Foto mandada pelo WhatsApp, já no formato do projeto (img/<nome>.jpg em base64). */
+export type FotoSite = { caminho: string; base64: string };
+/** Foto do WhatsApp até ~1,4 MB (o mesmo que o app aceita depois de reduzir). */
+export const MAX_FOTO_SITE = 1_400_000;
 
 const sem = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 /** Palavras que indicam pedido de site (só aí gasta a IA que decide). */
@@ -78,6 +82,7 @@ export async function atenderSite(p: {
   bloqueado: boolean;
   acao: Exclude<AcaoSite, "conversa">;
   pedido: string;
+  foto?: FotoSite | null;
   projetoAtual: string | null;
   enviar: (texto: string) => Promise<unknown>;
 }): Promise<string> {
@@ -89,6 +94,17 @@ export async function atenderSite(p: {
   if (p.projetoAtual) {
     const { data } = await admin.from("code_projetos").select("id, arquivos, chave, slug, nome").eq("id", p.projetoAtual).eq("user_id", userId).maybeSingle();
     if (data) atual = { ...(data as { id: string; chave: string; slug: string | null; nome: string }), arquivos: (data.arquivos ?? {}) as Arquivos };
+  }
+
+  // Foto sem pedido: guarda no site atual e pergunta onde colocar.
+  if (acao === "foto") {
+    if (!atual || !p.foto) return "Para usar uma foto, primeiro peça o site. Por exemplo, mande um áudio: \"quero um site pra minha loja\".";
+    const novos = { ...atual.arquivos, [p.foto.caminho]: p.foto.base64 };
+    if (tamanhoProjeto(novos) > LIMITES_CODE.bytesProjeto) return `O site já está cheio de fotos. Apague alguma em ${app}/app/code?projeto=${atual.id} e mande de novo.`;
+    const { error } = await admin.from("code_projetos").update({ arquivos: novos, updated_at: new Date().toISOString() }).eq("id", atual.id).eq("user_id", userId);
+    if (error) return "Não consegui guardar a foto agora. Tente de novo em alguns minutos.";
+    await admin.from("whatsapp_vinculos").update({ code_projeto_em: new Date().toISOString() }).eq("user_id", userId);
+    return "📷 Guardei a foto no seu site. Agora me diga onde ela entra, por exemplo: \"coloca essa foto no topo\" ou \"usa essa foto na parte de serviços\".";
   }
 
   if (acao === "publicar") {
@@ -117,9 +133,13 @@ export async function atenderSite(p: {
   }
 
   await enviar(acao === "novo" ? "🎨 Bora! Estou criando o seu site agora. Leva de 1 a 3 minutos, já te mando o link aqui." : "✏️ Certo, mexendo no site. Já te mando o link.");
+  const base: Arquivos = acao === "mudar" && atual ? { ...atual.arquivos } : {};
+  if (p.foto) base[p.foto.caminho] = p.foto.base64;
+  if (tamanhoProjeto(base) > LIMITES_CODE.bytesProjeto) return "O site já está cheio de fotos. Apague alguma no computador e mande de novo.";
   const feito = await gerarSiteNoServidor({
     admin, userId, conta: p.conta, gastoMes: p.gastoMes, bloqueado: p.bloqueado,
-    pedido: p.pedido, arquivos: acao === "mudar" && atual ? atual.arquivos : {},
+    pedido: p.foto ? `${p.pedido}\n\n(The person sent a photo with this message, saved in the project at ${p.foto.caminho}: use it where they asked, or in the most fitting place.)` : p.pedido,
+    arquivos: base,
   });
   if (!feito.ok) {
     if (feito.erro === "creditos_poucos") return `Seu limite do plano acabou e não há créditos do Aura Code suficientes. Compre créditos em ${app}/app/code?creditos=abrir ou veja os planos em ${app}/precos.`;
