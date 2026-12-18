@@ -67,6 +67,14 @@ export default function Termos() {
         <li>Créditos não são trocados por dinheiro, salvo o reembolso previsto no item 7.</li>
       </ul>
 
+      <h3>Créditos do Aura Code</h3>
+      <ul>
+        <li>São vendidos em pacotes avulsos e valem só no Aura Code. Não vencem.</li>
+        <li>O Code usa primeiro a cota do seu plano. Quando ela não cobre o pedido (plano grátis, cota das IAs top do mês usada ou limite do dia ou do mês), ou quando você escolhe, o pedido usa os créditos.</li>
+        <li>Cada pedido gasta pelo custo real de IA. A Aura reserva uma estimativa antes e devolve a sobra no fim.</li>
+        <li>Créditos não são trocados por dinheiro, salvo o reembolso previsto no item 7.</li>
+      </ul>
+
       <h2>7. Cancelamento e garantia</h2>
       <p>
         Você pode cancelar quando quiser, sem multa, pedindo pelo atendimento ({email}). O plano continua ativo até o fim do período já pago.

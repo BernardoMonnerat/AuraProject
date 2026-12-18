@@ -22,7 +22,7 @@ import {
   type PagamentoMp,
   type Referencia,
 } from "./mercadopago";
-import { CREDITOS_PLANO, PACOTE, PACOTE_MINIMO, PACOTE_STUDIO_MINIMO, valorMinimoAceito, type PlanoPago } from "./precos";
+import { CREDITOS_PLANO, PACOTE, PACOTE_MINIMO, PACOTE_STUDIO_MINIMO, pacoteCode, valorMinimoAceito, type PlanoPago } from "./precos";
 import { CARENCIA_DIAS, COMISSAO, comissaoDe } from "./afiliados";
 import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, VALIDADE_CREDITOS_DIAS, planoStudio, precoStudio } from "./studio";
 import { log } from "./log";
@@ -134,6 +134,7 @@ type Mudanca = {
   credito?: { delta: number; motivo: "plano" | "pacote"; ref: string; valor_centavos: number; expira_em: string | null };
   equipe?: { assentos: number; email: string };
   pacote?: { usd: number; mes: string };
+  code?: { creditos: number; centavos: number };
   indicacao?: { quem: string; creditos: number; vale: boolean };
   comissao?: { afiliado: string; pago: number; centavos: number; libera_em: string };
   assinatura?: { id: string; produto: string; status: string };
@@ -254,6 +255,13 @@ async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, 
       m.indicacao = { quem: perfil.indicado_por, creditos: CREDITOS_INDICACAO, vale: !auto };
     }
     return m;
+  }
+
+  // Créditos do Aura Code: o pacote vem pela referência, o valor tem de bater com o preço dele.
+  if (ref.produto === "code-pacote") {
+    const pc = pacoteCode(ref.pacote);
+    if (!pc || pago < pc.centavos) return divergente();
+    return { code: { creditos: pc.creditos, centavos: pago } };
   }
 
   // Pacote de mensagens extras: soma ao teto do mês da aprovação.

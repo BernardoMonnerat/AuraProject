@@ -41,6 +41,21 @@ export const PACOTE = {
 };
 
 /**
+ * Créditos do Aura Code (como no Lovable): só para o Code, para quem cria muitos sites. Valem para tudo lá dentro
+ * (criar, mudar, planejar, conversar, diretor criativo, fotos e documentos). Não vencem.
+ * 1 crédito = US$ 0,02 de custo de IA. Site novo com a IA top ≈ 70 créditos; mudança com a intermediária ≈ 3; conversa = 1.
+ * Lucro com a pessoa gastando tudo (dólar a R$ 6,23): 39%, 37% e 36% (preço − 11% de taxas − custo de IA).
+ */
+export const CREDITO_CODE_USD = 0.02;
+export const PACOTES_CODE = [
+  { id: "code-200", creditos: 200, centavos: 4990 },
+  { id: "code-500", creditos: 500, centavos: 11990 },
+  { id: "code-1200", creditos: 1200, centavos: 27990 },
+] as const;
+export type PacoteCodeId = (typeof PACOTES_CODE)[number]["id"];
+export const pacoteCode = (id: unknown) => PACOTES_CODE.find((p) => p.id === id) ?? null;
+
+/**
  * Plano Empresa: o mesmo Business, com preço menor por pessoa a partir de EMPRESA_MIN_ASSENTOS lugares.
  * Mesma cota do Business; a sobra no pior caso está em scripts/precificacao-planos.mjs.
  * Não dá para baixar mais sem cortar cota.

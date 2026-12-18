@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { PASTA_DADOS, URL_APP, URL_SERVICOS, URL_SUPABASE } from "../comum.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const AREAS = ["conta", "chat", "pagamentos", "studio", "equipe", "whatsapp", "rls", "afiliados", "code", "conexoes", "paginas"];
+const AREAS = ["conta", "chat", "pagamentos", "studio", "equipe", "whatsapp", "rls", "afiliados", "code", "conexoes", "creditos", "paginas"];
 const pedidas = process.argv.slice(2).filter((a) => AREAS.includes(a));
 const rodar = pedidas.length ? pedidas : AREAS;
 

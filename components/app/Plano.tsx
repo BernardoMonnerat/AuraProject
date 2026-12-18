@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react";
 import type { UsoPlano } from "@/app/api/uso/route";
 import { useT } from "./Idioma";
 import { cn } from "@/lib/utils";
+import { MedidorCotaTop, SeloEconomia } from "./Economia";
 
 /** Plano e uso de quem está na tela (com conta ou visitante). Atualiza ao abrir e depois de cada resposta. */
 type Ctx = { uso: UsoPlano | null; logado: boolean; atualizar: () => void };
@@ -55,9 +56,12 @@ export function BarraPlano({ className }: { className?: string }) {
       </span>
       {uso.plano === "visitante" || uso.plano === "free" ? (
         <span className={pouco ? "text-amber-700 dark:text-amber-300" : undefined}>{t.barra.hoje(uso.hoje.restantes, uso.hoje.limite)}</span>
+      ) : uso.plano === "pro" || uso.plano === "business" ? (
+        <MedidorCotaTop pct={uso.premiumPct ?? 0} />
       ) : (
         <span className={uso.mesPct >= 80 ? "text-amber-700 dark:text-amber-300" : undefined}>{t.barra.mes(uso.mesPct)}</span>
       )}
+      <SeloEconomia />
       {uso.plano === "visitante" && (
         <>
           <span aria-hidden="true">·</span>

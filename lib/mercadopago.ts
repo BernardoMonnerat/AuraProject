@@ -4,7 +4,7 @@
  */
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Ciclo, PlanoPago } from "./precos";
+import { pacoteCode, type Ciclo, type PacoteCodeId, type PlanoPago } from "./precos";
 import { isPlanoStudio, type PlanoStudioId } from "./studio";
 import { enderecoServico } from "./simulacao";
 
@@ -37,9 +37,10 @@ export type Referencia =
   | { userId: string; produto: "pacote" }
   | { userId: string; produto: "studio"; plano: PlanoStudioId; ciclo: Ciclo }
   | { userId: string; produto: "studio-pacote" }
-  | { userId: string; produto: "combo" };
+  | { userId: string; produto: "combo" }
+  | { userId: string; produto: "code-pacote"; pacote: PacoteCodeId };
 
-export function referencia(userId: string, plano: PlanoPago | "pacote" | PlanoStudioId | "studio-pacote" | "combo", ciclo: Ciclo | "unico", assentos = 1): string {
+export function referencia(userId: string, plano: PlanoPago | "pacote" | PlanoStudioId | "studio-pacote" | "combo" | PacoteCodeId, ciclo: Ciclo | "unico", assentos = 1): string {
   return `${userId}|${plano}|${ciclo}|${assentos}`;
 }
 export function lerReferencia(ref: unknown): Referencia | null {
@@ -48,6 +49,8 @@ export function lerReferencia(ref: unknown): Referencia | null {
   if (!/^[0-9a-f-]{36}$/i.test(userId ?? "")) return null;
   if (plano === "pacote" && ciclo === "unico") return { userId, produto: "pacote" };
   if (plano === "studio-pacote" && ciclo === "unico") return { userId, produto: "studio-pacote" };
+  const pc = pacoteCode(plano);
+  if (pc && ciclo === "unico") return { userId, produto: "code-pacote", pacote: pc.id };
   if (isPlanoStudio(plano) && (ciclo === "mensal" || ciclo === "anual")) return { userId, produto: "studio", plano, ciclo };
   if (plano === "combo" && ciclo === "mensal") return { userId, produto: "combo" };
   if (plano !== "pro" && plano !== "business") return null;

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getModel, nivelDaIa, type AuraModel, type Nivel } from "@/lib/models";
-import { nivelDaTarefa } from "@/lib/router";
+import { economizar, nivelDaTarefa } from "@/lib/router";
 import { OpenRouterError, streamCompletion, type ORMessage } from "@/lib/openrouter";
 import { serverEnv } from "@/lib/env";
 import { hit } from "@/lib/ratelimit";
@@ -17,6 +17,9 @@ import { ESTILOS, IA_CODIGO } from "@/lib/atelier";
 import { instrucoes, instrucoesDiretor, respostaDemo, type ModoCode } from "@/lib/code-servidor";
 import { completar } from "@/lib/ia-simples";
 import { log } from "@/lib/log";
+import { randomUUID } from "node:crypto";
+import { acertarCode, creditosDoCusto, reservaCode, reservarCode, saldoCode } from "@/lib/code-creditos";
+import { fatorDolar } from "@/lib/cambio";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -129,6 +132,9 @@ export async function POST(req: Request) {
   const modo: ModoCode = raw.modo === "planejar" || raw.modo === "conversar" ? raw.modo : "criar";
   const fotos = fotosValidas(raw.fotos);
   const tentativa = raw.tentativa === true;
+  // Modo economia (aviso da Aura): a mesma escolha automática, um degrau abaixo. Créditos: a pessoa pediu para gastar os do Code.
+  const economia = raw.economia === true;
+  const querCreditos = raw.creditos === true;
   const estilo = ESTILOS.find((e) => e.id === raw.estilo);
   const selecionado = typeof raw.selecionado === "string" ? raw.selecionado.slice(0, 900) : "";
   const anexos = Array.isArray(raw.anexos) ? raw.anexos.filter((x): x is string => typeof x === "string" && ehMidia(x)).slice(0, 10) : [];
@@ -166,13 +172,39 @@ export async function POST(req: Request) {
   if (conta.erroTabela) return erro("servico", 503);
   const { bloqueio, monthCost } = await limitesDaConta(supabase, user.id, conta);
   const admin = createAdminClient();
-  const ritmo = bloqueio ? null : await limitesDeRitmo(supabase, admin, user.id, conta.limites, null);
-  const b = bloqueio ?? ritmo;
-  if (b) return erro(b.code, b.status);
 
-  const podeTop = conta.limites.premiumModels && monthCost < conta.limites.monthlyPremiumUsd;
+  const podeTopPlano = conta.limites.premiumModels && monthCost < conta.limites.monthlyPremiumUsd;
   const vazio = Object.keys(arquivos).length === 0;
-  const nivel: Nivel = escolhida ? nivelDaIa(escolhida) : nivelDoPedido(pedido, modo, vazio, tentativa);
+  // Projeto sem página ainda: o diretor criativo transforma o pedido (por pior que seja) num plano completo antes.
+  const comDiretor = modo === "criar" && !Object.keys(arquivos).some((c) => c.endsWith(".html"));
+  let nivel: Nivel = escolhida ? nivelDaIa(escolhida) : nivelDoPedido(pedido, modo, vazio, tentativa);
+  if (economia && !escolhida && !tentativa) nivel = economizar(nivel);
+
+  // Créditos do Code: quando o plano não cobre este pedido (limite do dia/mês, ou IA boa sem cota) ou a pessoa pediu.
+  const saldo = admin ? await saldoCode(admin, user.id) : 0;
+  const planoNaoCobre = !!bloqueio || (nivel !== "leve" && !podeTopPlano && (escolhida?.premium ?? true));
+  let usarCreditos = !!admin && saldo > 0 && (querCreditos || planoNaoCobre);
+  let reserva = 0;
+  if (usarCreditos) {
+    reserva = reservaCode(nivel, modo, comDiretor);
+    // Pouco saldo no Auto: desce de IA até caber (a top vira intermediária, depois leve).
+    while (!escolhida && reserva > saldo && nivel !== "leve") {
+      nivel = nivel === "top" ? "medio" : "leve";
+      reserva = reservaCode(nivel, modo, comDiretor);
+    }
+    if (reserva > saldo) {
+      if (escolhida || bloqueio) return erro("creditos_poucos", 402);
+      usarCreditos = false; // o plano ainda atende com a IA leve
+    }
+  }
+  const ritmo = await limitesDeRitmo(supabase, admin, user.id, conta.limites, null);
+  const b = (usarCreditos ? null : bloqueio) ?? ritmo;
+  if (b) return erro(b.code, b.status);
+  const idPedido = randomUUID();
+  if (usarCreditos && !(await reservarCode(admin!, user.id, reserva, `uso:${idPedido}`))) return erro("creditos_poucos", 402);
+  const fator = usarCreditos ? await fatorDolar() : 1;
+
+  const podeTop = usarCreditos || podeTopPlano;
   let modelo: AuraModel = escolhida ?? getModel(IA_CODIGO[nivel][0])!;
   if (modelo.premium && !podeTop) {
     // Escolha manual de IA premium sem plano: avisa. No Auto, segue com a leve da mesma empresa.
@@ -203,8 +235,6 @@ export async function POST(req: Request) {
     { role: "user", content: `${projetoEmTexto(arquivos)}\n\n${extras.join("\n\n")}${extras.length ? "\n\n" : ""}Request:\n${pedido}`, imagens: fotos },
   ];
   const maxTokens = modo === "criar" ? (nivel === "leve" ? 8_000 : 16_000) : 2_000;
-  // Projeto sem página ainda: o diretor criativo transforma o pedido (por pior que seja) num plano completo antes.
-  const comDiretor = modo === "criar" && !Object.keys(arquivos).some((c) => c.endsWith(".html"));
   const diretor = getModel(podeTop ? "claude-medio" : "claude-haiku")!;
 
   const stream = new ReadableStream({
@@ -260,7 +290,7 @@ export async function POST(req: Request) {
           }
           if (motivo !== "length" || modo !== "criar" || /<\/mensagem>/.test(ate)) break;
         }
-        c.enqueue(linha({ t: "fim", modelo: modelo.id, rotulo: modelo.label, nivel }));
+        c.enqueue(linha({ t: "fim", modelo: modelo.id, rotulo: modelo.label, nivel, ...(usarCreditos ? { creditos: creditosDoCusto(custo, fator, true) } : {}) }));
       } catch (err) {
         const code = err instanceof OpenRouterError ? err.code : "falhou";
         status = code === "stopped" ? "parado" : "error";
@@ -271,11 +301,20 @@ export async function POST(req: Request) {
           /* o navegador já fechou */
         }
       } finally {
-        // Custo na conta de quem pediu (mesma tabela e cota do chat).
-        const r = { user_id: user.id, kind: "code", requested_mode: modelo.id, route_category: modo === "criar" ? "coding" : modo, provider: modelo.provider, model: modelo.openRouterId, prompt_tokens: entrada, completion_tokens: saida, estimated_cost: custo, status };
-        const { error } = await (admin ?? supabase).from("model_requests").insert(r);
-        if (error) log.warn("code_registro_falhou", { err: error });
-        if (conta.id === "free" && custo > 0) await somarCustoGratis(custo).catch(() => {});
+        if (usarCreditos && admin) {
+          // Pago com créditos do Code: acerta a reserva pelo custo real; não entra na cota do plano.
+          const real = creditosDoCusto(custo, fator, status === "ok");
+          await acertarCode(admin, user.id, `acerto:${idPedido}`, real - reserva, custo).catch((err) => log.error("code_creditos_acerto_falhou", { err, user: user.id }));
+          const r = { user_id: user.id, kind: "code", requested_mode: modelo.id, route_category: "creditos", provider: modelo.provider, model: modelo.openRouterId, prompt_tokens: entrada, completion_tokens: saida, estimated_cost: 0, status: status === "ok" ? "ok" : "error" };
+          const { error } = await admin.from("model_requests").insert(r);
+          if (error) log.warn("code_registro_falhou", { err: error });
+        } else {
+          // Custo na conta de quem pediu (mesma tabela e cota do chat).
+          const r = { user_id: user.id, kind: "code", requested_mode: modelo.id, route_category: modo === "criar" ? "coding" : modo, provider: modelo.provider, model: modelo.openRouterId, prompt_tokens: entrada, completion_tokens: saida, estimated_cost: custo, status };
+          const { error } = await (admin ?? supabase).from("model_requests").insert(r);
+          if (error) log.warn("code_registro_falhou", { err: error });
+          if (conta.id === "free" && custo > 0) await somarCustoGratis(custo).catch(() => {});
+        }
         try {
           c.close();
         } catch {

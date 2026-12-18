@@ -5,7 +5,7 @@ import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
-import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS } from "@/lib/precos";
+import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS, pacoteCode } from "@/lib/precos";
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp, vencimentoPix } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
@@ -174,6 +174,30 @@ export async function POST(req: Request) {
         return resp({ modo: "real", tipo: "cartao", url: a.init_point });
       }
       const pref = await criarPreferenciaCartao({ valorCentavos: valor, titulo, email, ref, voltaUrl: `${base}/app/studio?pagamento=ok`, avisoUrl: `${base}/api/pagamentos/aviso` });
+      return resp({ modo: "real", tipo: "cartao", url: pref.init_point });
+    }
+
+    // ---------- Créditos do Aura Code (qualquer conta, inclusive a grátis) ----------
+    if (raw.produto === "code") {
+      const pc = pacoteCode(raw.plano);
+      if (!metodoOk || !pc) return resp({ erro: "Pacote inválido." }, 400);
+      if (!tokenMp()) return resp({ modo: "demo", valor: pc.centavos, copiaECola: `DEMONSTRACAO-AURA-${pc.id.toUpperCase()}-SEM-COBRANCA` });
+      const sb = await createClient();
+      const {
+        data: { user: u },
+      } = await sb.auth.getUser();
+      if (!u) return resp({ precisaLogin: true }, 401);
+      const ref = referencia(u.id, pc.id, "unico");
+      const base = siteUrl();
+      const titulo = `Aura Code: ${pc.creditos} créditos`;
+      if (raw.metodo === "pix") {
+        const p = await criarPix({ valorCentavos: pc.centavos, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: chaveDe(ref, pc.centavos), vence });
+        const td = p.point_of_interaction?.transaction_data;
+        if (!td?.qr_code) throw new Error("pix_sem_qr");
+        log.info("checkout_code_pix", { user: u.id, pacote: pc.id, pagamento: p.id });
+        return resp({ modo: "real", tipo: "pix", id: String(p.id), qr: td.qr_code_base64 ?? null, copiaECola: td.qr_code });
+      }
+      const pref = await criarPreferenciaCartao({ valorCentavos: pc.centavos, titulo, email, ref, voltaUrl: `${base}/app/code?creditos=ok`, avisoUrl: `${base}/api/pagamentos/aviso` });
       return resp({ modo: "real", tipo: "cartao", url: pref.init_point });
     }
 

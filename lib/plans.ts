@@ -30,6 +30,11 @@ export interface PlanLimits {
   premiumModels: boolean;
   /** Buscas na internet por dia (0 = sem busca). Cada busca custa ~US$ 0,012 (3 resultados). */
   webPorDia: number;
+  /**
+   * Quem paga mês a mês tem cota maior que quem paga o ano (o anual já sai mais barato por mês). Calculado em
+   * scripts/precificacao-planos.mjs para sobrar pelo menos R$ 10 por pessoa no pior caso, inclusive no Empresa.
+   */
+  mensal?: { monthlyPremiumUsd: number; monthlyMaxUsd: number };
 }
 
 /** Early Access: premium models are unlocked on Free while we learn what people use. Flip to false to gate them. */
@@ -78,6 +83,7 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     // Pior caso (anual, gasta tudo) ainda dá lucro: scripts/precificacao.mjs e precificacao-planos.mjs.
     monthlyPremiumUsd: 7.5,
     monthlyMaxUsd: 8.5,
+    mensal: { monthlyPremiumUsd: 9.15, monthlyMaxUsd: 10.15 }, // ≈ 530 mensagens no Auto (dez/2026)
     maxOutputTokens: 8192,
     maxContextChars: 96_000,
     maxCompareModels: 3,
@@ -93,6 +99,7 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     // ≈ 380 mensagens top. Pior caso no anual ainda dá lucro (scripts/precificacao-planos.mjs).
     monthlyPremiumUsd: 12,
     monthlyMaxUsd: 13.5,
+    mensal: { monthlyPremiumUsd: 14.2, monthlyMaxUsd: 15.7 }, // ≈ 820 mensagens no Auto; limitado pelo Empresa mensal
     maxOutputTokens: 8192,
     maxContextChars: 120_000,
     maxCompareModels: 3,

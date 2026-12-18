@@ -3,7 +3,7 @@ import { COPY } from "@/lib/landing-copy";
 import { PACOTE_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { CODE_SITE } from "@/lib/code-site-texto";
-import { CREDITOS_PLANO, PACOTE, PRECOS, reais } from "@/lib/precos";
+import { CREDITOS_PLANO, PACOTE, PACOTES_CODE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
 import { COMISSAO } from "@/lib/afiliados";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
@@ -41,7 +41,7 @@ export function GET() {
     "",
     "## Planos (em reais)",
     `- Grátis: R$ 0, 30 mensagens por dia com as IAs rápidas.`,
-    `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 400 mensagens por mês com as IAs top e 600 no total, Aura Code e ${CREDITOS_PLANO.pro} créditos do Studio por mês.`,
+    `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 400 mensagens por mês no Aura Auto e 1.300 no total, Aura Code e ${CREDITOS_PLANO.pro} créditos do Studio por mês.`,
     `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês, ou ${reais(PRECOS.business.anualPorMes)} no anual. Mais uso que o Pro, painel da equipe, Aura Code com servidor e ${CREDITOS_PLANO.business} créditos do Studio por pessoa, por mês.`,
     "- Pagamento com Pix ou cartão, dentro do site. Garantia de 7 dias.",
     `- Programa de afiliados: ${COMISSAO.pct}% de cada pagamento do plano por até ${COMISSAO.meses} meses por cliente, por Pix (${b}/afiliados).`,
@@ -50,6 +50,7 @@ export function GET() {
     "- Tela no estilo do VS Code em que, no lugar do editor, fica a conversa com a IA: a pessoa descreve o site ou sistema e a Aura escreve os arquivos (HTML, CSS e JavaScript), com prévia ao vivo, explorador de arquivos e histórico de versões.",
     "- Sistemas com dados: agendamentos, pedidos, cadastros e tarefas ficam guardados no Aura Dados, nos servidores da Aura.",
     "- Publica com um clique num endereço próprio e baixa o projeto em .zip. Usa a mesma cota de IA do plano.",
+    `- Créditos só para o Aura Code, para quem cria muitos sites: ${PACOTES_CODE.map((p) => `${p.creditos} por ${reais(p.centavos)}`).join(", ")}. Valem em qualquer plano, inclusive o grátis, e não vencem.`,
     "",
     "## Aura Studio (vídeos e imagens com IA)",
     "- Gera vídeos a partir de texto ou de uma foto com Seedance 2.0 e 2.5 (ByteDance), Kling 3.0, Veo 3.1 (Google) e Hailuo 02. A Aura escolhe o modelo pelo pedido.",
