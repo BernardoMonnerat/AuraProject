@@ -3,6 +3,7 @@
  * assinatura certa responde e errada dá 401, número sem conta e conta sem cota recebem o aviso certo.
  */
 import { area, conferir, nota, sim, esperar, novaConta, pedir, json, linha, definirUso, hoje } from "./base.mjs";
+import { URL_APP } from "../comum.mjs";
 
 const t = area("whatsapp");
 const ALFABETO = /^[A-HJ-NP-Z2-9]{8}$/;
@@ -62,6 +63,46 @@ t.cenario("ligar com o código (com hífen e minúsculas), conversar e desligar"
   const d = await pedir(u, "/api/whatsapp/vincular", { metodo: "DELETE" });
   const depois = await mandar(numero, "Ainda está aí?");
   conferir(d.status === 200 && /ligue este número/.test(depois.resposta ?? ""), "desligado → número sem conta recebe o convite para ligar");
+});
+
+// ------------------------------------------------------------------------------------------------
+t.cenario("site pelo WhatsApp (como o Mago): criar, mudar, publicar e pergunta que não vira site", async () => {
+  const u = await novaConta("Site Whats");
+  const numero = novoNumero();
+  await ligar(u, numero);
+  // Pergunta sobre site é conversa normal.
+  const p = await mandar(numero, "Quanto custa um site hoje em dia?");
+  conferir(p.resposta?.includes("Resposta simulada"), "\"quanto custa um site?\" → conversa normal, não cria site");
+  // Pedido de site: primeiro o aviso, depois o link.
+  const antes = (await sim.mensagensWhatsapp()).filter((m) => m.para === numero).length;
+  await sim.receberWhatsapp({ de: numero, texto: "quero um site pra minha padaria" });
+  const final = await sim.esperarAte(async () => {
+    const l = (await sim.mensagensWhatsapp()).filter((m) => m.para === numero).slice(antes);
+    return l.find((m) => m.texto?.includes("ficou pronto")) ? l : null;
+  }, { ms: 60_000 });
+  conferir(/Estou criando o seu site/.test(final[0].texto), `1ª resposta: "${final[0].texto.slice(0, 45)}"`);
+  const pronto = final.find((m) => m.texto.includes("ficou pronto")).texto;
+  const proj = await linha("select id, chave, nome, arquivos from code_projetos where user_id = $1", [u.id]);
+  conferir(proj && pronto.includes(`/s/r_${proj.chave}/`) && pronto.includes(`/app/code?projeto=${proj.id}`), `link da prévia e do computador; projeto "${proj?.nome}"`);
+  conferir(Object.keys(proj.arquivos).includes("index.html"), "site salvo no Aura Code da conta (index.html)");
+  const v = await linha("select code_projeto from whatsapp_vinculos where user_id = $1", [u.id]);
+  conferir(v.code_projeto === proj.id, "o vínculo guarda o site atual");
+  const mr = await linha("select count(*)::int n from model_requests where user_id = $1 and kind = 'code'", [u.id]);
+  conferir(mr.n === 1, "custo registrado como uso do Code");
+  // Prévia abre.
+  const previa = await fetch(`${URL_APP}/s/r_${proj.chave}/`);
+  conferir(previa.status === 200 && (await previa.text()).includes("Padaria Teste"), "a prévia abre");
+  // Mudança sem a palavra "site", logo depois: vale para o site atual.
+  await new Promise((r) => setTimeout(r, 91_000)); // um pedido de site por vez (90 s)
+  const m = await mandar(numero, "troca a cor pra verde", { esperarResposta: false });
+  const mud = await sim.esperarAte(async () => (await sim.mensagensWhatsapp()).filter((x) => x.para === numero).find((x) => x.texto?.includes("Mudança feita")), { ms: 60_000 });
+  const depois = await linha("select arquivos->>'css/estilo.css' css from code_projetos where id = $1", [proj.id]);
+  const versao = await linha("select count(*)::int n from code_versoes where projeto_id = $1", [proj.id]);
+  conferir(m.status === 200 && mud && depois.css.includes("#16a34a") && versao.n === 1, "\"troca a cor pra verde\" → mudou o site e guardou a versão anterior");
+  // Publicar.
+  const pub = await mandar(numero, "publicar");
+  const pp = await linha("select slug, publicado_em from code_projetos where id = $1", [proj.id]);
+  conferir(pp.slug && pp.publicado_em && pub.resposta?.includes(`/s/${pp.slug}/`), `"publicar" → no ar em /s/${pp.slug}/`);
 });
 
 // ------------------------------------------------------------------------------------------------

@@ -124,7 +124,7 @@ export function BotaoCreditosCode({ lang }: { lang: string }) {
     const abrir = () => setAberto(true);
     window.addEventListener("aura:abrir-creditos-code", abrir);
     // Volta do cartão (Checkout do Mercado Pago): abre o painel com a confirmação.
-    if (new URLSearchParams(window.location.search).get("creditos") === "ok") setAberto(true);
+    if (["ok", "abrir"].includes(new URLSearchParams(window.location.search).get("creditos") ?? "")) setAberto(true);
     return () => window.removeEventListener("aura:abrir-creditos-code", abrir);
   }, []);
   if (!info?.logado) return null;

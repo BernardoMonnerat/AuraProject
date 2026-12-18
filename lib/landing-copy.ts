@@ -9,10 +9,10 @@ export type { Lang } from "./idiomas";
 
 const pt = {
   meta: {
-    title: "Aura: todas as melhores IAs em um só lugar, com Pix e em português",
+    title: "Aura: crie o site do seu negócio em minutos, até por áudio no WhatsApp",
     description:
-      "A Aura junta GPT, Claude, Gemini, Grok, Llama e Mistral em uma assinatura. Ela escolhe a melhor IA para cada pergunta, compara respostas e avisa quando as IAs discordam. Pague com Pix, em reais.",
-    keywords: ["IA", "inteligência artificial", "ChatGPT", "Claude", "Gemini", "comparar IAs", "várias IAs em um só lugar", "assinatura de IA com Pix", "IA em português"],
+      "Conte do seu negócio por escrito ou num áudio no WhatsApp e receba um site completo em minutos, com preços, fotos, agenda, pedidos e botão de WhatsApp. Sem programador, grátis para começar. E ainda as melhores IAs (GPT, Claude, Gemini) numa assinatura, com Pix.",
+    keywords: ["criar site", "site para pequeno negócio", "criar site com IA", "site pelo WhatsApp", "site para barbearia", "cardápio online", "IA", "inteligência artificial", "ChatGPT", "Claude", "Gemini", "comparar IAs", "várias IAs em um só lugar", "assinatura de IA com Pix", "IA em português"],
     ogAlt: "Aura: uma IA, todas as mentes",
     updated: "Atualizado em dezembro de 2026",
   },
@@ -191,6 +191,9 @@ const pt = {
     kicker: "Dúvidas frequentes",
     title: "Perguntas e respostas",
     items: [
+      { q: "Preciso saber programar para criar o site?", a: "Não. Você conta do seu negócio do seu jeito, por escrito no app ou por áudio no WhatsApp, e a Aura monta o site inteiro: textos, cores, seções, preços, botão de WhatsApp e formulários. Para mudar, é só pedir com as suas palavras, como \"troca a foto do topo\"." },
+      { q: "Como peço o site pelo WhatsApp?", a: "Ligue o WhatsApp à sua conta nas Configurações da Aura (é grátis) e mande um áudio ou texto contando o que você quer. Em 1 a 3 minutos chega o link do site. Para mudar algo, mande outro áudio; para colocar no ar, responda \"publicar\". O site também fica no Aura Code, para continuar no computador." },
+      { q: "O site fica no ar de verdade? Posso usar meu domínio?", a: "Fica. Ao publicar, o site ganha um endereço da Aura para mandar aos clientes e continua no ar enquanto você quiser. Domínio próprio (como seunegocio.com.br) ainda não está disponível." },
       { q: "O que é a Aura?", a: "A Aura é um assistente de inteligência artificial que reúne vários modelos, como GPT, Claude, Gemini, Grok, Llama e Mistral, em uma única assinatura. Ela escolhe automaticamente a melhor IA para cada pergunta e mostra qual respondeu." },
       { q: "Qual a diferença entre a Aura e o ChatGPT?", a: "O ChatGPT usa só os modelos da OpenAI. A Aura usa modelos de seis empresas diferentes, escolhe o mais indicado para cada tarefa, permite comparar até três respostas lado a lado e avisa quando as IAs discordam." },
       { q: "Como a Aura escolhe qual IA vai responder?", a: "A Aura lê o pedido e identifica o tipo de tarefa (código, raciocínio, pergunta rápida, texto longo). Depois escolhe o modelo com mais chance de acertar aquele tipo de tarefa. O motivo da escolha aparece no Raio-X da resposta." },
@@ -231,10 +234,10 @@ export type Copy = typeof pt;
 
 const en: Copy = {
   meta: {
-    title: "Aura: the world's best AI models in one place",
+    title: "Aura: build your business website in minutes, even by WhatsApp voice note",
     description:
-      "Aura brings GPT, Claude, Gemini, Grok, Llama and Mistral together in one subscription. It picks the best AI for every question, compares answers and warns you when the models disagree.",
-    keywords: ["AI", "artificial intelligence", "ChatGPT", "Claude", "Gemini", "compare AI models", "all AI models in one place", "AI aggregator"],
+      "Tell Aura about your business in writing or in a WhatsApp voice note and get a complete website in minutes, with prices, photos, bookings, orders and a WhatsApp button. No developer, free to start. Plus the best AIs (GPT, Claude, Gemini) in one subscription.",
+    keywords: ["website builder", "small business website", "AI website builder", "website by WhatsApp", "AI", "artificial intelligence", "ChatGPT", "Claude", "Gemini", "compare AI models", "all AI models in one place", "AI aggregator"],
     ogAlt: "Aura: one AI, every mind",
     updated: "Updated December 2026",
   },
@@ -413,6 +416,9 @@ const en: Copy = {
     kicker: "FAQ",
     title: "Questions and answers",
     items: [
+      { q: "Do I need to know how to code to build the website?", a: "No. You describe your business your way, typing in the app or with a WhatsApp voice note, and Aura builds the whole website: copy, colors, sections, prices, WhatsApp button and forms. To change it, just ask in your own words, like \"swap the top photo\"." },
+      { q: "How do I ask for a website on WhatsApp?", a: "Link WhatsApp to your account in Aura's Settings (free) and send a voice note or text saying what you want. In 1 to 3 minutes you get the website link. To change something, send another voice note; to put it online, reply \"publish\". The website is also saved in Aura Code so you can continue on a computer." },
+      { q: "Does the website really go online? Can I use my own domain?", a: "Yes. When you publish, the website gets an Aura address to share with customers and stays online as long as you want. Custom domains (like yourbusiness.com) aren't available yet." },
       { q: "What is Aura?", a: "Aura is an AI assistant that brings several models, such as GPT, Claude, Gemini, Grok, Llama and Mistral, into a single subscription. It automatically picks the best AI for each question and shows which one answered." },
       { q: "How is Aura different from ChatGPT?", a: "ChatGPT only uses OpenAI's models. Aura uses models from six different companies, picks the best one for each task, lets you compare up to three answers side by side and warns you when the models disagree." },
       { q: "How does Aura choose which AI answers?", a: "Aura reads the request and identifies the type of task (code, reasoning, quick question, long text). It then picks the model most likely to get that kind of task right. The reason appears in the answer's X-ray." },
