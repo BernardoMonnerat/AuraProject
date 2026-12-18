@@ -103,6 +103,11 @@ t.cenario("site pelo WhatsApp (como o Mago): criar, mudar, publicar e pergunta q
   const pub = await mandar(numero, "publicar");
   const pp = await linha("select slug, publicado_em from code_projetos where id = $1", [proj.id]);
   conferir(pp.slug && pp.publicado_em && pub.resposta?.includes(`/s/${pp.slug}/`), `"publicar" → no ar em /s/${pp.slug}/`);
+  // Foto sem legenda logo depois de mexer no site: fica guardada no site e a Aura pergunta onde colocar.
+  const f = await mandar(numero, null, { tipo: "imagem" });
+  const comFoto = await linha("select arquivos from code_projetos where id = $1", [proj.id]);
+  const fotos = Object.keys(comFoto.arquivos).filter((k) => /^img\/whats-.+\.jpg$/.test(k));
+  conferir(/Guardei a foto/.test(f.resposta ?? "") && fotos.length === 1, `foto pelo WhatsApp → guardada no site (${fotos[0]})`);
 });
 
 // ------------------------------------------------------------------------------------------------
