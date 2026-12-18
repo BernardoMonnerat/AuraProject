@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, CheckCheck, ChevronLeft, Lock, Mic, Play, Sparkles } from "lucide-react";
 import { useMovimentoReduzido } from "@/lib/use-movimento-reduzido";
 import type { SitesCopy } from "@/lib/sites-copy";
+import TopoLeque from "@/components/landing/vitrine/TopoLeque";
 
 /**
  * Primeira dobra (2.11.0): promessa para o dono de pequeno negócio + a cena do "site pelo WhatsApp":
@@ -29,7 +30,12 @@ export default function TopoSites({ t, criar, whatsapp }: { t: SitesCopy["topo"]
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(55%_55%_at_30%_0%,rgba(37,99,235,0.30),transparent_70%),radial-gradient(35%_45%_at_90%_35%,rgba(14,165,233,0.16),transparent_70%)]" aria-hidden="true" />
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
 
-      <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-10 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:pb-12 lg:pt-20">
+      {/* Abertura de antes: as IAs chegam voando e se encaixam com a Aura no meio. */}
+      <div className="relative mx-auto max-w-content px-5 pt-12 text-center sm:pt-16">
+        <TopoLeque />
+        <p className="fade-up topo-atraso-1 mx-auto mt-8 max-w-xl text-sm font-medium text-muted">{t.leque}</p>
+      </div>
+      <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-10 pt-6 sm:pt-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:pb-12 lg:pt-20">
         <div className="max-w-xl">
           <a href={whatsapp} className="fade-up inline-flex items-center gap-2 rounded-full border border-[#25d366]/40 bg-[#25d366]/10 py-1 pl-1.5 pr-3 text-xs font-medium text-text transition-colors hover:bg-[#25d366]/20">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-[#25d366] text-white">
