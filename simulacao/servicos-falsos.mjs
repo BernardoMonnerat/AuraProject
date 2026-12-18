@@ -12,7 +12,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { HOST, PORTAS, RAIZ_APP, SEGREDOS, URL_APP, URL_SERVICOS, VIDEO_5S, esperar, lerJson, registrar, responderJson } from "./comum.mjs";
 
 const SERVICO = "servicos";
@@ -184,6 +184,123 @@ function modoAtual(tipo) {
   return modo;
 }
 
+/**
+ * IA falsa com ferramentas (conexões no chat): na primeira rodada escolhe uma ferramenta pelo pedido; depois que recebe o
+ * resultado, responde com ele. "contato" → criar contato na Brevo; "nota" → Notion falso (criar ou listar);
+ * senão, campanhas da Brevo.
+ */
+function responderComFerramentas(res, b, mensagens, registro, caracteres) {
+  registro.tipo = "ferramentas";
+  registro.ferramentas = (b.tools ?? []).map((t) => t.function?.name);
+  registro.resultados = mensagens.filter((m) => m.role === "tool").map((m) => textoDe(m.content).slice(0, 300));
+  const uso = usoDe(caracteres, 60);
+  const base = { id: `gen-${Date.now()}`, provider: "Simulacao", model: b.model, object: "chat.completion", created: Math.floor(Date.now() / 1000), usage: uso };
+  const ultima = mensagens[mensagens.length - 1];
+  if (ultima?.role === "tool" || !b.tools?.length) {
+    const r = registro.resultados.join(" | ");
+    return responderJson(res, 200, { ...base, choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: `Resultado das conexões: ${r.slice(0, 400)}` } }] });
+  }
+  const pedido = ultimaDoUsuario(mensagens);
+  const nomes = registro.ferramentas;
+  const acha = (fim) => nomes.find((n) => n.endsWith(fim));
+  let nome, args = {};
+  if (/contato/i.test(pedido)) (nome = acha("__criar_contato")), (args = { email: "cliente@exemplo.com", nome: "Cliente Teste" });
+  else if (/nota/i.test(pedido) && /crie|criar/i.test(pedido)) (nome = acha("criar_nota")), (args = { titulo: "Ata da reunião" });
+  else if (/nota/i.test(pedido)) nome = acha("listar_notas");
+  else (nome = acha("__campanhas")), (args = { limite: 5 });
+  if (!nome) return responderJson(res, 200, { ...base, choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: "Sem ferramenta para isso." } }] });
+  return responderJson(res, 200, { ...base, choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: "", tool_calls: [{ id: `call_${randomBytes(4).toString("hex")}`, type: "function", function: { name: nome, arguments: JSON.stringify(args) } }] } }] });
+}
+
+// ---------------------------------------------------------------- Brevo (chave de API)
+
+const CHAVE_BREVO = "xkeysib-simulacao-0123456789abcdef";
+const brevoSim = { contatos: [] };
+async function tratarBrevo(req, res, rota) {
+  if (req.headers["api-key"] !== CHAVE_BREVO) {
+    req.resume();
+    return responderJson(res, 401, { code: "unauthorized", message: "Key not found" });
+  }
+  if (rota === "/account" && req.method === "GET") return responderJson(res, 200, { companyName: "Padaria Simulada", email: "dono@exemplo.com", plan: [{ type: "free", credits: 300 }] });
+  if (rota.startsWith("/contacts/lists") && req.method === "GET") return responderJson(res, 200, { lists: [{ id: 2, name: "Clientes", uniqueSubscribers: 120 }], count: 1 });
+  if (rota.startsWith("/contacts") && req.method === "GET") return responderJson(res, 200, { contacts: brevoSim.contatos, count: brevoSim.contatos.length });
+  if (rota === "/contacts" && req.method === "POST") {
+    const c = await lerJson(req);
+    brevoSim.contatos.push(c);
+    return responderJson(res, 201, { id: brevoSim.contatos.length });
+  }
+  if (rota.startsWith("/emailCampaigns") && req.method === "GET")
+    return responderJson(res, 200, { campaigns: [{ id: 7, name: "Promoção de Natal", status: "sent", statistics: { globalStats: { sent: 1000, uniqueViews: 412, uniqueClicks: 88 } } }], count: 1 });
+  if (rota === "/senders" && req.method === "GET") return responderJson(res, 200, { senders: [{ id: 1, name: "Padaria", email: "dono@exemplo.com", active: true }] });
+  req.resume();
+  return responderJson(res, 404, { code: "not_found" });
+}
+
+// ---------------------------------------------------------------- servidor MCP falso com login (cadastro automático + PKCE)
+
+const mcpSim = { codigos: new Map(), tokens: new Set(), notas: ["Reunião de segunda", "Ideias de post"] };
+const b64url = (buf) => buf.toString("base64url");
+async function tratarMcpFalso(req, res, rota, url) {
+  const base = `${URL_SERVICOS}/mcpfalso`;
+  if (rota === "/register" && req.method === "POST") {
+    const c = await lerJson(req);
+    return responderJson(res, 201, { client_id: `cli-${randomBytes(4).toString("hex")}`, redirect_uris: c.redirect_uris });
+  }
+  if (rota === "/authorize" && req.method === "GET") {
+    const codigo = `cod-${randomBytes(6).toString("hex")}`;
+    mcpSim.codigos.set(codigo, url.searchParams.get("code_challenge"));
+    const volta = new URL(url.searchParams.get("redirect_uri"));
+    volta.searchParams.set("code", codigo);
+    volta.searchParams.set("state", url.searchParams.get("state") ?? "");
+    res.writeHead(302, { Location: volta.toString() });
+    return res.end();
+  }
+  if (rota === "/token" && req.method === "POST") {
+    const corpo = new URLSearchParams(await new Promise((ok) => { let d = ""; req.on("data", (x) => (d += x)); req.on("end", () => ok(d)); }));
+    const desafio = mcpSim.codigos.get(corpo.get("code") ?? "");
+    if (corpo.get("grant_type") !== "authorization_code" || !desafio || b64url(createHash("sha256").update(corpo.get("code_verifier") ?? "").digest()) !== desafio)
+      return responderJson(res, 400, { error: "invalid_grant" });
+    mcpSim.codigos.delete(corpo.get("code"));
+    const token = `tk-${randomBytes(8).toString("hex")}`;
+    mcpSim.tokens.add(token);
+    return responderJson(res, 200, { access_token: token, token_type: "Bearer", expires_in: 3600, refresh_token: `rf-${randomBytes(6).toString("hex")}` });
+  }
+  if (rota === "/mcp" && req.method === "POST") {
+    const token = String(req.headers.authorization ?? "").replace(/^Bearer /, "");
+    if (!mcpSim.tokens.has(token)) {
+      req.resume();
+      res.writeHead(401, { "WWW-Authenticate": `Bearer resource_metadata="${URL_SERVICOS}/.well-known/oauth-protected-resource/mcpfalso/mcp"`, "Content-Type": "application/json" });
+      return res.end('{"error":"invalid_token"}');
+    }
+    const m = await lerJson(req);
+    if (m.method === "notifications/initialized") {
+      res.writeHead(202);
+      return res.end();
+    }
+    let result;
+    if (m.method === "initialize") result = { protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "notas-falsas", version: "1" } };
+    else if (m.method === "tools/list")
+      result = {
+        tools: [
+          { name: "listar_notas", description: "Lista as notas.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true } },
+          { name: "criar_nota", description: "Cria uma nota.", inputSchema: { type: "object", properties: { titulo: { type: "string" } }, required: ["titulo"] } },
+        ],
+      };
+    else if (m.method === "tools/call") {
+      if (m.params?.name === "criar_nota") mcpSim.notas.push(String(m.params?.arguments?.titulo ?? ""));
+      const texto = m.params?.name === "criar_nota" ? `Nota criada: ${m.params?.arguments?.titulo}` : `Notas: ${mcpSim.notas.join(", ")}`;
+      // Resposta em fluxo de eventos, como muitos servidores MCP de verdade.
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Mcp-Session-Id": "sessao-falsa" });
+      return res.end(`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: texto }] } })}\n\n`);
+    } else return responderJson(res, 200, { jsonrpc: "2.0", id: m.id, error: { code: -32601, message: "method not found" } });
+    res.writeHead(200, { "Content-Type": "application/json", "Mcp-Session-Id": "sessao-falsa" });
+    return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+  }
+  req.resume();
+  void base;
+  return responderJson(res, 404, { erro: "rota mcp falsa" });
+}
+
 async function tratarOpenRouter(req, res, rota) {
   if (rota === "/api/v1/models" && req.method === "GET") {
     return responderJson(res, 200, { data: [...MODELOS_VALIDOS].map((id) => ({ id, name: id, context_length: 200000, pricing: { prompt: "0.000001", completion: "0.000004" } })) });
@@ -215,6 +332,7 @@ async function tratarOpenRouter(req, res, rota) {
     registro.status = 400;
     return responderJson(res, 400, { error: { message: `${b.model} is not a valid model ID`, code: 400 } });
   }
+  if (Array.isArray(b.tools) || mensagens.some((m) => m.role === "tool")) return responderComFerramentas(res, b, mensagens, registro, caracteres);
   const modo = modoAtual(tipo);
   registro.modo = modo;
   if (modo === "erro5xx" || (tipo === "moderacao" && or.moderacao === "erro")) {
@@ -900,6 +1018,8 @@ async function controle(req, res, rota) {
   if (rota.startsWith("/fal/")) return controleFal(req, res, rota.slice(4));
   if (rota.startsWith("/whatsapp/")) return controleWhatsapp(req, res, rota.slice(9));
   if (rota === "/resend/emails" && req.method === "GET") return responderJson(res, 200, resend.emails);
+  if (rota === "/brevo/contatos" && req.method === "GET") return responderJson(res, 200, brevoSim.contatos);
+  if (rota === "/mcpfalso/notas" && req.method === "GET") return responderJson(res, 200, mcpSim.notas);
   if (rota === "/zerar" && req.method === "POST") {
     Object.assign(or, PADRAO_OR, { restantes: null, chamadas: [] });
     for (const k of ["pagamentos", "assinaturas", "cobrancas", "preferencias", "idempotencia"]) mp[k].clear();
@@ -939,6 +1059,11 @@ const servidor = http.createServer(async (req, res) => {
     if (p.startsWith("/fal/run")) return await tratarFal(req, res, p.slice("/fal/run".length), url, true);
     if (p.startsWith("/whatsapp")) return await tratarWhatsapp(req, res, p.slice("/whatsapp".length));
     if (p.startsWith("/resend")) return await tratarResend(req, res, p.slice("/resend".length));
+    if (p.startsWith("/brevo/v3")) return await tratarBrevo(req, res, p.slice("/brevo/v3".length));
+    if (p === "/.well-known/oauth-protected-resource/mcpfalso/mcp") return responderJson(res, 200, { resource: `${URL_SERVICOS}/mcpfalso/mcp`, authorization_servers: [`${URL_SERVICOS}/mcpfalso`] });
+    if (p === "/.well-known/oauth-authorization-server/mcpfalso")
+      return responderJson(res, 200, { issuer: `${URL_SERVICOS}/mcpfalso`, authorization_endpoint: `${URL_SERVICOS}/mcpfalso/authorize`, token_endpoint: `${URL_SERVICOS}/mcpfalso/token`, registration_endpoint: `${URL_SERVICOS}/mcpfalso/register`, code_challenge_methods_supported: ["S256"] });
+    if (p.startsWith("/mcpfalso")) return await tratarMcpFalso(req, res, p.slice("/mcpfalso".length), url);
     const arq = /^\/arquivos\/([\w-]+\.(mp4|png|mp3|wav))$/.exec(p);
     if (arq && (req.method === "GET" || req.method === "HEAD")) return servirArquivo(req, res, arq[1]);
     req.resume();

@@ -6,6 +6,7 @@ import { ArrowLeft, Plug, Settings2, Sparkles } from "lucide-react";
 import { CONECTORES, type ConectorId } from "@/lib/plugins";
 import { usePlugins } from "@/lib/use-plugins";
 import { useIdioma } from "./Idioma";
+import { ConexoesNoChat } from "./Conexoes";
 import { cn } from "@/lib/utils";
 
 const TXT = {
@@ -138,6 +139,7 @@ export default function BotaoConectores({ onConectar, logado, className, aoBloqu
                   </li>
                 ))}
               </ul>
+              {logado && <ConexoesNoChat />}
               <div className="mt-2 flex items-center justify-between border-t border-line px-1 pt-2 text-xs">
                 <span className="inline-flex items-center gap-1 text-muted"><Sparkles size={12} className="text-sky" aria-hidden="true" /> {plugins.skills.length ? t.skills(plugins.skills.length) : t.semSkills}</span>
                 <Link href="/app/plugins" className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><Settings2 size={12} aria-hidden="true" /> {t.gerenciar}</Link>

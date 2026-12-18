@@ -53,7 +53,7 @@ export async function chatVisitante(req: NextRequest, ip: string, raw: unknown):
   let kind: (typeof KINDS)[number] = "chat";
   let history: ORMessage[] = [];
   try {
-    rejectUnknownKeys(raw, ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "skills"]);
+    rejectUnknownKeys(raw, ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "skills", "conexoes"]);
     prompt = str(raw.prompt, { field: "Message", max: 8_000, min: 1 });
     const modeRaw = str(raw.mode, { field: "Mode", max: 40, optional: true }) || "auto";
     requestedMode = modeRaw === "auto" || modeRaw === "fast" || modeRaw === "think" || getModel(modeRaw) ? modeRaw : "auto";

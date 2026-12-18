@@ -5,7 +5,7 @@
  * Conectores = fontes de onde o chat puxa conteúdo. Só dois funcionam hoje, sem senha nem login em outro serviço:
  *   - planilha: link de uma Planilha Google compartilhada como "qualquer pessoa com o link";
  *   - pagina: o texto de uma página pública da internet.
- * Os outros aparecem como "Em breve" (ainda não existem: não fingimos que conectam).
+ * Serviços com conta (Brevo, Notion, Canva...) ficam em lib/conexoes.ts (tela "Conexões com seus serviços").
  *
  * Este arquivo serve ao navegador e ao servidor (sem "use client"): o servidor usa só lerSkills e blocoSkills.
  */
@@ -110,17 +110,6 @@ export const SKILLS_PRONTAS: SkillPronta[] = [
 export const CONECTORES: Conector[] = [
   { id: "planilha", sigla: "PL", cor: "#16a34a", disponivel: true, nome: { pt: "Planilha Google (link)", en: "Google Sheet (link)" }, descricao: { pt: "Cole o link de uma planilha compartilhada e a Aura lê os dados.", en: "Paste a shared sheet link and Aura reads the data." } },
   { id: "pagina", sigla: "WEB", cor: "#0ea5e9", disponivel: true, nome: { pt: "Página da internet", en: "Web page" }, descricao: { pt: "Cole o endereço de uma página pública e a Aura lê o texto dela.", en: "Paste a public page address and Aura reads its text." } },
-  { id: "drive", sigla: "DR", cor: "#f59e0b", disponivel: false, nome: { pt: "Google Drive", en: "Google Drive" }, descricao: { pt: "Ler documentos e planilhas da sua conta.", en: "Read docs and sheets from your account." } },
-  { id: "gmail", sigla: "GM", cor: "#ef4444", disponivel: false, nome: { pt: "Gmail", en: "Gmail" }, descricao: { pt: "Resumir e responder e-mails.", en: "Summarize and reply to emails." } },
-  { id: "agenda", sigla: "AG", cor: "#3b82f6", disponivel: false, nome: { pt: "Google Agenda", en: "Google Calendar" }, descricao: { pt: "Ver compromissos e marcar reuniões.", en: "See events and book meetings." } },
-  { id: "meta-ads", sigla: "MA", cor: "#2563eb", disponivel: false, nome: { pt: "Meta Ads", en: "Meta Ads" }, descricao: { pt: "Números das campanhas do Facebook e Instagram.", en: "Facebook and Instagram campaign numbers." } },
-  { id: "google-ads", sigla: "GA", cor: "#eab308", disponivel: false, nome: { pt: "Google Ads", en: "Google Ads" }, descricao: { pt: "Números das campanhas de pesquisa e YouTube.", en: "Search and YouTube campaign numbers." } },
-  { id: "whatsapp", sigla: "WA", cor: "#22c55e", disponivel: false, nome: { pt: "WhatsApp Business", en: "WhatsApp Business" }, descricao: { pt: "Responder clientes com a ajuda da IA.", en: "Answer customers with AI help." } },
-  { id: "notion", sigla: "NO", cor: "#71717a", disponivel: false, nome: { pt: "Notion", en: "Notion" }, descricao: { pt: "Ler e escrever páginas da equipe.", en: "Read and write team pages." } },
-  { id: "slack", sigla: "SL", cor: "#a855f7", disponivel: false, nome: { pt: "Slack", en: "Slack" }, descricao: { pt: "Resumir canais e conversas.", en: "Summarize channels and threads." } },
-  { id: "hubspot", sigla: "HS", cor: "#f97316", disponivel: false, nome: { pt: "HubSpot", en: "HubSpot" }, descricao: { pt: "Contatos e negócios do CRM.", en: "CRM contacts and deals." } },
-  { id: "rd", sigla: "RD", cor: "#06b6d4", disponivel: false, nome: { pt: "RD Station", en: "RD Station" }, descricao: { pt: "Leads e automações de marketing.", en: "Leads and marketing automation." } },
-  { id: "mcp", sigla: "MCP", cor: "#64748b", disponivel: false, personalizado: true, nome: { pt: "Conector personalizado", en: "Custom connector" }, descricao: { pt: "Ligue um servidor MCP próprio da empresa.", en: "Plug in your company's own MCP server." } },
 ];
 
 export type SkillEnviada = { nome: string; instrucoes: string };

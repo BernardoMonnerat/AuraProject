@@ -28,8 +28,14 @@ export interface MetaEvent {
 /** Equipe de IAs: uma etapa começou (ex.: outra IA está revisando). */
 export interface EtapaEvent {
   type: "etapa";
-  etapa: "revisando";
+  etapa: "revisando" | "conector";
+  /** Revisor (etapa "revisando") ou serviço consultado (etapa "conector"). */
   revisor: string;
+}
+/** Ação num serviço conectado que espera a confirmação da pessoa (botão no chat). */
+export interface AcaoEvent {
+  type: "acao";
+  acao: { token: string; servico: string; ferramenta: string; descricao: string; argumentos: Record<string, unknown> };
 }
 /** O revisor pediu ajustes: a resposta na tela é apagada e a versão final chega em seguida. */
 export interface ReescreverEvent {
@@ -72,7 +78,7 @@ export interface ErrorEvent {
   suggestion: string;
   retryable: boolean;
 }
-export type StreamEvent = MetaEvent | DeltaEvent | DoneEvent | ErrorEvent | FontesEvent | EtapaEvent | ReescreverEvent | TextoEvent | EquipeEvent;
+export type StreamEvent = MetaEvent | DeltaEvent | DoneEvent | ErrorEvent | FontesEvent | EtapaEvent | ReescreverEvent | TextoEvent | EquipeEvent | AcaoEvent;
 
 export interface ErrorInfo {
   title: string;

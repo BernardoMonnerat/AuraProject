@@ -19,7 +19,11 @@ export interface MessageMeta {
   /** Equipe de IAs: o que foi entendido, quem revisou e os ajustes aplicados. */
   equipe?: { entendi: string; revisor?: string; nota?: number; ajustes?: string[] };
   /** Só na tela, enquanto a resposta chega: etapa da equipe em andamento. */
-  etapa?: { tipo: "revisando" | "reescrevendo"; revisor: string } | null;
+  etapa?: { tipo: "revisando" | "reescrevendo" | "conector"; revisor: string } | null;
+  /** Só na tela: ações em serviços conectados esperando a confirmação da pessoa. */
+  acoes?: { token: string; servico: string; ferramenta: string; descricao: string; argumentos: Record<string, unknown> }[];
+  /** Só na tela: serviços conectados que falharam nesta resposta. */
+  conexoesFalharam?: string;
 }
 
 export interface ChatMessage {

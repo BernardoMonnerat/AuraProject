@@ -37,7 +37,7 @@ function ipProibido(ip: string): boolean {
   return true;
 }
 
-const lookupSeguro: net.LookupFunction = (host, opts, cb) => {
+export const lookupSeguro: net.LookupFunction = (host, opts, cb) => {
   dns.lookup(host, { ...opts, all: true }, (err, enderecos) => {
     if (err) return cb(err, "", 4);
     const lista = (enderecos as unknown as dns.LookupAddress[]) ?? [];
@@ -48,7 +48,7 @@ const lookupSeguro: net.LookupFunction = (host, opts, cb) => {
   });
 };
 
-function validarUrl(bruto: string): URL {
+export function validarUrl(bruto: string): URL {
   let u: URL;
   try {
     u = new URL(bruto.trim());
