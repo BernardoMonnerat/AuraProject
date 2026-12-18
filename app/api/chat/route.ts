@@ -2,7 +2,7 @@ import { after, type NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { iaPara, routeTask } from "@/lib/router";
+import { economizar, iaPara, routeTask } from "@/lib/router";
 import { streamCompletion, OpenRouterError, estimarCusto, caracteresDe, tokensEstimados, type ORMessage, type ORUsage } from "@/lib/openrouter";
 import { FALLBACK_MODEL, MODELS, getModel, modelForTier, type AuraModel } from "@/lib/models";
 import { type PlanLimits } from "@/lib/plans";
@@ -54,7 +54,7 @@ const MAX_BODY_BYTES = 512_000;
 const HISTORY_LIMIT = 20;
 const BURST_LIMIT = 6;
 const BURST_WINDOW_MS = 5_000;
-const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir", "skills", "conexoes"] as const;
+const ALLOWED_KEYS = ["prompt", "mode", "kind", "persist", "regenerate", "chatId", "history", "web", "anexos", "equipe", "seguir", "skills", "conexoes", "economia"] as const;
 const MAX_ANEXOS = 5;
 type Anexo = { nome: string; texto: string };
 const KINDS = ["chat", "compare", "synthesis"] as const;
@@ -191,6 +191,7 @@ async function handle(req: NextRequest) {
   let seguir = false;
   let skills: SkillEnviada[] = [];
   let conexoesPedidas: string[] = [];
+  let economia = false;
   try {
     rejectUnknownKeys(raw, ALLOWED_KEYS);
     prompt = str(raw.prompt, { field: "Message", max: MAX_PROMPT_CHARS, min: 1 });
@@ -203,6 +204,7 @@ async function handle(req: NextRequest) {
     chatId = uuidOrNull(raw.chatId);
     pediuWeb = bool(raw.web, false);
     equipeLigada = bool(raw.equipe, true);
+    economia = bool(raw.economia, false);
     seguir = bool(raw.seguir, false);
     skills = lerSkills(raw.skills);
     if (Array.isArray(raw.conexoes)) conexoesPedidas = raw.conexoes.map((x) => uuidOrNull(x)).filter((x): x is string => !!x).slice(0, MAX_CONEXOES_ATIVAS);
@@ -313,7 +315,7 @@ async function handle(req: NextRequest) {
     }
 
     // ---- 7. routing + plan gate (before the interpreter, so a refused pick never costs anything) ----
-    const decision = routeTask({ prompt, conversation: history, requestedMode, kind });
+    const decision = routeTask({ prompt, conversation: history, requestedMode, kind, economia });
     const gated = enforcePlan(decision.model, { ...plan, premiumModels: premiumOk }, decision.mode === "manual");
     if (gated === "plan_required") {
       await fecharCedo("plan_required");
@@ -353,9 +355,10 @@ async function handle(req: NextRequest) {
       }
     }
     // No Auto, o intérprete leu o pedido de verdade: a dificuldade que ele viu vale mais que a das regras.
-    if (decision.mode === "auto" && kind === "chat" && entendimento?.nivel && entendimento.nivel !== decision.nivel) {
-      decision.nivel = entendimento.nivel;
-      const outra = enforcePlan(iaPara(decision.category, entendimento.nivel), { ...plan, premiumModels: premiumOk }, false);
+    const nivelVisto = entendimento?.nivel ? (economia ? economizar(entendimento.nivel) : entendimento.nivel) : null;
+    if (decision.mode === "auto" && kind === "chat" && nivelVisto && nivelVisto !== decision.nivel) {
+      decision.nivel = nivelVisto;
+      const outra = enforcePlan(iaPara(decision.category, nivelVisto), { ...plan, premiumModels: premiumOk }, false);
       if (outra !== "plan_required") model = outra;
     }
     // Instruções da empresa (Business): tom de voz e regras que o gestor definiu valem para toda a equipe.

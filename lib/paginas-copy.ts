@@ -117,7 +117,7 @@ const pt = {
     usoSub: "Cada plano tem uma cota de mensagens com as IAs top (GPT, Claude, Gemini Pro). Depois dela, a Aura continua respondendo com IAs rápidas até o limite do mês. Tudo renova no dia 1º.",
     usoColunas: ["", "Grátis", "Pro", "Business"],
     usoLinhas: [
-      ["Mensagens no Aura Auto", "—", "≈ 400 por mês", "≈ 650 por mês"],
+      ["Mensagens no Aura Auto", "—", "≈ 400 por mês (≈ 530 no mensal)", "≈ 650 por mês (≈ 820 no mensal)"],
       ["Mensagens no total", "30 por dia", "≈ 1.300 por mês", "≈ 2.000 por mês"],
       ["IAs rápidas (GPT Luna, Claude Haiku, Gemini Flash, Llama, Grok, Mistral)", "Sim", "Sim", "Sim"],
       ["Comparar até 3 IAs e síntese", "Sim", "Sim", "Sim"],
@@ -251,7 +251,7 @@ const en: PaginasCopy = {
     usoSub: "Each plan includes an allowance of top-model messages (GPT, Claude, Gemini Pro). After it, Aura keeps answering with fast models up to the monthly limit. Everything renews on the 1st.",
     usoColunas: ["", "Free", "Pro", "Business"],
     usoLinhas: [
-      ["Aura Auto messages", "—", "≈ 400 a month", "≈ 650 a month"],
+      ["Aura Auto messages", "—", "≈ 400 a month (≈ 530 monthly plan)", "≈ 650 a month (≈ 820 monthly plan)"],
       ["Total messages", "30 a day", "≈ 1,300 a month", "≈ 2,000 a month"],
       ["Fast models (GPT Luna, Claude Haiku, Gemini Flash, Llama, Grok, Mistral)", "Yes", "Yes", "Yes"],
       ["Compare up to 3 AIs and synthesis", "Yes", "Yes", "Yes"],

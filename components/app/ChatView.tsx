@@ -7,6 +7,7 @@ import Composer, { type AnexoTela } from "./Composer";
 import { mensagemErroConector } from "./BotaoConectores";
 import { usePlugins } from "@/lib/use-plugins";
 import { useConexoes } from "./Conexoes";
+import { AvisoAura, useEconomia } from "./Economia";
 import type { ConectorId } from "@/lib/plugins";
 import { BarraPlano, usePlano, avisarUso } from "./Plano";
 import EmptyState from "./EmptyState";
@@ -57,6 +58,11 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
   };
   const { logado } = usePlano();
   const conexoes = useConexoes(logado);
+  const { economia } = useEconomia();
+  // Modo economia é a Aura escolhendo a IA: ligar volta para a Aura Auto.
+  useEffect(() => {
+    if (economia) setMode((m) => (m === "fast" ? m : "auto"));
+  }, [economia]);
   const tn = t.novo;
 
   /** Envia cada arquivo para /api/arquivo, que devolve só o texto (a IA lê o texto). */
@@ -237,6 +243,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
             ...(opts?.seguir ? { seguir: true } : {}),
             ...(skillsAtivas.length ? { skills: skillsAtivas } : {}),
             ...(logado && conexoes.paraEnviar.length ? { conexoes: conexoes.paraEnviar } : {}),
+            ...(logado && economia ? { economia: true } : {}),
           }),
           signal: controller.signal,
         });
@@ -344,7 +351,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe, plugins, conexoes.paraEnviar],
+    [mode, status, chatId, t, idioma, anexos, web, logado, messages, equipe, plugins, conexoes.paraEnviar, economia],
   );
 
   const stop = () => abortRef.current?.abort();
@@ -451,6 +458,7 @@ export default function ChatView({ chatId: initialChatId, initialMessages, initi
 
       <div ref={composerRef} className="safe-bottom shrink-0 px-3 pb-3 pt-2 sm:px-5 sm:pb-5">
         <div className="mx-auto max-w-chat">
+          <AvisoAura className="mb-2" />
           <Composer
             value={input}
             onChange={setInput}

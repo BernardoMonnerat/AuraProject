@@ -9,6 +9,7 @@ import { Lock } from "lucide-react";
 import { usePlano } from "./Plano";
 import { useT } from "./Idioma";
 import { cn } from "@/lib/utils";
+import { OpcaoEconomia } from "./Economia";
 
 interface Props {
   value: string;
@@ -81,6 +82,7 @@ export default function ModelMenu({ value, onSelect, onClose, title, modelsOnly 
             {value === "auto" && <Check size={15} className="text-primary" />}
           </button>
 
+          {uso?.logado && <OpcaoEconomia aoLigar={() => value !== "auto" && onSelect("auto")} />}
           <div className="mt-1 grid grid-cols-2 gap-1">
             {PRESETS.map((p) => (
               <button

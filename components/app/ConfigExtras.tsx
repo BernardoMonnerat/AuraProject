@@ -7,6 +7,8 @@ import { CheckCircle2, Copy, CreditCard, Loader2, MessageCircle, QrCode, Users }
 import { useT, useIdioma } from "./Idioma";
 import { usePlano } from "./Plano";
 import { PACOTE, reais } from "@/lib/precos";
+import { OpcaoEconomia, textoEconomia } from "./Economia";
+import { BotaoCreditosCode, textoCreditosCode } from "./code/CreditosCode";
 
 const caixa = "mt-4 rounded-3xl border border-line bg-surface/40 p-5";
 const botao = "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors disabled:opacity-40";
@@ -26,6 +28,12 @@ export default function ConfigExtras({ nome, email }: { nome: string; email: str
           <p className="mt-2 text-lg font-medium">{t.planos[uso.plano] ?? uso.plano}</p>
           <Medidor rotulo={t.config.usoHoje} pct={Math.round((uso.hoje.usadas / Math.max(1, uso.hoje.limite)) * 100)} texto={`${uso.hoje.usadas} / ${uso.hoje.limite}`} />
           {uso.plano !== "free" && <Medidor rotulo={t.config.usoMes} pct={uso.mesPct} texto={`${uso.mesPct}%`} />}
+          {(uso.plano === "pro" || uso.plano === "business") && <Medidor rotulo={textoEconomia(lang).cotaTop(uso.premiumPct ?? 0).split(":")[0]} pct={uso.premiumPct ?? 0} texto={`${uso.premiumPct ?? 0}%`} />}
+          {uso.logado && (
+            <div className="mt-3 rounded-2xl border border-line">
+              <OpcaoEconomia />
+            </div>
+          )}
           {uso.premiumEsgotado && <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">{t.barra.premiumEsgotado}</p>}
           {uso.plano === "free" && (
             <Link href="/app/upgrade" className={`${botao} mt-4 bg-aura-gradient text-white hover:brightness-110`}>
@@ -41,6 +49,15 @@ export default function ConfigExtras({ nome, email }: { nome: string; email: str
       )}
 
       <Pacote nome={nome} email={email} lang={lang} ok={params.get("pacote") === "ok"} />
+      {uso?.logado && (
+        <section className={caixa}>
+          <h2 className="text-sm font-medium text-muted">{textoCreditosCode(lang).titulo}</h2>
+          <p className="mt-2 text-sm">{textoCreditosCode(lang).sub}</p>
+          <div className="mt-3">
+            <BotaoCreditosCode lang={lang} />
+          </div>
+        </section>
+      )}
       <Whatsapp />
     </>
   );

@@ -11,6 +11,8 @@ import {
 import { useIdioma } from "@/components/app/Idioma";
 import { avisarUso } from "@/components/app/Plano";
 import { createClient } from "@/lib/supabase/client";
+import { AvisoAura, lerEconomia } from "@/components/app/Economia";
+import { abrirCreditosCode, avisarCreditosCode, BotaoCreditosCode, textoCreditosCode, usarCreditosAgora } from "./CreditosCode";
 import { AuraCore } from "@/components/brand/AuraMark";
 import {
   aplicar, ARQUIVO_REGRAS, arvore, ehImagem, ehMidia, lerMidia, MIDIA, tipoDaMidia, IDEIAS, LIMITES_CODE, lerResposta, paginaInicial, tamanhoProjeto, type Arquivos, type MensagemCode, type No, type ProjetoCode,
@@ -560,6 +562,7 @@ export default function Code() {
         body: JSON.stringify({
           pedido: p, arquivos: antes, conversa: conversa.map((m) => ({ papel: m.papel, texto: m.plano ? `${m.texto}\n<plano>${m.plano}</plano>` : m.texto })), lang, aberto,
           modo: modoUsado, ia: ia === "auto" ? undefined : ia, fotos: anexos.map((f) => f.paraIa), anexos: arqs, projeto: proj.id, estilo: estilo ?? undefined, selecionado, tentativa: op.tentativa,
+          ...(lerEconomia() ? { economia: true } : {}), ...(usarCreditosAgora() ? { creditos: true } : {}),
         }),
         signal: ctrl.signal,
       });
@@ -595,9 +598,11 @@ export default function Code() {
     }
     setGerando(null);
     avisarUso();
+    avisarCreditosCode();
 
     if (!terminou || codigoErro) {
       if (codigoErro && codigoErro !== "stopped") mostrarErro(codigoErro);
+      if (codigoErro === "creditos_poucos") abrirCreditosCode();
       const nota: MensagemCode = { papel: "aura", texto: codigoErro ? t.erros[codigoErro] ?? t.erros.falha : t.cortada, quando: new Date().toISOString(), erro: true };
       const c = [...historico, nota];
       setConversa(c);
@@ -1054,6 +1059,7 @@ export default function Code() {
               {historicoAberto && <Historico t={t} carregar={listarVersoes} voltar={voltarParaVersao} favoritar={favoritarVersao} fechar={() => setHistoricoAberto(false)} />}
             </div>
           )}
+          <BotaoCreditosCode lang={lang} />
           <button type="button" onClick={baixarZip} disabled={!qtd} className="hidden h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[13px] text-muted transition-colors hover:text-text disabled:opacity-40 sm:inline-flex">
             <Download size={14} /> {t.baixar}
           </button>
@@ -1089,6 +1095,16 @@ export default function Code() {
           </div>
         </div>
       </div>
+
+      {/* Aviso da Aura: cota das IAs top acabando (modo economia, pacote extra ou créditos do Code). */}
+      <AvisoAura
+        className="mx-3 mt-2 shrink-0"
+        extra={
+          <button type="button" onClick={abrirCreditosCode} className="inline-flex h-9 items-center rounded-xl border border-ink/15 px-3.5 text-[13px] hover:bg-ink/[0.06]">
+            {textoCreditosCode(lang).titulo}
+          </button>
+        }
+      />
 
       {/* Abas do celular */}
       <div className="flex shrink-0 border-b border-line bg-elevated lg:hidden">

@@ -27,6 +27,10 @@ export type UsoPlano = {
   premium: boolean;
   /** Já gastou a cota das IAs top deste mês (Pro/Business)? */
   premiumEsgotado: boolean;
+  /** 0 a 100: quanto da cota das IAs top deste mês já foi usado (Pro/Business; 0 nos outros). */
+  premiumPct?: number;
+  /** Ciclo do plano pago (o mensal tem cota maior). */
+  ciclo?: "mensal" | "anual" | null;
 };
 
 const semCache = { headers: { "Cache-Control": "no-store" } };
@@ -64,6 +68,8 @@ export async function GET(req: Request) {
       mesPct: Math.min(100, Math.round((mes / p.monthlyMaxUsd) * 100)),
       premium: p.premiumModels && mes < p.monthlyPremiumUsd,
       premiumEsgotado: p.premiumModels && mes >= p.monthlyPremiumUsd,
+      premiumPct: p.premiumModels && p.monthlyPremiumUsd > 0 ? Math.min(100, Math.round((mes / p.monthlyPremiumUsd) * 100)) : 0,
+      ciclo: conta.ciclo,
     };
     return Response.json(corpo, semCache);
   } catch (err) {

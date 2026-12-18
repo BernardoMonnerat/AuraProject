@@ -19,6 +19,8 @@ export interface RouteInput {
   attachments?: { name: string; type: string; size: number }[];
   requestedMode: RequestedMode;
   kind?: "chat" | "compare" | "synthesis";
+  /** Modo economia (aviso da Aura quando a cota está acabando): no Auto, cada mensagem desce um degrau de IA. */
+  economia?: boolean;
 }
 
 export interface RouteDecision {
@@ -97,6 +99,12 @@ const IA_POR_NIVEL: Record<TaskCategory, Record<Nivel, string>> = {
   long_context: { leve: "gemini-flash", medio: "gemini-medio", top: "gemini-pro" },
   synthesis: { leve: "claude-medio", medio: "claude-medio", top: "claude-medio" },
 };
+/**
+ * Modo economia: a Aura continua escolhendo a IA de cada mensagem, um degrau abaixo. O difícil de verdade vai para a
+ * intermediária (que resolve quase tudo por ~1/4 do preço da top) e o do dia a dia, para a leve.
+ */
+export const economizar = (n: Nivel): Nivel => (n === "top" ? "medio" : "leve");
+
 export const iaPara = (categoria: TaskCategory, nivel: Nivel): AuraModel => getModel(IA_POR_NIVEL[categoria][nivel]) ?? modelForTier("fast");
 
 /** Sinais de tarefa difícil: erro custa caro, muitas partes, ou a pessoa pede profundidade. */
@@ -169,7 +177,7 @@ export function routeTask(input: RouteInput): RouteDecision {
     }
   }
 
-  const nivel = nivelDaTarefa(prompt, c.category);
+  const nivel = input.economia ? economizar(nivelDaTarefa(prompt, c.category)) : nivelDaTarefa(prompt, c.category);
   return {
     category: c.category,
     nivel,
