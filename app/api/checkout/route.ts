@@ -9,7 +9,7 @@ import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS, pacoteCode } 
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp, vencimentoPix } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
-import { ligarAoAfiliado } from "@/lib/afiliados-servidor";
+import { aparelhoDe, ligarAoAfiliado } from "@/lib/afiliados-servidor";
 import { COMBO_STUDIO, PACOTE_STUDIO, VENDE_PLANOS_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
 import { assinaturaVale } from "@/lib/plans";
 
@@ -69,7 +69,7 @@ async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise
 export const dynamic = "force-dynamic";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto", "tentativa"] as const;
+const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto", "tentativa", "cupom"] as const;
 
 /**
  * Chave que impede cobrança em dobro no Mercado Pago: o mesmo toque repetido (clique duplo, conexão que caiu e tentou de
@@ -246,8 +246,14 @@ export async function POST(req: Request) {
     const conflito = await conflitoDePlano(user.id, { chat: { plano, assentos } }, raw.lang === "en");
     if (conflito) return resp({ erro: conflito }, 409);
 
+    // Afiliado: pelo cookie do link ou pelo cupom digitado na compra (o cupom vale mesmo sem o link).
     const adminAfiliado = createAdminClient();
-    if (adminAfiliado) await ligarAoAfiliado(adminAfiliado, user);
+    if (adminAfiliado) {
+      const aparelho = aparelhoDe(req);
+      const cupom = typeof raw.cupom === "string" && raw.cupom.trim() ? raw.cupom : undefined;
+      const r = await ligarAoAfiliado(adminAfiliado, user, { cupom, aparelho });
+      if (cupom && r === "cupom_invalido") return resp({ erro: raw.lang === "en" ? "Coupon not found. Check the code or leave it blank." : "Cupom não encontrado. Confira o código ou deixe em branco." }, 400);
+    }
 
     const ref = referencia(user.id, plano, ciclo, assentos);
     const base = siteUrl();

@@ -67,7 +67,7 @@ export type PagamentoMp = {
   external_reference?: string;
   /** Quando foi aprovado: o vencimento do plano conta daqui (não da hora em que o aviso chegou). */
   date_approved?: string | null;
-  payer?: { id?: string | number | null; email?: string | null };
+  payer?: { id?: string | number | null; email?: string | null; identification?: { type?: string | null; number?: string | null } | null };
   /** "recurring_payment" nas cobranças de uma assinatura no cartão (preapproval); o vencimento delas segue a próxima cobrança. */
   operation_type?: string;
   point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } };

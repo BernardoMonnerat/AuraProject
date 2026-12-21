@@ -481,5 +481,7 @@
   "You do not earn on your own purchase, nor on people who were already customers or had an account for more than {cookie} days.": "Vous ne gagnez rien sur votre propre achat, ni sur une personne déjà cliente ou inscrite depuis plus de {cookie} jours.",
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "Indiquez qu'il s'agit d'un lien d'affiliation. Le spam, les fausses promesses, se faire passer pour Aura et les publicités au nom d'Aura bloquent le compte.",
   "The transfer is made only by Pix, so you need a Pix key.": "Le versement se fait uniquement par Pix : une clé Pix est nécessaire."
- }
+ },
+  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "Vous choisissez comment gagner : {pct} % de chaque paiement du forfait (équipes de {n} personnes ou plus, qui ont déjà une remise : {emp} %) ou un montant fixe par nouvel abonné ({cpa} sur Pro, {cpab} par personne sur Business). Votre lien et votre code comptent de la même façon.",
+  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "Indiquez qu’il s’agit de publicité (#pub ou « lien de parrainage »). Montrez ce que fait vraiment Aura et ne promettez pas de gains. Le spam, se faire passer pour Aura et les publicités payantes avec le nom Aura sans autorisation bloquent votre compte et annulent les commissions."
 }
