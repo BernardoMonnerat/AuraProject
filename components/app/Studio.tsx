@@ -32,7 +32,7 @@ const ICONE_ACAO: Record<AcaoClipe, React.ComponentType<{ size?: number; classNa
 /** Aviso do navegador quando um vídeo fica pronto (só se a pessoa permitiu e não está olhando a aba). */
 function avisarNavegador(titulo: string) {
   try {
-    if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) new Notification("Aura Studio", { body: titulo, icon: "/icon.svg" });
+    if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) new Notification("Aura Studio", { body: titulo, icon: "/marca/aura-a-192.png" });
   } catch {
     /* navegador sem aviso */
   }
