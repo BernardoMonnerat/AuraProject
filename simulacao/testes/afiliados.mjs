@@ -146,4 +146,75 @@ t.cenario("chave Pix conferida e painel só para o dono", async () => {
   conferir(f.status !== 200, `pagar_afiliado pelo navegador → ${f.status}`);
 });
 
+t.cenario("modelos: valor fixo, híbrido, cupom, valores do painel e ranking", async () => {
+  const a = await afiliado("Gil");
+  conferir((await postar(a, { acao: "modelo", modelo: "hibrido" })).status === 403, "híbrido sem aprovação → 403");
+  conferir((await postar(a, { acao: "modelo", modelo: "cpa" })).status === 200, "escolheu valor fixo");
+  const b = await indicado(a, "Fixo");
+  await checkoutPix(b, { plano: "pro", ciclo: "mensal" });
+  let c = await comissoes(a.id);
+  conferir(c.length === 1 && c[0].centavos === 3000 && c[0].tipo === "cpa", `Pro: valor fixo R$ ${c[0]?.centavos / 100} (${c[0]?.tipo})`);
+  await checkoutPix(b, { plano: "pro", ciclo: "mensal" });
+  conferir((await comissoes(a.id)).length === 1, "renovação no valor fixo não paga de novo");
+  const eq = await indicado(a, "Equipe");
+  await checkoutPix(eq, { plano: "business", ciclo: "mensal", assentos: 2 });
+  c = await comissoes(a.id);
+  conferir(c[1]?.centavos === 10000, `Business com 2 pessoas: R$ ${c[1]?.centavos / 100} (R$ 50 por pessoa)`);
+
+  // Valores mudados no painel (tabela afiliado_regras) valem para os próximos pagamentos.
+  await sim.sql("update afiliado_regras set cpa_centavos = 4000 where plano = 'pro'");
+  const d = await indicado(a, "Novo valor");
+  await checkoutPix(d, { plano: "pro", ciclo: "mensal" });
+  conferir((await comissoes(a.id))[2]?.centavos === 4000, "valor fixo novo do painel aplicado");
+  await sim.sql("update afiliado_regras set cpa_centavos = 3000 where plano = 'pro'");
+
+  await sim.sql("update afiliados set hibrido_aprovado = true where user_id = $1", [a.id]);
+  conferir((await postar(a, { acao: "modelo", modelo: "hibrido" })).status === 200, "aprovado: pode escolher o híbrido");
+  const h = await indicado(a, "Hibrido");
+  const ph = await checkoutPix(h, { plano: "pro", ciclo: "mensal" });
+  const th = await pago(ph);
+  conferir((await comissoes(a.id))[3]?.centavos === 1500 + Math.floor((th * 5) / 100), `híbrido: R$ 15 + 5% de R$ ${th / 100}`);
+
+  // Cupom: o escolhido e o próprio código em maiúsculas valem sem o link; cupom que não existe volta 400.
+  const cupom = `CUP${(seq++).toString(36).toUpperCase()}`;
+  conferir((await postar(a, { acao: "cupom", cupom })).status === 200, `cupom ${cupom} salvo`);
+  const outro = await afiliado("Outro");
+  conferir((await postar(outro, { acao: "cupom", cupom })).status === 409, "o mesmo cupom para outra pessoa → 409");
+  conferir((await postar(outro, { acao: "cupom", cupom: a.codigo.toUpperCase() })).status === 409, "cupom igual ao código de outra pessoa → 409");
+  const semLink = await novaConta("Cupom");
+  conferir((await checkoutPix(semLink, { plano: "pro", ciclo: "mensal", cupom: "NAOEXISTE1" }, { aprovar: false })).status === 400, "cupom que não existe → 400");
+  await checkoutPix(semLink, { plano: "pro", ciclo: "mensal", cupom });
+  const ind = await linha("select afiliado, via from afiliado_indicacoes where indicado = $1", [semLink.id]);
+  conferir(ind?.afiliado === a.id && ind?.via === "cupom", "comprou com cupom, sem link: conta para o afiliado");
+  const pelaSigla = await novaConta("Sigla");
+  await checkoutPix(pelaSigla, { plano: "pro", ciclo: "mensal", cupom: outro.codigo.toUpperCase() });
+  conferir((await linha("select afiliado from afiliado_indicacoes where indicado = $1", [pelaSigla.id]))?.afiliado === outro.id, "o código em maiúsculas também vale como cupom");
+
+  const r = await json(await pedir(a, "/api/afiliados"));
+  conferir(r.cupom === cupom && r.modelo === "hibrido" && r.ranking.some((x) => x.eu && x.assinantes >= 5), `ranking do mês: ${JSON.stringify(r.ranking.find((x) => x.eu))}`);
+  const regras = await sim.rest("/afiliado_regras?select=*", { jwt: a.jwt });
+  conferir(regras.status !== 200, `afiliado_regras direto no banco → ${regras.status}`);
+});
+
+t.cenario("antifraude: mesmo aparelho do afiliado e muitas contas do mesmo aparelho", async () => {
+  const a = await afiliado("Hugo");
+  const ipA = sim.novoIp();
+  await pedir(a, "/api/afiliados", { ip: ipA }); // guarda o aparelho do afiliado
+  await sim.sql("update afiliados set aparelho = null where user_id = $1", [a.id]);
+  await pedir(a, "/api/afiliados", { ip: ipA });
+  const mesmo = await novaConta("Mesmo aparelho");
+  const r = await json(await postar(mesmo, { acao: "ligar" }, { cookie: `${mesmo.cookie}; aura_ref=${a.codigo}`, ip: ipA }));
+  conferir(r.ligado === false, "conta criada no aparelho do afiliado não liga");
+  const ipB = sim.novoIp();
+  const ligados = [];
+  for (let i = 0; i < 5; i++) {
+    const u = await novaConta(`Lote ${i}`);
+    ligados.push((await json(await postar(u, { acao: "ligar" }, { cookie: `${u.cookie}; aura_ref=${a.codigo}`, ip: ipB }))).ligado);
+  }
+  conferir(ligados.filter(Boolean).length === 3, `5 contas do mesmo aparelho no dia: ${ligados.filter(Boolean).length} contam`);
+  const s = await linha("select suspeito, motivo_suspeita from afiliados where user_id = $1", [a.id]);
+  conferir(s.suspeito === true, `afiliado marcado como suspeito (${s.motivo_suspeita})`);
+  conferir(!!(await linha("select codigo from afiliado_alertas where user_id = $1", [a.id])), "aparece nos alertas do painel");
+});
+
 await t.rodar();

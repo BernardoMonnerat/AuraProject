@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { COOKIE_REF, codigoValido } from "@/lib/afiliados";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EnvError } from "@/lib/env";
 import { log } from "@/lib/log";
@@ -69,7 +71,11 @@ export async function POST(req: Request) {
       log.alert("waitlist_sem_service_role", {});
       return fail("Service unavailable. Try again later.", 503);
     }
-    const { error } = await admin.from("waitlist").insert({ name, email, whatsapp: whatsapp || null, main_use: mainUse || null, source: "landing" });
+    // Quem chegou pelo link de um afiliado (/?ref=codigo) fica marcado: no lançamento, a conta criada com o mesmo cookie
+    // é ligada a ele pelo fluxo normal; aqui o código serve para o ranking da pré-venda e para conferência.
+    const refCookie = (await cookies()).get(COOKIE_REF)?.value?.toLowerCase();
+    const ref = codigoValido(refCookie) ? refCookie : null;
+    const { error } = await admin.from("waitlist").insert({ name, email, whatsapp: whatsapp || null, main_use: mainUse || null, source: "landing", afiliado_codigo: ref });
 
     if (error) {
       if (error.code === "23505") return ok(); // already on the list: same answer, no enumeration

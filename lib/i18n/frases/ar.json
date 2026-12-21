@@ -495,5 +495,7 @@
   "You do not earn on your own purchase, nor on people who were already customers or had an account for more than {cookie} days.": "لا تربح من شرائك الخاص، ولا ممن كان عميلًا بالفعل أو لديه حساب منذ أكثر من {cookie} يومًا.",
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "وضّح أنه رابط شراكة. الرسائل المزعجة والوعود الكاذبة وانتحال صفة Aura والإعلانات باسم Aura تؤدي إلى حظر الحساب.",
   "The transfer is made only by Pix, so you need a Pix key.": "التحويل عبر Pix فقط، لذلك تحتاج إلى مفتاح Pix."
- }
+ },
+  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "أنت تختار طريقة الربح: {pct}% من كل دفعة للخطة (للفرق المكونة من {n} أشخاص أو أكثر، والتي لديها خصم بالفعل: {emp}%) أو مبلغ ثابت عن كل مشترك جديد ({cpa} في Pro، و{cpab} لكل شخص في Business). رابطك وقسيمتك يُحتسبان بالطريقة نفسها.",
+  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "وضّح أنه إعلان (#إعلان أو \"رابط إحالة\"). اعرض ما تفعله Aura فعلًا ولا تَعِد بأرباح. الرسائل المزعجة وانتحال صفة Aura والإعلانات المدفوعة باسم Aura دون إذن تؤدي إلى حظر حسابك وإلغاء العمولات."
 }

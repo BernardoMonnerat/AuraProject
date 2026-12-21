@@ -494,5 +494,7 @@
   "You do not earn on your own purchase, nor on people who were already customers or had an account for more than {cookie} days.": "Вы не получаете комиссию за свою покупку и за тех, кто уже был клиентом или имел аккаунт более {cookie} дней.",
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "Указывайте, что ссылка партнёрская. Спам, ложные обещания, выдача себя за Aura и реклама с именем Aura ведут к блокировке.",
   "The transfer is made only by Pix, so you need a Pix key.": "Выплата только через Pix, поэтому нужен ключ Pix."
- }
+ },
+  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "Вы сами выбираете, как зарабатывать: {pct}% от каждого платежа за тариф (для команд от {n} человек, у которых уже есть скидка: {emp}%) или фиксированная сумма за каждого нового подписчика ({cpa} в Pro, {cpab} за человека в Business). Ваша ссылка и ваш промокод засчитываются одинаково.",
+  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "Указывайте, что это реклама (#реклама или «реферальная ссылка»). Показывайте, что Aura действительно умеет, и не обещайте заработок. Спам, выдача себя за Aura и платная реклама с названием Aura без разрешения блокируют аккаунт и отменяют комиссии."
 }

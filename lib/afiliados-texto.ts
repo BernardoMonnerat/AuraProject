@@ -1,7 +1,7 @@
 import "server-only";
 import type { Lang } from "./idiomas";
 import { tr } from "./i18n/frases";
-import { CARENCIA_DIAS, COMISSAO, COOKIE_REF_DIAS, REPASSE_MINIMO } from "./afiliados";
+import { CARENCIA_DIAS, COMISSAO, COOKIE_REF_DIAS, REGRAS_PADRAO, REPASSE_MINIMO } from "./afiliados";
 import { EMPRESA_MIN_ASSENTOS, reais } from "./precos";
 
 /** Textos da página de afiliados. Os números entre chaves vêm de lib/afiliados.ts: mudar a regra lá muda a página. */
@@ -24,11 +24,11 @@ const TEXTO = {
     p3: "Receba por Pix",
     d3: "Cada comissão é liberada {dias} dias depois do pagamento. A partir de {min} liberados, o repasse vai para a sua chave Pix.",
     regrasT: "As regras, sem letra miúda",
-    r1: "Pro e Business: {pct}% de cada pagamento do plano. Equipes de {n} pessoas ou mais, que já têm desconto: {emp}%.",
+    r1: "Você escolhe como ganhar: {pct}% de cada pagamento do plano (equipes de {n} pessoas ou mais, que já têm desconto: {emp}%) ou um valor fixo por assinante novo ({cpa} no Pro, {cpab} por pessoa no Business). Seu link e seu cupom contam do mesmo jeito.",
     r2: "Vale para os pagamentos feitos nos primeiros {meses} meses de cada cliente. Pacotes avulsos não geram comissão.",
     r3: "Se o pagamento for devolvido ou contestado, a comissão é cancelada. Se ela já tiver sido paga, é descontada do próximo repasse.",
     r4: "Você não ganha sobre a própria compra, nem sobre quem já era cliente ou já tinha conta há mais de {cookie} dias.",
-    r5: "Avise que o link é de afiliado. Envio em massa, promessa falsa, se passar pela Aura e anúncio usando o nome da Aura bloqueiam a conta.",
+    r5: "Avise que é publicidade (#publi ou \"link de indicação\"), como pede o CONAR. Mostre o que a Aura faz de verdade e não prometa ganho de dinheiro. Envio em massa, se passar pela Aura e anúncio pago com o nome da Aura sem autorização bloqueiam a conta e cancelam as comissões.",
     r6: "O repasse é feito só por Pix, então é preciso ter uma chave.",
   },
   en: {
@@ -49,11 +49,11 @@ const TEXTO = {
     p3: "Receive by Pix",
     d3: "Each commission is released {dias} days after the payment. From {min} released, the transfer goes to your Pix key.",
     regrasT: "The rules, with no fine print",
-    r1: "Pro and Business: {pct}% of each plan payment. Teams of {n} people or more, which already have a discount: {emp}%.",
+    r1: "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.",
     r2: "It counts for payments made in the first {meses} months of each customer. Extra packs do not generate commission.",
     r3: "If a payment is refunded or disputed, the commission is cancelled. If it had already been paid, it is deducted from the next transfer.",
     r4: "You do not earn on your own purchase, nor on people who were already customers or had an account for more than {cookie} days.",
-    r5: "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.",
+    r5: "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.",
     r6: "The transfer is made only by Pix, so you need a Pix key.",
   },
 };
@@ -62,6 +62,8 @@ export function textoAfiliados(lang: Lang): typeof TEXTO.en {
   const valores: Record<string, string | number> = {
     pct: COMISSAO.pct, emp: COMISSAO.pctEmpresa, meses: COMISSAO.meses, dias: CARENCIA_DIAS, cookie: COOKIE_REF_DIAS,
     n: EMPRESA_MIN_ASSENTOS, min: reais(REPASSE_MINIMO, lang),
+    // Valores fixos da página: os padrão da tabela afiliado_regras. Mudou no painel? Atualize REGRAS_PADRAO também.
+    cpa: reais(REGRAS_PADRAO.pro.cpa_centavos, lang), cpab: reais(REGRAS_PADRAO.business.cpa_centavos, lang),
   };
   const t = lang === "pt" ? TEXTO.pt : tr(lang, TEXTO.en);
   return Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v.replace(/\{(\w+)\}/g, (m, c) => String(valores[c] ?? m))])) as typeof TEXTO.en;

@@ -26,6 +26,52 @@ export function comissaoDe(pagoCentavos: number, assentos: number): number {
   return Math.floor((pagoCentavos * pct) / 100);
 }
 
+/**
+ * Modelos de comissão (2.12.0). O afiliado escolhe entre revshare e cpa; o híbrido só vale se o Guilherme aprovar no painel.
+ * Os valores vêm da tabela afiliado_regras (mudados pelo painel); REGRAS_PADRAO é a reserva quando a tabela não responde,
+ * igual aos valores com que a migration 2026-12-30 enche a tabela.
+ */
+export const MODELOS = ["revshare", "cpa", "hibrido"] as const;
+export type Modelo = (typeof MODELOS)[number];
+export type PlanoComissao = "pro" | "business" | "empresa";
+export type Regra = { cpa_centavos: number; revshare_pct: number; revshare_meses: number; hibrido_cpa_fracao: number; hibrido_pct: number };
+export const REGRAS_PADRAO: Record<PlanoComissao, Regra> = {
+  pro: { cpa_centavos: 3_000, revshare_pct: COMISSAO.pct, revshare_meses: COMISSAO.meses, hibrido_cpa_fracao: 0.5, hibrido_pct: 5 },
+  business: { cpa_centavos: 5_000, revshare_pct: COMISSAO.pct, revshare_meses: COMISSAO.meses, hibrido_cpa_fracao: 0.5, hibrido_pct: 5 },
+  empresa: { cpa_centavos: 5_000, revshare_pct: COMISSAO.pctEmpresa, revshare_meses: COMISSAO.meses, hibrido_cpa_fracao: 0.5, hibrido_pct: 3 },
+};
+
+export const planoDaComissao = (plano: "pro" | "business", assentos: number): PlanoComissao =>
+  plano === "pro" ? "pro" : assentos >= EMPRESA_MIN_ASSENTOS ? "empresa" : "business";
+
+/**
+ * Quanto um pagamento rende ao afiliado. `primeiro`: é o primeiro pagamento do indicado que gera comissão (só ele leva CPA).
+ * `dentroDoPrazo`: o pagamento ainda está nos meses de revshare. No Business, o CPA é por pessoa.
+ * O valor nunca passa do que o cliente pagou. Devolve null quando não há comissão.
+ */
+export function calcularComissao(a: {
+  modelo: Modelo; hibridoAprovado: boolean; regra: Regra; pago: number; assentos: number; primeiro: boolean; dentroDoPrazo: boolean;
+  cpaProprio?: number | null; pctProprio?: number | null;
+}): { centavos: number; tipo: Modelo } | null {
+  const modelo: Modelo = a.modelo === "hibrido" && !a.hibridoAprovado ? "revshare" : a.modelo;
+  const cpa = (a.cpaProprio ?? a.regra.cpa_centavos) * Math.max(1, a.assentos);
+  const pct = a.pctProprio ?? a.regra.revshare_pct;
+  let centavos = 0;
+  if (modelo === "cpa") centavos = a.primeiro ? cpa : 0;
+  else if (modelo === "revshare") centavos = a.dentroDoPrazo ? Math.floor((a.pago * pct) / 100) : 0;
+  else centavos = (a.primeiro ? Math.floor(cpa * a.regra.hibrido_cpa_fracao) : 0) + (a.dentroDoPrazo ? Math.floor((a.pago * a.regra.hibrido_pct) / 100) : 0);
+  centavos = Math.min(centavos, a.pago);
+  return centavos > 0 ? { centavos, tipo: modelo } : null;
+}
+
+/** Cupom: 4 a 20 letras maiúsculas e números (ex.: GUILHERME10). */
+const RE_CUPOM = /^[A-Z0-9]{4,20}$/;
+export const limparCupom = (c: unknown): string | null => {
+  if (typeof c !== "string") return null;
+  const x = c.trim().toUpperCase().replace(/\s+/g, "");
+  return RE_CUPOM.test(x) && !RESERVADOS.has(x.toLowerCase()) ? x : null;
+};
+
 export const TIPOS_PIX = ["cpf", "cnpj", "email", "telefone", "aleatoria"] as const;
 export type TipoPix = (typeof TIPOS_PIX)[number];
 

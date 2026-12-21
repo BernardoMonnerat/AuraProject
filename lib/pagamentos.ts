@@ -23,7 +23,7 @@ import {
   type Referencia,
 } from "./mercadopago";
 import { CREDITOS_PLANO, PACOTE, pacoteCode, valorCobrado, type PlanoPago } from "./precos";
-import { CARENCIA_DIAS, COMISSAO, comissaoDe } from "./afiliados";
+import { CARENCIA_DIAS, MODELOS, REGRAS_PADRAO, calcularComissao, planoDaComissao, type Modelo, type Regra } from "./afiliados";
 import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, VALIDADE_CREDITOS_DIAS, planoStudio, precoStudio } from "./studio";
 import { log } from "./log";
 
@@ -136,7 +136,7 @@ type Mudanca = {
   pacote?: { usd: number; mes: string };
   code?: { creditos: number; centavos: number };
   indicacao?: { quem: string; creditos: number; vale: boolean };
-  comissao?: { afiliado: string; pago: number; centavos: number; libera_em: string };
+  comissao?: { afiliado: string; pago: number; centavos: number; libera_em: string; tipo: Modelo };
   assinatura?: { id: string; produto: string; status: string };
   cancelar?: string[];
 };
@@ -187,12 +187,19 @@ export async function tratarPagamento(admin: Admin, p: PagamentoMp, refReserva?:
 
   // Cobrança de uma assinatura no cartão: o vencimento segue a próxima cobrança, não soma ao atual.
   const cartao = p.operation_type === "recurring_payment" || refReserva !== undefined;
+  let tipoComissao: Modelo | undefined;
   const r = await gravar(admin, ref.userId, { id, status: p.status, produto: ref.produto, payer }, async (conta) => {
     const m = await calcularPagamento(admin, ref, p, cartao, conta);
     if (m && ref.produto === "plano") m.comissao = await comissaoAfiliado(admin, ref, p);
+    tipoComissao = m?.comissao?.tipo;
     return m;
   });
   if (r === "aplicado") log.info("pagamento_aplicado", { user: ref.userId, produto: ref.produto, pagamento: p.id });
+  // Rótulo do tipo de comissão para o painel (o valor já foi gravado junto com o pagamento).
+  if (r === "aplicado" && tipoComissao && tipoComissao !== "revshare") {
+    const { error } = await admin.rpc("marcar_tipo_comissao", { p_payment: id, p_tipo: tipoComissao });
+    if (error) log.warn("comissao_tipo_nao_marcado", { pagamento: p.id, err: error });
+  }
 }
 
 function creditoDe(id: string, delta: number, motivo: "plano" | "pacote", centavos: number): Mudanca["credito"] {
@@ -423,22 +430,42 @@ async function equipeDe(admin: Admin, dono: string, assentos: number): Promise<M
   return { assentos, email: (data.user?.email ?? "").toLowerCase() };
 }
 
-/** Comissão do afiliado que trouxe esta pessoa, nos primeiros COMISSAO.meses meses a contar do primeiro pagamento dela. */
+/**
+ * Comissão do afiliado que trouxe esta pessoa, pelo modelo que ele escolheu (lib/afiliados.ts: calcularComissao).
+ * CPA só no primeiro pagamento que gera comissão; revshare nos primeiros meses a contar desse primeiro pagamento.
+ */
 async function comissaoAfiliado(admin: Admin, ref: Extract<Referencia, { produto: "plano" }>, p: PagamentoMp): Promise<Mudanca["comissao"]> {
   const { data: ind } = ok(await admin.from("afiliado_indicacoes").select("afiliado").eq("indicado", ref.userId).maybeSingle());
   if (!ind) return undefined;
+  const { data: af } = ok(
+    await admin.from("afiliados").select("modelo,hibrido_aprovado,cpa_centavos,revshare_pct").eq("user_id", ind.afiliado).eq("status", "ativo").maybeSingle(),
+  );
+  if (!af) return undefined;
+  const plano = planoDaComissao(ref.plano, ref.assentos);
+  const { data: linha, error: eRegra } = await admin.from("afiliado_regras").select("cpa_centavos,revshare_pct,revshare_meses,hibrido_cpa_fracao,hibrido_pct").eq("plano", plano).maybeSingle();
+  if (eRegra) log.warn("afiliado_regras_indisponiveis", { err: eRegra });
+  const regra: Regra = linha ? { ...linha, revshare_pct: Number(linha.revshare_pct), hibrido_cpa_fracao: Number(linha.hibrido_cpa_fracao), hibrido_pct: Number(linha.hibrido_pct) } : REGRAS_PADRAO[plano];
+
   const aprovado = dataValida(p.date_approved) ?? new Date();
-  const { data: primeira } = ok(await admin.from("afiliado_comissoes").select("created_at").eq("indicado", ref.userId).order("created_at").limit(1).maybeSingle());
+  const { data: primeira } = ok(
+    await admin.from("afiliado_comissoes").select("created_at").eq("indicado", ref.userId).gt("centavos", 0).neq("status", "cancelada").order("created_at").limit(1).maybeSingle(),
+  );
   const inicio = dataValida(primeira?.created_at);
-  if (inicio && aprovado >= somaMeses(inicio, COMISSAO.meses)) return undefined;
-  if (await mesmaPessoa(admin, ref.userId, ind.afiliado, p)) {
-    log.security("comissao_recusada", { indicado: ref.userId, motivo: "autoindicacao" });
-    return undefined;
+  const dentroDoPrazo = !inicio || aprovado < somaMeses(inicio, regra.revshare_meses);
+  if (!inicio || dentroDoPrazo) {
+    if (await mesmaPessoa(admin, ref.userId, ind.afiliado, p)) {
+      log.security("comissao_recusada", { indicado: ref.userId, motivo: "autoindicacao" });
+      return undefined;
+    }
   }
   const pago = Math.round(p.transaction_amount * 100);
-  const centavos = comissaoDe(pago, ref.assentos);
-  if (centavos <= 0) return undefined;
-  return { afiliado: ind.afiliado, pago, centavos, libera_em: new Date(aprovado.getTime() + CARENCIA_DIAS * 86_400_000).toISOString() };
+  const modelo: Modelo = MODELOS.includes(af.modelo as Modelo) ? (af.modelo as Modelo) : "revshare";
+  const c = calcularComissao({
+    modelo, hibridoAprovado: af.hibrido_aprovado, regra, pago, assentos: ref.assentos, primeiro: !inicio, dentroDoPrazo,
+    cpaProprio: af.cpa_centavos, pctProprio: af.revshare_pct === null ? null : Number(af.revshare_pct),
+  });
+  if (!c) return undefined;
+  return { afiliado: ind.afiliado, pago, centavos: c.centavos, tipo: c.tipo, libera_em: new Date(aprovado.getTime() + CARENCIA_DIAS * 86_400_000).toISOString() };
 }
 
 /** A conta nova e quem indicou são a mesma pessoa? Compara contas, e-mails e o pagador no Mercado Pago. */
@@ -447,6 +474,11 @@ async function mesmaPessoa(admin: Admin, indicado: string, quemIndicou: string, 
   const [ra, rb] = await Promise.all([admin.auth.admin.getUserById(indicado), admin.auth.admin.getUserById(quemIndicou)]);
   if (ra.error || rb.error) throw ra.error ?? rb.error;
   const emailQuem = normalizarEmail(rb.data.user?.email);
+  const cpfPagador = (p.payer?.identification?.number ?? "").replace(/\D/g, "");
+  if (cpfPagador.length === 11) {
+    const { data: af } = ok(await admin.from("afiliados").select("pix_tipo,pix_chave").eq("user_id", quemIndicou).maybeSingle());
+    if (af?.pix_tipo === "cpf" && af.pix_chave === cpfPagador) return true;
+  }
   if (emailQuem && (emailQuem === normalizarEmail(ra.data.user?.email) || emailQuem === normalizarEmail(p.payer?.email))) return true;
   const pagador = p.payer?.id ? String(p.payer.id) : null;
   if (pagador) {

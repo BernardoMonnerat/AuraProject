@@ -47,6 +47,8 @@ export default function Checkout({
   const [assentos, setAssentos] = useState(Math.min(Math.max(1, assentosIniciais ?? 1), MAX_ASSENTOS));
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
+  // Cupom de quem indicou (programa de afiliados): opcional, só atribui a venda, não dá desconto.
+  const [cupom, setCupom] = useState("");
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -107,7 +109,7 @@ export default function Checkout({
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, tentativa: tentativa.current, ...(plano === "business" ? { assentos } : {}) }),
+        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, tentativa: tentativa.current, ...(plano === "business" ? { assentos } : {}), ...(cupom ? { cupom } : {}) }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) {
@@ -116,6 +118,11 @@ export default function Checkout({
       }
       // 409: já tem outro plano valendo; o servidor explica o que fazer.
       if (r.status === 409 && typeof j.erro === "string") return setErro(j.erro);
+      // Cupom que não existe: volta para os dados, onde ele foi digitado.
+      if (r.status === 400 && cupom && typeof j.erro === "string") {
+        setEtapa(1);
+        return setErro(j.erro);
+      }
       if (!r.ok) throw new Error(j.erro || "erro");
       tentativa.current = ""; // cobrança criada: a próxima compra é outra
       if (j.modo === "demo") {
@@ -261,6 +268,10 @@ export default function Checkout({
             <label className="block text-sm">
               <span className="mb-1.5 block text-muted">{t.email}</span>
               <input className={campo} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} required />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-muted">{lang === "pt" ? "Cupom de quem te indicou (opcional)" : "Referral coupon (optional)"}</span>
+              <input className={`${campo} font-mono uppercase`} value={cupom} onChange={(e) => setCupom(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20))} autoComplete="off" spellCheck={false} />
             </label>
             {erro && <p className="text-sm text-sky">{erro}</p>}
             <div className="flex gap-2 pt-1">
