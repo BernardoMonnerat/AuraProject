@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   title: { default: "Aura", template: "%s · Aura" },
   applicationName: "Aura",
   manifest: "/manifest.webmanifest",
-  // Ícone da aba: o "A" da Aura (o antigo icon.svg, um anel, ganhava do PNG no Chrome).
-  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/marca/aura-a-64.png", type: "image/png", sizes: "64x64" }, { url: "/marca/aura-a-192.png", type: "image/png", sizes: "192x192" }], apple: "/marca/icone-180.png" },
+  // Ícone da aba: no Natal, o "A" da Aura com gorro (public/natal/favicon-*).
+  icons: { icon: [{ url: "/natal/favicon.ico", sizes: "48x48" }, { url: "/natal/favicon-64.png", type: "image/png", sizes: "64x64" }, { url: "/natal/favicon-192.png", type: "image/png", sizes: "192x192" }], apple: "/marca/icone-180.png" },
   appleWebApp: { capable: true, title: "Aura", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };
