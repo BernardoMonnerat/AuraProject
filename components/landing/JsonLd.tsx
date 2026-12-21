@@ -25,7 +25,7 @@ export default function JsonLd({ lang }: { lang: Lang }) {
         "@id": `${base}/#organizacao`,
         name: "Aura",
         url: base,
-        logo: `${base}/icon.svg`,
+        logo: `${base}/marca/aura-a-512.png`,
         description: t.footer.tagline,
       },
       {
