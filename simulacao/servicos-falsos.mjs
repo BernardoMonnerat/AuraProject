@@ -37,6 +37,7 @@ const or = { ...PADRAO_OR, restantes: null, chamadas: [] };
 function tipoDaChamada(mensagens) {
   const sis = mensagens.find((m) => m.role === "system")?.content ?? "";
   if (sis.startsWith("You moderate requests")) return "moderacao";
+  if (sis.startsWith("You are the Aura help desk")) return "atendimento";
   if (sis.startsWith("You are the interpreter on Aura's AI team")) return "interprete";
   if (sis.startsWith("You are the director on Aura's AI team")) return "diretor";
   if (sis.startsWith("You are the reviewer on Aura's AI team, acting as a senior social video editor")) return "roteiro-revisor";
@@ -57,6 +58,9 @@ const ultimaDoUsuario = (mensagens) => textoDe([...mensagens].reverse().find((m)
 function textoDaResposta(tipo, mensagens, modelo) {
   const pedido = ultimaDoUsuario(mensagens);
   switch (tipo) {
+    case "atendimento":
+      // Central de atendimento: "simular-fora" no pedido faz a IA dizer que não é sobre a Aura.
+      return /simular-fora/i.test(pedido) ? "[FORA]" : "Resposta da central simulada: vá em Configurações e tente de novo. Se continuar, abra um chamado.";
     case "moderacao":
       if (or.moderacao === "reprovar") return '{"ok": false, "motivo": "Pedido recusado pela moderação simulada."}';
       if (or.moderacao === "invalida") return "Claro! Posso ajudar com isso, parece tudo certo.";
