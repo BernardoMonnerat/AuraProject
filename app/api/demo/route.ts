@@ -19,8 +19,7 @@ import { clientIp, isJson, lerJson, sameOrigin } from "@/lib/security";
 import { chaveDemo, consumirCota } from "@/lib/visitante";
 import { COPY } from "@/lib/landing-copy";
 import { base, ehIdioma, idioma, type LangBase as Lang } from "@/lib/idiomas";
-import { SEGMENTO_COPY } from "@/lib/segmentos";
-import { SEGMENTOS } from "@/lib/rotas";
+import { respostaDoFaq } from "@/lib/atendimento";
 import { PRECOS, reais } from "@/lib/precos";
 
 export const runtime = "nodejs";
@@ -70,25 +69,6 @@ function fatos(lang: Lang): string {
     ...t.diff.cards.map((c) => `${c.title}: ${c.body}`),
     ...t.faq.items.map((f) => `${f.q} ${f.a}`),
   ].join("\n");
-}
-
-// ---- Respostas sobre a Aura sem IA: procura a pergunta frequente mais parecida ----
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
-const VAZIAS = new Set("a o as os de da do das dos e em um uma para por com que qual quais como e é eu me meu minha voce a aura tem posso pode existe sim nao isso esse essa ter ser vai faz the is to of and do does how what can i my you your for in on it".split(" "));
-const palavras = (s: string) => norm(s).split(/\s+/).filter((w) => w.length > 2 && !VAZIAS.has(w));
-const SOBRE_AURA = /\b(aura|prec|custa|custo|plano|planos|pix|cartao|assin|cancel|garanti|reembols|devolv|gratis|pagar|pagamento|cobr|nota fiscal|privacidade|free|price|pricing|cost|plan|subscri|cancel|refund|guarantee|business|pay|billing|privacy)/;
-
-function respostaDoFaq(pergunta: string, lang: Lang): string | null {
-  const n = norm(pergunta);
-  if (!SOBRE_AURA.test(n)) return null;
-  const itens = [...COPY[lang].faq.items, ...SEGMENTOS.flatMap((s) => SEGMENTO_COPY[lang][s].faq)];
-  const p = new Set(palavras(pergunta));
-  let melhor: { a: string; pontos: number } | null = null;
-  for (const f of itens) {
-    const pontos = palavras(f.q).filter((w) => p.has(w)).length * 2 + palavras(f.a).filter((w) => p.has(w)).length * 0.25;
-    if (!melhor || pontos > melhor.pontos) melhor = { a: f.a, pontos };
-  }
-  return melhor && melhor.pontos >= 2 ? melhor.a : null;
 }
 
 function demonstracao(lang: Lang, ideal: AuraModel): string {
