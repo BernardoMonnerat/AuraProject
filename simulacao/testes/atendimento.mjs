@@ -27,7 +27,7 @@ t.cenario("sem IA: cumprimento, fora do assunto, base de ajuda e perguntas frequ
   const cap = await perguntar(u, ["qual a capital da França?"]);
   conferir(cap.fim?.fonte === "fora", `conhecimento geral → fora (${cap.fim?.fonte})`);
   const canc = await perguntar(u, ["quero cancelar minha assinatura"]);
-  conferir(canc.fim?.fonte === "base" && canc.fim?.chamado === "cancelamento", `cancelar → base + chamado de cancelamento (${canc.fim?.fonte}/${canc.fim?.chamado})`);
+  conferir(canc.fim?.fonte === "base" && canc.texto.includes("Configurações"), `cancelar → base aponta o botão (${canc.fim?.fonte}/${canc.fim?.chamado})`);
   const pix = await perguntar(u, ["paguei no pix e o plano não liberou"]);
   conferir(pix.fim?.chamado === "pagamento", "pagamento → sugere chamado de pagamento");
   const faq = await perguntar(u, ["a aura é ligada à openai?"]);
