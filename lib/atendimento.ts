@@ -189,7 +189,7 @@ export const MAX_TOKENS_NIVEL: Record<1 | 2, number> = { 1: 350, 2: 600 };
 /** Marcador que a IA devolve quando a pergunta não é sobre a Aura. */
 export const MARCA_FORA = "[FORA]";
 
-export function textoFixo(fonte: "saudacao" | "humano" | "fora" | "obrigado" | "teto" | "falha", lang: Lang): string {
+export function textoFixo(fonte: "saudacao" | "humano" | "fora" | "obrigado" | "teto" | "falha" | "login" | "chamadoLogin", lang: Lang): string {
   const pt = {
     saudacao: "Oi! Sou a central de atendimento da Aura. Me conte o problema ou a dúvida sobre a Aura (conta, plano, pagamento, chat, Studio, Aura Code, WhatsApp…) que eu te ajudo.",
     obrigado: "Que bom! Se precisar de mais alguma coisa sobre a Aura, é só escrever aqui.",
@@ -197,6 +197,8 @@ export function textoFixo(fonte: "saudacao" | "humano" | "fora" | "obrigado" | "
     fora: "Aqui na central eu só ajudo com problemas e dúvidas sobre a Aura. Para essa pergunta, use o **chat** da Aura (menu Chats): lá as IAs respondem qualquer assunto.",
     teto: "A central automática atingiu o limite de respostas por agora. Abra um chamado aqui embaixo que a equipe da Aura responde em **Meus chamados**.",
     falha: "Não consegui responder agora. Tente de novo em instantes ou abra um chamado aqui embaixo.",
+    login: "Não encontrei essa nas respostas prontas. Veja as **Dúvidas sobre a Aura** acima ou entre na sua conta (é grátis): com conta, a central responde com IA e você pode abrir chamados.",
+    chamadoLogin: "\n\nPara abrir um chamado, entre na sua conta.",
   };
   const en = {
     saudacao: "Hi! This is Aura's help center. Tell me the problem or question about Aura (account, plan, payment, chat, Studio, Aura Code, WhatsApp…) and I'll help.",
@@ -205,6 +207,8 @@ export function textoFixo(fonte: "saudacao" | "humano" | "fora" | "obrigado" | "
     fora: "Here in the help center I can only help with problems and questions about Aura. For that question, use Aura's **chat** (Chats menu): the AIs there answer anything.",
     teto: "The automatic help center hit its answer limit for now. Open a ticket below and the Aura team will reply under **My tickets**.",
     falha: "I couldn't answer right now. Try again in a moment or open a ticket below.",
+    login: "I couldn't find that in the ready answers. Check **Questions about Aura** above or sign in (it's free): with an account, the help center answers with AI and you can open tickets.",
+    chamadoLogin: "\n\nTo open a ticket, sign in.",
   };
   return (lang === "pt" ? pt : en)[fonte];
 }

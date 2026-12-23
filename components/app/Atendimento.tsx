@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { Headset, Loader2, Send, Ticket } from "lucide-react";
+import { ChevronDown, Headset, Loader2, Send, Ticket } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useIdioma } from "./Idioma";
 
@@ -28,8 +28,11 @@ const TXT = {
     nenhum: "Você ainda não abriu nenhum chamado.",
     status: { aberto: "Aguardando a equipe", respondido: "Respondido", fechado: "Fechado" } as Record<string, string>,
     resposta: "Resposta da equipe",
-    login: "Entre na sua conta para usar a central de atendimento.",
+    login: "Para respostas com IA sobre a sua conta e para abrir chamados, entre na sua conta (é grátis).",
     entrar: "Entrar",
+    criar: "Criar conta grátis",
+    duvidas: "Dúvidas sobre a Aura",
+    duvidasSub: "Respostas rápidas para quem quer saber o que a Aura faz e por que usar.",
     erros: { limite: "Muitas mensagens seguidas. Espere alguns minutos.", limite_dia: "Você chegou ao limite de respostas automáticas de hoje. Se precisar, abra um chamado.", mensagem: "Escreva um pouco mais sobre o problema.", geral: "Não deu certo agora. Tente de novo em instantes." } as Record<string, string>,
     nota: "Respostas automáticas usam IAs econômicas e só tratam da Aura. Para outros assuntos, use o chat.",
   },
@@ -51,8 +54,11 @@ const TXT = {
     nenhum: "You haven't opened any tickets yet.",
     status: { aberto: "Waiting for the team", respondido: "Answered", fechado: "Closed" } as Record<string, string>,
     resposta: "Team reply",
-    login: "Sign in to use the help center.",
+    login: "For AI answers about your account and to open tickets, sign in (it's free).",
     entrar: "Sign in",
+    criar: "Create free account",
+    duvidas: "Questions about Aura",
+    duvidasSub: "Quick answers for anyone who wants to know what Aura does and why to use it.",
     erros: { limite: "Too many messages in a row. Wait a few minutes.", limite_dia: "You reached today's limit of automatic answers. If you need to, open a ticket.", mensagem: "Write a bit more about the problem.", geral: "That didn't work right now. Try again in a moment." } as Record<string, string>,
     nota: "Automatic answers use low-cost AIs and only cover Aura. For anything else, use the chat.",
   },
@@ -72,7 +78,7 @@ function Texto({ t }: { t: string }) {
   );
 }
 
-export default function Atendimento() {
+export default function Atendimento({ perguntas = [] }: { perguntas?: { q: string; a: string }[] }) {
   const idioma = useIdioma();
   const t = idioma === "pt" ? TXT.pt : TXT.en;
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -172,19 +178,40 @@ export default function Atendimento() {
 
   const resumo = () => msgs.filter((m) => m.role === "user").map((m) => m.content).join("\n").slice(0, 2000);
 
-  if (!logado)
-    return (
-      <div className="mx-auto max-w-3xl px-5 py-10">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold"><Headset size={22} /> {t.titulo}</h1>
-        <p className="mt-3 text-sm text-muted">{t.login}</p>
-        <Button href="/login?next=/app/ajuda" className="mt-4">{t.entrar}</Button>
-      </div>
-    );
-
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 sm:py-10">
       <h1 className="flex items-center gap-2 text-2xl font-semibold"><Headset size={22} /> {t.titulo}</h1>
       <p className="mt-2 text-sm text-muted">{t.sub}</p>
+
+      {perguntas.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-base font-semibold">{t.duvidas}</h2>
+          <p className="mt-1 text-sm text-muted">{t.duvidasSub}</p>
+          <div className="mt-3 divide-y divide-line rounded-2xl border border-line">
+            {perguntas.map((p) => (
+              <details key={p.q} className="group px-4 py-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium">
+                  {p.q}
+                  <ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  <Texto t={p.a} />
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!logado && (
+        <div className="mt-6 rounded-2xl border border-line bg-aura-soft p-4">
+          <p className="text-sm">{t.login}</p>
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" href="/login?next=/app/ajuda">{t.criar}</Button>
+            <Button size="sm" variant="ghost" href="/login?next=/app/ajuda">{t.entrar}</Button>
+          </div>
+        </div>
+      )}
 
       <section className="mt-6 rounded-2xl border border-line p-4" aria-live="polite">
         {msgs.length === 0 ? (
@@ -200,7 +227,7 @@ export default function Atendimento() {
             {msgs.map((m, i) => (
               <li key={i} className={m.role === "user" ? "ml-auto max-w-[85%] rounded-2xl bg-ink/[0.06] px-3.5 py-2.5 text-sm" : "max-w-[92%] text-sm leading-relaxed"}>
                 {m.content ? <Texto t={m.content} /> : <Loader2 size={15} className="animate-spin text-muted" aria-label="…" />}
-                {m.role === "assistant" && m.chamado && !form && (
+                {m.role === "assistant" && m.chamado && logado && !form && (
                   <div className="mt-2">
                     <Button size="sm" variant="secondary" onClick={() => setForm({ assunto: m.chamado!, mensagem: resumo() })}>
                       <Ticket size={14} /> {t.abrirCom(t.assuntos[m.chamado] ?? m.chamado)}
@@ -237,6 +264,7 @@ export default function Atendimento() {
 
       {aviso && <p className="mt-3 text-sm text-muted" role="status">{aviso}</p>}
 
+      {logado && (
       <section className="mt-6">
         {form ? (
           <div className="rounded-2xl border border-line p-4">
@@ -263,7 +291,9 @@ export default function Atendimento() {
           </Button>
         )}
       </section>
+      )}
 
+      {logado && (
       <section className="mt-8">
         <h2 className="text-base font-semibold">{t.meus}</h2>
         {chamados === null ? (
@@ -292,6 +322,7 @@ export default function Atendimento() {
           </ul>
         )}
       </section>
+      )}
     </div>
   );
 }

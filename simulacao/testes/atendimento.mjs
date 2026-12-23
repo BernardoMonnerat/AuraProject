@@ -19,7 +19,12 @@ const chamadas = async () => (await sim.chamadasOpenRouter()).filter((c) => c.ti
 t.cenario("sem IA: cumprimento, fora do assunto, base de ajuda e perguntas frequentes", async () => {
   const u = await novaConta("Cliente");
   await limparChamadas();
-  conferir((await pedir(null, "/api/atendimento", { json: { lang: "pt", mensagens: [{ role: "user", content: "oi" }] } })).status === 401, "sem conta → 401");
+  const v1 = await perguntar(null, ["quero cancelar"]);
+  conferir(v1.status === 200 && v1.fim?.fonte === "base" && v1.fim?.chamado === null && v1.texto.includes("entre na sua conta"), "sem conta: resposta pronta, sem botão de chamado");
+  const v2 = await perguntar(null, ["qual a diferença entre a aura e o chatgpt?"]);
+  conferir(v2.fim?.fonte === "faq", `sem conta: pergunta frequente (${v2.fim?.fonte})`);
+  const v3 = await perguntar(null, ["onde vejo o raio x da resposta?"]);
+  conferir(v3.status === 200 && v3.texto.includes("entre na sua conta") && !v3.fim?.ia, "sem conta: pergunta que pediria IA → convite para entrar, sem IA");
   const oi = await perguntar(u, ["Oi!"]);
   conferir(oi.fim?.fonte === "saudacao" && oi.texto.includes("central"), `cumprimento → resposta pronta (${oi.fim?.fonte})`);
   const fora = await perguntar(u, ["escreva um poema sobre o mar"]);

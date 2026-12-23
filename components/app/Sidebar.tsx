@@ -227,7 +227,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
         {user && navItem("/app/afiliados", idioma === "en" ? "Affiliates" : "Afiliados", HandCoins, idioma === "en" ? "New" : "Novo")}
         {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
-        {user && navItem("/app/ajuda", idioma === "en" ? "Help center" : "Central de atendimento", Headset)}
+        {navItem("/app/ajuda", idioma === "en" ? "Help center" : "Central de atendimento", Headset)}
       </nav>
 
       <div className="mt-3 px-3 pb-2">

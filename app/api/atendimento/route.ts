@@ -7,7 +7,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { streamCompletion, type ORMessage } from "@/lib/openrouter";
 import { hit } from "@/lib/ratelimit";
-import { isJson, lerJson, sameOrigin } from "@/lib/security";
+import { clientIp, isJson, lerJson, sameOrigin } from "@/lib/security";
 import { consumirCota } from "@/lib/visitante";
 import { base, ehIdioma, idioma, type LangBase as Lang } from "@/lib/idiomas";
 import { LIMITES_ATENDIMENTO as L, MARCA_FORA, MAX_TOKENS_NIVEL, iasDoNivel, instrucoes, textoFixo, triar } from "@/lib/atendimento";
@@ -26,7 +26,6 @@ export async function POST(req: Request) {
   const {
     data: { user },
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-  if (!user) return erro(401, "login");
 
   const leitura = await lerJson(req, 16_000);
   if (!leitura.ok) return erro(400, "invalid");
@@ -46,7 +45,8 @@ export async function POST(req: Request) {
   const historico = todas.slice(-L.maxHistorico);
 
   // Trava contra repetição (vale para tudo, inclusive respostas prontas).
-  if (!hit(`at-s:${user.id}`, L.semIaPorHora, 3_600_000).ok) return erro(429, "limite");
+  // Sem conta: só respostas prontas (sem IA), limitadas por IP.
+  if (!hit(user ? `at-s:${user.id}` : `at-sv:${clientIp(req)}`, L.semIaPorHora, 3_600_000).ok) return erro(429, "limite");
 
   const triagem = triar(ultima.content, lang, todas.slice(0, -1));
   let texto: string | null = null;
@@ -57,6 +57,9 @@ export async function POST(req: Request) {
   if (triagem.fonte !== "ia") {
     texto = "texto" in triagem ? triagem.texto : textoFixo(triagem.fonte, lang);
     chamado = "chamado" in triagem ? triagem.chamado : undefined;
+    if (!user && chamado) texto += textoFixo("chamadoLogin", lang);
+  } else if (!user) {
+    texto = textoFixo("login", lang);
   } else {
     const hora = hit(`at-h:${user.id}`, L.iaPorHora, 3_600_000);
     if (!hora.ok) return erro(429, "limite");
@@ -130,7 +133,7 @@ export async function POST(req: Request) {
         }
         log.info("atendimento_ia", { nivel, modelo: usada ?? null, fonte, custoUsd: custo });
       }
-      enviar({ tipo: "fim", fonte, nivel: triagem.nivel, ia: usada ?? null, chamado: chamado ?? null, restantes });
+      enviar({ tipo: "fim", fonte, nivel: triagem.nivel, ia: usada ?? null, chamado: user ? chamado ?? null : null, restantes });
       ctrl.close();
     },
   });
