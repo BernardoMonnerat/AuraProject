@@ -47,9 +47,9 @@ export const BASE_AJUDA: Artigo[] = [
   {
     id: "cancelar",
     chaves: /\b(cancel\w*|desassin\w*|parar de pagar|encerrar (a |minha )?assinatura|unsubscrib\w*)\b/,
-    pt: "Para cancelar a assinatura, abra um chamado aqui embaixo com o assunto **Cancelamento**. A equipe da Aura faz o cancelamento e responde em **Meus chamados**. Não há fidelidade, e nos primeiros 7 dias depois de assinar você pode pedir o dinheiro de volta.",
-    en: "To cancel your subscription, open a ticket below with the subject **Cancellation**. The Aura team will cancel it and reply under **My tickets**. There is no lock-in, and within 7 days of subscribing you can ask for your money back.",
-    chamado: "cancelamento",
+    pt: "Para cancelar, vá em **Configurações** → **Assinatura** → **Cancelar assinatura**. Não há fidelidade: você continua com o plano até o fim do período que já pagou e não haverá novas cobranças. Se assinou há menos de 7 dias e quer o dinheiro de volta, abra um chamado aqui embaixo com o assunto **Reembolso**.",
+    en: "To cancel, go to **Settings** → **Subscription** → **Cancel subscription**. There is no lock-in: you keep the plan until the end of the period you already paid for and won't be charged again. If you subscribed less than 7 days ago and want your money back, open a ticket below with the subject **Refund**.",
+    chamado: "reembolso",
   },
   {
     id: "reembolso",

@@ -3,6 +3,7 @@ import SettingsActions from "./SettingsActions";
 import Seguranca from "@/components/seguranca/Seguranca";
 import { temSegundoFator } from "@/lib/segundo-fator";
 import ConfigExtras from "@/components/app/ConfigExtras";
+import CancelarAssinatura from "@/components/app/CancelarAssinatura";
 import { Suspense } from "react";
 import { TEXTO_APP } from "@/lib/app-texto";
 import { idiomaServidor } from "@/lib/app-idioma-servidor";
@@ -33,6 +34,8 @@ export default async function SettingsPage() {
       <Suspense>
         <ConfigExtras nome={String(user!.user_metadata?.full_name ?? user!.user_metadata?.name ?? "")} email={user!.email ?? ""} />
       </Suspense>
+
+      <CancelarAssinatura />
 
       <Seguranca email={user!.email ?? ""} ligadaInicial={temSegundoFator(user)} />
 
