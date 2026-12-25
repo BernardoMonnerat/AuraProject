@@ -1,7 +1,7 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura: Erstelle die Website deines Geschäfts in Minuten, sogar per WhatsApp-Sprachnachricht",
+   "title": "Aura: alle besten KIs in einem Abo",
    "description": "Beschreibe dein Geschäft schriftlich oder per WhatsApp-Sprachnachricht und erhalte in Minuten eine vollständige Website mit Preisen, Fotos, Terminen, Bestellungen und WhatsApp-Button. Ohne Programmierer, kostenlos starten. Dazu die besten KIs (GPT, Claude, Gemini) in einem Abo.",
    "keywords": [
     "KI",
@@ -529,16 +529,43 @@
     }
    ],
    "titulo": [
-    "Die besten KIs der Welt",
-    "in einem Abo."
+    "Alle besten KIs der Welt.",
+    "Ein einziges Abo."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einem Chat, günstiger als ChatGPT allein. Aura wählt für jede Anfrage die passende KI, vergleicht Antworten, warnt dich bei Widersprüchen und erstellt auch Bilder, Videos und Websites.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama und Mistral in einem Chat vereint, günstiger als ChatGPT allein. Aura wählt für jede Anfrage die beste KI und erstellt auch Bilder, Videos und die Website deines Unternehmens.",
    "precoAntes": "ab",
    "preco": "R$ 99,90/Monat",
    "cta": "Kostenlos starten",
    "abaixo": "Kostenlos starten, ohne Karte · 7 Tage Garantie bei bezahlten Tarifen",
    "janela": "Aura · neuer Chat",
-   "ancora": "R$ 631/Monat einzeln"
+   "ancora": "R$ 631/Monat einzeln",
+   "subCurto": "GPT, Claude, Gemini und mehr, in einem Chat vereint. Günstiger als ChatGPT allein.",
+   "chips": [
+    {
+     "icone": "chat",
+     "titulo": "Chatten und recherchieren",
+     "texto": "Die beste KI für jede Anfrage",
+     "href": "#em-uso-titulo"
+    },
+    {
+     "icone": "imagem",
+     "titulo": "Bilder und Videos",
+     "texto": "Nano Banana, Veo, Kling",
+     "href": "#imagens-titulo"
+    },
+    {
+     "icone": "site",
+     "titulo": "Website für dein Geschäft",
+     "texto": "Per Text oder Sprachnachricht",
+     "href": "#sites"
+    },
+    {
+     "icone": "whats",
+     "titulo": "Aura auf WhatsApp",
+     "texto": "Frag von überall",
+     "href": "#whatsapp-titulo"
+    }
+   ]
   },
   "barra": {
    "antes": "Ab",

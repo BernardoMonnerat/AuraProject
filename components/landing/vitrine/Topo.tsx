@@ -5,6 +5,9 @@ import type { Lang } from "@/lib/landing-copy";
 import { VITRINE } from "@/lib/vitrine-copy";
 import BarraPreco from "./BarraPreco";
 import TopoLeque from "./TopoLeque";
+import { Globe, ImageIcon, MessageCircle, MessagesSquare } from "lucide-react";
+
+const ICONES = { chat: MessagesSquare, imagem: ImageIcon, site: Globe, whats: MessageCircle } as const;
 
 function Louros({ children }: { children: React.ReactNode }) {
   return (
@@ -32,7 +35,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
         <TopoLeque />
 
         {/* Selos (só fatos) */}
-        <div className="fade-up topo-atraso-1 mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:gap-x-10">
+        <div className="fade-up topo-atraso-1 mt-10 hidden flex-wrap sm:flex items-center justify-center gap-x-6 gap-y-3 sm:gap-x-10">
           {t.selos.map((s) => (
             <Louros key={s.pequeno}>
               <p className="text-lg font-semibold leading-none text-text">{s.grande}</p>
@@ -41,7 +44,7 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
           ))}
         </div>
 
-        <h1 id="titulo-principal" className="mx-auto mt-8 max-w-4xl text-[2.4rem] font-semibold leading-[1.05] tracking-tightest sm:text-6xl lg:text-[4.2rem]">
+        <h1 id="titulo-principal" className="mx-auto mt-8 max-w-5xl text-[2.4rem] font-semibold leading-[1.05] tracking-tightest sm:text-6xl lg:text-[4.2rem]">
           {/* Palavra por palavra, saindo do desfoque; depois a segunda linha chega com uma luz passando. */}
           {t.titulo[0].split(" ").map((palavra, k, todas) => (
             <span key={k} className="topo-palavra inline-block" style={{ animationDelay: `${1.05 + k * 0.09}s` }}>
@@ -57,8 +60,10 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
             </span>
           </span>
         </h1>
-        <p className="fade-up topo-atraso-2 mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-lg">
-          {t.sub}{" "}
+        <p className="fade-up topo-atraso-2 mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed text-muted sm:mt-6 sm:text-lg">
+          {/* No celular, uma frase curta (pedido do Gui em 25/12: muito texto no início). */}
+          <span className="sm:hidden">{t.subCurto}</span>
+          <span className="hidden sm:inline">{t.sub}</span>{" "}
           <s className="whitespace-nowrap text-muted decoration-[#f87171] decoration-2">{t.ancora}</s>{" "}
           <span className="whitespace-nowrap font-medium text-text">{t.precoAntes} {t.preco}</span>
         </p>
@@ -72,10 +77,30 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
           </Link>
           <p className="text-sm text-muted">{t.abaixo}</p>
         </div>
+
+        {/* O que dá para fazer: quatro atalhos, para quem chega entender em 3 segundos que não é só um chat. */}
+        <ul className="fade-up topo-atraso-3 mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-2.5 text-left sm:gap-3 lg:grid-cols-4">
+          {t.chips.map((c) => {
+            const Icone = ICONES[c.icone as keyof typeof ICONES] ?? MessagesSquare;
+            return (
+              <li key={c.titulo}>
+                <a href={c.href} className="group flex h-full items-start gap-2.5 rounded-2xl border border-ink/10 bg-elevated/60 p-3 backdrop-blur transition-colors hover:border-primary/50 sm:p-4">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-sky transition-colors group-hover:bg-primary/25">
+                    <Icone size={18} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[14px] font-semibold leading-tight text-text sm:text-[15px]">{c.titulo}</span>
+                    <span className="mt-0.5 block text-[12px] leading-snug text-muted sm:text-[13px]">{c.texto}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       {/* O app numa janela */}
-      <div id="topo-fim" className="relative mx-auto mt-14 max-w-[1000px] px-5 pb-20 sm:mt-16 lg:pb-28">
+      <div id="topo-fim" className="relative mx-auto mt-14 hidden max-w-[1000px] px-5 pb-20 sm:mt-16 md:block lg:pb-28">
         <div className="pointer-events-none absolute inset-x-10 -top-10 bottom-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(37,99,235,0.45),transparent)] blur-3xl" aria-hidden="true" />
         <div className="relative overflow-hidden rounded-[1.75rem] border border-ink/15 bg-elevated/80 p-2 shadow-elev backdrop-blur-xl sm:p-3">
           <div className="flex items-center gap-2 px-3 pb-2.5 pt-1" aria-hidden="true">

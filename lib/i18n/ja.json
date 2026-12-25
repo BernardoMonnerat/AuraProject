@@ -1,7 +1,7 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura：お店のサイトを数分で。WhatsApp の音声でも作れます",
+   "title": "Aura：世界最高のAIをひとつのサブスクで",
    "description": "お店のことを文字か WhatsApp の音声で伝えるだけで、価格、写真、予約、注文、WhatsApp ボタンつきの本格サイトが数分で完成。プログラマー不要、無料で始められます。さらに最高の AI（GPT、Claude、Gemini）をひとつのサブスクで。",
    "keywords": [
     "AI",
@@ -529,16 +529,43 @@
     }
    ],
    "titulo": [
-    "世界最高のAIを",
+    "世界最高のAIを、すべて。",
     "ひとつのサブスクで。"
    ],
-   "sub": "GPT、Claude、Gemini、Grok、Llama、Mistral をひとつの会話で。しかも ChatGPT 単体より安く。Aura は依頼ごとに最適な AI を選び、回答を比べ、意見が分かれたら知らせ、画像・動画・サイトも作ります。",
+   "sub": "GPT、Claude、Gemini、Grok、Llama、Mistralをひとつの会話に統合。ChatGPT単体より安い料金です。Auraが依頼ごとに最適なAIを選び、画像・動画・お店のサイトも作ります。",
    "precoAntes": "月額",
    "preco": "R$ 99.90/月",
    "cta": "無料で始める",
    "abaixo": "無料で開始、カード不要 · 有料プランは7日間保証",
    "janela": "Aura · 新しいチャット",
-   "ancora": "個別契約なら月 R$ 631"
+   "ancora": "個別契約なら月 R$ 631",
+   "subCurto": "GPT、Claude、Geminiなどをひとつの会話に統合。ChatGPT単体より安く。",
+   "chips": [
+    {
+     "icone": "chat",
+     "titulo": "チャットと調べもの",
+     "texto": "依頼ごとに最適なAI",
+     "href": "#em-uso-titulo"
+    },
+    {
+     "icone": "imagem",
+     "titulo": "画像と動画",
+     "texto": "Nano Banana、Veo、Kling",
+     "href": "#imagens-titulo"
+    },
+    {
+     "icone": "site",
+     "titulo": "お店のサイト",
+     "texto": "テキストか音声で依頼",
+     "href": "#sites"
+    },
+    {
+     "icone": "whats",
+     "titulo": "WhatsAppでAura",
+     "texto": "どこからでも質問",
+     "href": "#whatsapp-titulo"
+    }
+   ]
   },
   "barra": {
    "antes": "月額",
