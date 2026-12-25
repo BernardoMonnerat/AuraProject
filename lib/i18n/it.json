@@ -1639,6 +1639,28 @@
   "gruposTitulo": "Tutto ciò che serve al team, in un solo posto",
   "grupos": [
    {
+    "id": "setores",
+    "titulo": "Centrale aziendale, reparto per reparto",
+    "itens": [
+     {
+      "titulo": "Pensata per il tuo tipo di azienda",
+      "texto": "Rete in franchising, agenzia, commercio, servizi o industria: Aura attiva i reparti giusti per ognuna."
+     },
+     {
+      "titulo": "Magazzino, vendite e finanza",
+      "texto": "Avviso di prodotto in esaurimento, carico dalla fattura elettronica (XML), funnel clienti e conti da pagare e incassare."
+     },
+     {
+      "titulo": "Punti vendita della rete e clienti dell'agenzia",
+      "texto": "Obiettivo e fatturato di ogni franchising, con ogni affiliato che vede solo il proprio punto. Calendario e approvazione dei contenuti per cliente."
+     },
+     {
+      "titulo": "Un assistente in ogni reparto",
+      "texto": "Chiedi cosa riordinare, chi chiamare oggi o come va l'obiettivo. Aura legge i dati del reparto e fa i conti."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Gestione del team",
     "itens": [
@@ -1718,7 +1740,8 @@
   "verApp": {
    "marketing": "Vedi la centrale di marketing",
    "tarefas": "Vedi la bacheca attività",
-   "code": "Scopri Aura Code"
+   "code": "Scopri Aura Code",
+   "setores": "Vedi la centrale aziendale"
   },
   "planosTitulo": "Piani per le aziende",
   "planosSub": "Prezzo a persona. Più grande è il team, più basso è il prezzo. Acquista direttamente qui con Pix o carta.",

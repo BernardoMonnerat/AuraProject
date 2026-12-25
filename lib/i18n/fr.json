@@ -1639,6 +1639,28 @@
   "gruposTitulo": "Tout ce dont l'équipe a besoin, au même endroit",
   "grupos": [
    {
+    "id": "setores",
+    "titulo": "Le hub de l'entreprise, service par service",
+    "itens": [
+     {
+      "titulo": "Pensé pour votre type d'entreprise",
+      "texto": "Réseau de franchises, agence, commerce, services ou industrie : Aura active les bons services pour chacun."
+     },
+     {
+      "titulo": "Stock, ventes et finances",
+      "texto": "Alerte de rupture, entrée de stock par la facture électronique (XML), pipeline commercial et comptes à payer et à encaisser."
+     },
+     {
+      "titulo": "Unités du réseau et clients de l'agence",
+      "texto": "Objectif et chiffre d'affaires de chaque franchise, chaque franchisé ne voyant que son unité. Calendrier et validation des contenus par client."
+     },
+     {
+      "titulo": "Un assistant dans chaque service",
+      "texto": "Demandez quoi réapprovisionner, qui appeler aujourd'hui ou où en est l'objectif. Aura lit les données et fait les calculs."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Gestion de l'équipe",
     "itens": [
@@ -1718,7 +1740,8 @@
   "verApp": {
    "marketing": "Voir l'espace marketing",
    "tarefas": "Voir le tableau de tâches",
-   "code": "Découvrir Aura Code"
+   "code": "Découvrir Aura Code",
+   "setores": "Voir le hub de l'entreprise"
   },
   "planosTitulo": "Offres entreprise",
   "planosSub": "Prix par personne. Plus l'équipe est grande, plus le prix baisse. Achetez directement ici par Pix ou carte.",

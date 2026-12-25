@@ -1639,6 +1639,28 @@
   "gruposTitulo": "Todo lo que el equipo necesita, en un solo lugar",
   "grupos": [
    {
+    "id": "setores",
+    "titulo": "Central de la empresa, área por área",
+    "itens": [
+     {
+      "titulo": "Hecha para tu tipo de empresa",
+      "texto": "Red de franquicias, agencia, comercio, servicios o industria: Aura activa las áreas adecuadas para cada una."
+     },
+     {
+      "titulo": "Inventario, ventas y finanzas",
+      "texto": "Alerta de producto agotándose, entrada por la factura electrónica (XML), embudo de clientes y cuentas por pagar y cobrar."
+     },
+     {
+      "titulo": "Unidades de la red y clientes de la agencia",
+      "texto": "Meta y facturación de cada franquicia, y cada franquiciado ve solo su unidad. Calendario y aprobación de piezas por cliente."
+     },
+     {
+      "titulo": "Un asistente en cada área",
+      "texto": "Pregunta qué comprar, a quién llamar hoy o cómo va la meta. Aura lee los datos del área y hace las cuentas."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Gestión del equipo",
     "itens": [
@@ -1718,7 +1740,8 @@
   "verApp": {
    "marketing": "Ver la central de marketing",
    "tarefas": "Ver el tablero de tareas",
-   "code": "Conocer Aura Code"
+   "code": "Conocer Aura Code",
+   "setores": "Ver la central de la empresa"
   },
   "planosTitulo": "Planes para empresas",
   "planosSub": "Precio por persona. Cuanto más grande el equipo, menor el precio. Compra aquí mismo con Pix o tarjeta.",
