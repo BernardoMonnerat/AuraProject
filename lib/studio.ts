@@ -191,10 +191,10 @@ export const PLANOS_STUDIO: PlanoStudio[] = [
   { id: "studio-agencia", nome: "Studio Agência", centavos: 39990, creditos: 360, marcas: 20 },
 ];
 /**
- * Os planos só do Studio e o combinado saíram de venda na 1.11.0: os créditos agora vêm nos planos Pro e Business
+ * 2.16.0 (pedido do Gui, 25/12): os planos só do Studio voltaram a ser vendidos, na aba Studio dos planos. Pro e Business continuam com créditos
  * (CREDITOS_PLANO em lib/precos.ts). O código continua para quem já assinou. Mude para true para voltar a vender.
  */
-export const VENDE_PLANOS_STUDIO = false;
+export const VENDE_PLANOS_STUDIO = true;
 /** Pacote avulso de créditos (qualquer conta, sem assinatura). */
 export const PACOTE_STUDIO = { id: "studio-pacote" as const, nome: "Pacote Studio", centavos: 3990, creditos: 30 };
 /** Créditos de teste, uma vez por conta: dá para um vídeo no Hailuo 02. */

@@ -140,7 +140,7 @@ t.cenario("outro plano com um valendo: 409 com a mensagem; e se o aviso chegar a
   await checkoutPix(s, { produto: "studio", plano: "studio-start", ciclo: "mensal" });
   const rs = await pedir(s, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "S", email: s.email, produto: "studio", plano: "studio-agencia", ciclo: "mensal", lang: "en" } });
   const js = await json(rs);
-  conferir(rs.status === 400 && /nos planos Pro e Business/.test(js.erro), `plano só do Studio não é mais vendido: ${rs.status} "${js.erro}"`);
+  conferir(rs.status === 409 && /Studio Start/.test(js.erro), `Studio Start → Studio Agência com o Start valendo: ${rs.status} "${js.erro}"`);
   const pac = await pedir(s, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "pix", nome: "S", email: s.email, produto: "studio", plano: "studio-pacote" } });
   conferir(pac.status === 200, `pacote avulso com plano do Studio valendo → ${pac.status} (permitido)`);
   // Dois Pix criados antes de ter plano; o primeiro aprovado vale mais tempo: o segundo não muda a conta.
@@ -381,7 +381,7 @@ t.cenario("segunda assinatura no cartão do mesmo plano com uma ativa é recusad
   await sim.mudarAssinatura(cy.id, "autorizar");
   const ry = await pedir(y, "/api/checkout", { ip: sim.novoIp(), json: { metodo: "cartao", nome: "Y", email: y.email, produto: "studio", plano: "studio-start", ciclo: "mensal" } });
   const abertas = await sim.controle("/mp/assinaturas").then((l) => l.filter((a) => a.external_reference?.startsWith(u.id) || a.external_reference?.startsWith(y.id)).length);
-  conferir(r.status === 409 && ry.status === 400, `segunda assinatura no cartão: chat Pro → ${r.status}${j?.erro ? ` "${j.erro}"` : ""}, Studio Start → ${ry.status} (${abertas} assinaturas criadas no MP para as 2 contas)`);
+  conferir(r.status === 409 && ry.status === 409 && abertas === 2, `segunda assinatura no cartão: chat Pro → ${r.status}${j?.erro ? ` "${j.erro}"` : ""}, Studio Start → ${ry.status} (${abertas} assinaturas criadas no MP para as 2 contas)`);
 });
 
 // ------------------------------------------------------------------------------------------------
