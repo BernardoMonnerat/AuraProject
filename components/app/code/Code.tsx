@@ -15,7 +15,7 @@ import { AvisoAura, lerEconomia } from "@/components/app/Economia";
 import { abrirCreditosCode, avisarCreditosCode, BotaoCreditosCode, textoCreditosCode, usarCreditosAgora } from "./CreditosCode";
 import { AuraCore } from "@/components/brand/AuraMark";
 import {
-  aplicar, ARQUIVO_REGRAS, arvore, ehImagem, ehMidia, lerMidia, MIDIA, tipoDaMidia, IDEIAS, LIMITES_CODE, lerResposta, paginaInicial, tamanhoProjeto, type Arquivos, type MensagemCode, type No, type ProjetoCode,
+  aplicar, ARQUIVO_REGRAS, arvore, ehImagem, ehMidia, lerMidia, MIDIA, tipoDaMidia, PUBLICOS_CODE, LIMITES_CODE, lerResposta, paginaInicial, tamanhoProjeto, type Arquivos, type MensagemCode, type No, type ProjetoCode,
 } from "@/lib/code";
 import { colecoesDe, conferir, coresDoSite, textoEditavel, trocarCor, trocarTexto, type Achado, type EstiloId } from "@/lib/atelier";
 import {
@@ -1364,6 +1364,7 @@ function Conversa({
   sel: Selecao | null; tirarSel: () => void; aprovarPlano: (p: string) => void; tentar: (p: string) => void;
 }) {
   const caixa = useRef<HTMLTextAreaElement>(null);
+  const [publico, setPublico] = useState("negocio");
   const ultimaAura = conversa.map((m) => m.papel).lastIndexOf("aura");
   const rolagem = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -1379,8 +1380,15 @@ function Conversa({
             <AuraCore size={44} />
             <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">{t.ola}</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t.olaSub}</p>
-            <div className="mt-7 grid w-full gap-2.5 sm:grid-cols-2">
-              {IDEIAS[lang].map((i) => (
+            <div className="mt-6 flex w-full flex-wrap justify-center gap-1.5" role="tablist" aria-label={lang === "en" ? "Who is it for" : "Para quem é"}>
+              {PUBLICOS_CODE[lang].map((p) => (
+                <button key={p.id} type="button" role="tab" aria-selected={publico === p.id} onClick={() => setPublico(p.id)} className={`rounded-full border px-3 py-1 text-xs transition ${publico === p.id ? "border-primary bg-primary/10 text-text" : "border-line text-muted hover:text-text"}`}>
+                  {p.nome}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 grid w-full gap-2.5 sm:grid-cols-2">
+              {(PUBLICOS_CODE[lang].find((p) => p.id === publico) ?? PUBLICOS_CODE[lang][0]).ideias.map((i) => (
                 <button key={i.titulo} type="button" onClick={() => enviar(i.pedido)} className="rounded-xl border border-line bg-surface p-3.5 text-left transition hover:border-primary/50 hover:bg-primary/[0.04]">
                   <p className="text-sm font-medium">{i.titulo}</p>
                   <p className="mt-1 line-clamp-2 text-xs text-muted">{i.pedido}</p>

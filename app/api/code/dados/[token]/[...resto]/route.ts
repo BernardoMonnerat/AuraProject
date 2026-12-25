@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { contatoDoSite } from "@/lib/empresa-leads";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp, lerJson } from "@/lib/security";
@@ -135,6 +136,7 @@ export async function POST(req: Request, ctx: Ctx) {
     log.warn("code_dados_falhou", { err: error });
     return resp({ erro: "Não deu para salvar agora." }, 500);
   }
+  await contatoDoSite(a.admin, a.projeto, a.colecao, dados as Record<string, unknown>);
   return resp({ item: paraSite(data as Item) }, 201);
 }
 

@@ -65,4 +65,19 @@ t.cenario("rede de franquias: equipe usa a mesma central e o franqueado só vê 
   conferir(vg.avisos.some((a) => a.setor === "unidades" && /Centro/.test(a.texto)) || new Date().getDate() < 7, "aviso da unidade abaixo do ritmo da meta");
 });
 
+t.cenario("formulário do site publicado no Aura Code vira cliente novo em Vendas", async () => {
+  const u = await novaConta("Dono do Site");
+  const slug = `site-lead-${Date.now().toString(36)}`;
+  await sim.sql("insert into code_projetos (user_id, nome, chave, slug, arquivos, publicado, publicado_em) values ($1, 'Padaria Lead', $2, $3, $4, $4, now())", [u.id, `k${Date.now().toString(36)}`, slug, JSON.stringify({ "index.html": "<h1>Oi</h1>" })]);
+  const visitante = { ip: sim.novoIp() };
+  const antes = await pedir(null, `/api/code/dados/${slug}/contatos`, { json: { nome: "Ana Visitante", telefone: "(21) 90000-0000", mensagem: "Quero orçamento" }, ip: visitante.ip, origem: false });
+  conferir(antes.status === 201 && (await ler(u)).registros.length === 0, "sem a central ligada, o formulário salva só no site");
+  await post(u, { acao: "configurar", perfil: "servicos" });
+  const r = await pedir(null, `/api/code/dados/${slug}/contatos`, { json: { nome: "Bruno Visitante", email: "bruno@exemplo.com", mensagem: "Preciso de 3 bolos" }, ip: visitante.ip, origem: false });
+  const v = (await ler(u)).registros.find((x) => x.setor === "vendas");
+  conferir(r.status === 201 && v?.dados.nome === "Bruno Visitante" && v.dados.telefone === "bruno@exemplo.com" && v.dados.etapa === "Novo" && /Padaria Lead/.test(v.dados.origem) && /3 bolos/.test(v.dados.obs), `cliente novo em Vendas: ${v?.dados.nome} (${v?.dados.origem})`);
+  const sem = await pedir(null, `/api/code/dados/${slug}/votos`, { json: { opcao: "chocolate" }, ip: visitante.ip, origem: false });
+  conferir(sem.status === 201 && (await ler(u)).registros.length === 1, "envio sem nome nem contato (ex.: votação) não vira cliente");
+});
+
 await t.rodar();

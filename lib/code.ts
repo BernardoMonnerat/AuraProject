@@ -305,3 +305,55 @@ export const IDEIAS = {
     { titulo: "Team task board", pedido: "Build a kanban task board (To do, Doing, Done) for my team with owner, due date and priority, drag between columns and everything saved in Aura Data." },
   ],
 };
+
+/** Ideias por público (2.18.0): pequeno negócio, loja, agência, sistema interno e captura. Os formulários salvos no Aura Dados
+ * de um site publicado entram como clientes novos no funil de Vendas da central da empresa (lib/empresa-leads.ts). */
+export const PUBLICOS_CODE: Record<"pt" | "en", { id: string; nome: string; ideias: { titulo: string; pedido: string }[] }[]> = {
+  pt: [
+    { id: "negocio", nome: "Pequeno negócio", ideias: [
+      { titulo: "Site da minha pizzaria", pedido: "Crie um site para a Pizzaria Bella Napoli: página inicial com destaque, cardápio com preços, horários, endereço com mapa e botão de pedir pelo WhatsApp. Cores quentes, moderno, funcionando bem no celular." },
+      { titulo: "Site da clínica com agendamento", pedido: "Crie o site de uma clínica de fisioterapia: serviços, equipe, convênios aceitos, perguntas frequentes e um formulário de agendamento com nome, telefone, serviço e melhor horário, que salve os pedidos no Aura Dados. Visual limpo e confiável, ótimo no celular." },
+    ] },
+    { id: "loja", nome: "Loja e delivery", ideias: [
+      { titulo: "Loja com carrinho", pedido: "Crie uma loja online de roupas: vitrine com fotos, filtro por categoria e tamanho, carrinho que soma os itens e fecha o pedido mandando o resumo pelo WhatsApp, e salva cada pedido no Aura Dados com nome, telefone e itens. Área do dono com senha para ver os pedidos." },
+      { titulo: "Cardápio com pedido", pedido: "Crie o cardápio online de uma hamburgueria com categorias, adicionais, carrinho, taxa de entrega por bairro e pedido pelo WhatsApp. Salve os pedidos no Aura Dados e mostre numa página do dono com senha." },
+    ] },
+    { id: "agencia", nome: "Agência e marketing", ideias: [
+      { titulo: "Página de campanha para cliente", pedido: "Crie uma página de campanha para um cliente da agência (uma escola de inglês): oferta de matrícula, benefícios, depoimentos de exemplo claramente marcados como exemplo, perguntas frequentes e formulário com nome, WhatsApp e curso de interesse que salve os leads no Aura Dados." },
+      { titulo: "Site institucional para cliente", pedido: "Crie o site institucional de um escritório de contabilidade cliente da agência: home, serviços, sobre, blog com 3 posts de exemplo e contato. Deixe as cores e o logo fáceis de trocar, e o formulário de contato salvando no Aura Dados." },
+    ] },
+    { id: "sistema", nome: "Sistema interno", ideias: [
+      { titulo: "Controle de estoque", pedido: "Crie um sistema de controle de estoque: cadastro de produtos com código, quantidade, mínimo e custo; entradas e saídas que atualizam a quantidade; destaque em vermelho do que está abaixo do mínimo e uma página de relatório com o valor do estoque. Guarde tudo no Aura Dados, com área protegida por senha." },
+      { titulo: "Sistema de agendamento", pedido: "Crie um sistema de agendamento para um salão de beleza: o cliente escolhe serviço, dia e horário e confirma; numa página de administração eu vejo, marco como atendido e cancelo os horários. Guarde tudo no Aura Dados." },
+      { titulo: "Controle de tarefas da equipe", pedido: "Crie um quadro de tarefas estilo kanban (A fazer, Fazendo, Feito) para minha equipe, com responsável, prazo e prioridade, arrastar entre colunas e tudo salvo no Aura Dados." },
+    ] },
+    { id: "captura", nome: "Captura e vendas", ideias: [
+      { titulo: "Página de vendas", pedido: "Crie uma página de vendas para um curso online de fotografia com celular: título forte, benefícios, módulos, depoimentos de exemplo marcados como exemplo, perguntas frequentes e botão de compra." },
+      { titulo: "Lista de espera de lançamento", pedido: "Crie uma página de lançamento de um produto novo com contagem regressiva, benefícios, e uma lista de espera com nome e e-mail que salve no Aura Dados e mostre quantas pessoas já entraram." },
+    ] },
+  ],
+  en: [
+    { id: "negocio", nome: "Small business", ideias: [
+      { titulo: "My pizza place website", pedido: "Build a website for Bella Napoli Pizzeria: hero, menu with prices, opening hours, address with map and an order-on-WhatsApp button. Warm colors, modern, great on mobile." },
+      { titulo: "Clinic site with booking", pedido: "Build a website for a physiotherapy clinic: services, team, accepted insurance, FAQ and a booking form with name, phone, service and preferred time that saves requests in Aura Data. Clean, trustworthy look, great on mobile." },
+    ] },
+    { id: "loja", nome: "Shop and delivery", ideias: [
+      { titulo: "Shop with cart", pedido: "Build an online clothing store: product showcase with photos, filters by category and size, a cart that adds up items and sends the order summary on WhatsApp, saving each order in Aura Data with name, phone and items. Password-protected owner area to see orders." },
+      { titulo: "Menu with ordering", pedido: "Build an online menu for a burger place with categories, add-ons, cart, delivery fee by neighborhood and ordering on WhatsApp. Save orders in Aura Data and show them on a password-protected owner page." },
+    ] },
+    { id: "agencia", nome: "Agency and marketing", ideias: [
+      { titulo: "Campaign page for a client", pedido: "Build a campaign page for an agency client (an English school): enrollment offer, benefits, sample testimonials clearly marked as samples, FAQ and a form with name, WhatsApp and course of interest that saves leads in Aura Data." },
+      { titulo: "Company site for a client", pedido: "Build the company website for an accounting firm the agency serves: home, services, about, a blog with 3 sample posts and contact. Make colors and logo easy to swap, and save the contact form in Aura Data." },
+    ] },
+    { id: "sistema", nome: "Internal system", ideias: [
+      { titulo: "Inventory control", pedido: "Build an inventory system: products with code, quantity, minimum and cost; stock in and out that updates the quantity; items below the minimum highlighted in red and a report page with the inventory value. Store everything in Aura Data with a password-protected area." },
+      { titulo: "Booking system", pedido: "Build a booking system for a beauty salon: the client picks a service, day and time and confirms; on an admin page I see, mark as done and cancel bookings. Store everything in Aura Data." },
+      { titulo: "Team task board", pedido: "Build a kanban task board (To do, Doing, Done) for my team with owner, due date and priority, drag between columns and everything saved in Aura Data." },
+    ] },
+    { id: "captura", nome: "Leads and sales", ideias: [
+      { titulo: "Sales page", pedido: "Build a sales page for an online mobile photography course: strong headline, benefits, modules, sample testimonials clearly marked as samples, FAQ and a buy button." },
+      { titulo: "Launch waiting list", pedido: "Build a launch page for a new product with a countdown, benefits and a waiting list with name and email saved in Aura Data, showing how many people have joined." },
+    ] },
+  ],
+};
+
