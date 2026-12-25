@@ -1,7 +1,7 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura : créez le site de votre entreprise en quelques minutes, même par vocal WhatsApp",
+   "title": "Aura : toutes les meilleures IA dans un seul abonnement",
    "description": "Décrivez votre activité par écrit ou par message vocal WhatsApp et recevez un site complet en quelques minutes, avec prix, photos, réservations, commandes et bouton WhatsApp. Sans développeur, gratuit pour commencer. Et les meilleures IA (GPT, Claude, Gemini) dans un seul abonnement.",
    "keywords": [
     "IA",
@@ -529,16 +529,43 @@
     }
    ],
    "titulo": [
-    "Les meilleures IA du monde",
-    "dans un seul abonnement."
+    "Toutes les meilleures IA du monde.",
+    "Un seul abonnement."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama et Mistral dans une seule conversation, pour moins cher que ChatGPT seul. Aura choisit la bonne IA pour chaque demande, compare les réponses, vous prévient quand elles divergent et crée aussi des images, des vidéos et des sites.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama et Mistral intégrées dans une seule conversation, pour moins cher que ChatGPT seul. Aura choisit la meilleure IA pour chaque demande et crée aussi des images, des vidéos et le site de votre entreprise.",
    "precoAntes": "dès",
    "preco": "R$ 99,90/mois",
    "cta": "Commencer gratuitement",
    "abaixo": "Gratuit pour commencer, sans carte · Garantie de 7 jours sur les forfaits payants",
    "janela": "Aura · nouveau chat",
-   "ancora": "R$ 631/mois séparément"
+   "ancora": "R$ 631/mois séparément",
+   "subCurto": "GPT, Claude, Gemini et plus, intégrées dans une seule conversation. Pour moins cher que ChatGPT seul.",
+   "chips": [
+    {
+     "icone": "chat",
+     "titulo": "Discuter et chercher",
+     "texto": "La meilleure IA pour chaque demande",
+     "href": "#em-uso-titulo"
+    },
+    {
+     "icone": "imagem",
+     "titulo": "Images et vidéos",
+     "texto": "Nano Banana, Veo, Kling",
+     "href": "#imagens-titulo"
+    },
+    {
+     "icone": "site",
+     "titulo": "Le site de votre entreprise",
+     "texto": "Demandé par texte ou vocal",
+     "href": "#sites"
+    },
+    {
+     "icone": "whats",
+     "titulo": "Aura sur WhatsApp",
+     "texto": "Posez vos questions partout",
+     "href": "#whatsapp-titulo"
+    }
+   ]
   },
   "barra": {
    "antes": "Dès",

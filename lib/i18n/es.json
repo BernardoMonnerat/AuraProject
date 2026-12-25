@@ -1,7 +1,7 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura: crea el sitio de tu negocio en minutos, incluso con un audio de WhatsApp",
+   "title": "Aura: todas las mejores IA en una sola suscripción",
    "description": "Cuéntale a Aura sobre tu negocio por escrito o en un audio de WhatsApp y recibe un sitio completo en minutos, con precios, fotos, reservas, pedidos y botón de WhatsApp. Sin programador, gratis para empezar. Además, las mejores IA (GPT, Claude, Gemini) en una suscripción.",
    "keywords": [
     "IA",
@@ -529,16 +529,43 @@
     }
    ],
    "titulo": [
-    "Las mejores IA del mundo",
-    "en una sola suscripción."
+    "Todas las mejores IA del mundo.",
+    "En una sola suscripción."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama y Mistral en una sola conversación, por menos de lo que cuesta ChatGPT solo. Aura elige la IA adecuada para cada pedido, compara respuestas, te avisa cuando no coinciden y además crea imágenes, videos y sitios web.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama y Mistral integradas en una sola conversación, por menos de lo que cuesta ChatGPT solo. Aura elige la mejor IA para cada pedido y además crea imágenes, videos y el sitio web de tu negocio.",
    "precoAntes": "desde",
    "preco": "R$ 99,90/mes",
    "cta": "Empieza gratis",
    "abaixo": "Gratis para empezar, sin tarjeta · Garantía de 7 días en planes de pago",
    "janela": "Aura · nuevo chat",
-   "ancora": "R$ 631/mes por separado"
+   "ancora": "R$ 631/mes por separado",
+   "subCurto": "GPT, Claude, Gemini y más, integradas en una sola conversación. Por menos que ChatGPT solo.",
+   "chips": [
+    {
+     "icone": "chat",
+     "titulo": "Conversar e investigar",
+     "texto": "La mejor IA para cada pedido",
+     "href": "#em-uso-titulo"
+    },
+    {
+     "icone": "imagem",
+     "titulo": "Imágenes y videos",
+     "texto": "Nano Banana, Veo, Kling",
+     "href": "#imagens-titulo"
+    },
+    {
+     "icone": "site",
+     "titulo": "El sitio de tu negocio",
+     "texto": "Pídelo por texto o audio",
+     "href": "#sites"
+    },
+    {
+     "icone": "whats",
+     "titulo": "Aura en WhatsApp",
+     "texto": "Pregunta desde cualquier lugar",
+     "href": "#whatsapp-titulo"
+    }
+   ]
   },
   "barra": {
    "antes": "Desde",

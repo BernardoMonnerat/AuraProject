@@ -21,8 +21,8 @@ import Presentes from "@/components/natal/Presentes";
 import { natalTexto } from "@/lib/natal-texto";
 import TopoSites from "./sites/TopoSites";
 import NegociosSites from "./sites/NegociosSites";
-import { MaisSites, PassosSites, PrecoSites } from "./sites/BlocosSites";
-import BarraPreco from "./vitrine/BarraPreco";
+import { PassosSites, PrecoSites } from "./sites/BlocosSites";
+import Topo from "./vitrine/Topo";
 import { SITES } from "@/lib/sites-copy";
 import Economize from "./vitrine/Economize";
 import MoedasIA from "./vitrine/MoedasIA";
@@ -49,22 +49,21 @@ export default function Landing({ lang }: { lang: Lang }) {
   return (
     <Casca lang={lang} onde={{ pagina: "home" }}>
       <JsonLd lang={lang} />
-      {/* 2.11.0: o foco é o site do pequeno negócio (Aura Code + site pelo WhatsApp); o resto da Aura vem depois, como "e tem mais". */}
-      <TopoSites t={s.topo} criar="/app/code" whatsapp="#whatsapp-site" />
-      <BarraPreco t={VITRINE[lang].barra} planos="#planos" />
-      <NegociosSites t={s.negocios} />
-      <PassosSites t={s.passos} />
-      <AuraWhatsapp lang={lang} />
-      <PrecoSites t={s.preco} criar="/app/code" />
-      <MaisSites t={s.mais} />
+      {/* 25/12 (pedido do Gui): o topo volta a ser "todas as IAs numa só", com atalhos para o que a Aura faz.
+          Os sites viram a segunda grande seção. No celular, o que repete fica só no computador. */}
+      <Topo lang={lang} planos="#planos" />
+      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
       <AuraEmUso t={DEMO[lang]} fotos={fotos} lang={lang} />
       <Presentes t={natalTexto(lang).presentes} globo={natalTexto(lang).globo} />
-      <Mascote lang={lang} />
-      <div className="hidden md:block"><Economize lang={lang} /></div>
-      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />
-      <Conexoes t={DEMO[lang].conexoes} href="#planos" />
-      {/* No celular algumas seções repetem o que já foi dito: ficam só no computador, para a página não ficar longa demais. */}
+      <TopoSites t={s.topo} criar="/app/code" whatsapp="#whatsapp-site" secao />
+      <div className="hidden md:block"><NegociosSites t={s.negocios} /></div>
+      <div className="hidden md:block"><PassosSites t={s.passos} /></div>
+      <AuraWhatsapp lang={lang} />
+      <div className="hidden md:block"><PrecoSites t={s.preco} criar="/app/code" /></div>
+      <div className="hidden md:block"><Economize lang={lang} /></div>
+      <div className="hidden md:block"><Conexoes t={DEMO[lang].conexoes} href="#planos" /></div>
+      <div className="hidden md:block"><Mascote lang={lang} /></div>
       <div className="hidden md:block"><Galeria t={GALERIA[lang]} /></div>
       <Diferenciais t={t.diff} />
       <div className="hidden md:block"><StudioChamada lang={lang} /></div>

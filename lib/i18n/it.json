@@ -1,7 +1,7 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura: crea il sito della tua attività in pochi minuti, anche con un vocale WhatsApp",
+   "title": "Aura: tutte le migliori IA in un solo abbonamento",
    "description": "Racconta la tua attività per iscritto o con un vocale WhatsApp e ricevi un sito completo in pochi minuti, con prezzi, foto, prenotazioni, ordini e pulsante WhatsApp. Senza programmatore, gratis per iniziare. In più le migliori IA (GPT, Claude, Gemini) in un solo abbonamento.",
    "keywords": [
     "IA",
@@ -529,16 +529,43 @@
     }
    ],
    "titulo": [
-    "Le migliori IA del mondo",
-    "in un unico abbonamento."
+    "Tutte le migliori IA del mondo.",
+    "In un solo abbonamento."
    ],
-   "sub": "GPT, Claude, Gemini, Grok, Llama e Mistral in una sola conversazione, a meno di quanto costa ChatGPT da solo. Aura sceglie l'IA giusta per ogni richiesta, confronta le risposte, ti avvisa quando non sono d'accordo e crea anche immagini, video e siti.",
+   "sub": "GPT, Claude, Gemini, Grok, Llama e Mistral integrate in un'unica conversazione, a meno di quanto costa ChatGPT da solo. Aura sceglie la migliore IA per ogni richiesta e crea anche immagini, video e il sito della tua attività.",
    "precoAntes": "da",
    "preco": "R$ 99,90/mese",
    "cta": "Inizia gratis",
    "abaixo": "Gratis per iniziare, senza carta · Garanzia di 7 giorni sui piani a pagamento",
    "janela": "Aura · nuova chat",
-   "ancora": "R$ 631/mese separati"
+   "ancora": "R$ 631/mese separati",
+   "subCurto": "GPT, Claude, Gemini e altre, integrate in un'unica conversazione. A meno di ChatGPT da solo.",
+   "chips": [
+    {
+     "icone": "chat",
+     "titulo": "Chattare e cercare",
+     "texto": "La migliore IA per ogni richiesta",
+     "href": "#em-uso-titulo"
+    },
+    {
+     "icone": "imagem",
+     "titulo": "Immagini e video",
+     "texto": "Nano Banana, Veo, Kling",
+     "href": "#imagens-titulo"
+    },
+    {
+     "icone": "site",
+     "titulo": "Il sito della tua attività",
+     "texto": "Chiedilo per testo o vocale",
+     "href": "#sites"
+    },
+    {
+     "icone": "whats",
+     "titulo": "Aura su WhatsApp",
+     "texto": "Chiedi da ovunque",
+     "href": "#whatsapp-titulo"
+    }
+   ]
   },
   "barra": {
    "antes": "Da",

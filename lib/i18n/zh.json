@@ -1,7 +1,7 @@
 {
  "landing": {
   "meta": {
-   "title": "Aura：几分钟做出你的生意网站，发条 WhatsApp 语音也行",
+   "title": "Aura：全球最好的AI，一个订阅全搞定",
    "description": "打字或发 WhatsApp 语音介绍你的生意，几分钟就能拿到完整网站，包含价格、照片、预约、下单和 WhatsApp 按钮。无需程序员，免费开始。还有最好的 AI（GPT、Claude、Gemini）集中在一个订阅里。",
    "keywords": [
     "AI",
@@ -529,16 +529,43 @@
     }
    ],
    "titulo": [
-    "全球最强的 AI",
-    "尽在一个订阅。"
+    "全球最好的AI，",
+    "一个订阅全搞定。"
    ],
-   "sub": "GPT、Claude、Gemini、Grok、Llama 和 Mistral 汇聚在一个对话里，价格比单订 ChatGPT 还低。Aura 会为每个请求挑选合适的 AI、对比回答、在意见不一时提醒你，还能生成图片、视频和网站。",
+   "sub": "GPT、Claude、Gemini、Grok、Llama 和 Mistral 整合在一个对话里，价格比单独订阅 ChatGPT 还低。Aura 为每个请求挑选最合适的 AI，还能生成图片、视频和你的商家网站。",
    "precoAntes": "低至",
    "preco": "R$ 99.90/月",
    "cta": "免费开始",
    "abaixo": "免费开始，无需绑卡 · 付费套餐享 7 天保障",
    "janela": "Aura · 新对话",
-   "ancora": "分别订阅每月 R$ 631"
+   "ancora": "分别订阅每月 R$ 631",
+   "subCurto": "GPT、Claude、Gemini 等整合在一个对话里。比单独订阅 ChatGPT 还便宜。",
+   "chips": [
+    {
+     "icone": "chat",
+     "titulo": "聊天和搜索",
+     "texto": "每个请求都用最合适的 AI",
+     "href": "#em-uso-titulo"
+    },
+    {
+     "icone": "imagem",
+     "titulo": "图片和视频",
+     "texto": "Nano Banana、Veo、Kling",
+     "href": "#imagens-titulo"
+    },
+    {
+     "icone": "site",
+     "titulo": "你的商家网站",
+     "texto": "用文字或语音提需求",
+     "href": "#sites"
+    },
+    {
+     "icone": "whats",
+     "titulo": "WhatsApp 上的 Aura",
+     "texto": "随时随地提问",
+     "href": "#whatsapp-titulo"
+    }
+   ]
   },
   "barra": {
    "antes": "低至",

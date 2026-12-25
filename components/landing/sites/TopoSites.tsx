@@ -15,7 +15,9 @@ import TopoLeque from "@/components/landing/vitrine/TopoLeque";
 const ETAPAS = 6; // 0 áudio · 1 transcrição · 2 criando · 3 pronto · 4 site montado · 5 pausa
 const TEMPO = [1400, 1700, 2300, 1500, 3600, 900];
 
-export default function TopoSites({ t, criar, whatsapp }: { t: SitesCopy["topo"]; criar: string; whatsapp: string }) {
+export default function TopoSites({ t, criar, whatsapp, secao = false }: { t: SitesCopy["topo"]; criar: string; whatsapp: string; secao?: boolean }) {
+  // secao: desde 25/12 o topo da página é "todas as IAs"; os sites viram a segunda grande seção (h2, sem a abertura das IAs).
+  const Titulo = secao ? "h2" : "h1";
   const reduzido = useMovimentoReduzido();
   const [etapa, setEtapa] = useState(0);
   useEffect(() => {
@@ -26,15 +28,17 @@ export default function TopoSites({ t, criar, whatsapp }: { t: SitesCopy["topo"]
   const d = t.demo;
 
   return (
-    <section className="relative overflow-hidden" aria-labelledby="titulo-principal">
+    <section id={secao ? "sites" : undefined} className="relative scroll-mt-20 overflow-hidden" aria-labelledby={secao ? "sites-titulo" : "titulo-principal"}>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(55%_55%_at_30%_0%,rgba(37,99,235,0.30),transparent_70%),radial-gradient(35%_45%_at_90%_35%,rgba(14,165,233,0.16),transparent_70%)]" aria-hidden="true" />
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
 
       {/* Abertura de antes: as IAs chegam voando e se encaixam com a Aura no meio. */}
-      <div className="relative mx-auto max-w-content px-5 pt-12 text-center sm:pt-16">
-        <TopoLeque />
-        <p className="fade-up topo-atraso-1 mx-auto mt-8 max-w-xl text-sm font-medium text-muted">{t.leque}</p>
-      </div>
+      {!secao && (
+        <div className="relative mx-auto max-w-content px-5 pt-12 text-center sm:pt-16">
+          <TopoLeque />
+          <p className="fade-up topo-atraso-1 mx-auto mt-8 max-w-xl text-sm font-medium text-muted">{t.leque}</p>
+        </div>
+      )}
       <div className="relative mx-auto grid max-w-content items-center gap-12 px-5 pb-10 pt-6 sm:pt-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:pb-12 lg:pt-20">
         <div className="max-w-xl">
           <a href={whatsapp} className="fade-up inline-flex items-center gap-2 rounded-full border border-[#25d366]/40 bg-[#25d366]/10 py-1 pl-1.5 pr-3 text-xs font-medium text-text transition-colors hover:bg-[#25d366]/20">
@@ -43,13 +47,13 @@ export default function TopoSites({ t, criar, whatsapp }: { t: SitesCopy["topo"]
             </span>
             {t.selo}
           </a>
-          <h1 id="titulo-principal" className="fade-up fade-up-1 mt-6 text-[2.5rem] font-semibold leading-[1.02] tracking-tightest sm:text-[3.6rem] lg:text-[4rem]">
+          <Titulo id={secao ? "sites-titulo" : "titulo-principal"} className="fade-up fade-up-1 mt-6 text-[2.5rem] font-semibold leading-[1.02] tracking-tightest sm:text-[3.6rem] lg:text-[4rem]">
             {t.titulo[0]}
             <br />
             <span className="text-gradient">{t.titulo[1]}</span>
-          </h1>
-          <p className="fade-up fade-up-2 mt-6 text-[17px] leading-relaxed text-muted sm:text-lg">{t.sub}</p>
-          <ul className="fade-up fade-up-2 mt-6 space-y-2.5">
+          </Titulo>
+          <p className={`fade-up fade-up-2 mt-6 text-[17px] leading-relaxed text-muted sm:text-lg ${secao ? "hidden sm:block" : ""}`}>{t.sub}</p>
+          <ul className={`fade-up fade-up-2 mt-6 space-y-2.5 ${secao ? "hidden sm:block" : ""}`}>
             {t.pontos.map((p) => (
               <li key={p} className="flex items-start gap-2.5 text-[15px] text-text">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-sky">

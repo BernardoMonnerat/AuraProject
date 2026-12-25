@@ -9,9 +9,9 @@ export type { Lang } from "./idiomas";
 
 const pt = {
   meta: {
-    title: "Aura: crie o site do seu negócio em minutos, até por áudio no WhatsApp",
+    title: "Aura: todas as melhores IAs numa assinatura só, com Pix",
     description:
-      "Conte do seu negócio por escrito ou num áudio no WhatsApp e receba um site completo em minutos, com preços, fotos, agenda, pedidos e botão de WhatsApp. Sem programador, grátis para começar. E ainda as melhores IAs (GPT, Claude, Gemini) numa assinatura, com Pix.",
+      "GPT, Claude, Gemini, Grok, Llama e Mistral integradas numa conversa só, por menos que o ChatGPT sozinho. A Aura escolhe a melhor IA para cada pedido e ainda cria imagens, vídeos e o site do seu negócio, até por áudio no WhatsApp. Grátis para começar, com Pix.",
     keywords: ["criar site", "site para pequeno negócio", "criar site com IA", "site pelo WhatsApp", "site para barbearia", "cardápio online", "IA", "inteligência artificial", "ChatGPT", "Claude", "Gemini", "comparar IAs", "várias IAs em um só lugar", "assinatura de IA com Pix", "IA em português"],
     ogAlt: "Aura: uma IA, todas as mentes",
     updated: "Atualizado em dezembro de 2026",
@@ -234,7 +234,7 @@ export type Copy = typeof pt;
 
 const en: Copy = {
   meta: {
-    title: "Aura: build your business website in minutes, even by WhatsApp voice note",
+    title: "Aura: all the world's best AIs in one subscription",
     description:
       "Tell Aura about your business in writing or in a WhatsApp voice note and get a complete website in minutes, with prices, photos, bookings, orders and a WhatsApp button. No developer, free to start. Plus the best AIs (GPT, Claude, Gemini) in one subscription.",
     keywords: ["website builder", "small business website", "AI website builder", "website by WhatsApp", "AI", "artificial intelligence", "ChatGPT", "Claude", "Gemini", "compare AI models", "all AI models in one place", "AI aggregator"],
