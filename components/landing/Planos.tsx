@@ -7,6 +7,7 @@
  */
 import { destacar } from "@/components/ui/Destaque";
 import ComparaPreco from "./ComparaPreco";
+import { PlanosCodeSo, PlanosEmpresasSo, PlanosStudioSo } from "./PlanosProdutos";
 import { idioma } from "@/lib/idiomas";
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -24,6 +25,8 @@ const Checkout = dynamic(() => import("@/components/landing/Checkout"), { ssr: f
 
 export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: Copy["checkout"]; calc: Copy["calc"]; lang: Lang }) {
   const [ciclo, setCiclo] = useState<Ciclo>("mensal");
+  // 2.16.0: planos separados por produto (Aura, Studio, Code, Empresas). A aba "aura" é a de sempre.
+  const [produto, setProduto] = useState<"aura" | "studio" | "code" | "empresas">("aura");
   const [aberto, setAberto] = useState<PlanoPago | null>(null);
   const chave = useRef<HTMLButtonElement>(null);
   const locale = idioma(lang).tag;
@@ -61,7 +64,23 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
           <p className="mx-auto max-w-xl text-lg text-muted">{t.body}</p>
         </div>
 
-        <div className="mb-12 flex justify-center">
+        <div role="tablist" aria-label={t.produtos.rotulo} className="mx-auto mb-6 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
+          {t.produtos.abas.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="tab"
+              aria-selected={produto === a.id}
+              onClick={() => setProduto(a.id as typeof produto)}
+              className={`rounded-2xl border px-3 py-2.5 text-center transition-colors ${produto === a.id ? "border-primary bg-primary/10 text-text shadow-glow" : "border-line bg-surface/60 text-muted hover:text-text"}`}
+            >
+              <span className="block text-[15px] font-semibold">{a.nome}</span>
+              <span className="block text-xs text-muted">{a.sub}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className={`mb-12 justify-center ${produto === "code" ? "hidden" : "flex"}`}>
           <div role="radiogroup" aria-label={t.kicker} className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/60 p-1">
             {(["mensal", "anual"] as Ciclo[]).map((c) => (
               <button
@@ -74,12 +93,16 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${ciclo === c ? "bg-primary text-white" : "text-muted hover:text-text"}`}
               >
                 {c === "mensal" ? t.monthly : t.yearly}
-                {c === "anual" && <span className={`ml-2 text-xs ${ciclo === c ? "text-blue-100" : "text-sky"}`}>{t.save}</span>}
+                {c === "anual" && produto === "aura" && <span className={`ml-2 text-xs ${ciclo === c ? "text-blue-100" : "text-sky"}`}>{t.save}</span>}
               </button>
             ))}
           </div>
         </div>
 
+        {produto === "studio" && <PlanosStudioSo t={t.produtos.studio} ciclo={ciclo} lang={lang} popular={t.popular} porMes={t.perMonth} />}
+        {produto === "code" && <PlanosCodeSo t={t.produtos.code} lang={lang} popular={t.popular} />}
+        {produto === "empresas" && <PlanosEmpresasSo t={t.produtos.empresas} ciclo={ciclo} lang={lang} porMes={`${t.perMonth} · ${t.perSeat}`} />}
+        {produto === "aura" && (
         <ul className="-mx-5 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-5 pb-6 pt-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:p-0">
           {t.tiers.map((tier, index) => {
             const pago = tier.id !== "free";
@@ -157,6 +180,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
             );
           })}
         </ul>
+        )}
 
         <p className="mt-8 flex items-center justify-center gap-2 text-sm text-muted">
           <ShieldCheck size={16} className="text-sky" aria-hidden="true" /> {t.guarantee}
@@ -168,7 +192,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
         )}
       </div>
 
-      <ComparaPreco itens={calc.items} precoAura={ciclo === "anual" ? PRECOS.pro.anualPorMes : PRECOS.pro.mensal} t={t.compara} nota={calc.note} lang={lang} />
+      {produto === "aura" && <ComparaPreco itens={calc.items} precoAura={ciclo === "anual" ? PRECOS.pro.anualPorMes : PRECOS.pro.mensal} t={t.compara} nota={calc.note} lang={lang} />}
 
       {aberto && <Checkout plano={aberto} cicloInicial={ciclo} t={tc} tp={t} calc={calc} lang={lang} onClose={() => setAberto(null)} />}
     </section>
