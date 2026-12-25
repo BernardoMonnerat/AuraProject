@@ -1639,6 +1639,28 @@
   "gruposTitulo": "Alles, was das Team braucht, an einem Ort",
   "grupos": [
    {
+    "id": "setores",
+    "titulo": "Firmenzentrale, Bereich für Bereich",
+    "itens": [
+     {
+      "titulo": "Für Ihre Art von Unternehmen",
+      "texto": "Franchise-Netz, Agentur, Handel, Dienstleistung oder Industrie: Aura schaltet die passenden Bereiche frei."
+     },
+     {
+      "titulo": "Lager, Vertrieb und Finanzen",
+      "texto": "Warnung bei knappem Bestand, Wareneingang per E-Rechnung (XML), Vertriebspipeline sowie offene Zahlungen und Forderungen."
+     },
+     {
+      "titulo": "Filialen im Netz und Agenturkunden",
+      "texto": "Ziel und Umsatz jeder Filiale, wobei jeder Franchisenehmer nur seine eigene sieht. Redaktionsplan und Freigaben pro Kunde."
+     },
+     {
+      "titulo": "Ein Assistent in jedem Bereich",
+      "texto": "Fragen Sie, was nachbestellt werden muss, wen Sie heute anrufen sollen oder wie das Ziel steht. Aura liest die Daten und rechnet."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Teamverwaltung",
     "itens": [
@@ -1718,7 +1740,8 @@
   "verApp": {
    "marketing": "Marketing-Zentrale ansehen",
    "tarefas": "Aufgabenboard ansehen",
-   "code": "Aura Code entdecken"
+   "code": "Aura Code entdecken",
+   "setores": "Firmenzentrale ansehen"
   },
   "planosTitulo": "Tarife für Unternehmen",
   "planosSub": "Preis pro Person. Je größer das Team, desto niedriger der Preis. Direkt hier mit Pix oder Karte kaufen.",

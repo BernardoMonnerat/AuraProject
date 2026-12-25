@@ -32,6 +32,16 @@ const pt = {
   gruposTitulo: "Tudo o que a equipe precisa, num lugar só",
   grupos: [
     {
+      id: "setores",
+      titulo: "Central da empresa, setor por setor",
+      itens: [
+        { titulo: "Feita para o seu tipo de empresa", texto: "Rede de franquias, agência, comércio, serviços ou indústria: a Aura liga os setores certos para cada uma." },
+        { titulo: "Estoque, vendas e financeiro", texto: "Alerta de produto acabando, entrada pela nota fiscal (XML), funil de clientes e contas a pagar e a receber." },
+        { titulo: "Unidades da rede e clientes da agência", texto: "Meta e faturamento de cada franquia, com o franqueado vendo só a unidade dele. Calendário e aprovação de peças por cliente." },
+        { titulo: "Um assistente em cada setor", texto: "Pergunte o que comprar, quem chamar hoje ou como está a meta. A Aura lê os dados do setor e faz as contas." },
+      ] as Item[],
+    },
+    {
       id: "gestao",
       titulo: "Gestão da equipe",
       itens: [
@@ -69,7 +79,7 @@ const pt = {
       ] as Item[],
     },
   ],
-  verApp: { marketing: "Ver a central de marketing", tarefas: "Ver o quadro de tarefas", code: "Conhecer o Aura Code" },
+  verApp: { setores: "Ver a central da empresa", marketing: "Ver a central de marketing", tarefas: "Ver o quadro de tarefas", code: "Conhecer o Aura Code" },
   planosTitulo: "Planos para empresas",
   planosSub: "Preço por pessoa. Quanto maior a equipe, menor o preço. Compre aqui mesmo, com Pix ou cartão.",
   mensal: "Mensal",
@@ -145,6 +155,16 @@ const en: typeof pt = {
   gruposTitulo: "Everything the team needs, in one place",
   grupos: [
     {
+      id: "setores",
+      titulo: "Company hub, team by team",
+      itens: [
+        { titulo: "Built for your kind of business", texto: "Franchise network, agency, retail, services or industry: Aura turns on the right areas for each one." },
+        { titulo: "Inventory, sales and finance", texto: "Low-stock alerts, stock-in from the invoice XML (NF-e), a sales pipeline and bills to pay and receive." },
+        { titulo: "Network units and agency clients", texto: "Target and revenue for each franchise, with each franchisee seeing only their own unit. Content calendar and approvals per client." },
+        { titulo: "An assistant in every area", texto: "Ask what to restock, who to call today or how the target is going. Aura reads that area's data and does the math." },
+      ] as Item[],
+    },
+    {
       id: "gestao",
       titulo: "Team management",
       itens: [
@@ -182,7 +202,7 @@ const en: typeof pt = {
       ],
     },
   ],
-  verApp: { marketing: "See the marketing hub", tarefas: "See the task board", code: "Explore Aura Code" },
+  verApp: { setores: "See the company hub", marketing: "See the marketing hub", tarefas: "See the task board", code: "Explore Aura Code" },
   planosTitulo: "Business plans",
   planosSub: "Price per person. The bigger the team, the lower the price. Buy right here with Pix or card.",
   mensal: "Monthly",

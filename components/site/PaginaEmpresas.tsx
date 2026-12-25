@@ -19,7 +19,7 @@ import { emailContato } from "@/lib/empresa";
 import { caminho } from "@/lib/rotas";
 import type { Lang } from "@/lib/idiomas";
 
-const ICONES = { gestao: Users, marketing: Megaphone, tarefas: ListChecks, sistemas: Code2 } as const;
+const ICONES = { setores: Building2, gestao: Users, marketing: Megaphone, tarefas: ListChecks, sistemas: Code2 } as const;
 
 /**
  * Página "Aura para Empresas". Ordem de venda: promessa → dores → o que a equipe ganha (com atalho para cada tela do app)
@@ -35,6 +35,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
     { nome: s.nome, caminho: aqui },
   ];
   const linkGrupo: Record<string, { href: string; rotulo: string } | undefined> = {
+    setores: { href: "/app/empresa", rotulo: s.verApp.setores },
     marketing: { href: "/app/marketing", rotulo: s.verApp.marketing },
     tarefas: { href: "/app/tarefas", rotulo: s.verApp.tarefas },
     sistemas: { href: caminho({ pagina: "code" }, lang), rotulo: s.verApp.code },

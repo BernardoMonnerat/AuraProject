@@ -4,7 +4,7 @@ import FotoComGorro from "@/components/natal/FotoComGorro";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
+import { Building2,
   Puzzle,
   Plus,
   Search,
@@ -222,6 +222,7 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
         {navItem("/app/imagens", idioma === "en" ? "Images" : "Imagens", ImageIcon, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/code", "Aura Code", Code2, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/marketing", "Marketing", Megaphone, idioma === "en" ? "New" : "Novo")}
+        {navItem("/app/empresa", idioma === "en" ? "Company hub" : "Central da empresa", Building2, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/tarefas", idioma === "en" ? "Tasks" : "Tarefas", ListChecks, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/plugins", idioma === "en" ? "Connectors & skills" : "Conectores e skills", Puzzle, idioma === "en" ? "New" : "Novo")}
         {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
