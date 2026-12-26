@@ -1,5 +1,6 @@
 "use client";
 
+import { converter, dinheiro, moedaDe, mostrar, temPix } from "@/lib/moedas";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, Copy, CreditCard, Loader2, QrCode, X, Zap } from "lucide-react";
@@ -183,7 +184,7 @@ function PainelCreditosCode({ lang, info, fechar, recarregar }: { lang: string; 
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ produto: "code", plano: pacote, metodo, nome, email, lang, tentativa: tentativa.current }),
+        body: JSON.stringify({ produto: "code", plano: pacote, metodo, nome, email, lang, moeda: moedaDe(lang), tentativa: tentativa.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j?.erro || t.erro);
@@ -247,11 +248,11 @@ function PainelCreditosCode({ lang, info, fechar, recarregar }: { lang: string; 
               <div key={p.id} className={cn("flex flex-col rounded-2xl border p-4", i === 1 ? "border-primary/50 bg-aura-soft" : "border-line bg-surface/40")}>
                 <p className="text-2xl font-semibold tabular-nums">{p.creditos}</p>
                 <p className="text-xs text-muted">{lang === "pt" ? "créditos" : "credits"}</p>
-                <p className="mt-3 text-lg font-medium">{reais(p.centavos, lang)}</p>
-                <p className="text-[11px] text-muted">{t.porCredito(reais(Math.round((p.centavos / p.creditos) * 100) / 100, lang))}</p>
+                <p className="mt-3 text-lg font-medium">{dinheiro(p.centavos, lang)}</p>
+                <p className="text-[11px] text-muted">{t.porCredito(mostrar(converter(p.centavos, moedaDe(lang)) / p.creditos, lang, moedaDe(lang) === "JPY" ? 1 : 3))}</p>
                 <p className="mt-2 text-xs">{t.sites(Math.floor(p.creditos / SITE_TOP))}</p>
                 <div className="mt-3 flex gap-1.5 pt-1">
-                  {(["pix", "cartao"] as const).map((m) => (
+                  {(temPix(lang) ? (["pix", "cartao"] as const) : (["cartao"] as const)).map((m) => (
                     <button
                       key={m}
                       type="button"

@@ -1,5 +1,6 @@
 import "server-only";
 import { CODIGOS, type Lang } from "../idiomas";
+import { textosNaMoeda } from "../moedas-textos";
 import L_es from "./es.json";
 import L_fr from "./fr.json";
 import L_de from "./de.json";
@@ -48,7 +49,9 @@ export function mesclar<T>(baseEn: T, extra: unknown): T {
 export function traduzir<T>(bloco: string, textos: { pt: T; en: T }): Record<Lang, T> {
   const out = {} as Record<Lang, T>;
   for (const c of CODIGOS) {
-    out[c] = c === "pt" ? textos.pt : c === "en" ? textos.en : mesclar(textos.en, (DICIONARIOS[c] as Record<string, Qualquer> | undefined)?.[bloco]);
+    const t = c === "pt" ? textos.pt : c === "en" ? textos.en : mesclar(textos.en, (DICIONARIOS[c] as Record<string, Qualquer> | undefined)?.[bloco]);
+    // Preços e "em reais / Pix" na moeda do idioma (lib/moedas-textos.ts). O português fica como está.
+    out[c] = textosNaMoeda(bloco, c, t);
   }
   return out;
 }

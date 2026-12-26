@@ -5,6 +5,7 @@
  * A aba "Aura" (chat com todas as IAs) continua em Planos.tsx. Só preços que já existem no código:
  * PLANOS_STUDIO e PACOTE_STUDIO (lib/studio.ts), PACOTES_CODE e PRECO_EMPRESA (lib/precos.ts).
  */
+import { converter, dinheiro, moedaDe, mostrar } from "@/lib/moedas";
 import { useState } from "react";
 import { Check, Package, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -55,13 +56,15 @@ export function PlanosStudioSo({ t, ciclo, lang, popular, porMes }: { t: P["stud
       <Cabeca titulo={t.titulo} sub={t.sub} />
       <ul className={`${LISTA} md:grid-cols-4`}>
         {PLANOS_STUDIO.map((p) => {
-          const porMesCentavos = ciclo === "anual" ? Math.round((p.centavos * MESES_PAGOS_NO_ANUAL) / 12) : p.centavos;
+          // Na moeda do idioma (lib/moedas.ts): o anual por mês é o total do ano ÷ 12, como cobrado.
+          const mensalMin = converter(p.centavos, moedaDe(lang));
+          const porMesMin = ciclo === "anual" ? Math.round((mensalMin * MESES_PAGOS_NO_ANUAL) / 12) : mensalMin;
           return (
             <Cartao key={p.id} destaque={p.destaque} selo={popular}>
               <h3 className="text-base font-semibold text-muted">{p.nome}</h3>
               <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-                {ciclo === "anual" && <s className="mr-1 text-lg font-medium text-muted decoration-[#f87171] decoration-2">{reais(p.centavos, lang)}</s>}
-                <span className="text-4xl font-semibold tracking-tight">{reais(porMesCentavos, lang)}</span>
+                {ciclo === "anual" && <s className="mr-1 text-lg font-medium text-muted decoration-[#f87171] decoration-2">{mostrar(mensalMin, lang)}</s>}
+                <span className="text-4xl font-semibold tracking-tight">{mostrar(porMesMin, lang)}</span>
                 <span className="text-sm text-muted">{porMes}</span>
               </p>
               <p className="mt-1 h-5 text-xs text-muted">{ciclo === "anual" ? t.anualNota : ""}</p>
@@ -79,7 +82,7 @@ export function PlanosStudioSo({ t, ciclo, lang, popular, porMes }: { t: P["stud
             <Package size={16} className="text-sky" aria-hidden="true" /> {t.pacote}
           </h3>
           <p className="mt-4">
-            <span className="text-4xl font-semibold tracking-tight">{reais(PACOTE_STUDIO.centavos, lang)}</span>
+            <span className="text-4xl font-semibold tracking-tight">{dinheiro(PACOTE_STUDIO.centavos, lang)}</span>
           </p>
           <p className="mt-1 h-5 text-xs text-muted">{t.unico}</p>
           <p className="mt-2 text-sm font-semibold text-primary">{f(t.pacoteSub, { n: PACOTE_STUDIO.creditos })}</p>
@@ -104,7 +107,7 @@ export function PlanosCodeSo({ t, lang, popular }: { t: P["code"]; lang: Lang; p
         <Cartao>
           <h3 className="text-base font-semibold text-muted">{t.gratis}</h3>
           <p className="mt-4">
-            <span className="text-4xl font-semibold tracking-tight">{reais(0, lang)}</span>
+            <span className="text-4xl font-semibold tracking-tight">{dinheiro(0, lang)}</span>
           </p>
           <Itens itens={t.gratisItens} />
           <hr className="my-6 border-line" />
@@ -116,7 +119,7 @@ export function PlanosCodeSo({ t, lang, popular }: { t: P["code"]; lang: Lang; p
           <Cartao key={p.id} destaque={i === 1} selo={popular}>
             <h3 className="text-base font-semibold text-muted">{f(t.pacote, { n: p.creditos.toLocaleString(lang === "pt" ? "pt-BR" : "en-US") })}</h3>
             <p className="mt-4">
-              <span className="text-4xl font-semibold tracking-tight">{reais(p.centavos, lang)}</span>
+              <span className="text-4xl font-semibold tracking-tight">{dinheiro(p.centavos, lang)}</span>
             </p>
             <p className="mt-2 text-sm text-muted">{t.pacoteSub}</p>
             <div className="flex-1" />
@@ -139,8 +142,8 @@ export function PlanosEmpresasSo({ t, ciclo, lang, porMes }: { t: P["empresas"];
       <Cabeca titulo={t.titulo} sub={t.sub} />
       <div className="mx-auto max-w-lg rounded-2xl border-2 border-primary bg-surface p-7 text-left shadow-glow">
         <p className="flex flex-wrap items-baseline gap-x-1.5">
-          {ciclo === "anual" && <s className="mr-1 text-lg font-medium text-muted decoration-[#f87171] decoration-2">{reais(PRECO_EMPRESA.mensal, lang)}</s>}
-          <span className="text-5xl font-semibold tracking-tight">{reais(preco, lang)}</span>
+          {ciclo === "anual" && <s className="mr-1 text-lg font-medium text-muted decoration-[#f87171] decoration-2">{dinheiro(PRECO_EMPRESA.mensal, lang)}</s>}
+          <span className="text-5xl font-semibold tracking-tight">{dinheiro(preco, lang)}</span>
           <span className="text-sm text-muted">{porMes}</span>
         </p>
         <p className="mt-1 text-sm text-muted">{f(t.porPessoa, { min: EMPRESA_MIN_ASSENTOS })}</p>

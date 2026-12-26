@@ -1,4 +1,5 @@
 import { Code2 } from "lucide-react";
+import { converter, moedaDe, valorCheio } from "@/lib/moedas";
 import { PRECOS } from "@/lib/precos";
 import ProviderMark from "@/components/ui/ProviderMark";
 import { idioma } from "@/lib/idiomas";
@@ -7,7 +8,7 @@ import { VITRINE } from "@/lib/vitrine-copy";
 import { CONSTELLATION } from "@/lib/providers";
 
 const PROVEDOR: Record<string, string> = { gpt: "openai", claude: "anthropic", gemini: "google", grok: "xai" };
-const brl = (v: number, lang: Lang) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const brl = (v: number, lang: Lang) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: moedaDe(lang), maximumFractionDigits: 0 });
 
 /** "Economize": as assinaturas separadas riscadas, lado a lado com a Aura Pro e todas as IAs dentro dela. */
 export default function Economize({ lang }: { lang: Lang }) {
@@ -15,7 +16,9 @@ export default function Economize({ lang }: { lang: Lang }) {
   const itens = COPY[lang].calc.items;
   const total = itens.reduce((s, i) => s + i.price, 0);
   // Economia no ano contra o Pro mensal, arredondada para baixo na centena ("mais de R$ 6.300").
-  const porAno = Math.floor(((total - PRECOS.pro.mensal / 100) * 12) / 100) * 100;
+  const m = moedaDe(lang);
+  const degrau = m === "JPY" ? 10000 : m === "MXN" || m === "CNY" ? 1000 : 100;
+  const porAno = Math.floor(((total - valorCheio(converter(PRECOS.pro.mensal, m), m)) * 12) / degrau) * degrau;
   const titulo1 = t.titulo[1].replace("{valor}", brl(porAno, lang));
   return (
     <section className="relative px-5 py-20 sm:py-28" aria-labelledby="economize-titulo">

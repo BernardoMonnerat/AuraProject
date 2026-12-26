@@ -5,6 +5,7 @@
  * Base: "Pricing" (Prism UI, licença MIT) do 21st.dev: cartões animados, chave mensal/anual com confete
  * e preço animado (NumberFlow). Adaptado para reais, tons de azul, dois temas e checkout dentro do site.
  */
+import { CASAS, converter, dinheiro, moedaDe, mostrar, valorCheio } from "@/lib/moedas";
 import { destacar } from "@/components/ui/Destaque";
 import ComparaPreco from "./ComparaPreco";
 import { PlanosCodeSo, PlanosEmpresasSo, PlanosStudioSo } from "./PlanosProdutos";
@@ -14,7 +15,7 @@ import { motion } from "motion/react";
 import NumberFlow from "@number-flow/react";
 import { Check, ShieldCheck, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { PRECOS, reais, valorCobrado, type Ciclo, type PlanoPago } from "@/lib/precos";
+import { PRECOS, reais, valorCobrado, valorNaMoeda, type Ciclo, type PlanoPago } from "@/lib/precos";
 import type { Copy, Lang } from "@/lib/landing-copy";
 import dynamic from "next/dynamic";
 
@@ -29,7 +30,9 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
   const chave = useRef<HTMLButtonElement>(null);
   const locale = idioma(lang).tag;
   // Âncora de preço real (nada de "preço antigo" inventado): quanto custariam as assinaturas separadas da calculadora.
-  const separado = calc.items.reduce((soma, i) => soma + i.price, 0) * 100;
+  // Tudo na moeda do idioma (lib/moedas.ts), na menor unidade dela.
+  const moeda = moedaDe(lang);
+  const separado = Math.round(calc.items.reduce((soma, i) => soma + i.price, 0) * 10 ** CASAS[moeda]);
 
   function trocarCiclo(novo: Ciclo) {
     setCiclo(novo);
@@ -104,7 +107,8 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
             const pago = tier.id !== "free";
             const popular = tier.id === "pro";
             const plano = tier.id as PlanoPago;
-            const preco = pago ? (ciclo === "mensal" ? PRECOS[plano].mensal : PRECOS[plano].anualPorMes) / 100 : 0;
+            const precoMin = pago ? converter(ciclo === "mensal" ? PRECOS[plano].mensal : PRECOS[plano].anualPorMes, moeda) : 0;
+            const preco = valorCheio(precoMin, moeda);
             return (
               <motion.li
                 key={tier.id}
@@ -125,10 +129,10 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 {pago ? (
                   <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
                     <span className="text-muted">
-                      <s className="decoration-[#f87171] decoration-2">{reais(separado, lang)}</s> {t.separado}
+                      <s className="decoration-[#f87171] decoration-2">{mostrar(separado, lang)}</s> {t.separado}
                     </span>
                     <span className="rounded-full bg-[#16a34a]/15 px-2 py-0.5 font-semibold text-[#166534] dark:text-[#4ade80]">
-                      {t.economiza.replace("{valor}", reais(separado - preco * 100, lang))}
+                      {t.economiza.replace("{valor}", mostrar(separado - precoMin, lang))}
                     </span>
                   </div>
                 ) : (
@@ -136,10 +140,10 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                 )}
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
                   {pago && ciclo === "anual" && (
-                    <s className="mr-1 text-xl font-medium text-muted decoration-[#f87171] decoration-2">{reais(PRECOS[plano].mensal, lang)}</s>
+                    <s className="mr-1 text-xl font-medium text-muted decoration-[#f87171] decoration-2">{dinheiro(PRECOS[plano].mensal, lang)}</s>
                   )}
                   <span className="text-5xl font-semibold tracking-tight text-text">
-                    <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: "BRL", minimumFractionDigits: pago ? 2 : 0 }} />
+                    <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: moeda, minimumFractionDigits: pago ? CASAS[moeda] : 0, maximumFractionDigits: CASAS[moeda] }} />
                   </span>
                   <span className="text-sm font-medium text-muted">
                     {t.perMonth}
@@ -147,7 +151,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                   </span>
                 </div>
                 <p className="mt-1 h-5 text-xs text-muted">
-                  {pago && (ciclo === "mensal" ? t.billedMonthly : `${reais(valorCobrado(plano, "anual"), lang)} ${t.billedYearly}`)}
+                  {pago && (ciclo === "mensal" ? t.billedMonthly : `${mostrar(valorNaMoeda(plano, "anual", 1, moeda), lang)} ${t.billedYearly}`)}
                 </p>
 
                 <ul className="mt-6 flex flex-1 flex-col gap-2.5 text-sm">

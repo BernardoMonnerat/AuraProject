@@ -7,6 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { pacoteCode, type Ciclo, type PacoteCodeId, type PlanoPago } from "./precos";
 import { isPlanoStudio, type PlanoStudioId } from "./studio";
 import { enderecoServico } from "./simulacao";
+import { cancelarAssinaturaStripe, ehAssinaturaStripe } from "./stripe";
 
 // Na simulação local (lib/simulacao.ts), AURA_SIM_MERCADOPAGO_URL troca a base pela imitação.
 const API = () => enderecoServico("AURA_SIM_MERCADOPAGO_URL", "https://api.mercadopago.com");
@@ -60,7 +61,8 @@ export function lerReferencia(ref: unknown): Referencia | null {
 }
 
 export type PagamentoMp = {
-  id: number;
+  /** Número no Mercado Pago; "pi_..." na Stripe (lib/stripe.ts). */
+  id: number | string;
   /** approved, pending, rejected, cancelled, refunded (estornado), charged_back (contestado no cartão), in_mediation... */
   status: string;
   transaction_amount: number;
@@ -71,6 +73,11 @@ export type PagamentoMp = {
   /** "recurring_payment" nas cobranças de uma assinatura no cartão (preapproval); o vencimento delas segue a próxima cobrança. */
   operation_type?: string;
   point_of_interaction?: { transaction_data?: { qr_code?: string; qr_code_base64?: string } };
+  /** Moeda do valor. Sem ela, real (Mercado Pago). Outra moeda: pagamento internacional (lib/stripe.ts). */
+  currency_id?: string;
+  provedor?: "mercadopago" | "stripe";
+  /** Assinatura da Stripe ("sub_...") que gerou a cobrança: renovação e cancelamento passam por ela. */
+  assinatura_externa?: string | null;
 };
 
 /** O Pix vale de 30 a 35 minutos: hora redonda de 5 em 5, para o mesmo pedido repetido ter exatamente o mesmo conteúdo. */
@@ -152,6 +159,7 @@ export function buscarCobrancaAssinatura(id: string) {
  * Já cancelada ou inexistente no MP: não faz nada. Qualquer outra falha lança erro (quem chama decide o que fazer).
  */
 export async function cancelarAssinatura(id: string): Promise<void> {
+  if (ehAssinaturaStripe(id)) return cancelarAssinaturaStripe(id);
   let atual: AssinaturaMp;
   try {
     atual = await buscarAssinatura(id);

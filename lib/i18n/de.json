@@ -392,14 +392,14 @@
    "pix": "Pix",
    "card": "Karte",
    "pixHint": "Sofortige Freigabe. Öffne deine Banking-App und scanne den Code.",
-   "cardHint": "Automatische monatliche (oder jährliche) Abrechnung. Du wirst zur sicheren Seite von Mercado Pago weitergeleitet und kommst danach hierher zurück.",
+   "cardHint": "Automatische monatliche (oder jährliche) Abbuchung in deiner Währung. Du gehst auf die sichere Seite von Stripe und kommst danach hierher zurück.",
    "genPix": "Pix erzeugen",
    "payCard": "Per Karte zahlen",
    "copy": "Pix-Code kopieren",
    "copied": "Code kopiert!",
    "waiting": "Warte auf die Zahlung…",
-   "secure": "Zahlungen werden von Mercado Pago abgewickelt. Aura sieht oder speichert deine Kartendaten nie.",
-   "demo": "Demo-Modus: Es wird nichts abgebucht. Echte Zahlungen werden aktiv, sobald der Mercado-Pago-Schlüssel konfiguriert ist.",
+   "secure": "Zahlungen werden von Stripe abgewickelt. Aura sieht und speichert deine Kartendaten nie.",
+   "demo": "Demo-Modus: Es wird nichts berechnet. Echte Zahlungen werden aktiviert, sobald der Stripe-Schlüssel eingerichtet ist.",
    "simulate": "Genehmigte Zahlung simulieren",
    "successTitle": "Fertig, dein Abo ist aktiv!",
    "successBody": "Wir haben dir den Beleg per E-Mail geschickt. Alle Funktionen deines Tarifs sind einsatzbereit.",
@@ -688,8 +688,8 @@
      "texto": "Lade deine Unterhaltungen herunter oder lösche dein Konto und deine Daten mit einem Klick, wann immer du willst."
     },
     {
-     "titulo": "Zahlungen über Mercado Pago",
-     "texto": "Pix oder Karte, abgewickelt von Mercado Pago, in Real. Aura speichert nie deine Kartennummer."
+     "titulo": "Zahlungen über Stripe",
+     "texto": "Karte wird von Stripe abgewickelt, in deiner Währung. Aura speichert deine Kartennummer nie."
     }
    ]
   }

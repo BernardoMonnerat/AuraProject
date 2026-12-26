@@ -82,7 +82,7 @@
   "Analysis": "分析",
   "Code": "コード",
   "renews on the 1st": "毎月1日にリセット",
-  "reais this month": "今月のレアル",
+  "saved this month, in your currency": "今月の節約額（現地通貨）",
   "thinking…": "考え中…",
   "Replay": "もう一度見る",
   "Build yours": "自社用に組み立てる",
@@ -204,7 +204,7 @@
   "Today": "今",
   "With Aura": "Aura なら",
   "One subscription for the team, and Aura picks the right AI for each request.": "チームでひとつのサブスク。Aura が依頼ごとに最適な AI を選びます。",
-  "One payment in local currency, by Pix or the company card.": "現地通貨で一括払い。Pix でも会社のカードでも。",
+  "One payment in your currency, on the company card.": "現地通貨でまとめて1回、会社のカードで支払い。",
   "The X-ray shows the AI and the cost of each answer, and managers see usage in the dashboard.": "X線ビューで各回答の AI とコストがわかり、管理者はダッシュボードで利用状況を確認できます。",
   "Purchasing": "購買",
   "AI picked": "選ばれた AI",
@@ -494,6 +494,6 @@
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "アフィリエイトリンクであることを明記してください。スパム、虚偽の約束、Aura へのなりすまし、Aura の名前を使った広告はアカウント停止になります。",
   "The transfer is made only by Pix, so you need a Pix key.": "送金は Pix のみのため、Pix キーが必要です。"
  },
-  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "報酬の受け取り方を選べます：プランの支払いごとに {pct}%（すでに割引がある {n} 人以上のチームは {emp}%）、または新規登録者ごとの固定額（Pro は {cpa}、Business は 1 人あたり {cpab}）。リンクとクーポンは同じようにカウントされます。",
-  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "広告であることを明記してください（#PR または「紹介リンク」）。Aura が実際にできることを伝え、収入を約束しないでください。スパム、Aura へのなりすまし、許可なく Aura の名前を使った有料広告はアカウント停止と報酬の取り消しの対象です。"
+ "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "報酬の受け取り方を選べます：プランの支払いごとに {pct}%（すでに割引がある {n} 人以上のチームは {emp}%）、または新規登録者ごとの固定額（Pro は {cpa}、Business は 1 人あたり {cpab}）。リンクとクーポンは同じようにカウントされます。",
+ "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "広告であることを明記してください（#PR または「紹介リンク」）。Aura が実際にできることを伝え、収入を約束しないでください。スパム、Aura へのなりすまし、許可なく Aura の名前を使った有料広告はアカウント停止と報酬の取り消しの対象です。"
 }

@@ -5,6 +5,7 @@ import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { CODE_SITE } from "@/lib/code-site-texto";
 import { CREDITOS_PLANO, PACOTE, PACOTES_CODE, PRECOS, reais } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
+import { converter, formatarMoeda } from "@/lib/moedas";
 import { COMISSAO } from "@/lib/afiliados";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
@@ -43,6 +44,7 @@ export function GET() {
     `- Pro: ${reais(PRECOS.pro.mensal)} por mês, ou ${reais(PRECOS.pro.anualPorMes)} por mês no plano anual. Cerca de 400 mensagens por mês no Aura Auto (530 no plano mensal) e 1.300 no total, Aura Code e ${CREDITOS_PLANO.pro} créditos do Studio por mês.`,
     `- Business: ${reais(PRECOS.business.mensal)} por pessoa por mês, ou ${reais(PRECOS.business.anualPorMes)} no anual. Mais uso que o Pro, painel da equipe, Aura Code com servidor e ${CREDITOS_PLANO.business} créditos do Studio por pessoa, por mês.`,
     "- Pagamento com Pix ou cartão, dentro do site. Garantia de 7 dias.",
+    `- Fora do Brasil, o preço aparece na moeda do idioma do site e o pagamento é no cartão (Stripe). Pro por mês: ${(["USD", "EUR", "MXN", "JPY", "CNY", "SAR"] as const).map((m) => formatarMoeda(converter(PRECOS.pro.mensal, m), m, "en")).join(", ")}.`,
     `- Programa de afiliados: ${COMISSAO.pct}% de cada pagamento do plano por até ${COMISSAO.meses} meses por cliente, por Pix (${b}/afiliados).`,
     "",
     "## Aura Code (sites e sistemas pela conversa)",

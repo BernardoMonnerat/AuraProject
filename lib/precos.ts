@@ -1,4 +1,5 @@
 import { IDIOMAS } from "./idiomas";
+import { converter, type Moeda } from "./moedas";
 /**
  * Preços dos planos, em centavos de real. Fonte única: site, checkout e servidor usam este arquivo.
  * Para mudar um preço, mude só aqui. O servidor nunca aceita o valor vindo do navegador.
@@ -66,6 +67,15 @@ export function valorCobrado(plano: PlanoPago, ciclo: Ciclo, assentos = 1): numb
   const n = plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1;
   const unidade = precoPorPessoa(plano, ciclo, n) * (ciclo === "anual" ? 12 : 1);
   return unidade * n;
+}
+
+/**
+ * O mesmo valorCobrado na moeda de fora (lib/moedas.ts), na menor unidade dela: preço por pessoa convertido × meses × lugares.
+ * Em real é igual a valorCobrado.
+ */
+export function valorNaMoeda(plano: PlanoPago, ciclo: Ciclo, assentos: number, moeda: Moeda): number {
+  const n = plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1;
+  return converter(precoPorPessoa(plano, ciclo, n), moeda) * (ciclo === "anual" ? 12 : 1) * n;
 }
 
 /** Valor em reais escrito do jeito de cada idioma (lib/idiomas.ts): "R$ 79,90", "R$79.90", "79,90 R$"… */

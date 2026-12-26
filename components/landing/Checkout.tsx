@@ -1,12 +1,13 @@
 "use client";
 
+import { dinheiro, moedaDe, mostrar, temPix } from "@/lib/moedas";
 import ComparaPreco from "./ComparaPreco";
 import { useEffect, useRef, useState } from "react";
 import { useTr } from "@/components/site/Frases";
 import { ArrowLeft, Check, CheckCircle2, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
-import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, type Ciclo, type PlanoPago, EMPRESA_MIN_ASSENTOS, precoPorPessoa } from "@/lib/precos";
+import { PRECOS, GARANTIA_DIAS, MAX_ASSENTOS, reais, valorCobrado, valorNaMoeda, type Ciclo, type PlanoPago, EMPRESA_MIN_ASSENTOS, precoPorPessoa } from "@/lib/precos";
 import { Minus, Plus } from "lucide-react";
 import type { Copy, Lang } from "@/lib/landing-copy";
 
@@ -49,7 +50,7 @@ export default function Checkout({
   const [email, setEmail] = useState("");
   // Cupom de quem indicou (programa de afiliados): opcional, só atribui a venda, não dá desconto.
   const [cupom, setCupom] = useState("");
-  const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
+  const [metodo, setMetodo] = useState<"pix" | "cartao">(temPix(lang) ? "pix" : "cartao");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [demo, setDemo] = useState(false);
@@ -61,7 +62,7 @@ export default function Checkout({
   const tentativa = useRef("");
 
   const tier = tp.tiers.find((x) => x.id === plano)!;
-  const total = reais(valorCobrado(plano, ciclo, assentos), lang);
+  const total = mostrar(valorNaMoeda(plano, ciclo, assentos, moedaDe(lang)), lang);
 
   // Fecha no Esc, trava a rolagem do fundo e põe o foco no modal.
   useEffect(() => {
@@ -109,7 +110,7 @@ export default function Checkout({
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, tentativa: tentativa.current, ...(plano === "business" ? { assentos } : {}), ...(cupom ? { cupom } : {}) }),
+        body: JSON.stringify({ plano, ciclo, metodo, nome: nome.trim(), email: email.trim(), lang, moeda: moedaDe(lang), tentativa: tentativa.current, ...(plano === "business" ? { assentos } : {}), ...(cupom ? { cupom } : {}) }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) {
@@ -223,11 +224,11 @@ export default function Checkout({
               <p className={`mt-2 text-xs ${assentos >= EMPRESA_MIN_ASSENTOS ? "font-medium text-emerald-600 dark:text-emerald-400" : "text-muted"}`}>
                 {assentos >= EMPRESA_MIN_ASSENTOS
                   ? lang !== "pt"
-                    ? trd.f("Business price for {0}+ people: {1} per person a month", EMPRESA_MIN_ASSENTOS, reais(precoPorPessoa(plano, ciclo, assentos), lang))
-                    : `Preço Empresa (${EMPRESA_MIN_ASSENTOS} pessoas ou mais): ${reais(precoPorPessoa(plano, ciclo, assentos), lang)} por pessoa ao mês`
+                    ? trd.f("Business price for {0}+ people: {1} per person a month", EMPRESA_MIN_ASSENTOS, dinheiro(precoPorPessoa(plano, ciclo, assentos), lang))
+                    : `Preço Empresa (${EMPRESA_MIN_ASSENTOS} pessoas ou mais): ${dinheiro(precoPorPessoa(plano, ciclo, assentos), lang)} por pessoa ao mês`
                   : lang !== "pt"
-                    ? trd.f("From {0} people, the price per person drops to {1}", EMPRESA_MIN_ASSENTOS, reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang))
-                    : `A partir de ${EMPRESA_MIN_ASSENTOS} pessoas, o preço por pessoa cai para ${reais(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang)}`}
+                    ? trd.f("From {0} people, the price per person drops to {1}", EMPRESA_MIN_ASSENTOS, dinheiro(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang))
+                    : `A partir de ${EMPRESA_MIN_ASSENTOS} pessoas, o preço por pessoa cai para ${dinheiro(precoPorPessoa(plano, ciclo, EMPRESA_MIN_ASSENTOS), lang)}`}
               </p>
             )}
             <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
@@ -296,13 +297,13 @@ export default function Checkout({
               </div>
             ) : !pix ? (
               <>
-                <div role="radiogroup" className="grid grid-cols-2 gap-2">
+                <div role="radiogroup" className={`grid gap-2 ${temPix(lang) ? "grid-cols-2" : "grid-cols-1"}`}>
                   {(
                     [
                       ["pix", t.pix, QrCode],
                       ["cartao", t.card, CreditCard],
                     ] as const
-                  ).map(([id, label, Icone]) => (
+                  ).filter(([id]) => id !== "pix" || temPix(lang)).map(([id, label, Icone]) => (
                     <button
                       key={id}
                       type="button"

@@ -5,12 +5,14 @@ import { log } from "@/lib/log";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, bodyTooLarge, clientIp, jsonComLimite } from "@/lib/security";
 import { isRecord, str, rejectUnknownKeys, ValidationError } from "@/lib/validate";
-import { isCiclo, isPlanoPago, valorCobrado, PACOTE, MAX_ASSENTOS, pacoteCode } from "@/lib/precos";
+import { isCiclo, isPlanoPago, valorCobrado, valorNaMoeda, PACOTE, MAX_ASSENTOS, pacoteCode } from "@/lib/precos";
+import { converter, isMoeda, type Moeda } from "@/lib/moedas";
+import { assinaturaStripeAtiva, chaveStripe, criarSessao, ehAssinaturaStripe } from "@/lib/stripe";
 import { planoDaConta } from "@/lib/plano-conta";
 import { criarAssinaturaCartao, criarPix, criarPreferenciaCartao, referencia, tokenMp, vencimentoPix } from "@/lib/mercadopago";
 import { siteUrl } from "@/lib/seo";
 import { aparelhoDe, ligarAoAfiliado } from "@/lib/afiliados-servidor";
-import { COMBO_STUDIO, PACOTE_STUDIO, VENDE_PLANOS_STUDIO, planoStudio, precoStudio } from "@/lib/studio";
+import { COMBO_STUDIO, PACOTE_STUDIO, VENDE_PLANOS_STUDIO, planoStudio, precoStudio, precoStudioNaMoeda } from "@/lib/studio";
 import { assinaturaVale } from "@/lib/plans";
 
 export const runtime = "nodejs";
@@ -27,6 +29,7 @@ type Alvo = { chat?: { plano: "pro" | "business"; assentos: number }; studio?: s
  */
 async function cartaoAtivo(admin: NonNullable<ReturnType<typeof createAdminClient>>, id: string | null | undefined): Promise<boolean> {
   if (!id) return false;
+  if (ehAssinaturaStripe(id)) return assinaturaStripeAtiva(id); // compra em outra moeda (lib/stripe.ts)
   const { data } = await admin.from("assinaturas_mp").select("status").eq("preapproval_id", id).maybeSingle();
   return data?.status === "authorized";
 }
@@ -69,7 +72,7 @@ async function conflitoDePlano(userId: string, alvo: Alvo, en: boolean): Promise
 export const dynamic = "force-dynamic";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto", "tentativa", "cupom"] as const;
+const CHAVES = ["plano", "ciclo", "metodo", "nome", "email", "lang", "assentos", "produto", "tentativa", "cupom", "moeda"] as const;
 
 /**
  * Chave que impede cobrança em dobro no Mercado Pago: o mesmo toque repetido (clique duplo, conexão que caiu e tentou de
@@ -129,7 +132,30 @@ export async function POST(req: Request) {
     if (!EMAIL.test(email)) return resp({ erro: "E-mail inválido." }, 400);
     const vence = vencimentoPix();
     const chaveDe = (ref: string, centavos: number) => chaveUnica(raw.tentativa, vence.getTime(), ref, centavos, String(raw.metodo), email);
-    const metodoOk = raw.metodo === "pix" || raw.metodo === "cartao";
+    // Compra em outra moeda (lib/moedas.ts): só cartão, pela página de pagamento da Stripe, no valor daquela moeda.
+    const fora = raw.metodo === "internacional" || (isMoeda(raw.moeda) && raw.moeda !== "BRL");
+    if (fora && (!isMoeda(raw.moeda) || raw.moeda === "BRL")) return resp({ erro: "Moeda inválida." }, 400);
+    const moeda = (fora ? raw.moeda : "BRL") as Moeda;
+    const metodoOk = raw.metodo === "pix" || raw.metodo === "cartao" || fora;
+    const semChave = () => (fora ? !chaveStripe() : !tokenMp());
+    const demoFora = (valor: number, codigo: string) => resp({ modo: "demo", valor, moeda, copiaECola: `DEMONSTRACAO-AURA-${codigo}-${moeda}-SEM-COBRANCA` });
+    /** Abre a página da Stripe e devolve o endereço dela (o navegador vai para lá, como no cartão do Mercado Pago). */
+    const cobrarFora = async (o: { valor: number; titulo: string; ref: string; volta: string; intervalo?: "month" | "year" }) => {
+      const base = siteUrl();
+      const s = await criarSessao({
+        valor: o.valor,
+        moeda: moeda as Exclude<Moeda, "BRL">,
+        titulo: o.titulo,
+        email,
+        ref: o.ref,
+        voltaUrl: `${base}${o.volta}`,
+        cancelaUrl: `${base}${o.volta.split("?")[0]}`,
+        intervalo: o.intervalo,
+        chave: chaveDe(o.ref, o.valor),
+      });
+      log.info("checkout_internacional_criado", { ref: o.ref.split("|").slice(1).join("|"), moeda, sessao: s.id });
+      return resp({ modo: "real", tipo: "cartao", url: s.url });
+    };
 
     // ---------- Aura Studio: plano do Studio (mensal ou anual), pacote avulso ou combinado Pro + Studio (qualquer conta) ----------
     if (raw.produto === "studio") {
@@ -142,15 +168,17 @@ export async function POST(req: Request) {
       if (!ps && !combo && raw.plano !== PACOTE_STUDIO.id) return resp({ erro: "Plano inválido." }, 400);
       const ciclo: "mensal" | "anual" = ps && raw.ciclo === "anual" ? "anual" : "mensal";
       const valor = combo ? COMBO_STUDIO.centavos : ps ? precoStudio(ps, ciclo) : PACOTE_STUDIO.centavos;
+      const valorFora = combo ? converter(COMBO_STUDIO.centavos, moeda) : ps ? precoStudioNaMoeda(ps, ciclo, moeda) : converter(PACOTE_STUDIO.centavos, moeda);
       const id = combo ? COMBO_STUDIO.id : (ps?.id ?? PACOTE_STUDIO.id);
-      if (!tokenMp()) return resp({ modo: "demo", valor, copiaECola: `DEMONSTRACAO-AURA-${id.toUpperCase()}-${ciclo.toUpperCase()}-SEM-COBRANCA` });
+      if (fora && semChave()) return demoFora(valorFora, id.toUpperCase());
+      if (!fora && semChave()) return resp({ modo: "demo", valor, copiaECola: `DEMONSTRACAO-AURA-${id.toUpperCase()}-${ciclo.toUpperCase()}-SEM-COBRANCA` });
       const sb = await createClient();
       const {
         data: { user: u },
       } = await sb.auth.getUser();
       if (!u) return resp({ precisaLogin: true }, 401);
       if (combo || ps) {
-        const conflito = await conflitoDePlano(u.id, combo ? { chat: { plano: COMBO_STUDIO.chat, assentos: 1 }, studio: COMBO_STUDIO.studio } : { studio: ps!.id }, raw.lang === "en");
+        const conflito = await conflitoDePlano(u.id, combo ? { chat: { plano: COMBO_STUDIO.chat, assentos: 1 }, studio: COMBO_STUDIO.studio } : { studio: ps!.id }, raw.lang !== "pt");
         if (conflito) return resp({ erro: conflito }, 409);
       }
       const ref = combo ? referencia(u.id, "combo", "mensal") : ps ? referencia(u.id, ps.id, ciclo) : referencia(u.id, PACOTE_STUDIO.id, "unico");
@@ -160,6 +188,14 @@ export async function POST(req: Request) {
         : ps
           ? `Aura ${ps.nome}${ciclo === "anual" ? " anual" : ""}: ${ps.creditos} créditos por mês`
           : `Aura Studio: pacote de ${PACOTE_STUDIO.creditos} créditos`;
+      if (fora) {
+        const tituloFora = combo
+          ? `Aura Pro + Studio: ${planoStudio(COMBO_STUDIO.studio)!.creditos} credits a month`
+          : ps
+            ? `Aura ${ps.nome}${ciclo === "anual" ? " (yearly)" : ""}: ${ps.creditos} credits a month`
+            : `Aura Studio: ${PACOTE_STUDIO.creditos} credits`;
+        return cobrarFora({ valor: valorFora, titulo: tituloFora, ref, volta: ps || combo ? "/app/studio?assinatura=ok" : "/app/studio?pagamento=ok", intervalo: ps ? (ciclo === "anual" ? "year" : "month") : combo ? "month" : undefined });
+      }
       if (raw.metodo === "pix") {
         const p = await criarPix({ valorCentavos: valor, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: chaveDe(ref, valor), vence });
         const td = p.point_of_interaction?.transaction_data;
@@ -181,7 +217,8 @@ export async function POST(req: Request) {
     if (raw.produto === "code") {
       const pc = pacoteCode(raw.plano);
       if (!metodoOk || !pc) return resp({ erro: "Pacote inválido." }, 400);
-      if (!tokenMp()) return resp({ modo: "demo", valor: pc.centavos, copiaECola: `DEMONSTRACAO-AURA-${pc.id.toUpperCase()}-SEM-COBRANCA` });
+      if (fora && semChave()) return demoFora(converter(pc.centavos, moeda), pc.id.toUpperCase());
+      if (!fora && semChave()) return resp({ modo: "demo", valor: pc.centavos, copiaECola: `DEMONSTRACAO-AURA-${pc.id.toUpperCase()}-SEM-COBRANCA` });
       const sb = await createClient();
       const {
         data: { user: u },
@@ -190,6 +227,7 @@ export async function POST(req: Request) {
       const ref = referencia(u.id, pc.id, "unico");
       const base = siteUrl();
       const titulo = `Aura Code: ${pc.creditos} créditos`;
+      if (fora) return cobrarFora({ valor: converter(pc.centavos, moeda), titulo: `Aura Code: ${pc.creditos} credits`, ref, volta: "/app/code?creditos=ok" });
       if (raw.metodo === "pix") {
         const p = await criarPix({ valorCentavos: pc.centavos, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: chaveDe(ref, pc.centavos), vence });
         const td = p.point_of_interaction?.transaction_data;
@@ -204,7 +242,8 @@ export async function POST(req: Request) {
     // ---------- Pacote de mensagens extras (só para quem já é Pro ou Business) ----------
     if (raw.produto === "pacote") {
       if (!metodoOk) return resp({ erro: "Forma de pagamento inválida." }, 400);
-      if (!tokenMp()) return resp({ modo: "demo", valor: PACOTE.centavos, copiaECola: "DEMONSTRACAO-AURA-PACOTE-EXTRA-SEM-COBRANCA" });
+      if (fora && semChave()) return demoFora(converter(PACOTE.centavos, moeda), "PACOTE-EXTRA");
+      if (!fora && semChave()) return resp({ modo: "demo", valor: PACOTE.centavos, copiaECola: "DEMONSTRACAO-AURA-PACOTE-EXTRA-SEM-COBRANCA" });
       const sb = await createClient();
       const {
         data: { user: u },
@@ -215,6 +254,7 @@ export async function POST(req: Request) {
       const ref = referencia(u.id, "pacote", "unico");
       const base = siteUrl();
       const titulo = `Aura: pacote de mensagens extras (${PACOTE.mensagensTop} com IAs top)`;
+      if (fora) return cobrarFora({ valor: converter(PACOTE.centavos, moeda), titulo: `Aura: extra messages (${PACOTE.mensagensTop} with top AIs)`, ref, volta: "/app/settings?pacote=ok" });
       if (raw.metodo === "pix") {
         const p = await criarPix({ valorCentavos: PACOTE.centavos, descricao: titulo, email, nome, ref, avisoUrl: `${base}/api/pagamentos/aviso`, chave: chaveDe(ref, PACOTE.centavos), vence });
         const td = p.point_of_interaction?.transaction_data;
@@ -227,13 +267,14 @@ export async function POST(req: Request) {
 
     const { plano, ciclo, metodo } = raw;
     const assentos = plano === "business" ? Math.min(Math.max(1, Math.floor(Number(raw.assentos ?? 1)) || 1), MAX_ASSENTOS) : 1;
-    if (!isPlanoPago(plano) || !isCiclo(ciclo) || (metodo !== "pix" && metodo !== "cartao")) return resp({ erro: "Plano inválido." }, 400);
+    if (!isPlanoPago(plano) || !isCiclo(ciclo) || !metodoOk) return resp({ erro: "Plano inválido." }, 400);
 
     const valor = valorCobrado(plano, ciclo, assentos);
     const nomePlano = `Aura ${plano === "pro" ? "Pro" : `Business, ${assentos} ${assentos === 1 ? "lugar" : "lugares"}`} (${ciclo})`;
 
     // ---------- Modo de demonstração ----------
-    if (!tokenMp()) {
+    if (fora && semChave()) return demoFora(valorNaMoeda(plano, ciclo, assentos, moeda), `${plano.toUpperCase()}-${ciclo.toUpperCase()}`);
+    if (!fora && semChave()) {
       return resp({ modo: "demo", valor, copiaECola: `DEMONSTRACAO-AURA-${plano.toUpperCase()}-${ciclo.toUpperCase()}-SEM-COBRANCA` });
     }
 
@@ -243,7 +284,7 @@ export async function POST(req: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return resp({ precisaLogin: true }, 401);
-    const conflito = await conflitoDePlano(user.id, { chat: { plano, assentos } }, raw.lang === "en");
+    const conflito = await conflitoDePlano(user.id, { chat: { plano, assentos } }, raw.lang !== "pt");
     if (conflito) return resp({ erro: conflito }, 409);
 
     // Afiliado: pelo cookie do link ou pelo cupom digitado na compra (o cupom vale mesmo sem o link).
@@ -257,6 +298,11 @@ export async function POST(req: Request) {
 
     const ref = referencia(user.id, plano, ciclo, assentos);
     const base = siteUrl();
+
+    if (fora) {
+      const tituloFora = `Aura ${plano === "pro" ? "Pro" : `Business, ${assentos} ${assentos === 1 ? "seat" : "seats"}`} (${ciclo === "anual" ? "yearly" : "monthly"})`;
+      return cobrarFora({ valor: valorNaMoeda(plano, ciclo, assentos, moeda), titulo: tituloFora, ref, volta: "/app/settings?assinatura=ok", intervalo: ciclo === "anual" ? "year" : "month" });
+    }
 
     if (metodo === "pix") {
       const p = await criarPix({

@@ -1,5 +1,6 @@
 "use client";
 
+import { dinheiro } from "@/lib/moedas";
 import { destacar } from "@/components/ui/Destaque";
 import { useState } from "react";
 import { Building2, Check, Users, UsersRound } from "lucide-react";
@@ -46,8 +47,8 @@ export default function PlanosEmpresas({ t, tc, tp, calc, lang, contato }: { t: 
               <p className="flex items-center gap-2 font-semibold"><Icone size={18} className="text-primary" aria-hidden="true" /> {p.nome}</p>
               <p className="mt-1 text-sm text-muted">{p.desc}</p>
               <div className="mt-5 flex flex-wrap items-baseline gap-x-1.5">
-                {antes && antes > preco && <s className="text-lg text-muted decoration-[#f87171] decoration-2">{reais(antes, lang)}</s>}
-                <span className="text-4xl font-semibold tracking-tight">{reais(preco, lang)}</span>
+                {antes && antes > preco && <s className="text-lg text-muted decoration-[#f87171] decoration-2">{dinheiro(antes, lang)}</s>}
+                <span className="text-4xl font-semibold tracking-tight">{dinheiro(preco, lang)}</span>
                 <span className="text-sm text-muted">{t.porPessoa}</span>
               </div>
               <p className="mt-1 text-xs text-muted">{cobrado}</p>

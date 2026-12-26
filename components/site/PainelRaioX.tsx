@@ -48,7 +48,7 @@ export default function PainelRaioX({ t, lang }: { t: PaginasCopy["como"]["paine
             <div className="grid gap-3 sm:grid-cols-3">
               <Metrica titulo={t.mensagens} icone={<MessageSquare />} valor={640} detalhe={t.detalhe} />
               <Metrica titulo={t.cota} icone={<Gauge />} valor={78} formato="pct" detalhe={pt ? "renova dia 1º" : trd("renews on the 1st")} />
-              <Metrica titulo={t.economia} icone={<Coins />} valor={237} detalhe={pt ? "reais no mês" : trd("reais this month")} tom="teal" />
+              <Metrica titulo={t.economia} icone={<Coins />} valor={237} detalhe={pt ? "reais no mês" : trd("saved this month, in your currency")} tom="teal" />
             </div>
             <div className="grid gap-3 lg:grid-cols-[1.1fr_0.9fr]">
               <Painel titulo={t.porIa} subtitulo={t.detalhe}>

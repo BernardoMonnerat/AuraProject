@@ -82,7 +82,7 @@
   "Analysis": "Анализ",
   "Code": "Код",
   "renews on the 1st": "обновится 1-го числа",
-  "reais this month": "реалов в этом месяце",
+  "saved this month, in your currency": "сэкономлено в этом месяце, в долларах США",
   "thinking…": "думает…",
   "Replay": "Повторить",
   "Build yours": "Соберите свою",
@@ -204,7 +204,7 @@
   "Today": "Сейчас",
   "With Aura": "С Aura",
   "One subscription for the team, and Aura picks the right AI for each request.": "Одна подписка на команду, а Aura выбирает нужную ИИ для каждого запроса.",
-  "One payment in local currency, by Pix or the company card.": "Один платёж в местной валюте, через Pix или картой компании.",
+  "One payment in your currency, on the company card.": "Один платёж в долларах США, корпоративной картой.",
   "The X-ray shows the AI and the cost of each answer, and managers see usage in the dashboard.": "Рентген показывает ИИ и стоимость каждого ответа, а руководители видят расход на панели.",
   "Purchasing": "Закупки",
   "AI picked": "Выбранная ИИ",
@@ -495,6 +495,6 @@
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "Указывайте, что ссылка партнёрская. Спам, ложные обещания, выдача себя за Aura и реклама с именем Aura ведут к блокировке.",
   "The transfer is made only by Pix, so you need a Pix key.": "Выплата только через Pix, поэтому нужен ключ Pix."
  },
-  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "Вы сами выбираете, как зарабатывать: {pct}% от каждого платежа за тариф (для команд от {n} человек, у которых уже есть скидка: {emp}%) или фиксированная сумма за каждого нового подписчика ({cpa} в Pro, {cpab} за человека в Business). Ваша ссылка и ваш промокод засчитываются одинаково.",
-  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "Указывайте, что это реклама (#реклама или «реферальная ссылка»). Показывайте, что Aura действительно умеет, и не обещайте заработок. Спам, выдача себя за Aura и платная реклама с названием Aura без разрешения блокируют аккаунт и отменяют комиссии."
+ "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "Вы сами выбираете, как зарабатывать: {pct}% от каждого платежа за тариф (для команд от {n} человек, у которых уже есть скидка: {emp}%) или фиксированная сумма за каждого нового подписчика ({cpa} в Pro, {cpab} за человека в Business). Ваша ссылка и ваш промокод засчитываются одинаково.",
+ "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "Указывайте, что это реклама (#реклама или «реферальная ссылка»). Показывайте, что Aura действительно умеет, и не обещайте заработок. Спам, выдача себя за Aura и платная реклама с названием Aura без разрешения блокируют аккаунт и отменяют комиссии."
 }

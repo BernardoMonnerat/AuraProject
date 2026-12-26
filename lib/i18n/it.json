@@ -392,14 +392,14 @@
    "pix": "Pix",
    "card": "Carta",
    "pixHint": "Approvazione immediata. Apri l'app della tua banca e scansiona il codice.",
-   "cardHint": "Addebito automatico mensile (o annuale). Andrai sulla pagina sicura di Mercado Pago e poi tornerai qui.",
+   "cardHint": "Addebito automatico ogni mese (o anno) nella tua valuta. Andrai sulla pagina sicura di Stripe e tornerai qui.",
    "genPix": "Genera Pix",
    "payCard": "Paga con carta",
    "copy": "Copia il codice Pix",
    "copied": "Codice copiato!",
    "waiting": "In attesa del pagamento…",
-   "secure": "Pagamenti elaborati da Mercado Pago. Aura non vede né memorizza mai i dati della tua carta.",
-   "demo": "Modalità demo: non viene addebitato nulla. I pagamenti reali si attivano quando la chiave di Mercado Pago è configurata.",
+   "secure": "Pagamenti elaborati da Stripe. Aura non vede né conserva i dati della tua carta.",
+   "demo": "Modalità demo: non viene addebitato nulla. I pagamenti reali si attivano quando viene configurata la chiave di Stripe.",
    "simulate": "Simula pagamento approvato",
    "successTitle": "Fatto, il tuo abbonamento è attivo!",
    "successBody": "Ti abbiamo inviato la ricevuta via e-mail. Tutte le funzioni del tuo piano sono pronte da usare.",
@@ -688,8 +688,8 @@
      "texto": "Scarica le tue conversazioni o elimina il tuo account e i tuoi dati con un clic, quando vuoi."
     },
     {
-     "titulo": "Pagamenti con Mercado Pago",
-     "texto": "Pix o carta elaborati da Mercado Pago, in real. Aura non memorizza mai il numero della tua carta."
+     "titulo": "Pagamenti con Stripe",
+     "texto": "Carta elaborata da Stripe, nella tua valuta. Aura non conserva mai il numero della tua carta."
     }
    ]
   }

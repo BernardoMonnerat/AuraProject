@@ -10,6 +10,7 @@
  * Nunca usa IA top (premium). Resposta curta, histórico curto, limite por pessoa e teto do dia para todo mundo.
  * Na dúvida se é sobre a Aura, a própria IA barata responde só "[FORA]" e a pessoa recebe o texto fixo.
  */
+import { dinheiro } from "./moedas";
 import "server-only";
 import { COPY } from "@/lib/landing-copy";
 import { SEGMENTO_COPY } from "@/lib/segmentos";
@@ -218,7 +219,7 @@ export function instrucoes(lang: Lang, nomeIdioma: string): string {
   const t = COPY[lang];
   const fatos = [
     t.what.answer,
-    `Pro: ${reais(PRECOS.pro.mensal, lang)}/mês (${reais(PRECOS.pro.anualPorMes, lang)}/mês no anual). Business: ${reais(PRECOS.business.mensal, lang)} por pessoa/mês (${reais(PRECOS.business.anualPorMes, lang)} no anual). Grátis para começar.`,
+    `Pro: ${dinheiro(PRECOS.pro.mensal, lang)}/mês (${dinheiro(PRECOS.pro.anualPorMes, lang)}/mês no anual). Business: ${dinheiro(PRECOS.business.mensal, lang)} por pessoa/mês (${dinheiro(PRECOS.business.anualPorMes, lang)} no anual). Grátis para começar.`,
     ...t.pricing.tiers.map((p) => `${p.name}: ${p.items.join("; ")}`),
     ...t.faq.items.map((f) => `${f.q} ${f.a}`),
     ...BASE_AJUDA.map((a) => a.pt),

@@ -3,6 +3,7 @@
  * O site em português fica em "/" e o inglês em "/en". Para trocar um texto, troque aqui nos dois idiomas.
  * Regra: só anunciar como pronto o que funciona hoje.
  */
+import { moedaDe, precoConcorrente } from "./moedas";
 import type { Lang } from "./idiomas";
 import { traduzir } from "./i18n";
 export type { Lang } from "./idiomas";
@@ -483,14 +484,14 @@ const en: Copy = {
     pix: "Pix",
     card: "Card",
     pixHint: "Instant approval. Open your banking app and scan the code.",
-    cardHint: "Automatic monthly (or yearly) billing. You'll go to Mercado Pago's secure page and come back here.",
+    cardHint: "Automatic monthly (or yearly) billing in your currency. You'll go to Stripe's secure page and come back here.",
     genPix: "Generate Pix",
     payCard: "Pay by card",
     copy: "Copy Pix code",
     copied: "Code copied!",
     waiting: "Waiting for payment…",
-    secure: "Payments processed by Mercado Pago. Aura never sees or stores your card details.",
-    demo: "Demo mode: nothing is charged. Real payments turn on once the Mercado Pago key is configured.",
+    secure: "Payments processed by Stripe. Aura never sees or stores your card details.",
+    demo: "Demo mode: nothing is charged. Real payments turn on once the Stripe key is configured.",
     simulate: "Simulate approved payment",
     successTitle: "Done, your subscription is active!",
     successBody: "We've emailed your receipt. Every feature of your plan is ready to use.",
@@ -544,4 +545,26 @@ const en: Copy = {
 };
 
 /** pt e en escritos aqui; os outros idiomas vêm de lib/i18n (bloco "landing"). */
-export const COPY: Record<Lang, Copy> = traduzir("landing", { pt, en });
+/**
+ * Comparação "assinando cada IA separado" na moeda de cada idioma (2.20.0, lib/moedas.ts): fora do português, os
+ * preços das concorrentes são os do país (aproximados) e a nota diz isso.
+ */
+const NOTA_MOEDA: Partial<Record<Lang, string>> = {
+  "en": "Approximate monthly prices in your currency, with local taxes where they apply. Each company's prices may change; check their official sites. Usage limits differ between plans.",
+  "es": "Precios mensuales aproximados en tu moneda, con los impuestos locales cuando corresponden. Los precios de cada empresa pueden cambiar; consulta sus sitios oficiales. Los límites de uso varían entre planes.",
+  "fr": "Prix mensuels approximatifs dans votre devise, taxes locales comprises le cas échéant. Les prix de chaque entreprise peuvent changer ; consultez leurs sites officiels. Les limites d'utilisation varient selon les forfaits.",
+  "de": "Ungefähre Monatspreise in deiner Währung, inklusive der örtlichen Steuern, wo sie anfallen. Die Preise der einzelnen Anbieter können sich ändern; schau auf deren offiziellen Websites nach. Die Nutzungslimits unterscheiden sich je nach Tarif.",
+  "it": "Prezzi mensili indicativi nella tua valuta, con le tasse locali dove previste. I prezzi di ogni azienda possono cambiare; controlla i loro siti ufficiali. I limiti di utilizzo variano tra i piani.",
+  "ru": "Примерные месячные цены в долларах США, с налогами, где они есть. Цены каждой компании могут меняться; проверяйте на их официальных сайтах. Лимиты использования различаются в зависимости от тарифа.",
+  "ar": "أسعار شهرية تقريبية بعملتك، مع الضرائب المحلية عند تطبيقها. قد تتغير أسعار كل شركة؛ راجع مواقعها الرسمية. تختلف حدود الاستخدام بين الخطط.",
+  "zh": "以您所在货币计的大致月费，适用时含当地税费。各公司价格可能变动，请以其官网为准。不同套餐的使用上限不同。",
+  "ja": "お住まいの通貨での月額の目安です（該当する場合は現地の税込み）。各社の料金は変更される場合があります。公式サイトでご確認ください。利用上限はプランによって異なります。"
+};
+function naMoeda(lang: Lang, c: Copy): Copy {
+  const moeda = moedaDe(lang);
+  if (moeda === "BRL") return c;
+  const items = c.calc.items.map((i) => ({ ...i, price: precoConcorrente(i.id, moeda) ?? i.price }));
+  return { ...c, calc: { ...c.calc, items, note: NOTA_MOEDA[lang] ?? c.calc.note } };
+}
+const COPY_BASE = traduzir("landing", { pt, en });
+export const COPY = Object.fromEntries(Object.entries(COPY_BASE).map(([l, c]) => [l, naMoeda(l as Lang, c)])) as Record<Lang, Copy>;

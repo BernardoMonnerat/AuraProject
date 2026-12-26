@@ -1,12 +1,13 @@
 "use client";
 
+import { converter, moedaDe, mostrar, temPix } from "@/lib/moedas";
 import { useTr } from "@/components/site/Frases";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy as CopyIcon, CreditCard, Loader2, Lock, QrCode, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import AuraMark from "@/components/brand/AuraMark";
 import { reais } from "@/lib/precos";
-import { COMBO_STUDIO, PACOTE_STUDIO, planoStudio, precoStudio, type CicloStudio, type PlanoStudioId } from "@/lib/studio";
+import { COMBO_STUDIO, PACOTE_STUDIO, planoStudio, precoStudioNaMoeda, type CicloStudio, type PlanoStudioId } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import type { LangBase as Lang } from "@/lib/idiomas";
 
@@ -23,7 +24,8 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
   const anual = !combo && !!plano && ciclo === "anual";
   const nomeProduto = combo ? COMBO_STUDIO.nome : plano ? `${plano.nome}${anual ? (lang === "en" ? trd(" (yearly)") : " (anual)") : ""}` : PACOTE_STUDIO.nome;
   const creditos = plano ? plano.creditos : PACOTE_STUDIO.creditos;
-  const valor = combo ? COMBO_STUDIO.centavos : plano ? precoStudio(plano, anual ? "anual" : "mensal") : PACOTE_STUDIO.centavos;
+  const moeda = moedaDe(lang);
+  const valor = combo ? converter(COMBO_STUDIO.centavos, moeda) : plano ? precoStudioNaMoeda(plano, anual ? "anual" : "mensal", moeda) : converter(PACOTE_STUDIO.centavos, moeda);
   // Recarga rápida: nome e e-mail da última compra ficam salvos neste navegador.
   const salvo = (() => {
     try {
@@ -34,7 +36,7 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
   })();
   const [nome, setNome] = useState(salvo.nome ?? "");
   const [email, setEmail] = useState(salvo.email ?? "");
-  const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
+  const [metodo, setMetodo] = useState<"pix" | "cartao">(temPix(lang) ? "pix" : "cartao");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [demo, setDemo] = useState(false);
@@ -90,7 +92,7 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: anual ? "anual" : "mensal", metodo, nome: nome.trim(), email: email.trim(), lang, tentativa: tentativa.current }),
+        body: JSON.stringify({ produto: "studio", plano: produto, ciclo: anual ? "anual" : "mensal", metodo, nome: nome.trim(), email: email.trim(), lang, moeda, tentativa: tentativa.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 401 && j.precisaLogin) return setLogin(true);
@@ -136,7 +138,7 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
           <div className="mt-2 flex items-center justify-between">
             <span className="text-muted">{t.total}</span>
             <span className="text-right">
-              <span className="text-lg font-semibold">{reais(valor, lang)}</span>
+              <span className="text-lg font-semibold">{mostrar(valor, lang)}</span>
               <span className="block text-xs text-muted">{anual ? (lang === "en" ? trd("one-time, 12 months") : "pagamento único, 12 meses") : plano ? t.mensal : t.unico}</span>
             </span>
           </div>
@@ -193,8 +195,8 @@ export default function CompraStudio({ produto, ciclo = "mensal", lang, onClose,
               <span className="mb-1.5 block text-muted">{t.email}</span>
               <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" className={campo} />
             </label>
-            <div className="grid grid-cols-2 gap-2 pt-1" role="radiogroup">
-              {(["pix", "cartao"] as const).map((m) => (
+            <div className={`grid gap-2 pt-1 ${temPix(lang) ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup">
+              {(temPix(lang) ? (["pix", "cartao"] as const) : (["cartao"] as const)).map((m) => (
                 <button
                   key={m}
                   type="button"
