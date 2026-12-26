@@ -83,7 +83,7 @@ export default function Empresas({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Antes e depois */}
-      <section className="border-t border-white/5 bg-[#081a1c]" aria-labelledby="dores-titulo">
+      <section className="max-md:hidden border-t border-white/5 bg-[#081a1c]" aria-labelledby="dores-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <h2 id="dores-titulo" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.dores.titulo)}</h2>
           <div className="mt-10 grid gap-4">
@@ -138,7 +138,7 @@ export default function Empresas({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Números com brilho na borda */}
-      <section className="border-t border-white/5 bg-[#081a1c]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
+      <section className="max-md:hidden border-t border-white/5 bg-[#081a1c]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <dl className="mx-auto grid max-w-content gap-5 px-5 py-16 sm:grid-cols-3">
           {s.provas.map((p, i) => (
             <div key={p.rotulo} className="relative overflow-hidden rounded-2xl bg-[#0b1d1f] p-7">

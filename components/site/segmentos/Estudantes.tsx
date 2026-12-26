@@ -87,7 +87,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Pegadinhas em post-its */}
-      <section className={`border-t border-white/5 bg-[#0f0a1c] ${PAUTA}`} aria-labelledby="dores-titulo">
+      <section className={`max-md:hidden border-t border-white/5 bg-[#0f0a1c] ${PAUTA}`} aria-labelledby="dores-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <h2 id="dores-titulo" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.dores.titulo)}</h2>
           <ul className="mt-12 grid gap-8 md:grid-cols-3">
@@ -133,7 +133,7 @@ export default function Estudantes({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas em fichas com carimbo */}
-      <section className="border-t border-white/5 bg-[#0f0a1c]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
+      <section className="max-md:hidden border-t border-white/5 bg-[#0f0a1c]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <dl className="mx-auto grid max-w-content gap-5 px-5 py-16 sm:grid-cols-3">
           {s.provas.map((p) => (
             <div key={p.rotulo} className="relative overflow-hidden rounded-2xl border border-dashed border-[#f5b14c]/40 bg-[#1a1230] p-6 text-center">

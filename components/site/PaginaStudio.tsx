@@ -113,7 +113,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="border-t border-line" aria-labelledby="modelos-studio">
+      <section className="max-md:hidden border-t border-line" aria-labelledby="modelos-studio">
         <div className="mx-auto max-w-content px-5 py-20">
           <h2 id="modelos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.modelosTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

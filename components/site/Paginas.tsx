@@ -62,9 +62,9 @@ export function PaginaComo({ lang }: { lang: Lang }) {
       <Cabecalho lang={lang} nome={tp.nav.produto} kicker={tp.como.kicker} titulo={tp.como.titulo} sub={tp.como.sub} visual={<RoteadorAoVivo lang={base(lang)} />} />
       <ComoFunciona t={t.what} />
       <PainelRaioX t={tp.como.painel} lang={base(lang)} />
-      <Diferenciais t={t.diff} />
-      <Comparar t={t.compare} />
-      <ParaQuem lang={lang} />
+      <div className="max-md:hidden"><Diferenciais t={t.diff} /></div>
+      <div className="max-md:hidden"><Comparar t={t.compare} /></div>
+      <div className="max-md:hidden"><ParaQuem lang={lang} /></div>
       <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>
   );
@@ -82,7 +82,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
       {/* Quem abre "Preços" quer ver os planos: eles vêm primeiro, a vitrine das IAs depois da economia. */}
       <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
       <Economize lang={lang} />
-      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
+      <div className="max-md:hidden"><MoedasIA t={VITRINE[lang].modelos} planos="#planos" /></div>
       <section className="border-t border-line" aria-labelledby="uso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <h2 id="uso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(u.usoTitulo)}</h2>
@@ -127,7 +127,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
           <p className="mt-4 text-sm text-muted">{u.usoNota}</p>
         </div>
       </section>
-      <Calculadora t={t.calc} lang={lang} />
+      <div className="max-md:hidden"><Calculadora t={t.calc} lang={lang} /></div>
       <Faq t={t.faq} lang={lang} />
       <Final t={t.final} planos="#planos" />
     </Casca>
@@ -146,7 +146,7 @@ export function PaginaComparar({ lang }: { lang: Lang }) {
       <Tabela t={t.table} />
       <Calculadora t={t.calc} lang={lang} />
       <Comparar t={t.compare} />
-      <ParaQuem lang={lang} />
+      <div className="max-md:hidden"><ParaQuem lang={lang} /></div>
       <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>
   );

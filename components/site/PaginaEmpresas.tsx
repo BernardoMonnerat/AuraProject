@@ -73,7 +73,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
           </div>
       </section>
 
-      <section className="border-t border-line" aria-labelledby="dores-emp">
+      <section className="max-md:hidden border-t border-line" aria-labelledby="dores-emp">
         <div className="mx-auto max-w-content px-5 py-20">
           <h2 id="dores-emp" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.doresTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -87,7 +87,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <QuebraCabecaEmpresa lang={base(lang)} />
+      <div className="max-md:hidden"><QuebraCabecaEmpresa lang={base(lang)} /></div>
 
       <section className="border-t border-line bg-surface/40" aria-labelledby="grupos-emp">
         <div className="mx-auto max-w-content px-5 py-20">
@@ -125,7 +125,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
       <PlanosEmpresas t={s} tc={t.checkout} tp={t.pricing} calc={t.calc} lang={lang} contato={emailContato()} />
 
       <Garantia lang={lang} />
-      <Seguranca lang={lang} />
+      <div className="max-md:hidden"><Seguranca lang={lang} /></div>
 
       <section className="border-t border-line" aria-labelledby="faq-emp">
         <div className="mx-auto max-w-3xl px-5 py-20">
