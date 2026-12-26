@@ -11,6 +11,7 @@ import { completar } from "@/lib/ia-simples";
 import { blocoInstrucoesEmpresa, equipeDaPessoa } from "@/lib/equipe-espaco";
 import { avisos, num, PERFIS, resumoParaIa, setor as achaSetor, SETORES, tipoDe, type PerfilId, type Registro, type SetorId } from "@/lib/empresa-setores";
 import { log } from "@/lib/log";
+import { gerarRelatorios, listarRelatorios, mesFechado, novoToken } from "@/lib/empresa-relatorios";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +44,13 @@ function limpar(setorId: string, tipo: string, v: unknown): Record<string, strin
     const x = v[c.id];
     let val: string | number | null = null;
     if (c.tipo === "numero" || c.tipo === "dinheiro") val = x === "" || x == null ? null : Math.round(num(x) * 100) / 100;
-    else if (c.tipo === "data") val = typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)) ? x : null;
+    else if (c.tipo === "mes") {
+      // AAAA-MM, ou MM/AAAA vindo de planilha
+      const t = typeof x === "string" ? x.trim() : "";
+      const br = /^(\d{1,2})\/(\d{4})$/.exec(t);
+      const m = br ? `${br[2]}-${br[1].padStart(2, "0")}` : t.slice(0, 7);
+      val = /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : null;
+    } else if (c.tipo === "data") val = typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)) ? x : null;
     else if (c.tipo === "opcao") val = typeof x === "string" && c.opcoes?.includes(x) ? x : null;
     else if (typeof x === "string" || typeof x === "number") val = String(x).trim().slice(0, c.tipo === "longo" ? 3000 : 200) || null;
     if (c.obrigatorio && (val === null || val === "")) return null;
@@ -85,9 +92,9 @@ function doEspaco<Q>(q: Q, c: Ctx): Q {
 }
 
 async function lerConfig(admin: Admin, c: Ctx) {
-  const q = admin.from("empresa_config").select("perfil, setores, restricoes");
+  const q = admin.from("empresa_config").select("perfil, setores, restricoes, relatorio_auto, suporte_token");
   const { data } = c.equipeId ? await q.eq("equipe_id", c.equipeId).maybeSingle() : await q.eq("dono", c.donoEspaco).is("equipe_id", null).maybeSingle();
-  return data as { perfil: PerfilId; setores: SetorId[]; restricoes: Record<string, string> } | null;
+  return data as { perfil: PerfilId; setores: SetorId[]; restricoes: Record<string, string>; relatorio_auto: boolean; suporte_token: string | null } | null;
 }
 
 export async function GET() {
@@ -107,7 +114,12 @@ export async function GET() {
     gestor: c.gestor,
     equipe: c.nomeEquipe,
     unidadeTravada: c.unidade,
-    config: config ? { perfil: config.perfil, setores: config.setores, restricoes: c.gestor ? config.restricoes : {} } : null,
+    config: config
+      ? { perfil: config.perfil, setores: config.setores, restricoes: c.gestor ? config.restricoes : {}, relatorioAuto: !!config.relatorio_auto, suporteToken: c.gestor ? config.suporte_token : null }
+      : null,
+    // Relatórios dos franqueados: o gestor vê todos; quem só vê a própria unidade, só os dela.
+    relatorios: config?.setores.includes("trafego") ? await listarRelatorios(admin, { equipe_id: c.equipeId, dono: c.donoEspaco }, c.unidade) : [],
+    mesFechado: mesFechado(),
     registros,
     avisos: config ? avisos(registros, config.setores) : [],
   });
@@ -219,6 +231,31 @@ export async function POST(req: Request) {
     return data ? resp({ registro: data }) : resp({ erro: "nao_achei" }, 404);
   }
 
+  // Relatório de tráfego de cada franqueado (2.21.0): gerar agora um mês, ou ligar o automático do dia 1.
+  if (raw.acao === "relatorios") {
+    if (!c.gestor) return resp({ erro: "so_gestor" }, 403);
+    const mes = typeof raw.mes === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw.mes) ? raw.mes : mesFechado();
+    const e = { equipe_id: c.equipeId, dono: c.donoEspaco };
+    try {
+      const g = await gerarRelatorios(admin, e, mes, false);
+      return resp({ ok: true, mes, prontos: g.prontos, relatorios: await listarRelatorios(admin, e, null) });
+    } catch (err) {
+      log.warn("empresa_relatorios_falhou", { err: String(err) });
+      return resp({ erro: "servico" }, 503);
+    }
+  }
+  if (raw.acao === "relatorio_auto" || raw.acao === "suporte_link") {
+    if (!c.gestor) return resp({ erro: "so_gestor" }, 403);
+    if (!(await lerConfig(admin, c))) return resp({ erro: "pedido" }, 400);
+    const mudar = raw.acao === "relatorio_auto" ? { relatorio_auto: raw.ligado === true } : { suporte_token: raw.desligar === true ? null : novoToken() };
+    const { error } = await doEspaco(admin.from("empresa_config").update({ ...mudar, updated_at: new Date().toISOString() }), { ...c, unidade: null });
+    if (error) {
+      log.warn("empresa_config_falhou", { err: error });
+      return resp({ erro: "servico" }, 503);
+    }
+    return resp({ ok: true, ...mudar });
+  }
+
   if (raw.acao === "perguntar") {
     const s = achaSetor(String(raw.setor ?? ""));
     const pedido = typeof raw.pedido === "string" ? raw.pedido.trim().slice(0, 4000) : "";
@@ -238,8 +275,18 @@ export async function POST(req: Request) {
     if (b) return resp({ erro: b.code }, b.status);
     const modelo = getModel("gemini-flash") ?? getModel("gpt-mini");
     if (!modelo) return resp({ erro: "servico" }, 503);
-    const { data: regs } = await doEspaco(admin.from("empresa_registros").select(CAMPOS).eq("setor", s.id).order("updated_at", { ascending: false }).limit(1500), c);
     const config = await lerConfig(admin, c);
+    // A diretoria lê todos os setores ligados (resumo executivo); os outros, só o próprio setor.
+    const ligados = s.id === "diretoria" ? (config?.setores ?? []).map((x) => achaSetor(x)).filter((x): x is NonNullable<typeof x> => !!x) : [s];
+    const { data: regs } = await doEspaco(
+      admin.from("empresa_registros").select(CAMPOS).in("setor", ligados.map((x) => x.id)).order("updated_at", { ascending: false }).limit(3000),
+      c,
+    );
+    const lidos = (regs ?? []) as Registro[];
+    const registrosTexto =
+      ligados.length > 1
+        ? ligados.map((x) => { const t = resumoParaIa(x, lidos, 6_000); return t ? `# ${x.nome}\n${t}` : ""; }).filter(Boolean).join("\n\n").slice(0, 40_000)
+        : resumoParaIa(s, lidos);
     const perfil = PERFIS.find((p) => p.id === config?.perfil)?.nome ?? "empresa";
     const hoje = new Date().toISOString().slice(0, 10);
     let custo = 0;
@@ -259,7 +306,7 @@ Use ONLY the records below as facts. Do the math carefully and show totals. Neve
 Be practical: short sections, tables when they help, clear next actions. Write in ${raw.lang === "en" ? "English" : "Brazilian Portuguese"}.${blocoInstrucoesEmpresa(c.nomeEquipe ?? "", c.instrucoes)}
 
 RECORDS (fields separated by |):
-${resumoParaIa(s, (regs ?? []) as Registro[]) || "(no records yet)"}`,
+${registrosTexto || "(no records yet)"}${s.id === "trafego" || ligados.some((x) => x.id === "trafego") ? `\n\nMetrics: CTR = clicks/impressions, CPC = spend/clicks, CPL = spend/leads, cost per MQL = spend/MQL, ROAS = revenue/spend, CAC = spend/sales. MQL and SQL are separate counts; never divide one by the other.` : ""}`,
           },
           { role: "user", content: pedido },
         ],

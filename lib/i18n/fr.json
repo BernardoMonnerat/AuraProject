@@ -1661,6 +1661,27 @@
     ]
    },
    {
+    "titulo": "Réseaux de franchise et tous les services",
+    "itens": [
+     {
+      "titulo": "Un rapport pour chaque franchisé, chaque mois",
+      "texto": "Campagnes, budget, leads, MQL, SQL, ventes, CTR, CPC, CPL, coût par MQL, ROAS et CAC de chaque unité, comparés au mois précédent et à la médiane du réseau. Il part tout seul en début de mois, avec un lien privé à envoyer sur WhatsApp."
+     },
+     {
+      "titulo": "Support automatique pour les franchisés",
+      "texto": "Un lien où le franchisé pose sa question et Aura répond à partir de la base du franchiseur. Ce qui n'est pas dans la base devient un ticket pour l'équipe."
+     },
+     {
+      "titulo": "De l'avant-vente à la direction",
+      "texto": "Ingénierie, marketing, publicité payante, avant-vente, ventes, après-vente, service client, finance, développement et direction, chacun avec ses champs, ses alertes et son assistant."
+     },
+     {
+      "titulo": "La vue de la direction",
+      "texto": "L'assistant de la direction lit tous les services activés et répond avec les chiffres de toute l'entreprise."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Gestion de l'équipe",
     "itens": [
@@ -1760,7 +1781,8 @@
      "Tableau de bord du responsable et instructions de l'entreprise",
      "Espace marketing et publicité payante",
      "Tableau de tâches avec IA",
-     "Aura Code avec base de données et espace protégé par mot de passe"
+     "Aura Code avec Aura Atelier : créez et modifiez le site en cliquant dessus, avec base de données et espace protégé par mot de passe",
+     "Centrale de l'entreprise avec tous les services, rapport de chaque franchisé et support automatique du réseau"
     ],
     "cta": "Choisir Équipe"
    },

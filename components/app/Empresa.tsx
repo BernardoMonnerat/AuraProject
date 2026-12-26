@@ -12,10 +12,12 @@ import { AlertTriangle, Bell, Building2, FileUp, Loader2, Pencil, Plus, Settings
 import Markdown from "@/components/ui/Markdown";
 import { useIdioma } from "./Idioma";
 import { cn } from "@/lib/utils";
+import { PainelRelatorios, PainelSuporte, type RelatorioSalvo } from "./EmpresaFranquias";
+import { formatar, mesesComDados, porUnidade, metricas, somar, resultados } from "@/lib/empresa-trafego";
 import { num, PERFIS, SETORES, type Aviso, type Campo, type PerfilId, type Registro, type SetorId, type TipoRegistro } from "@/lib/empresa-setores";
 
-type Config = { perfil: PerfilId; setores: SetorId[]; restricoes: Record<string, string> };
-type Dados = { espaco: "equipe" | "pessoal"; gestor: boolean; equipe: string | null; unidadeTravada: string | null; config: Config | null; registros: Registro[]; avisos: Aviso[] };
+type Config = { perfil: PerfilId; setores: SetorId[]; restricoes: Record<string, string>; relatorioAuto?: boolean; suporteToken?: string | null };
+type Dados = { espaco: "equipe" | "pessoal"; gestor: boolean; equipe: string | null; unidadeTravada: string | null; config: Config | null; registros: Registro[]; avisos: Aviso[]; relatorios?: RelatorioSalvo[]; mesFechado?: string };
 
 async function enviar(corpo: Record<string, unknown>) {
   const r = await fetch("/api/empresa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
@@ -24,7 +26,8 @@ async function enviar(corpo: Record<string, unknown>) {
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dataBr = (s: unknown) => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split("-").reverse().join("/") : "");
-const mostrar = (c: Campo, v: unknown) => (v == null || v === "" ? "" : c.tipo === "dinheiro" ? brl(num(v)) : c.tipo === "data" ? dataBr(v) : String(v));
+const mesBr = (s: unknown) => (typeof s === "string" && /^\d{4}-\d{2}$/.test(s) ? s.split("-").reverse().join("/") : String(s ?? ""));
+const mostrar = (c: Campo, v: unknown) => (v == null || v === "" ? "" : c.tipo === "dinheiro" ? brl(num(v)) : c.tipo === "data" ? dataBr(v) : c.tipo === "mes" ? mesBr(v) : String(v));
 const normal = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** CSV simples (vírgula ou ponto e vírgula, com aspas). */
@@ -97,6 +100,32 @@ function Indicadores({ setor, regs }: { setor: SetorId; regs: Registro[] }) {
     itens.push(["Clientes", String(regs.filter((r) => r.tipo === "cliente").length)]);
     itens.push(["Aguardando aprovação", String(pecas.filter((r) => r.dados.status === "Aguardando aprovação").length)]);
     itens.push(["Publicadas", String(pecas.filter((r) => r.dados.status === "Publicada").length)]);
+  } else if (setor === "trafego") {
+    const mes = mesesComDados(regs)[0];
+    const m = mes ? metricas(somar(resultados(regs).filter((r) => r.dados.mes === mes))) : null;
+    itens.push([`CPL${mes ? ` (${mes.split("-").reverse().join("/")})` : ""}`, m ? formatar("cpl", m.cpl) : "–"], ["Custo por MQL", m ? formatar("cpmql", m.cpmql) : "–"], ["ROAS", m ? formatar("roas", m.roas) : "–"]);
+  } else if (setor === "pre_vendas") {
+    const l = regs.filter((r) => r.tipo === "lead");
+    const mql = l.filter((r) => r.dados.status === "MQL" || r.dados.status === "SQL").length;
+    itens.push(["Leads", String(l.length)], ["Sem contato", String(l.filter((r) => !r.dados.primeiro_contato && (r.dados.status === "Novo" || r.dados.status === "Em qualificação")).length)], ["Viraram MQL ou SQL", l.length ? `${Math.round((mql / l.length) * 100)}%` : "–"]);
+  } else if (setor === "pos_vendas") {
+    const notas = regs.map((r) => r.dados.nps).filter((v) => v !== null && v !== undefined && v !== "").map(num);
+    const nps = notas.length ? Math.round(((notas.filter((n) => n >= 9).length - notas.filter((n) => n <= 6).length) / notas.length) * 100) : null;
+    itens.push(["Abertos", String(regs.filter((r) => r.dados.status !== "Resolvido").length)], ["Resolvidos", String(regs.filter((r) => r.dados.status === "Resolvido").length)], ["NPS", nps === null ? "–" : String(nps)]);
+  } else if (setor === "suporte_rede") {
+    const ch = regs.filter((r) => r.tipo === "chamado");
+    itens.push(["Chamados abertos", String(ch.filter((r) => r.dados.status === "Aberto" || r.dados.status === "Em andamento").length)], ["Resolvidos pela Aura", String(ch.filter((r) => r.dados.status === "Respondido pela Aura").length)], ["Respostas na base", String(regs.filter((r) => r.tipo === "artigo").length)]);
+  } else if (setor === "engenharia") {
+    const ab = regs.filter((r) => r.dados.etapa !== "Concluído");
+    const hoje = new Date().toISOString().slice(0, 10);
+    itens.push(["Em andamento", String(ab.length)], ["Atrasados", String(ab.filter((r) => typeof r.dados.prazo === "string" && r.dados.prazo < hoje).length)], ["Acima do custo", String(regs.filter((r) => num(r.dados.orcamento) > 0 && num(r.dados.custo_real) > num(r.dados.orcamento)).length)]);
+  } else if (setor === "desenvolvimento") {
+    const ab = regs.filter((r) => r.dados.status !== "Pronto");
+    itens.push(["Abertos", String(ab.length)], ["Erros abertos", String(ab.filter((r) => r.dados.tipo === "Erro").length)], ["Prontos", String(regs.length - ab.length)]);
+  } else if (setor === "diretoria") {
+    const com = regs.filter((r) => num(r.dados.meta) > 0);
+    const batidas = com.filter((r) => num(r.dados.realizado) >= num(r.dados.meta)).length;
+    itens.push(["Indicadores", String(regs.length)], ["Metas batidas", String(batidas)], ["Abaixo da meta", String(com.length - batidas)]);
   } else return null;
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -137,7 +166,7 @@ function Formulario({ tipo, inicial, onSalvar, onFechar, salvando }: { tipo: Tip
               <textarea value={String(v[c.id] ?? "")} onChange={(e) => setV({ ...v, [c.id]: e.target.value })} rows={3} maxLength={3000} className="mt-1 w-full rounded-lg border border-line bg-bg p-2 text-sm text-text outline-none focus:border-primary" required={c.obrigatorio} />
             ) : (
               <input
-                type={c.tipo === "data" ? "date" : c.tipo === "texto" ? "text" : "number"}
+                type={c.tipo === "data" ? "date" : c.tipo === "mes" ? "month" : c.tipo === "texto" ? "text" : "number"}
                 step={c.tipo === "dinheiro" ? "0.01" : "any"}
                 value={String(v[c.id] ?? "")}
                 onChange={(e) => setV({ ...v, [c.id]: e.target.value })}
@@ -297,7 +326,7 @@ export default function Empresa() {
             <Building2 size={22} className="text-primary" /> Central da empresa
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            {d?.espaco === "equipe" && d.equipe ? `Equipe ${d.equipe}: todos usam a mesma central.` : "A Aura cuidando de cada setor: estoque, vendas, financeiro, unidades, clientes, atendimento e equipe."}
+            {d?.espaco === "equipe" && d.equipe ? `Equipe ${d.equipe}: todos usam a mesma central.` : "A Aura cuidando de cada setor: marketing e tráfego, pré-vendas, vendas, pós-vendas, atendimento, suporte à rede, engenharia, desenvolvimento, financeiro, estoque, pessoas e diretoria."}
             {d?.unidadeTravada && ` Você vê só a unidade ${d.unidadeTravada}.`}
           </p>
         </div>
@@ -406,6 +435,19 @@ export default function Empresa() {
           <div className="mt-4">
             <Indicadores setor={setor.id} regs={regsSetor} />
           </div>
+          {setor.id === "trafego" && (
+            <PainelRelatorios
+              regs={regsSetor}
+              relatorios={d.relatorios ?? []}
+              gestor={d.gestor}
+              automatico={!!d.config?.relatorioAuto}
+              mesFechado={d.mesFechado ?? new Date().toISOString().slice(0, 7)}
+              enviar={enviar}
+              onMudou={ler}
+              onErro={(st, j) => erroDe(st, j as { erro?: string })}
+            />
+          )}
+          {setor.id === "suporte_rede" && <PainelSuporte token={d.config?.suporteToken ?? null} gestor={d.gestor} regs={regsSetor} enviar={enviar} onMudou={ler} onErro={(st, j) => erroDe(st, j as { erro?: string })} />}
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
             <section className="min-w-0">

@@ -50,7 +50,8 @@ export const pacoteCode = (id: unknown) => PACOTES_CODE.find((p) => p.id === id)
  * Mesma cota do Business; a sobra no pior caso está em scripts/precificacao-planos.mjs.
  * Não dá para baixar mais sem cortar cota.
  */
-export const PRECO_EMPRESA = { mensal: 15990, anualPorMes: 13990 };
+// 26/12: anual de 139,90 para 144,90 (sobra no pior caso era R$ 7,23; o plano ganhou relatórios e suporte de franqueados).
+export const PRECO_EMPRESA = { mensal: 15990, anualPorMes: 14490 };
 export const EMPRESA_MIN_ASSENTOS = 10;
 
 /** Preço por pessoa por mês (centavos) do plano e ciclo, já com o desconto Empresa quando há lugares suficientes. */

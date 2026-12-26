@@ -38,6 +38,7 @@ function tipoDaChamada(mensagens) {
   const sis = mensagens.find((m) => m.role === "system")?.content ?? "";
   if (sis.startsWith("You moderate requests")) return "moderacao";
   if (sis.startsWith("You are the Aura help desk")) return "atendimento";
+  if (sis.startsWith("You answer franchisees of a franchise network")) return "suporte_rede";
   if (sis.startsWith("You are the interpreter on Aura's AI team")) return "interprete";
   if (sis.startsWith("You are the director on Aura's AI team")) return "diretor";
   if (sis.startsWith("You are the reviewer on Aura's AI team, acting as a senior social video editor")) return "roteiro-revisor";
@@ -58,6 +59,9 @@ const ultimaDoUsuario = (mensagens) => textoDe([...mensagens].reverse().find((m)
 function textoDaResposta(tipo, mensagens, modelo) {
   const pedido = ultimaDoUsuario(mensagens);
   switch (tipo) {
+    case "suporte_rede":
+      // Suporte da rede: "simular-sem" no pedido faz a IA dizer que a base não cobre.
+      return /simular-sem/i.test(pedido) ? "SEM_RESPOSTA" : "Pela base da franqueadora: peça a verba extra pelo formulário de marketing até o dia 20.";
     case "atendimento":
       // Central de atendimento: "simular-fora" no pedido faz a IA dizer que não é sobre a Aura.
       return /simular-fora/i.test(pedido) ? "[FORA]" : "Resposta da central simulada: vá em Configurações e tente de novo. Se continuar, abra um chamado.";

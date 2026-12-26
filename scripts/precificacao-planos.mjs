@@ -12,7 +12,7 @@ const C = {
   tetoChatMensal: { pro: (57 / 8.5) * 10.15, business: (91 / 13.5) * 15.7 },
   reaisPorCredito: 0.657, // 1 crédito = US$ 0,10 de custo de IA, com dólar a R$ 6,32 (5,74 + folga) e taxa da fal.ai
   creditos: { pro: 30, business: 40 }, // CREDITOS_PLANO em lib/precos.ts
-  precos: { pro: { mensal: 109.9, anual: 99.9 }, business: { mensal: 169.9, anual: 149.9 }, empresa: { mensal: 159.9, anual: 139.9 } }, // PRECOS e PRECO_EMPRESA
+  precos: { pro: { mensal: 109.9, anual: 99.9 }, business: { mensal: 169.9, anual: 149.9 }, empresa: { mensal: 159.9, anual: 144.9 } }, // PRECOS e PRECO_EMPRESA
   taxasEImpostos: 0.11, // Mercado Pago no cartão (4,99%) + Simples (6%)
 };
 

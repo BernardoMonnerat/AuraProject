@@ -214,6 +214,7 @@ export default function Code() {
   }, []);
   const mudarLayout = (l: "atelier" | "avancado") => {
     setLayout(l);
+    if (l === "atelier") setAba((x) => (x === "codigo" ? "previa" : x));
     try {
       localStorage.setItem("aura-code-layout", l);
     } catch {}
@@ -810,6 +811,8 @@ export default function Code() {
       parar={() => gerando?.ctrl.abort()}
       voltar={voltarVersao}
       abrirArquivo={(c) => {
+        // Arquivo é coisa do Avançado: o Atelier não mostra código.
+        if (atelier) mudarLayout("avancado");
         setAberto(c);
         setAba("codigo");
         setAbaCel("arquivos");
@@ -838,13 +841,14 @@ export default function Code() {
         enviar(`${t.at.planoAprovado}\n\n${plano}`, { modo: "criar" });
       }}
       tentar={(p) => enviar(p, { tentativa: true })}
+      simples={atelier}
     />
   );
 
   const painelDireito = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line bg-elevated px-2">
-        {(["previa", "codigo", "dados"] as Aba[]).map((a) => (
+        {((atelier ? ["previa", "dados"] : ["previa", "codigo", "dados"]) as Aba[]).map((a) => (
           <button
             key={a}
             type="button"
@@ -1353,8 +1357,9 @@ function SeletorProjeto({
 
 function Conversa({
   t, lang, conversa, vivo, gerando, pedido, setPedido, enviar, parar, voltar, abrirArquivo, vazio, aviso, fecharAviso, demo,
-  modo, setModo, ia, setIa, estilo, setEstilo, fotos, tirarFoto, fotosNoSite, setFotosNoSite, anexar, anexosArq, tirarAnexo, sel, tirarSel, aprovarPlano, tentar,
+  modo, setModo, ia, setIa, estilo, setEstilo, fotos, tirarFoto, fotosNoSite, setFotosNoSite, anexar, anexosArq, tirarAnexo, sel, tirarSel, aprovarPlano, tentar, simples = false,
 }: {
+  simples?: boolean;
   t: TextoCode; lang: "pt" | "en"; conversa: MensagemCode[]; vivo: ReturnType<typeof lerResposta> | null; gerando: boolean;
   pedido: string; setPedido: (v: string) => void; enviar: (t?: string) => void; parar: () => void; voltar: (i: number) => void;
   abrirArquivo: (c: string) => void; vazio: boolean; aviso: { texto: string; planos?: boolean; entrar?: boolean } | null; fecharAviso: () => void; demo: boolean;
@@ -1380,6 +1385,15 @@ function Conversa({
             <AuraCore size={44} />
             <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">{t.ola}</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t.olaSub}</p>
+            {/* Três passos (26/12, pedido do Gui: o Code tem que ser muito simples de mexer). */}
+            <ol className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-1.5 text-[11px] font-medium sm:text-xs">
+              {t.passos.map((p, i) => (
+                <li key={p} className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/[0.06] px-2.5 py-1 text-text">
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-primary text-[10px] text-white">{i + 1}</span>
+                  {p}
+                </li>
+              ))}
+            </ol>
             <div className="mt-6 flex w-full flex-wrap justify-center gap-1.5" role="tablist" aria-label={lang === "en" ? "Who is it for" : "Para quem é"}>
               {PUBLICOS_CODE[lang].map((p) => (
                 <button key={p.id} type="button" role="tab" aria-selected={publico === p.id} onClick={() => setPublico(p.id)} className={`rounded-full border px-3 py-1 text-xs transition ${publico === p.id ? "border-primary bg-primary/10 text-text" : "border-line text-muted hover:text-text"}`}>
@@ -1596,7 +1610,8 @@ function Conversa({
             <span className="flex min-w-0 flex-wrap items-center gap-1 text-[11px] text-muted">
               <BotaoAnexar t={t} onFotos={anexar} desligado={gerando} />
               <SeletorModo t={t} modo={modo} setModo={setModo} />
-              <SeletorIa t={t} ia={ia} setIa={setIa} />
+              {/* No Atelier a Aura escolhe a IA; a escolha manual fica no Avançado (a não ser que já tenha sido feita). */}
+              {(!simples || ia !== "auto") && <SeletorIa t={t} ia={ia} setIa={setIa} />}
               <BotaoVoz onTexto={(x) => setPedido(juntarTexto(pedido, x))} className="px-1.5 py-1 text-[11px]" tamanho={13} />
             </span>
             {gerando ? (

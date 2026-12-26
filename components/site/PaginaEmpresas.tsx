@@ -1,7 +1,7 @@
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
-import { ArrowRight, Building2, Check, Code2, ListChecks, Megaphone, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Building2, Check, Code2, ListChecks, Megaphone, Network, ShieldCheck, Users } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
@@ -18,7 +18,7 @@ import { emailContato } from "@/lib/empresa";
 import { caminho } from "@/lib/rotas";
 import type { Lang } from "@/lib/idiomas";
 
-const ICONES = { setores: Building2, gestao: Users, marketing: Megaphone, tarefas: ListChecks, sistemas: Code2 } as const;
+const ICONES = { setores: Building2, franquias: Network, gestao: Users, marketing: Megaphone, tarefas: ListChecks, sistemas: Code2 } as const;
 
 /**
  * Página "Aura para Empresas". Ordem de venda: promessa → dores → o que a equipe ganha (com atalho para cada tela do app)
@@ -35,6 +35,7 @@ export function PaginaEmpresas({ lang }: { lang: Lang }) {
   ];
   const linkGrupo: Record<string, { href: string; rotulo: string } | undefined> = {
     setores: { href: "/app/empresa", rotulo: s.verApp.setores },
+    franquias: { href: "/app/empresa", rotulo: s.verApp.setores },
     marketing: { href: "/app/marketing", rotulo: s.verApp.marketing },
     tarefas: { href: "/app/tarefas", rotulo: s.verApp.tarefas },
     sistemas: { href: caminho({ pagina: "code" }, lang), rotulo: s.verApp.code },
