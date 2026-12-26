@@ -56,6 +56,9 @@ export const fatorDe = (m: Exclude<Moeda, "BRL">) => FATOR[m];
 /** Casas decimais de cada moeda (o iene não tem centavos, nem na cobrança). */
 export const CASAS: Record<Moeda, number> = { BRL: 2, USD: 2, EUR: 2, MXN: 2, JPY: 0, CNY: 2, SAR: 2 };
 
+/** Casas que aparecem na tela: peso mexicano e yuan têm centavos, mas os preços são redondos (¥159, não ¥159.00). */
+export const CASAS_VISIVEIS: Record<Moeda, number> = { ...CASAS, MXN: 0, CNY: 0 };
+
 export const moedaDe = (lang: string): Moeda => MOEDA_DO_IDIOMA[lang as Lang] ?? "USD";
 export const isMoeda = (v: unknown): v is Moeda => typeof v === "string" && (MOEDAS as readonly string[]).includes(v);
 
@@ -76,7 +79,7 @@ export function converter(centavosBrl: number, moeda: Moeda): number {
 /** Valor na menor unidade da moeda, escrito do jeito do idioma ("$23.99", "23,99 €", "¥3,500"). */
 export function formatarMoeda(minimo: number, moeda: Moeda, lang: string = "pt", casas?: number): string {
   const tag = lang === "pt" ? "pt-BR" : (IDIOMAS.find((i) => i.codigo === lang)?.tag ?? "en-US");
-  const c = casas ?? CASAS[moeda];
+  const c = casas ?? (minimo % 10 ** CASAS[moeda] === 0 ? CASAS_VISIVEIS[moeda] : CASAS[moeda]);
   return new Intl.NumberFormat(tag, { style: "currency", currency: moeda, minimumFractionDigits: Math.min(c, CASAS[moeda] || c), maximumFractionDigits: c }).format(minimo / 10 ** CASAS[moeda]);
 }
 

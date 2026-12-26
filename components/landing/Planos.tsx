@@ -5,7 +5,7 @@
  * Base: "Pricing" (Prism UI, licença MIT) do 21st.dev: cartões animados, chave mensal/anual com confete
  * e preço animado (NumberFlow). Adaptado para reais, tons de azul, dois temas e checkout dentro do site.
  */
-import { CASAS, converter, dinheiro, moedaDe, mostrar, valorCheio } from "@/lib/moedas";
+import { CASAS, CASAS_VISIVEIS, converter, dinheiro, moedaDe, mostrar, valorCheio } from "@/lib/moedas";
 import { destacar } from "@/components/ui/Destaque";
 import ComparaPreco from "./ComparaPreco";
 import { PlanosCodeSo, PlanosEmpresasSo, PlanosStudioSo } from "./PlanosProdutos";
@@ -143,7 +143,7 @@ export default function Planos({ t, tc, calc, lang }: { t: Copy["pricing"]; tc: 
                     <s className="mr-1 text-xl font-medium text-muted decoration-[#f87171] decoration-2">{dinheiro(PRECOS[plano].mensal, lang)}</s>
                   )}
                   <span className="text-5xl font-semibold tracking-tight text-text">
-                    <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: moeda, minimumFractionDigits: pago ? CASAS[moeda] : 0, maximumFractionDigits: CASAS[moeda] }} />
+                    <NumberFlow value={preco} locales={locale} format={{ style: "currency", currency: moeda, minimumFractionDigits: pago ? CASAS_VISIVEIS[moeda] : 0, maximumFractionDigits: CASAS_VISIVEIS[moeda] }} />
                   </span>
                   <span className="text-sm font-medium text-muted">
                     {t.perMonth}
