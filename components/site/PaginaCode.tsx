@@ -2,13 +2,12 @@ import { natalTexto } from "@/lib/natal-texto";
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
-import { ArrowRight, Check, Code2, Eye, MessageSquareText, Rocket, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Code2, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
 import PreviaCodeLoop from "./PreviaCodeLoop";
-import LightwellCaseOrbit from "@/components/ui/lightwell-case-orbit";
-import { exemplosCode, ROTULOS_ORBITA } from "@/lib/code-exemplos";
+import { ProcessStepper } from "@/components/ui/process-stepper-line-art";
 import Planos from "@/components/landing/Planos";
 import { Final } from "@/components/landing/Footer";
 import { COPY } from "@/lib/landing-copy";
@@ -17,8 +16,6 @@ import { CODE_SITE } from "@/lib/code-site-texto";
 import { comPrecos } from "@/lib/natal";
 import { caminho } from "@/lib/rotas";
 import { base, type Lang } from "@/lib/idiomas";
-
-const ICONES = [MessageSquareText, Code2, Eye, Rocket];
 
 /**
  * Página do Aura Code no site. Estrutura de venda: promessa com a prévia rodando → como funciona → recursos →
@@ -71,21 +68,16 @@ export function PaginaCode({ lang }: { lang: Lang }) {
       </section>
 
       <section className="border-t border-line" aria-labelledby="como-code">
-        <div className="mx-auto max-w-content px-5 py-20">
-          <h2 id="como-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.comoTitulo)}</h2>
-          <ol className="mt-10 grid gap-4 md:grid-cols-4">
-            {s.passos.map(([titulo, texto], i) => {
-              const Icone = ICONES[i];
-              return (
-                <li key={titulo} className="card p-5">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icone size={18} /></span>
-                  <p className="mt-4 font-semibold">{i + 1}. {titulo}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{texto}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <h2 id="como-code" className="sr-only">{s.comoTitulo}</h2>
+        <ProcessStepper
+          heading={s.comoTitulo.split(" ").slice(0, lb === "pt" ? 4 : 5).join(" ")}
+          headingMuted={s.comoTitulo.split(" ").slice(lb === "pt" ? 4 : 5).join(" ")}
+          steps={s.passos.map(([title, description]) => ({ title, description }))}
+          artLabels={s.passosArte}
+          ariaSteps={lb === "pt" ? "Passos" : tr(lang, "Steps")}
+          ariaStep={lb === "pt" ? "Passo" : tr(lang, "Step")}
+          className="!bg-transparent"
+        />
       </section>
 
       <section className="border-t border-line bg-surface/40" aria-labelledby="recursos-code">
@@ -105,15 +97,9 @@ export function PaginaCode({ lang }: { lang: Lang }) {
       <section className="mesh overflow-x-clip border-t border-line" aria-labelledby="ideias-code">
         <div className="mx-auto max-w-content px-5 pb-10 pt-20">
           <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.ideiasTitulo)}</h2>
-          <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Escolha um tipo de site, veja o pedido de exemplo e o que a Aura monta a partir dele." : tr(lang, "Pick a kind of site, see the sample request and what Aura builds from it.")}</p>
+          <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Toque numa ideia para começar com ela no Aura Code." : tr(lang, "Tap an idea to start with it in Aura Code.")}</p>
         </div>
-        <div className="mx-auto max-w-[1400px] px-3 sm:px-5">
-          <div className="overflow-hidden rounded-4xl border border-sky/20 shadow-[0_30px_80px_-30px_rgba(192,31,53,.55)]">
-            <LightwellCaseOrbit height="clamp(640px, 86svh, 780px)" cases={exemplosCode(lb, (x) => tr(lang, x))} labels={lb === "pt" ? ROTULOS_ORBITA.pt : tr(lang, ROTULOS_ORBITA.en)} ctaHref="/app/code" />
-          </div>
-          <p className="mt-3 text-center text-xs text-muted">{lb === "pt" ? "Fotos ilustrativas (Unsplash). Os pedidos são exemplos do que você pode escrever." : tr(lang, "Illustrative photos (Unsplash). The requests are examples of what you can write.")}</p>
-        </div>
-        <div className="mx-auto max-w-content px-5 pb-20 pt-10">
+        <div className="mx-auto max-w-content px-5 pb-20">
           <ul className="flex flex-wrap gap-3">
             {s.ideias.map((ideia) => (
               <li key={ideia}>

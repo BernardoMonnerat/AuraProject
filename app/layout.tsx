@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import localFont from "next/font/local";
-import { Instrument_Serif } from "next/font/google";
+import { Fraunces } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/seo";
 
@@ -37,8 +37,8 @@ export const viewport: Viewport = {
 /** As páginas prontas se refazem de hora em hora: é assim que a promoção (lib/natal.ts) some sozinha no fim do prazo. */
 export const revalidate = 3600;
 
-/** Fonte das palavras em destaque (degradê): serifada em itálico, contrasta com a Geist dos títulos. */
-const destaque = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--font-destaque", display: "swap" });
+/** Fonte das palavras em destaque (degradê): Fraunces em itálico, serifada e encorpada, contrasta com a Geist dos títulos. */
+const destaque = Fraunces({ weight: ["600", "700"], style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--font-destaque", display: "swap" });
 
 /** Aplica o tema salvo antes de desenhar a página, para não piscar. Sem escolha salva, o padrão é o claro. */
 const SCRIPT_TEMA = `try{var t=localStorage.getItem("aura-tema");if(t!=="light"&&t!=="dark"){t="dark"}var h=document.documentElement;h.classList.remove("dark","light");h.classList.add(t)}catch(e){}`;
