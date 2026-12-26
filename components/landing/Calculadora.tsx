@@ -52,7 +52,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
                       </span>
                       {i.name}
                     </span>
-                    <span className="tabular text-xs text-muted">≈ {i.price.toLocaleString(idioma(lang).tag, { style: "currency", currency: moeda, maximumFractionDigits: CASAS[moeda] })}</span>
+                    <span className="tabular text-xs text-muted">≈ {i.price.toLocaleString(idioma(lang).tag, { style: "currency", currency: moeda, minimumFractionDigits: 0, maximumFractionDigits: CASAS[moeda] })}</span>
                   </button>
                 </li>
               );

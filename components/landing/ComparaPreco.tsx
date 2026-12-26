@@ -27,7 +27,7 @@ export default function ComparaPreco({
   compacto?: boolean;
 }) {
   const moeda = moedaDe(lang);
-  const brl = (v: number, casas = 0) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: moeda, minimumFractionDigits: Math.min(casas, CASAS[moeda]), maximumFractionDigits: Math.min(casas, CASAS[moeda]) });
+  const brl = (v: number, casas = 0) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: moeda, minimumFractionDigits: Number.isInteger(v) ? 0 : Math.min(casas, CASAS[moeda]), maximumFractionDigits: Math.min(casas, CASAS[moeda]) });
   const total = itens.reduce((s, i) => s + i.price, 0);
   const aura = valorCheio(converter(precoAura, moeda), moeda);
   const economia = Math.max(0, total - aura);
