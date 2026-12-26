@@ -79,7 +79,8 @@ export function converter(centavosBrl: number, moeda: Moeda): number {
 /** Valor na menor unidade da moeda, escrito do jeito do idioma ("$23.99", "23,99 €", "¥3,500"). */
 export function formatarMoeda(minimo: number, moeda: Moeda, lang: string = "pt", casas?: number): string {
   const tag = lang === "pt" ? "pt-BR" : (IDIOMAS.find((i) => i.codigo === lang)?.tag ?? "en-US");
-  const c = casas ?? (minimo % 10 ** CASAS[moeda] === 0 ? CASAS_VISIVEIS[moeda] : CASAS[moeda]);
+  // Valor redondo sem ",00" em qualquer moeda ($91, ¥159, 513 SAR); com centavos, as casas da moeda ($23.99).
+  const c = casas ?? (minimo % 10 ** CASAS[moeda] === 0 ? 0 : CASAS[moeda]);
   return new Intl.NumberFormat(tag, { style: "currency", currency: moeda, minimumFractionDigits: Math.min(c, CASAS[moeda] || c), maximumFractionDigits: c }).format(minimo / 10 ** CASAS[moeda]);
 }
 
