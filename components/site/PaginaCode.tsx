@@ -95,7 +95,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="mesh overflow-x-clip border-t border-line" aria-labelledby="ideias-code">
+      <section className="max-md:hidden mesh overflow-x-clip border-t border-line" aria-labelledby="ideias-code">
         <div className="mx-auto max-w-content px-5 pb-10 pt-20">
           <h2 id="ideias-code" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.ideiasTitulo)}</h2>
           <p className="mt-3 max-w-2xl text-muted">{lb === "pt" ? "Toque numa ideia para começar com ela no Aura Code." : tr(lang, "Tap an idea to start with it in Aura Code.")}</p>
@@ -113,7 +113,7 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="border-t border-line" aria-labelledby="valor-code">
+      <section className="max-md:hidden border-t border-line" aria-labelledby="valor-code">
         <div className="mx-auto max-w-content px-5 py-20">
           <div className="noite-aura relative overflow-hidden rounded-4xl border border-white/10 p-8 text-white sm:p-12">
             <h2 id="valor-code" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.valorTitulo)}</h2>

@@ -72,7 +72,7 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Dor: foto + "autos" com as três travas */}
-      <section className="border-t border-[#d9b36c]/15 bg-[#0c221a]" aria-labelledby="dores-titulo">
+      <section className="max-md:hidden border-t border-[#d9b36c]/15 bg-[#0c221a]" aria-labelledby="dores-titulo">
         <div className="mx-auto grid max-w-content items-center gap-12 px-5 py-20 sm:py-24 lg:grid-cols-2">
           <FotoIlustrativa src="/segmentos/advogados.jpg" alt={t.fotoAlt} lang={lang} className="aspect-[4/3] rounded-3xl border border-[#d9b36c]/20 shadow-2xl" />
           <div>
@@ -131,7 +131,7 @@ export default function Advogados({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas com contadores */}
-      <section className="border-t border-white/5 bg-[#0c221a]" aria-label={t.provasTitulo}>
+      <section className="max-md:hidden border-t border-white/5 bg-[#0c221a]" aria-label={t.provasTitulo}>
         <dl className="mx-auto grid max-w-content gap-6 px-5 py-16 sm:grid-cols-3">
           {s.provas.map((p) => {
             const numero = Number.parseInt(p.valor, 10);

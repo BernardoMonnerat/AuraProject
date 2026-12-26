@@ -89,7 +89,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Dores como avisos de compilação */}
-      <section className="border-t border-[#4ade80]/10 bg-[#04100b]" aria-labelledby="dores-titulo">
+      <section className="max-md:hidden border-t border-[#4ade80]/10 bg-[#04100b]" aria-labelledby="dores-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <p className="font-mono text-xs text-[#4ade80]/80">{`// ${t.avisos}`}</p>
           <h2 id="dores-titulo" className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.dores.titulo)}</h2>
@@ -141,7 +141,7 @@ export default function Programadores({ lang, segmento }: PropsSegmento) {
       </section>
 
       {/* Provas como arquivo de configuração */}
-      <section className="border-t border-[#4ade80]/10 bg-[#04100b]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
+      <section className="max-md:hidden border-t border-[#4ade80]/10 bg-[#04100b]" aria-label={lang === "pt" ? "Em números" : tr(lang, "In numbers")}>
         <div className="mx-auto max-w-content px-5 py-16">
           <div className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-white/10 bg-black/50 font-mono text-sm">
             <p className="border-b border-white/10 px-4 py-2 text-xs text-white/75">{t.config}</p>
