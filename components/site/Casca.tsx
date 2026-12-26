@@ -1,4 +1,5 @@
 import EfeitosSite from "./EfeitosSite";
+import { dinheiro } from "@/lib/moedas";
 import type { ReactNode } from "react";
 import { COPY, type Lang } from "@/lib/landing-copy";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
@@ -16,7 +17,6 @@ import Paisagem from "@/components/natal/Paisagem";
 import { natalTexto } from "@/lib/natal-texto";
 import { diaFinal } from "@/lib/natal-planos";
 import { BASE, NATAL } from "@/lib/natal";
-import { reais } from "@/lib/precos";
 import GuardarRef from "./GuardarRef";
 import { textoAfiliados } from "@/lib/afiliados-texto";
 
@@ -41,7 +41,7 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
   const natal = natalTexto(lang).faixa;
   const faixa = {
     ...natal,
-    oferta: natal.oferta.replace("{de}", reais(BASE.pro.mensal, lang)).replace("{por}", reais(NATAL.pro.mensal, lang)),
+    oferta: natal.oferta.replace("{de}", dinheiro(BASE.pro.mensal, lang)).replace("{por}", dinheiro(NATAL.pro.mensal, lang)),
     ate: natal.ate.replace("{data}", diaFinal(lang)),
   };
   return (

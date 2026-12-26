@@ -279,6 +279,7 @@ function valorTexto(brl: number, moeda: Exclude<Moeda, "BRL">, lang: string): st
   if (Math.abs(brl - 149) < 0.01) return inteiro(precoConcorrente("bolt", moeda) ?? 25); // Bolt Pro
   if (Math.abs(brl - 631) < 0.01) return inteiro(SEPARADO.reduce((s, id) => s + (precoConcorrente(id, moeda) ?? 0), 0));
   if (Math.abs(brl - 3.33) < 0.01) return cheio(converter(9990, moeda) / 10 ** CASAS[moeda] / 30, Math.min(2, CASAS[moeda])); // Pro anual por dia
+  if (brl === 0) return formatarMoeda(0, moeda, lang, 0);
   if (brl < 1) {
     // custo de uma resposta (raio X): câmbio puro, com mais casas
     return cheio((brl / REAL_POR_DOLAR) * fatorDe(moeda), CASAS[moeda] === 0 ? 1 : 3);
