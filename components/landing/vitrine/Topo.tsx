@@ -63,15 +63,20 @@ export default function Topo({ lang, planos }: { lang: Lang; planos: string }) {
         <p className="fade-up topo-atraso-2 mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed text-muted sm:mt-6 sm:text-lg">
           {/* No celular, uma frase curta (pedido do Gui em 25/12: muito texto no início). */}
           <span className="sm:hidden">{t.subCurto}</span>
-          <span className="hidden sm:inline">{t.sub}</span>{" "}
-          <s className="whitespace-nowrap text-muted decoration-[#f87171] decoration-2">{t.ancora}</s>{" "}
-          <span className="whitespace-nowrap font-medium text-text">{t.precoAntes} {t.preco}</span>
+          <span className="hidden sm:inline">{t.sub}</span>
+        </p>
+        {/* Preço numa linha própria, em destaque, com o "separado" riscado ao lado (antes ficava no meio do parágrafo). */}
+        <p className="fade-up topo-atraso-2 mt-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 text-sm">
+          <s className="whitespace-nowrap text-muted decoration-[#f87171] decoration-2">{t.ancora}</s>
+          <span className="whitespace-nowrap rounded-full border border-primary/20 bg-primary/[0.06] px-3 py-1 font-medium text-text">
+            {t.precoAntes} <span className="text-base font-semibold">{t.preco}</span>
+          </span>
         </p>
 
         <div className="fade-up topo-atraso-3 mt-9 flex flex-col items-center gap-4">
           <Link
             href="/app"
-            className="inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-8 text-base font-semibold uppercase tracking-[0.08em] text-white shadow-[0_0_50px_-8px_rgba(37,99,235,0.9)] transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110"
+            className="inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#38bdf8] px-8 text-base font-semibold tracking-tight text-white shadow-[0_0_50px_-8px_rgba(37,99,235,0.9)] transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110"
           >
             {t.cta}
           </Link>
