@@ -305,7 +305,7 @@ body {
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
 }
-/* Palavras em destaque: degradê verde-água → turquesa → azul e a segunda fonte (Instrument Serif itálico). */
+/* Palavras em destaque: degradê verde-água → turquesa → azul e a segunda fonte (Fraunces itálico, encorpada). */
 .text-gradient {
   background: linear-gradient(90deg, #adffe4 0%, #68f3e7 45%, #6fb2ff 100%);
   -webkit-background-clip: text;
@@ -313,9 +313,9 @@ body {
   color: transparent;
   font-family: var(--font-destaque), Georgia, serif;
   font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  font-size: 1.06em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-size: 1em;
   line-height: 1;
   padding-right: 0.06em; /* o itálico não perde a última letra no recorte do degradê */
 }
