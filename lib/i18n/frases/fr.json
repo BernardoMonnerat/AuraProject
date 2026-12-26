@@ -79,7 +79,7 @@
   "Writing": "Rédaction",
   "Analysis": "Analyse",
   "renews on the 1st": "renouvelé le 1er",
-  "reais this month": "reais ce mois-ci",
+  "saved this month, in your currency": "économisés ce mois-ci, dans votre devise",
   "thinking…": "réflexion…",
   "Replay": "Revoir",
   "Build yours": "Composez la vôtre",
@@ -197,7 +197,7 @@
   "Today": "Aujourd’hui",
   "With Aura": "Avec Aura",
   "One subscription for the team, and Aura picks the right AI for each request.": "Un seul abonnement pour l’équipe, et Aura choisit la bonne IA pour chaque demande.",
-  "One payment in local currency, by Pix or the company card.": "Un seul paiement en monnaie locale, par Pix ou avec la carte de l’entreprise.",
+  "One payment in your currency, on the company card.": "Un seul paiement dans votre devise, avec la carte de l'entreprise.",
   "The X-ray shows the AI and the cost of each answer, and managers see usage in the dashboard.": "La radiographie montre l’IA et le coût de chaque réponse, et les responsables suivent l’usage dans le tableau de bord.",
   "Purchasing": "Achats",
   "AI picked": "IA choisie",
@@ -482,6 +482,6 @@
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "Indiquez qu'il s'agit d'un lien d'affiliation. Le spam, les fausses promesses, se faire passer pour Aura et les publicités au nom d'Aura bloquent le compte.",
   "The transfer is made only by Pix, so you need a Pix key.": "Le versement se fait uniquement par Pix : une clé Pix est nécessaire."
  },
-  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "Vous choisissez comment gagner : {pct} % de chaque paiement du forfait (équipes de {n} personnes ou plus, qui ont déjà une remise : {emp} %) ou un montant fixe par nouvel abonné ({cpa} sur Pro, {cpab} par personne sur Business). Votre lien et votre code comptent de la même façon.",
-  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "Indiquez qu’il s’agit de publicité (#pub ou « lien de parrainage »). Montrez ce que fait vraiment Aura et ne promettez pas de gains. Le spam, se faire passer pour Aura et les publicités payantes avec le nom Aura sans autorisation bloquent votre compte et annulent les commissions."
+ "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "Vous choisissez comment gagner : {pct} % de chaque paiement du forfait (équipes de {n} personnes ou plus, qui ont déjà une remise : {emp} %) ou un montant fixe par nouvel abonné ({cpa} sur Pro, {cpab} par personne sur Business). Votre lien et votre code comptent de la même façon.",
+ "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "Indiquez qu’il s’agit de publicité (#pub ou « lien de parrainage »). Montrez ce que fait vraiment Aura et ne promettez pas de gains. Le spam, se faire passer pour Aura et les publicités payantes avec le nom Aura sans autorisation bloquent votre compte et annulent les commissions."
 }

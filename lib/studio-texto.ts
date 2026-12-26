@@ -438,7 +438,7 @@ const EN: typeof PT = {
     pacoteTitulo: "One-time pack",
     pacoteDesc: (n) => `${n} credits, one-time payment. For occasional videos.`,
     pacoteBotao: "Buy pack",
-    itens: ["Every video AI: Seedance, Kling, Veo and Hailuo", "Video from text or from a photo", "Vertical, horizontal or square", "Credits back if a video fails", "Pix or card, in BRL. Cancel anytime"],
+    itens: ["Every video AI: Seedance, Kling, Veo and Hailuo", "Video from text or from a photo", "Vertical, horizontal or square", "Credits back if a video fails", "Pay by card, in your currency. Cancel anytime"],
     teste: "Every new account gets credits for a test video.",
     mensal: "Monthly",
     anual: "Yearly",
@@ -473,7 +473,7 @@ const EN: typeof PT = {
     fechar: "Close",
     erroDados: "Fill in your name and a valid email.",
     erro: "Couldn't start the payment right now.",
-    seguro: "Payment processed by Mercado Pago. Aura never sees or stores your card details.",
+    seguro: "Payment processed by Stripe. Aura never sees or stores your card details.",
   },
   site: {
     meta: {

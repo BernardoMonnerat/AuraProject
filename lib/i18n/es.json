@@ -392,14 +392,14 @@
    "pix": "Pix",
    "card": "Tarjeta",
    "pixHint": "Aprobación instantánea. Abre la app de tu banco y escanea el código.",
-   "cardHint": "Cobro mensual (o anual) automático. Irás a la página segura de Mercado Pago y volverás aquí.",
+   "cardHint": "Cobro mensual (o anual) automático en tu moneda. Irás a la página segura de Stripe y volverás aquí.",
    "genPix": "Generar Pix",
    "payCard": "Pagar con tarjeta",
    "copy": "Copiar código Pix",
    "copied": "¡Código copiado!",
    "waiting": "Esperando el pago…",
-   "secure": "Pagos procesados por Mercado Pago. Aura nunca ve ni guarda los datos de tu tarjeta.",
-   "demo": "Modo demostración: no se cobra nada. Los pagos reales se activan cuando se configura la clave de Mercado Pago.",
+   "secure": "Pagos procesados por Stripe. Aura nunca ve ni guarda los datos de tu tarjeta.",
+   "demo": "Modo demostración: no se cobra nada. Los pagos reales se activan cuando se configura la clave de Stripe.",
    "simulate": "Simular pago aprobado",
    "successTitle": "¡Listo, tu suscripción está activa!",
    "successBody": "Te enviamos el comprobante por correo. Todas las funciones de tu plan están listas para usar.",
@@ -688,8 +688,8 @@
      "texto": "Descarga tus conversaciones o elimina tu cuenta y tus datos con un clic, cuando quieras."
     },
     {
-     "titulo": "Pagos con Mercado Pago",
-     "texto": "Pix o tarjeta procesados por Mercado Pago, en reales. Aura nunca guarda el número de tu tarjeta."
+     "titulo": "Pagos con Stripe",
+     "texto": "Tarjeta procesada por Stripe, en tu moneda. Aura nunca guarda el número de tu tarjeta."
     }
    ]
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { CASAS, converter, moedaDe, valorCheio } from "@/lib/moedas";
 import { destacar } from "@/components/ui/Destaque";
 import { idioma } from "@/lib/idiomas";
 import { useState } from "react";
@@ -11,10 +12,11 @@ import type { Copy, Lang } from "@/lib/landing-copy";
 /** Calculadora "uma assinatura no lugar de várias". Valores aproximados, explicados na nota abaixo. */
 export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }) {
   const [marcados, setMarcados] = useState<string[]>(["gpt", "claude"]);
-  const aura = PRECOS.pro.mensal / 100;
+  const moeda = moedaDe(lang);
+  const aura = valorCheio(converter(PRECOS.pro.mensal, moeda), moeda);
   const total = t.items.filter((i) => marcados.includes(i.id)).reduce((s, i) => s + i.price, 0);
   const economia = Math.max(0, (total - aura) * 12);
-  const fmt = { style: "currency", currency: "BRL", maximumFractionDigits: 0 } as const;
+  const fmt = { style: "currency", currency: moeda, maximumFractionDigits: 0 } as const;
   const locale = idioma(lang).tag;
 
   function alternar(id: string) {
@@ -50,7 +52,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
                       </span>
                       {i.name}
                     </span>
-                    <span className="tabular text-xs text-muted">≈ R$ {i.price}</span>
+                    <span className="tabular text-xs text-muted">≈ {i.price.toLocaleString(idioma(lang).tag, { style: "currency", currency: moeda, maximumFractionDigits: CASAS[moeda] })}</span>
                   </button>
                 </li>
               );
@@ -72,7 +74,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-sm text-muted">{t.withAura}</span>
             <span className="text-3xl font-semibold">
-              <NumberFlow value={aura} locales={locale} format={{ style: "currency", currency: "BRL" }} />
+              <NumberFlow value={aura} locales={locale} format={{ style: "currency", currency: moeda, maximumFractionDigits: CASAS[moeda], minimumFractionDigits: CASAS[moeda] }} />
               <span className="text-sm font-normal text-muted">{t.perMonth}</span>
             </span>
           </div>

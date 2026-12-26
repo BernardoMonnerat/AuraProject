@@ -1,5 +1,6 @@
 "use client";
 
+import { dinheiro, moedaDe, temPix } from "@/lib/moedas";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -97,7 +98,7 @@ function Pacote({ nome, email, lang, ok }: { nome: string; email: string; lang: 
       const r = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ produto: "pacote", metodo, nome: nome || email.split("@")[0], email, lang, tentativa: tentativa.current }),
+        body: JSON.stringify({ produto: "pacote", metodo, nome: nome || email.split("@")[0], email, lang, moeda: moedaDe(lang), tentativa: tentativa.current }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j?.erro ?? "");
@@ -118,7 +119,7 @@ function Pacote({ nome, email, lang, ok }: { nome: string; email: string; lang: 
   return (
     <section id="pacote" className={`${caixa} scroll-mt-6`}>
       <h2 className="text-sm font-medium text-muted">{t.pacoteTitulo}</h2>
-      <p className="mt-2 text-sm">{t.pacoteTexto(PACOTE.mensagensTop, PACOTE.mensagensRapidas, reais(PACOTE.centavos, lang))}</p>
+      <p className="mt-2 text-sm">{t.pacoteTexto(PACOTE.mensagensTop, PACOTE.mensagensRapidas, dinheiro(PACOTE.centavos, lang))}</p>
       {ok && (
         <p className="mt-3 flex items-center gap-2 text-sm text-primary">
           <CheckCircle2 size={15} /> {t.pacoteOk}
@@ -147,9 +148,11 @@ function Pacote({ nome, email, lang, ok }: { nome: string; email: string; lang: 
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" disabled={estado === "carregando"} onClick={() => comprar("pix")} className={`${botao} bg-aura-gradient text-white hover:brightness-110`}>
-            {estado === "carregando" ? <Loader2 size={15} className="animate-spin" /> : <QrCode size={15} />} {t.comprarPix}
-          </button>
+          {temPix(lang) && (
+            <button type="button" disabled={estado === "carregando"} onClick={() => comprar("pix")} className={`${botao} bg-aura-gradient text-white hover:brightness-110`}>
+              {estado === "carregando" ? <Loader2 size={15} className="animate-spin" /> : <QrCode size={15} />} {t.comprarPix}
+            </button>
+          )}
           <button type="button" disabled={estado === "carregando"} onClick={() => comprar("cartao")} className={`${botao} border border-ink/15 hover:bg-ink/[0.06]`}>
             <CreditCard size={15} /> {t.comprarCartao}
           </button>

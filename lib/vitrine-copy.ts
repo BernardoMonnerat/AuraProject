@@ -167,7 +167,7 @@ const en: typeof pt = {
     cards: [
       { titulo: "Only you see your chats", texto: "Each account only sees what belongs to it. Not other users, not the company next door." },
       { titulo: "Export or delete everything", texto: "Download your conversations or delete your account and data in one click, whenever you want." },
-      { titulo: "Payments by Mercado Pago", texto: "Pix or card processed by Mercado Pago, in reais. Aura never stores your card number." },
+      { titulo: "Payments by Stripe", texto: "Card processed by Stripe, in your currency. Aura never stores your card number." },
     ],
   },
 };

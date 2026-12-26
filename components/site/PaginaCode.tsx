@@ -14,6 +14,7 @@ import { COPY } from "@/lib/landing-copy";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { CODE_SITE } from "@/lib/code-site-texto";
 import { comPrecos } from "@/lib/natal";
+import { textosNaMoeda } from "@/lib/moedas-textos";
 import { caminho } from "@/lib/rotas";
 import { base, type Lang } from "@/lib/idiomas";
 
@@ -23,7 +24,7 @@ import { base, type Lang } from "@/lib/idiomas";
  */
 export function PaginaCode({ lang }: { lang: Lang }) {
   const lb = base(lang);
-  const s = lb === "pt" ? comPrecos(CODE_SITE.pt) : tr(lang, CODE_SITE.en);
+  const s = lb === "pt" ? comPrecos(CODE_SITE.pt) : textosNaMoeda("code", lang, comPrecos(tr(lang, CODE_SITE.en)));
   const t = COPY[lang];
   const tp = PAGINAS_COPY[lang];
   const aqui = caminho({ pagina: "code" }, lang);

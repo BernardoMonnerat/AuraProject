@@ -13,7 +13,8 @@ export type VariavelSimulacao =
   | "AURA_SIM_FAL_RUN_URL"
   | "AURA_SIM_WHATSAPP_URL"
   | "AURA_SIM_RESEND_URL"
-  | "AURA_SIM_BREVO_URL";
+  | "AURA_SIM_BREVO_URL"
+  | "AURA_SIM_STRIPE_URL";
 
 export function simulacaoAtiva(): boolean {
   return process.env.AURA_SIMULACAO === "1" && !process.env.VERCEL;

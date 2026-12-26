@@ -76,7 +76,7 @@ export function comPrecos<T>(x: T): T {
   return x;
 }
 /** Um objeto { idioma: textos } que se lê com os preços do momento: a promoção acaba sem reiniciar o servidor. */
-export function precosVivos<T extends object>(textos: T): T {
+export function precosVivos<T extends object>(textos: T, depois?: (chave: string, v: T[keyof T]) => T[keyof T]): T {
   const pronto: Partial<Record<keyof T, { ativo: boolean; v: T[keyof T] }>> = {};
   const out = {} as T;
   for (const k of Object.keys(textos) as (keyof T)[]) {
@@ -84,7 +84,7 @@ export function precosVivos<T extends object>(textos: T): T {
       enumerable: true,
       get() {
         const ativo = natalAtivo();
-        if (pronto[k]?.ativo !== ativo) pronto[k] = { ativo, v: comPrecos(textos[k]) };
+        if (pronto[k]?.ativo !== ativo) pronto[k] = { ativo, v: depois ? depois(String(k), comPrecos(textos[k])) : comPrecos(textos[k]) };
         return pronto[k]!.v;
       },
     });

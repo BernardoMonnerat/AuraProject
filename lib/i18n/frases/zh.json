@@ -82,7 +82,7 @@
   "Analysis": "分析",
   "Code": "代码",
   "renews on the 1st": "每月 1 日重置",
-  "reais this month": "本月节省的雷亚尔",
+  "saved this month, in your currency": "本月节省（以您的货币计）",
   "thinking…": "思考中…",
   "Replay": "重播",
   "Build yours": "拼出你的公司",
@@ -204,7 +204,7 @@
   "Today": "现在",
   "With Aura": "使用 Aura 后",
   "One subscription for the team, and Aura picks the right AI for each request.": "团队一个订阅，Aura 为每个请求挑选合适的 AI。",
-  "One payment in local currency, by Pix or the company card.": "以本地货币一次付清，可用 Pix 或公司卡。",
+  "One payment in your currency, on the company card.": "以您的货币一次付款，使用公司银行卡。",
   "The X-ray shows the AI and the cost of each answer, and managers see usage in the dashboard.": "透视功能显示每个回答用的 AI 和成本，管理者可在面板中查看用量。",
   "Purchasing": "采购",
   "AI picked": "选用的 AI",
@@ -494,6 +494,6 @@
   "Say that it is an affiliate link. Spam, false promises, posing as Aura and ads using the Aura name block your account.": "请说明这是联盟链接。垃圾信息、虚假承诺、冒充 Aura 以及使用 Aura 名称投放广告都会导致账户被封。",
   "The transfer is made only by Pix, so you need a Pix key.": "仅通过 Pix 转账，因此你需要一个 Pix 密钥。"
  },
-  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "你可以选择收益方式：每笔套餐付款的 {pct}%（{n} 人及以上、已享受折扣的团队为 {emp}%），或每位新订阅用户一笔固定金额（Pro 为 {cpa}，Business 每人 {cpab}）。你的链接和优惠码计算方式相同。",
-  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "请注明这是广告（#广告 或\"推荐链接\"）。如实展示 Aura 的功能，不要承诺收益。群发垃圾信息、冒充 Aura 以及未经许可使用 Aura 名称投放付费广告，将导致账户被封禁并取消佣金。"
+ "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "你可以选择收益方式：每笔套餐付款的 {pct}%（{n} 人及以上、已享受折扣的团队为 {emp}%），或每位新订阅用户一笔固定金额（Pro 为 {cpa}，Business 每人 {cpab}）。你的链接和优惠码计算方式相同。",
+ "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "请注明这是广告（#广告 或\"推荐链接\"）。如实展示 Aura 的功能，不要承诺收益。群发垃圾信息、冒充 Aura 以及未经许可使用 Aura 名称投放付费广告，将导致账户被封禁并取消佣金。"
 }

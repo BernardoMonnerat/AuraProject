@@ -1,4 +1,5 @@
 import { COPY, type Lang } from "@/lib/landing-copy";
+import { CASAS, converter, moedaDe, valorCheio } from "@/lib/moedas";
 import { PRECOS } from "@/lib/precos";
 import { siteUrl } from "@/lib/seo";
 import { caminho } from "@/lib/rotas";
@@ -15,7 +16,9 @@ export default function JsonLd({ lang }: { lang: Lang }) {
   const casa = caminho({ pagina: "home" }, lang);
   const url = `${base}${casa === "/" ? "" : casa}`;
   const inLanguage = idioma(lang).tag;
-  const preco = (c: number) => (c / 100).toFixed(2);
+  // Preço na moeda do idioma (lib/moedas.ts); o anual é o mensal do anual × 12, como cobrado.
+  const moeda = moedaDe(lang);
+  const preco = (c: number, meses = 1) => (valorCheio(converter(c, moeda), moeda) * meses).toFixed(CASAS[moeda]);
 
   const grafo = {
     "@context": "https://schema.org",
@@ -58,10 +61,10 @@ export default function JsonLd({ lang }: { lang: Lang }) {
         inLanguage: ["pt-BR", "en"],
         featureList: t.diff.cards.map((c) => `${c.title}: ${c.body}`),
         offers: [
-          { "@type": "Offer", name: t.pricing.tiers[0].name, price: "0", priceCurrency: "BRL", url: `${url}#planos` },
-          { "@type": "Offer", name: `${t.pricing.tiers[1].name} (${t.pricing.monthly})`, price: preco(PRECOS.pro.mensal), priceCurrency: "BRL", url: `${url}#planos` },
-          { "@type": "Offer", name: `${t.pricing.tiers[1].name} (${t.pricing.yearly})`, price: preco(PRECOS.pro.anualPorMes * 12), priceCurrency: "BRL", url: `${url}#planos` },
-          { "@type": "Offer", name: `${t.pricing.tiers[2].name} (${t.pricing.monthly})`, price: preco(PRECOS.business.mensal), priceCurrency: "BRL", url: `${url}#planos` },
+          { "@type": "Offer", name: t.pricing.tiers[0].name, price: "0", priceCurrency: moeda, url: `${url}#planos` },
+          { "@type": "Offer", name: `${t.pricing.tiers[1].name} (${t.pricing.monthly})`, price: preco(PRECOS.pro.mensal), priceCurrency: moeda, url: `${url}#planos` },
+          { "@type": "Offer", name: `${t.pricing.tiers[1].name} (${t.pricing.yearly})`, price: preco(PRECOS.pro.anualPorMes, 12), priceCurrency: moeda, url: `${url}#planos` },
+          { "@type": "Offer", name: `${t.pricing.tiers[2].name} (${t.pricing.monthly})`, price: preco(PRECOS.business.mensal), priceCurrency: moeda, url: `${url}#planos` },
         ],
         publisher: { "@id": `${base}/#organizacao` },
       },

@@ -9,6 +9,7 @@
  * - Preços dos modelos conferidos nos arquivos oficiais do fal.ai (fal.ai/models/<id>/llms.txt) em 10/12/2026.
  *   Se o fal.ai mudar um preço, mude só `usdPorSegundo` aqui: os créditos se ajustam sozinhos.
  */
+import { converter, type Moeda } from "./moedas";
 import type { LangBase as Lang } from "./idiomas";
 import { BASE, NATAL, natalAtivo } from "./natal";
 
@@ -205,6 +206,8 @@ export const CREDITOS_TESTE = 3;
 export const MESES_PAGOS_NO_ANUAL = 10;
 export type CicloStudio = "mensal" | "anual";
 export const precoStudio = (p: PlanoStudio, ciclo: CicloStudio) => (ciclo === "anual" ? p.centavos * MESES_PAGOS_NO_ANUAL : p.centavos);
+/** precoStudio na moeda de fora (lib/moedas.ts), na menor unidade dela: mensal convertido × meses pagos. */
+export const precoStudioNaMoeda = (p: PlanoStudio, ciclo: CicloStudio, moeda: Moeda) => converter(p.centavos, moeda) * (ciclo === "anual" ? MESES_PAGOS_NO_ANUAL : 1);
 
 /** Combinado chat + Studio: Aura Pro (R$ 79,90) + Studio Criador (R$ 149,90) = R$ 229,80, por R$ 209,90. */
 export const COMBO_STUDIO = { id: "combo" as const, nome: "Aura Pro + Studio Criador", centavos: 20990, chat: "pro" as const, studio: "studio-criador" as const };

@@ -1,4 +1,5 @@
 import { Check, Code2 } from "lucide-react";
+import { CASAS, converter, moedaDe, valorCheio } from "@/lib/moedas";
 import ProviderMark from "@/components/ui/ProviderMark";
 import { idioma } from "@/lib/idiomas";
 import type { Copy, Lang } from "@/lib/landing-copy";
@@ -25,9 +26,10 @@ export default function ComparaPreco({
   lang: Lang;
   compacto?: boolean;
 }) {
-  const brl = (v: number, casas = 0) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: "BRL", minimumFractionDigits: casas, maximumFractionDigits: casas });
+  const moeda = moedaDe(lang);
+  const brl = (v: number, casas = 0) => v.toLocaleString(idioma(lang).tag, { style: "currency", currency: moeda, minimumFractionDigits: Math.min(casas, CASAS[moeda]), maximumFractionDigits: Math.min(casas, CASAS[moeda]) });
   const total = itens.reduce((s, i) => s + i.price, 0);
-  const aura = precoAura / 100;
+  const aura = valorCheio(converter(precoAura, moeda), moeda);
   const economia = Math.max(0, total - aura);
   const pct = Math.round((economia / total) * 100);
 

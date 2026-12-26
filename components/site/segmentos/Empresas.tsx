@@ -40,7 +40,7 @@ const TXT = {
     comAura: "With Aura",
     solucoes: [
       "One subscription for the team, and Aura picks the right AI for each request.",
-      "One payment in local currency, by Pix or the company card.",
+      "One payment in your currency, on the company card.",
       "The X-ray shows the AI and the cost of each answer, and managers see usage in the dashboard.",
     ],
     setores: ["Support", "Purchasing", "Leadership"],

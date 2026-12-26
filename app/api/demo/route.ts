@@ -11,6 +11,7 @@
  * - teto diário de respostas de IA no banco (uso_visitantes, chave '__demo__'), igual para todos os servidores;
  *   sem a chave de serviço, os dois limites diários ficam na memória. Sem OPENROUTER_API_KEY vira demonstração.
  */
+import { dinheiro } from "@/lib/moedas";
 import { routeTask, type TaskCategory } from "@/lib/router";
 import { MODELS, modelForTier, type AuraModel } from "@/lib/models";
 import { streamCompletion, type ORMessage } from "@/lib/openrouter";
@@ -64,7 +65,7 @@ function fatos(lang: Lang): string {
   const t = COPY[lang];
   return [
     t.what.answer,
-    `Pro: ${reais(PRECOS.pro.mensal, lang)}/mês (${reais(PRECOS.pro.anualPorMes, lang)}/mês no anual). Business: ${reais(PRECOS.business.mensal, lang)} por pessoa/mês (${reais(PRECOS.business.anualPorMes, lang)} no anual). Grátis para começar.`,
+    `Pro: ${dinheiro(PRECOS.pro.mensal, lang)}/mês (${dinheiro(PRECOS.pro.anualPorMes, lang)}/mês no anual). Business: ${dinheiro(PRECOS.business.mensal, lang)} por pessoa/mês (${dinheiro(PRECOS.business.anualPorMes, lang)} no anual). Grátis para começar.`,
     ...t.pricing.tiers.map((p) => `${p.name}: ${p.items.join("; ")}`),
     ...t.diff.cards.map((c) => `${c.title}: ${c.body}`),
     ...t.faq.items.map((f) => `${f.q} ${f.a}`),

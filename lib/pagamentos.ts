@@ -22,9 +22,10 @@ import {
   type PagamentoMp,
   type Referencia,
 } from "./mercadopago";
-import { CREDITOS_PLANO, PACOTE, PACOTE_MINIMO, PACOTE_STUDIO_MINIMO, pacoteCode, valorMinimoAceito, type PlanoPago } from "./precos";
+import { CREDITOS_PLANO, PACOTE, PACOTE_MINIMO, PACOTE_STUDIO_MINIMO, pacoteCode, valorMinimoAceito, valorMinimoNaMoeda, type PlanoPago } from "./precos";
+import { CASAS, converter, isMoeda, type Moeda } from "./moedas";
 import { CARENCIA_DIAS, MODELOS, REGRAS_PADRAO, calcularComissao, planoDaComissao, type Modelo, type Regra } from "./afiliados";
-import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, VALIDADE_CREDITOS_DIAS, planoStudio, precoStudio } from "./studio";
+import { COMBO_STUDIO, CREDITOS_INDICACAO, PACOTE_STUDIO, VALIDADE_CREDITOS_DIAS, planoStudio, precoStudio, precoStudioNaMoeda } from "./studio";
 import { log } from "./log";
 
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
@@ -169,13 +170,54 @@ async function gravar(admin: Admin, userId: string, pagamento: Record<string, un
 // ---------------------------------------------------------------- Pagamentos
 
 /**
+ * Pagamento em outra moeda (Stripe, lib/stripe.ts) → o mesmo pagamento em real, para o resto do cálculo não mudar.
+ * Confere o valor pago contra o preço daquela moeda (lib/moedas.ts): pagou o preço, vale como se tivesse pago o
+ * preço em real do mesmo produto (créditos, comissão e registros seguem em real); pagou menos ou numa moeda que a
+ * Aura não vende, vale zero e nada é concedido ("valor divergente"). Real passa direto.
+ */
+export function emReais(ref: Referencia, p: PagamentoMp): PagamentoMp {
+  const moeda = (p.currency_id ?? "BRL").toUpperCase();
+  if (moeda === "BRL") return p;
+  const esperado = isMoeda(moeda) ? valorEsperado(ref, moeda) : null;
+  const pago = Math.round(p.transaction_amount * 10 ** (isMoeda(moeda) ? CASAS[moeda] : 2));
+  const vale = !!esperado && esperado.local > 0 && pago >= esperado.local;
+  if (!vale && p.status === "approved") log.security("pagamento_moeda_divergente", { pagamento: p.id, moeda, pago, esperado: esperado?.local ?? null });
+  return { ...p, transaction_amount: vale ? esperado.real / 100 : 0 };
+}
+
+/** Preço do produto da referência: na moeda (menor unidade) e em real (centavos). */
+function valorEsperado(ref: Referencia, moeda: Moeda): { local: number; real: number } | null {
+  const ambos = (real: number) => ({ local: converter(real, moeda), real });
+  switch (ref.produto) {
+    case "plano":
+      // Menor preço aceito (o de Natal continua valendo para quem assinou na promoção), como no real.
+      return { local: valorMinimoNaMoeda(ref.plano, ref.ciclo, ref.assentos, moeda), real: valorMinimoAceito(ref.plano, ref.ciclo, ref.assentos) };
+    case "pacote":
+      return ambos(PACOTE_MINIMO);
+    case "studio-pacote":
+      return ambos(PACOTE_STUDIO_MINIMO);
+    case "combo":
+      return ambos(COMBO_STUDIO.centavos);
+    case "code-pacote": {
+      const pc = pacoteCode(ref.pacote);
+      return pc ? ambos(pc.centavos) : null;
+    }
+    case "studio": {
+      const ps = planoStudio(ref.plano);
+      return ps ? { local: precoStudioNaMoeda(ps, ref.ciclo, moeda), real: precoStudio(ps, ref.ciclo) } : null;
+    }
+  }
+}
+
+/**
  * Pagamento relido na API do MP. Aprovado: concede (plano, créditos, pacote). Estornado, contestado (chargeback)
  * ou cancelado depois de aprovado: desfaz o que ele concedeu. `refReserva` é a referência da assinatura,
  * para a cobrança recorrente que chegar sem external_reference.
  */
-export async function tratarPagamento(admin: Admin, p: PagamentoMp, refReserva?: string) {
-  const ref = lerReferencia(p.external_reference) ?? lerReferencia(refReserva);
+export async function tratarPagamento(admin: Admin, pagamento: PagamentoMp, refReserva?: string) {
+  const ref = lerReferencia(pagamento.external_reference) ?? lerReferencia(refReserva);
   if (!ref) return;
+  const p = emReais(ref, pagamento);
   const id = String(p.id);
   const payer = p.payer?.id ? String(p.payer.id) : null;
   if (ESTORNOS.includes(p.status)) {
@@ -190,6 +232,14 @@ export async function tratarPagamento(admin: Admin, p: PagamentoMp, refReserva?:
   let tipoComissao: Modelo | undefined;
   const r = await gravar(admin, ref.userId, { id, status: p.status, produto: ref.produto, payer }, async (conta) => {
     const m = await calcularPagamento(admin, ref, p, cartao, conta);
+    if (m && p.provedor === "stripe") {
+      // Pagamento internacional: a conta guarda a assinatura da Stripe, para renovar, cancelar e não cobrar duas vezes.
+      if (m.chat) {
+        m.chat.provider = "stripe";
+        if (p.assinatura_externa) m.chat.provider_subscription_id = p.assinatura_externa;
+      }
+      if (m.studio && p.assinatura_externa) m.studio.provider_subscription_id = p.assinatura_externa;
+    }
     if (m && ref.produto === "plano") m.comissao = await comissaoAfiliado(admin, ref, p);
     tipoComissao = m?.comissao?.tipo;
     return m;

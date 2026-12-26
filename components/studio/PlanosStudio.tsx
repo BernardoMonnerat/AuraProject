@@ -1,5 +1,6 @@
 "use client";
 
+import { dinheiro } from "@/lib/moedas";
 import { useTr } from "@/components/site/Frases";
 import { destacar } from "@/components/ui/Destaque";
 import { useState } from "react";
@@ -103,8 +104,8 @@ export default function PlanosStudio({ lang, compacto = false, inicial }: { lang
             )}
             <h3 className="font-semibold">Aura {p.nome}</h3>
             <p className="mt-3">
-              {natalAtivo() && <s className="mr-2 text-lg text-muted decoration-[#f87171] decoration-2">{reais(BASE[p.id as "pro" | "business"].mensal, lang)}</s>}
-              <span className="text-4xl font-semibold tracking-tightest">{reais(p.preco, lang)}</span>
+              {natalAtivo() && <s className="mr-2 text-lg text-muted decoration-[#f87171] decoration-2">{dinheiro(BASE[p.id as "pro" | "business"].mensal, lang)}</s>}
+              <span className="text-4xl font-semibold tracking-tightest">{dinheiro(p.preco, lang)}</span>
               <span className="text-sm text-muted">{p.sufixo}</span>
             </p>
             <p className="mt-1 text-sm font-medium text-primary">{p.creditos}</p>
@@ -131,8 +132,8 @@ export default function PlanosStudio({ lang, compacto = false, inicial }: { lang
             <Package size={16} className="text-sky" /> {t.pacote}
           </h3>
           <p className="mt-3">
-            {natalAtivo() && <s className="mr-2 text-lg text-muted decoration-[#f87171] decoration-2">{reais(BASE.pacoteStudio, lang)}</s>}
-            <span className="text-4xl font-semibold tracking-tightest">{reais(PACOTE_STUDIO.centavos, lang)}</span>
+            {natalAtivo() && <s className="mr-2 text-lg text-muted decoration-[#f87171] decoration-2">{dinheiro(BASE.pacoteStudio, lang)}</s>}
+            <span className="text-4xl font-semibold tracking-tightest">{dinheiro(PACOTE_STUDIO.centavos, lang)}</span>
           </p>
           <p className="text-xs text-muted">{t.unico}</p>
           <p className="mt-1 text-sm font-medium text-primary">{t.pacoteSub(PACOTE_STUDIO.creditos)}</p>

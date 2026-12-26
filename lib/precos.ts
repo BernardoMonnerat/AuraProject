@@ -1,5 +1,6 @@
 import { IDIOMAS } from "./idiomas";
 import { BASE, NATAL, natalAtivo } from "./natal";
+import { converter, type Moeda } from "./moedas";
 /**
  * Preços dos planos, em centavos de real. Fonte única: site, checkout e servidor usam este arquivo.
  * Os valores ficam em lib/natal.ts (BASE = normal, NATAL = promoção); aqui se escolhe qual deles vale agora. O servidor nunca aceita o valor vindo do navegador.
@@ -99,6 +100,21 @@ export function valorMinimoAceito(plano: PlanoPago, ciclo: Ciclo, assentos = 1):
 /** O mesmo para os pacotes avulsos (mensagens e Studio). */
 export const PACOTE_MINIMO = Math.min(BASE.pacote, NATAL.pacote);
 export const PACOTE_STUDIO_MINIMO = Math.min(BASE.pacoteStudio, NATAL.pacoteStudio);
+/**
+ * O mesmo valorCobrado na moeda de fora (lib/moedas.ts), na menor unidade dela: preço por pessoa convertido × meses × lugares.
+ * Em real é igual a valorCobrado.
+ */
+export function valorNaMoeda(plano: PlanoPago, ciclo: Ciclo, assentos: number, moeda: Moeda): number {
+  const n = plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1;
+  return converter(precoPorPessoa(plano, ciclo, n), moeda) * (ciclo === "anual" ? 12 : 1) * n;
+}
+/** valorMinimoAceito na moeda de fora: o menor preço por pessoa (normal ou Natal) convertido × meses × lugares. */
+export function valorMinimoNaMoeda(plano: PlanoPago, ciclo: Ciclo, assentos: number, moeda: Moeda): number {
+  const n = plano === "business" ? Math.min(Math.max(1, Math.floor(assentos)), MAX_ASSENTOS) : 1;
+  const k = plano === "business" && n >= EMPRESA_MIN_ASSENTOS ? "empresa" : plano;
+  const campo = ciclo === "anual" ? "anualPorMes" : "mensal";
+  return converter(Math.min(BASE[k][campo], NATAL[k][campo]), moeda) * (ciclo === "anual" ? 12 : 1) * n;
+}
 
 /** Valor em reais escrito do jeito de cada idioma (lib/idiomas.ts): "R$ 79,90", "R$79.90", "79,90 R$"… */
 export function reais(centavos: number, lang: string = "pt"): string {

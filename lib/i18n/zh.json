@@ -392,14 +392,14 @@
    "pix": "Pix",
    "card": "银行卡",
    "pixHint": "即时确认。打开你的银行应用扫描二维码。",
-   "cardHint": "每月（或每年）自动扣费。你将跳转到 Mercado Pago 的安全页面，完成后返回这里。",
+   "cardHint": "以您的货币每月（或每年）自动扣款。您将前往 Stripe 的安全页面，然后返回这里。",
    "genPix": "生成 Pix",
    "payCard": "用银行卡支付",
    "copy": "复制 Pix 码",
    "copied": "已复制！",
    "waiting": "等待付款…",
-   "secure": "付款由 Mercado Pago 处理。Aura 不会看到或保存你的银行卡信息。",
-   "demo": "演示模式：不会扣款。配置好 Mercado Pago 密钥后才会开启真实支付。",
+   "secure": "付款由 Stripe 处理。Aura 不会查看或保存您的银行卡信息。",
+   "demo": "演示模式：不会扣费。配置 Stripe 密钥后即可启用真实付款。",
    "simulate": "模拟付款成功",
    "successTitle": "完成，你的订阅已生效！",
    "successBody": "我们已把收据发到你的邮箱。套餐的所有功能都可以使用了。",
@@ -688,8 +688,8 @@
      "texto": "随时一键下载你的对话，或删除账户和数据。"
     },
     {
-     "titulo": "通过 Mercado Pago 支付",
-     "texto": "Pix 或银行卡由 Mercado Pago 处理，以雷亚尔计价。Aura 绝不保存你的卡号。"
+     "titulo": "通过 Stripe 付款",
+     "texto": "银行卡由 Stripe 以您的货币处理。Aura 从不保存您的卡号。"
     }
    ]
   }
