@@ -254,6 +254,19 @@ const TEXTOS: Record<string, Record<string, Linha>> = {
   },
 };
 
+/** Nota da comparação "assinando cada IA separado" (landing.calc.note) fora do português. */
+const NOTA_MOEDA: Partial<Record<Lang, string>> = {
+  "en": "Approximate monthly prices in your currency, with local taxes where they apply. Each company's prices may change; check their official sites. Usage limits differ between plans.",
+  "es": "Precios mensuales aproximados en tu moneda, con los impuestos locales cuando corresponden. Los precios de cada empresa pueden cambiar; consulta sus sitios oficiales. Los límites de uso varían entre planes.",
+  "fr": "Prix mensuels approximatifs dans votre devise, taxes locales comprises le cas échéant. Les prix de chaque entreprise peuvent changer ; consultez leurs sites officiels. Les limites d'utilisation varient selon les forfaits.",
+  "de": "Ungefähre Monatspreise in deiner Währung, inklusive der örtlichen Steuern, wo sie anfallen. Die Preise der einzelnen Anbieter können sich ändern; schau auf deren offiziellen Websites nach. Die Nutzungslimits unterscheiden sich je nach Tarif.",
+  "it": "Prezzi mensili indicativi nella tua valuta, con le tasse locali dove previste. I prezzi di ogni azienda possono cambiare; controlla i loro siti ufficiali. I limiti di utilizzo variano tra i piani.",
+  "ru": "Примерные месячные цены в долларах США, с налогами, где они есть. Цены каждой компании могут меняться; проверяйте на их официальных сайтах. Лимиты использования различаются в зависимости от тарифа.",
+  "ar": "أسعار شهرية تقريبية بعملتك، مع الضرائب المحلية عند تطبيقها. قد تتغير أسعار كل شركة؛ راجع مواقعها الرسمية. تختلف حدود الاستخدام بين الخطط.",
+  "zh": "以您所在货币计的大致月费，适用时含当地税费。各公司价格可能变动，请以其官网为准。不同套餐的使用上限不同。",
+  "ja": "お住まいの通貨での月額の目安です（該当する場合は現地の税込み）。各社の料金は変更される場合があります。公式サイトでご確認ください。利用上限はプランによって異なります。"
+};
+
 // ---------------------------------------------------------------- Valores em real dentro dos textos
 
 /** Soma das IAs vendidas separado, na moeda (a âncora "R$ 631 separado"). */
@@ -326,6 +339,13 @@ export function textosNaMoeda<T>(bloco: string, lang: Lang, textos: T): T {
     }
     return v;
   };
-  return g(textos, "") as T;
+  const out = g(textos, "") as T;
+  // Comparação com as IAs vendidas separado: preço delas no país e a nota explicando.
+  const calc = bloco === "landing" ? (out as { calc?: { items: { id: string; price: number }[]; note: string } }).calc : undefined;
+  if (calc) {
+    calc.items = calc.items.map((i) => ({ ...i, price: precoConcorrente(i.id, moeda) ?? i.price }));
+    calc.note = NOTA_MOEDA[lang] ?? calc.note;
+  }
+  return out;
 }
 
