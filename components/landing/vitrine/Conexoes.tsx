@@ -167,7 +167,7 @@ export default function Conexoes({ t, href }: { t: Demo["conexoes"]; href: strin
         </div>
 
         <div className="relative mt-14 text-center">
-          <Link href={href} className="inline-flex h-12 items-center rounded-full bg-aura-gradient px-8 font-medium uppercase tracking-wide text-white shadow-glow hover:brightness-110">
+          <Link href={href} className="inline-flex h-12 items-center rounded-full bg-aura-gradient px-8 font-semibold text-white shadow-glow hover:brightness-110">
             {t.cta}
           </Link>
         </div>

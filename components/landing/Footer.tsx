@@ -4,12 +4,12 @@ import { AuraWordmark } from "@/components/brand/AuraMark";
 import type { Copy } from "@/lib/landing-copy";
 import type { LinkNav } from "./Nav";
 import LogoComGorro from "@/components/natal/LogoComGorro";
-import { EMPRESA, emailContato, ou } from "@/lib/empresa";
+import { EMPRESA, emailContato } from "@/lib/empresa";
 
 /** Faixa final noturna, no estilo das artes do designer: símbolo da Aura, chamada e o notebook com a marca. */
 export function Final({ t, planos, titulo, texto, gorro = "Aura" }: { gorro?: string; t: Copy["final"]; planos: string; titulo?: string; texto?: string }) {
   return (
-    <section className="px-5 pb-20" aria-labelledby="final-titulo">
+    <section id="chamada-final" className="px-5 pb-20 pt-4" aria-labelledby="final-titulo">
       <div className="noite-aura relative mx-auto grid max-w-content items-center gap-10 overflow-hidden rounded-4xl border border-white/10 px-6 py-14 text-center sm:px-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:text-left">
         <div className="relative">
           <h2 id="final-titulo" className="mx-auto max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl lg:mx-0">
@@ -56,11 +56,11 @@ export default function Footer({
     { titulo: t.company, itens: t.legal },
   ];
   return (
-    <footer className="relative bg-white dark:bg-[#0b211b]">
-      <div className="mx-auto grid max-w-content gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <footer id="rodape" className="relative bg-white dark:bg-[#0b211b]">
+      <div className="mx-auto grid max-w-content gap-10 px-5 pb-10 pt-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <AuraWordmark size={12} />
-          <p className="mt-3 text-sm text-muted">{t.tagline}</p>
+          <AuraWordmark size={13} />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{t.tagline}</p>
           {CONTATO && (
             <a href={`mailto:${CONTATO}`} className="mt-3 inline-block text-sm text-muted underline-offset-4 hover:text-text hover:underline">
               {CONTATO}
@@ -69,11 +69,11 @@ export default function Footer({
         </div>
         {colunas.map((c) => (
           <nav key={c.titulo} aria-label={c.titulo}>
-            <p className="text-sm font-medium">{c.titulo}</p>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text/80">{c.titulo}</p>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted">
               {c.itens.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="hover:text-text">
+                  <Link href={l.href} className="transition-colors hover:text-text">
                     {l.label}
                   </Link>
                 </li>
@@ -82,15 +82,23 @@ export default function Footer({
           </nav>
         ))}
       </div>
-      <div className="mx-auto max-w-content px-5 pb-10">
-        <p className="max-w-3xl text-xs leading-relaxed text-muted">{t.disclaimer}</p>
-        <p className="mt-2 text-xs text-muted">
-          © {new Date().getFullYear()} Aura · <time dateTime="2026-12">{updated}</time>
-        </p>
-        {/* Identificação do fornecedor (Decreto 7.962/2013). Dados em lib/empresa.ts. */}
-        <p className="mt-1 text-xs text-muted">
-          {ou(EMPRESA.razaoSocial, "razão social")} · CNPJ {ou(EMPRESA.documento, "CNPJ")} · {ou(EMPRESA.endereco, "endereço")}
-        </p>
+      <div className="mx-auto max-w-content px-5 pb-28 sm:pb-12 lg:pr-[260px]">
+        <div className="flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <p>
+              © {new Date().getFullYear()} Aura · <time dateTime="2026-12">{updated}</time>
+            </p>
+            {/* Identificação do fornecedor (Decreto 7.962/2013), em lib/empresa.ts. Só aparece com os dados preenchidos:
+                um "[a preencher]" no rodapé de todas as páginas passa a impressão de site inacabado. */}
+            {EMPRESA.razaoSocial && EMPRESA.documento && (
+              <p>
+                {EMPRESA.razaoSocial} · CNPJ {EMPRESA.documento}
+                {EMPRESA.endereco ? ` · ${EMPRESA.endereco}` : ""}
+              </p>
+            )}
+          </div>
+          <p className="max-w-xl leading-relaxed sm:text-right">{t.disclaimer}</p>
+        </div>
       </div>
     </footer>
   );

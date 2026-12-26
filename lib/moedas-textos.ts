@@ -3,7 +3,7 @@
  * escritos quando a Aura só vendia em real com Pix; aqui eles se ajustam sozinhos para quem compra de fora:
  *
  * 1. Todo "R$ 109,90" vira o preço na moeda do idioma (lib/moedas.ts). Valores de concorrentes ("cerca de R$ 100" do
- *    ChatGPT Plus, R$ 149 do Bolt, R$ 631 de tudo separado) viram o preço delas no país; "R$ 3,33 por dia" é recalculado.
+ *    ChatGPT Plus, R$ 149 do Bolt, R$ 621 de tudo separado) viram o preço delas no país; "R$ 3,33 por dia" é recalculado.
  * 2. Frases sobre "em reais" e "Pix" trocam pelas de TEXTOS (abaixo), já traduzidas. `null` tira o item da lista.
  *    "{moeda}" vira o código da moeda (USD, EUR...).
  * O português não muda. Para um texto novo que fale de real ou Pix, acrescente aqui o caminho dele.
@@ -269,7 +269,7 @@ const NOTA_MOEDA: Partial<Record<Lang, string>> = {
 
 // ---------------------------------------------------------------- Valores em real dentro dos textos
 
-/** Soma das IAs vendidas separado, na moeda (a âncora "R$ 631 separado"). */
+/** Soma das IAs vendidas separado, na moeda (a âncora "R$ 621 separado"). */
 const SEPARADO = ["gpt", "claude", "gemini", "grok", "bolt"];
 
 function valorTexto(brl: number, moeda: Exclude<Moeda, "BRL">, lang: string): string {
@@ -277,7 +277,7 @@ function valorTexto(brl: number, moeda: Exclude<Moeda, "BRL">, lang: string): st
   const inteiro = (v: number) => cheio(v, 0);
   if (Math.abs(brl - 100) < 0.01) return inteiro(precoConcorrente("gpt", moeda) ?? 20); // "cerca de R$ 100" = ChatGPT Plus
   if (Math.abs(brl - 149) < 0.01) return inteiro(precoConcorrente("bolt", moeda) ?? 25); // Bolt Pro
-  if (Math.abs(brl - 631) < 0.01) return inteiro(SEPARADO.reduce((s, id) => s + (precoConcorrente(id, moeda) ?? 0), 0));
+  if (Math.abs(brl - 621) < 0.01 || Math.abs(brl - 631) < 0.01) return inteiro(SEPARADO.reduce((s, id) => s + (precoConcorrente(id, moeda) ?? 0), 0));
   if (Math.abs(brl - 3.33) < 0.01) return cheio(converter(9990, moeda) / 10 ** CASAS[moeda] / 30, Math.min(2, CASAS[moeda])); // Pro anual por dia
   if (brl === 0) return formatarMoeda(0, moeda, lang, 0);
   if (brl < 1) {

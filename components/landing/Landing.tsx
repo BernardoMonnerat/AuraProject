@@ -52,7 +52,9 @@ export default function Landing({ lang }: { lang: Lang }) {
       {/* 25/12 (pedido do Gui): o topo volta a ser "todas as IAs numa só", com atalhos para o que a Aura faz.
           Os sites viram a segunda grande seção. No celular, o que repete fica só no computador. */}
       <Topo lang={lang} planos="#planos" />
-      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
+      {/* Celular (26/12): versão mais direta. Ficam o que a Aura faz, o preço, a garantia e as dúvidas;
+          vitrine das IAs, diferenciais, perfis e segurança aparecem só em telas maiores. */}
+      <div className="hidden md:block"><MoedasIA t={VITRINE[lang].modelos} planos="#planos" /></div>
       <AuraEmUso t={DEMO[lang]} fotos={fotos} lang={lang} />
       <Presentes t={natalTexto(lang).presentes} globo={natalTexto(lang).globo} />
       <Imagens t={DEMO[lang].imagens} fotos={fotos} href={caminho({ pagina: "studio" }, lang)} />
@@ -65,15 +67,16 @@ export default function Landing({ lang }: { lang: Lang }) {
       <div className="hidden md:block"><Conexoes t={DEMO[lang].conexoes} href="#planos" /></div>
       <div className="hidden md:block"><Mascote lang={lang} /></div>
       <div className="hidden md:block"><Galeria t={GALERIA[lang]} /></div>
-      <Diferenciais t={t.diff} />
+      <div className="hidden md:block"><Diferenciais t={t.diff} /></div>
       <div className="hidden md:block"><StudioChamada lang={lang} /></div>
-      <ParaQuem lang={lang} />
-      <Comparar t={t.compare} />
+      <div className="hidden md:block"><ParaQuem lang={lang} /></div>
+      {/* No celular a comparação de preço já está dentro dos planos ("quanto custaria separado"). */}
+      <div className="hidden md:block"><Comparar t={t.compare} /></div>
       <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
       <Garantia lang={lang} />
       <div className="hidden md:block"><PorQueAura lang={lang} /></div>
-      <Seguranca lang={lang} />
-      <Faq t={t.faq} />
+      <div className="hidden md:block"><Seguranca lang={lang} /></div>
+      <Faq t={t.faq} lang={lang} />
       <Final gorro={natalTexto(lang).gorro} t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>
   );

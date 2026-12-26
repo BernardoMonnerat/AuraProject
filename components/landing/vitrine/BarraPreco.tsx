@@ -16,9 +16,12 @@ export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos:
     const precos = document.getElementById("planos");
     function olhar() {
       const passouTopo = topo ? topo.getBoundingClientRect().bottom < 0 : window.scrollY > 600;
-      const r = precos?.getBoundingClientRect();
-      const nosPlanos = r ? r.top < window.innerHeight && r.bottom > 0 : false;
-      setVer(passouTopo && !nosPlanos);
+      // Some nos planos, na chamada final e no rodapé: nunca fica em cima de um botão ou de um link.
+      const visivel = (el: Element | null) => {
+        const r = el?.getBoundingClientRect();
+        return r ? r.top < window.innerHeight && r.bottom > 0 : false;
+      };
+      setVer(passouTopo && !visivel(precos) && !visivel(document.getElementById("chamada-final")) && !visivel(document.getElementById("rodape")));
     }
     olhar();
     window.addEventListener("scroll", olhar, { passive: true });
@@ -44,7 +47,7 @@ export default function BarraPreco({ t, planos }: { t: Vitrine["barra"]; planos:
         <Link
           href={planos}
           tabIndex={ver ? 0 : -1}
-          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[#8f1226] via-[#b81c33] to-[#cf3b45] px-4 text-xs font-semibold uppercase tracking-[0.06em] text-white sm:px-6 sm:text-sm sm:tracking-[0.08em] shadow-[0_0_30px_-8px_rgba(192,31,53,0.9)] hover:brightness-110"
+          className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-gradient-to-r from-[#8f1226] via-[#b81c33] to-[#cf3b45] px-5 text-sm font-semibold text-white sm:px-7 shadow-[0_0_30px_-8px_rgba(192,31,53,0.9)] hover:brightness-110"
         >
           {t.cta}
         </Link>

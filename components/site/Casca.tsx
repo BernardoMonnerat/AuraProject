@@ -74,6 +74,9 @@ export default function Casca({ lang, onde, children }: { lang: Lang; onde: Onde
         produto={[
           { href: links.como, label: tp.nav.produto },
           { href: links.precos, label: tp.nav.precos },
+          { href: links.studio, label: tp.nav.studio },
+          { href: links.code, label: tp.nav.code },
+          { href: links.empresas, label: tp.nav.empresas },
           { href: links.comparar, label: tp.nav.comparar },
           { href: caminho({ pagina: "afiliados" }, lang), label: textoAfiliados(lang).nome },
         ]}

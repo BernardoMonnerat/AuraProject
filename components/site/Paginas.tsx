@@ -80,9 +80,10 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
     <Casca lang={lang} onde={{ pagina: "precos" }}>
       <JsonLdPagina lang={lang} caminho={aqui} nome={u.meta.title} descricao={u.meta.description} migalhas={migalhas(lang, tp.nav.precos, aqui)} faq={t.faq.items} />
       <h1 className="sr-only">{u.meta.title}</h1>
-      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
+      {/* Quem abre "Preços" quer ver os planos: eles vêm primeiro, a vitrine das IAs depois da economia. */}
       <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
       <Economize lang={lang} />
+      <MoedasIA t={VITRINE[lang].modelos} planos="#planos" />
       <section className="border-t border-line" aria-labelledby="uso-titulo">
         <div className="mx-auto max-w-content px-5 py-20 sm:py-24">
           <h2 id="uso-titulo" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(u.usoTitulo)}</h2>
@@ -128,7 +129,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
         </div>
       </section>
       <Calculadora t={t.calc} lang={lang} />
-      <Faq t={t.faq} />
+      <Faq t={t.faq} lang={lang} />
       <Final gorro={natalTexto(lang).gorro} t={t.final} planos="#planos" />
     </Casca>
   );
