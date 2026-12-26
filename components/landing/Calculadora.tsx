@@ -1,6 +1,6 @@
 "use client";
 
-import { CASAS, converter, moedaDe, valorCheio } from "@/lib/moedas";
+import { CASAS, CASAS_VISIVEIS, converter, moedaDe, valorCheio } from "@/lib/moedas";
 import { destacar } from "@/components/ui/Destaque";
 import { idioma } from "@/lib/idiomas";
 import { useState } from "react";
@@ -74,7 +74,7 @@ export default function Calculadora({ t, lang }: { t: Copy["calc"]; lang: Lang }
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-sm text-muted">{t.withAura}</span>
             <span className="text-3xl font-semibold">
-              <NumberFlow value={aura} locales={locale} format={{ style: "currency", currency: moeda, maximumFractionDigits: CASAS[moeda], minimumFractionDigits: CASAS[moeda] }} />
+              <NumberFlow value={aura} locales={locale} format={{ style: "currency", currency: moeda, maximumFractionDigits: CASAS_VISIVEIS[moeda], minimumFractionDigits: CASAS_VISIVEIS[moeda] }} />
               <span className="text-sm font-normal text-muted">{t.perMonth}</span>
             </span>
           </div>
