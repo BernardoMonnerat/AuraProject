@@ -128,7 +128,7 @@ export function PaginaPrecos({ lang }: { lang: Lang }) {
         </div>
       </section>
       <Calculadora t={t.calc} lang={lang} />
-      <Faq t={t.faq} />
+      <Faq t={t.faq} lang={lang} />
       <Final t={t.final} planos="#planos" />
     </Casca>
   );
