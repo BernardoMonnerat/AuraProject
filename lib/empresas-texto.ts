@@ -42,6 +42,16 @@ const pt = {
       ] as Item[],
     },
     {
+      id: "franquias",
+      titulo: "Redes de franquias e todos os setores",
+      itens: [
+        { titulo: "Relatório de cada franqueado, todo mês", texto: "Campanhas, investimento, leads, MQL, SQL, vendas, CTR, CPC, CPL, custo por MQL, ROAS e CAC de cada unidade, comparados com o mês anterior e com a mediana da rede. Sai sozinho no começo do mês, com link próprio para mandar no WhatsApp." },
+        { titulo: "Suporte automático para os franqueados", texto: "Um link onde o franqueado pergunta e a Aura responde pela base da franqueadora. O que não estiver na base vira chamado para a equipe." },
+        { titulo: "Do pré-venda à diretoria", texto: "Engenharia, marketing, tráfego, pré-vendas, vendas, pós-vendas, atendimento, financeiro, desenvolvimento e diretoria, cada setor com seus campos, avisos e assistente." },
+        { titulo: "Visão da diretoria", texto: "O assistente da diretoria lê todos os setores ligados e responde com os números da empresa inteira." },
+      ] as Item[],
+    },
+    {
       id: "gestao",
       titulo: "Gestão da equipe",
       itens: [
@@ -97,7 +107,8 @@ const pt = {
         "Painel do gestor e instruções da empresa",
         "Central de marketing e tráfego pago",
         "Quadro de tarefas com IA",
-        "Aura Code com banco de dados e área com senha",
+        "Aura Code com o Aura Atelier: crie e mude o site clicando nele, com banco de dados e área com senha",
+        "Central da empresa com todos os setores, relatório de cada franqueado e suporte automático da rede",
       ],
       cta: "Assinar o Equipe",
     },
@@ -165,6 +176,16 @@ const en: typeof pt = {
       ] as Item[],
     },
     {
+      id: "franquias",
+      titulo: "Franchise networks and every department",
+      itens: [
+        { titulo: "A report for every franchisee, every month", texto: "Campaigns, spend, leads, MQLs, SQLs, sales, CTR, CPC, CPL, cost per MQL, ROAS and CAC for each location, compared with the previous month and the network median. It runs by itself at the start of the month, with a private link to send on WhatsApp." },
+        { titulo: "Automatic support for franchisees", texto: "A link where franchisees ask and Aura answers from the franchisor's knowledge base. Anything not in the base becomes a ticket for the team." },
+        { titulo: "From pre-sales to the board", texto: "Engineering, marketing, paid traffic, pre-sales, sales, after-sales, customer service, finance, development and the board, each with its own fields, alerts and assistant." },
+        { titulo: "The board's view", texto: "The board assistant reads every department that is switched on and answers with the numbers of the whole company." },
+      ] as Item[],
+    },
+    {
       id: "gestao",
       titulo: "Team management",
       itens: [
@@ -220,7 +241,8 @@ const en: typeof pt = {
         "Manager dashboard and company instructions",
         "Marketing and paid ads hub",
         "AI task board",
-        "Aura Code with a database and a password-protected area",
+        "Aura Code with Aura Atelier: build and change the site by clicking on it, with a database and a password-protected area",
+        "Company hub with every department, a report for each franchisee and automatic network support",
       ],
       cta: "Get Team",
     },

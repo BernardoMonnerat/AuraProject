@@ -29,6 +29,21 @@ export const CODE_SITE = {
       ["Publique com um clique", "O site ganha um endereço próprio para mandar no WhatsApp, no Instagram ou para quem quiser."],
     ] as [string, string][],
     passosArte: [["Conversa", "Pedido", "Objetivo"], ["Caminho do cliente", "Referências", "Direção"], ["Botões", "Formulários", "Telas"], ["Acessível", "Sem erros", "Celular"], ["Testado", "Rápido", "No ar"]],
+    atelier: {
+      selo: "Aura Atelier",
+      titulo: "O jeito mais simples de mexer no seu site",
+      sub: "O Atelier é a tela principal do Aura Code: conversa de um lado, o site grande do outro. Sem código, sem arquivos, sem termos técnicos.",
+      itens: [
+        ["Clique e mude", "Clique em qualquer parte do site para trocar. Dois cliques no texto e você escreve por cima."],
+        ["Cores do site inteiro", "Troque uma cor e ela muda em todas as páginas de uma vez."],
+        ["Volte quando quiser", "Cada mudança vira uma versão. Volte para qualquer uma com um clique."],
+        ["Regras do projeto", "Tom de voz, cores e o que nunca mudar: a Aura segue em todos os pedidos."],
+        ["Fotos e documentos", "Mande fotos, vídeos, PDF ou planilha e a Aura coloca no site."],
+        ["Conferência antes de publicar", "A Aura avisa o que falta: título para o Google, ajuste para celular, link quebrado."],
+      ] as [string, string][],
+      planos: "Vem em todos os planos pagos, inclusive Equipe e Empresa.",
+      cta: "Abrir o Atelier",
+    },
     recursosTitulo: "Tudo o que você precisa para tirar a ideia do papel",
     recursos: [
       ["Prévia ao vivo", "Veja cada mudança na hora, no tamanho de computador e de celular, antes de publicar."],
@@ -89,6 +104,21 @@ export const CODE_SITE = {
       ["Publish in one click", "The site gets its own address to share on WhatsApp, Instagram or with anyone."],
     ] as [string, string][],
     passosArte: [["Conversation", "Request", "Goal"], ["Customer journey", "References", "Direction"], ["Buttons", "Forms", "Screens"], ["Accessible", "No errors", "Mobile"], ["Tested", "Fast", "Live"]],
+    atelier: {
+      selo: "Aura Atelier",
+      titulo: "The simplest way to change your site",
+      sub: "Atelier is the main screen of Aura Code: the chat on one side, your site big on the other. No code, no files, no technical terms.",
+      itens: [
+        ["Click and change", "Click any part of the site to change it. Double-click a text and type over it."],
+        ["Colors across the site", "Change a color and it updates on every page at once."],
+        ["Go back anytime", "Every change becomes a version. Go back to any of them in one click."],
+        ["Project rules", "Tone of voice, colors and what must never change: Aura follows them in every request."],
+        ["Photos and documents", "Send photos, videos, PDFs or spreadsheets and Aura puts them on the site."],
+        ["Check before publishing", "Aura tells you what is missing: a title for Google, mobile layout, broken links."],
+      ] as [string, string][],
+      planos: "Included in every paid plan, including Team and Business.",
+      cta: "Open Atelier",
+    },
     recursosTitulo: "Everything you need to get the idea off the ground",
     recursos: [
       ["Live preview", "See every change instantly, at desktop and mobile size, before you publish."],

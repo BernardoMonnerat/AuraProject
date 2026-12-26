@@ -1661,6 +1661,27 @@
     ]
    },
    {
+    "titulo": "Redes de franquicias y todas las áreas",
+    "itens": [
+     {
+      "titulo": "Informe de cada franquiciado, cada mes",
+      "texto": "Campañas, inversión, leads, MQL, SQL, ventas, CTR, CPC, CPL, costo por MQL, ROAS y CAC de cada unidad, comparados con el mes anterior y con la mediana de la red. Sale solo a principios de mes, con un enlace propio para enviar por WhatsApp."
+     },
+     {
+      "titulo": "Soporte automático para los franquiciados",
+      "texto": "Un enlace donde el franquiciado pregunta y Aura responde con la base de la franquiciadora. Lo que no esté en la base se convierte en un ticket para el equipo."
+     },
+     {
+      "titulo": "De la preventa a la dirección",
+      "texto": "Ingeniería, marketing, tráfico pago, preventa, ventas, posventa, atención al cliente, finanzas, desarrollo y dirección, cada área con sus campos, avisos y asistente."
+     },
+     {
+      "titulo": "La visión de la dirección",
+      "texto": "El asistente de la dirección lee todas las áreas activas y responde con los números de toda la empresa."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Gestión del equipo",
     "itens": [
@@ -1760,7 +1781,8 @@
      "Panel del gestor e instrucciones de la empresa",
      "Central de marketing y tráfico pago",
      "Tablero de tareas con IA",
-     "Aura Code con base de datos y área con contraseña"
+     "Aura Code con Aura Atelier: crea y cambia el sitio haciendo clic en él, con base de datos y área con contraseña",
+     "Central de la empresa con todas las áreas, informe de cada franquiciado y soporte automático de la red"
     ],
     "cta": "Contratar Equipo"
    },

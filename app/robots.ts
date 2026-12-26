@@ -21,7 +21,7 @@ const ROBOS_DE_IA = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const fechado = ["/app", "/api/", "/auth/"];
+  const fechado = ["/app", "/api/", "/auth/", "/franquia/"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: fechado },

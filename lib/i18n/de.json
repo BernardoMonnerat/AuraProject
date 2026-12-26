@@ -1661,6 +1661,27 @@
     ]
    },
    {
+    "titulo": "Franchise-Netzwerke und alle Abteilungen",
+    "itens": [
+     {
+      "titulo": "Ein Bericht für jeden Franchisenehmer, jeden Monat",
+      "texto": "Kampagnen, Budget, Leads, MQL, SQL, Verkäufe, CTR, CPC, CPL, Kosten pro MQL, ROAS und CAC jedes Standorts, verglichen mit dem Vormonat und dem Median des Netzwerks. Er entsteht automatisch zu Monatsbeginn, mit eigenem Link zum Versand per WhatsApp."
+     },
+     {
+      "titulo": "Automatischer Support für Franchisenehmer",
+      "texto": "Ein Link, über den Franchisenehmer fragen und Aura aus der Wissensbasis des Franchisegebers antwortet. Was nicht in der Basis steht, wird zum Ticket für das Team."
+     },
+     {
+      "titulo": "Vom Pre-Sales bis zur Geschäftsführung",
+      "texto": "Engineering, Marketing, bezahlte Werbung, Pre-Sales, Vertrieb, After-Sales, Kundenservice, Finanzen, Entwicklung und Geschäftsführung, jede Abteilung mit eigenen Feldern, Hinweisen und Assistent."
+     },
+     {
+      "titulo": "Der Blick der Geschäftsführung",
+      "texto": "Der Assistent der Geschäftsführung liest alle aktiven Abteilungen und antwortet mit den Zahlen des ganzen Unternehmens."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Teamverwaltung",
     "itens": [
@@ -1760,7 +1781,8 @@
      "Dashboard für Verantwortliche und Unternehmensanweisungen",
      "Zentrale für Marketing und bezahlte Werbung",
      "KI-Aufgabenboard",
-     "Aura Code mit Datenbank und passwortgeschütztem Bereich"
+     "Aura Code mit Aura Atelier: Website erstellen und per Klick ändern, mit Datenbank und passwortgeschütztem Bereich",
+     "Unternehmenszentrale mit allen Abteilungen, Bericht für jeden Franchisenehmer und automatischem Netzwerk-Support"
     ],
     "cta": "Team buchen"
    },

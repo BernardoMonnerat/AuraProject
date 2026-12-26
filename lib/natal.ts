@@ -16,7 +16,7 @@ export const NATAL_FIM = Date.parse("2027-01-01T00:00:00-03:00");
 export const BASE = {
   pro: { mensal: 10990, anualPorMes: 9990 },
   business: { mensal: 16990, anualPorMes: 14990 },
-  empresa: { mensal: 15990, anualPorMes: 13990 },
+  empresa: { mensal: 15990, anualPorMes: 14490 }, // 26/12: 139,90 → 144,90
   pacote: 2990,
   pacoteStudio: 3990,
 } as const;

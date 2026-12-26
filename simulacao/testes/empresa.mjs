@@ -80,4 +80,67 @@ t.cenario("formulário do site publicado no Aura Code vira cliente novo em Venda
   conferir(sem.status === 201 && (await ler(u)).registros.length === 1, "envio sem nome nem contato (ex.: votação) não vira cliente");
 });
 
+t.cenario("franquias 2.21.0: tráfego, relatório de cada franqueado, rotina do dia 1 e suporte automático", async () => {
+  const { SEGREDOS } = await import("../comum.mjs");
+  const g = await novaConta("Franqueadora Tráfego");
+  const f = await novaConta("Franqueado Sul");
+  const eq = await linha("insert into equipes (dono, nome, assentos) values ($1, 'Rede Tráfego', 5) returning id", [g.id]);
+  await sim.sql("insert into equipe_membros (equipe_id, user_id, email, papel, status) values ($1, $2, $3, 'gestor', 'ativo'), ($1, $4, $5, 'membro', 'ativo')", [eq.id, g.id, g.email, f.id, f.email]);
+  const c = await post(g, { acao: "configurar", perfil: "franquias", restricoes: { [f.email]: "Sul" } });
+  const set = c.j.config?.setores ?? [];
+  conferir(c.status === 200 && ["trafego", "pre_vendas", "pos_vendas", "suporte_rede", "diretoria"].every((x) => set.includes(x)), `perfil franquias liga os setores novos (${set.join(", ")})`);
+  const res = (unidade, mes, inv, leads, mql, receita, canal = "Meta Ads") => ({ mes, unidade, canal, investimento: inv, impressoes: inv * 40, cliques: inv * 0.8, leads, mql, sql: Math.floor(mql / 2), vendas: Math.floor(mql / 4), receita });
+  const lote = await post(g, { acao: "criar", setor: "trafego", tipo: "resultado", lista: [
+    res("Sul", "11/2026", 3000, 60, 20, 24000), res("Sul", "2026-11", 500, 10, 4, 0, "Google Ads"),
+    res("Norte", "2026-11", 3000, 100, 40, 30000), res("Leste", "2026-11", 3000, 90, 30, 9000), res("Oeste", "2026-11", 3000, 20, 2, 1000),
+    res("Sul", "2026-10", 3000, 40, 10, 12000), { mes: "13/2026", unidade: "X", investimento: 1 },
+  ] });
+  conferir(lote.status === 200 && lote.j.registros.length === 6 && lote.j.registros[0].dados.mes === "2026-11", `mês "11/2026" vira 2026-11 e mês inválido fica de fora (${lote.j.registros?.length})`);
+  const av = (await ler(g)).avisos.filter((a) => a.setor === "trafego");
+  conferir(av.some((a) => /Oeste/.test(a.texto) && /mediana/.test(a.texto)), `aviso de CPL acima da mediana (${av.map((a) => a.texto).join(" | ")})`);
+  const naoPode = await post(f, { acao: "relatorios", mes: "2026-11" });
+  const gerou = await post(g, { acao: "relatorios", mes: "2026-11" });
+  conferir(naoPode.status === 403 && gerou.status === 200 && gerou.j.prontos === 4, `franqueado não gera (${naoPode.status}); franqueadora gera 4 relatórios (${gerou.j.prontos})`);
+  const sul = gerou.j.relatorios.find((r) => r.unidade === "Sul");
+  const pagina = await pedir(null, `/franquia/relatorio/${sul.token}`);
+  const html = await pagina.text();
+  conferir(pagina.status === 200 && html.includes("Sul") && !html.includes("Norte") && !html.includes("Oeste") && /noindex/.test(html), "página do relatório mostra Sul e nenhuma outra unidade, fora do Google");
+  conferir(/R\$\s?50,00/.test(html) && /mediana/i.test(html), "CPL de Sul no mês (R$ 3.500 / 70 leads = R$ 50,00) e mediana da rede");
+  const falso = await pedir(null, "/franquia/relatorio/token-que-nao-existe-123456789");
+  conferir(falso.status === 404, `token errado → ${falso.status}`);
+  const vf = await ler(f);
+  conferir(vf.relatorios.length === 1 && vf.relatorios[0].unidade === "Sul", `franqueado vê só o relatório dele (${vf.relatorios.map((r) => r.unidade).join(", ")})`);
+  const de2 = await post(g, { acao: "relatorios", mes: "2026-11" });
+  conferir(de2.j.relatorios.find((r) => r.unidade === "Sul").token === sul.token, "gerar de novo mantém o link");
+  // Rotina diária: sem segredo não entra; com segredo responde (gera só do dia 1 ao 5).
+  await post(g, { acao: "relatorio_auto", ligado: true });
+  const sem = await fetch(`${sim.URL_APP}/api/empresa/rotina`);
+  const com = await fetch(`${sim.URL_APP}/api/empresa/rotina`, { headers: { Authorization: `Bearer ${SEGREDOS.cron}` } });
+  const jc = await com.json();
+  conferir(sem.status === 401 && com.status === 200 && jc.ok && (await ler(g)).config.relatorioAuto === true, `rotina: sem segredo ${sem.status}, com segredo ${com.status} (${JSON.stringify(jc)})`);
+  // Suporte automático: link aberto, a Aura responde pela base ou abre chamado.
+  const sl = await post(g, { acao: "suporte_link" });
+  const token = sl.j.suporte_token;
+  await post(g, { acao: "criar", setor: "suporte_rede", tipo: "artigo", dados: { pergunta: "Como peço verba extra?", resposta: "Pelo formulário de marketing até o dia 20.", categoria: "Marketing" } });
+  const ip = sim.novoIp();
+  const tela = await pedir(null, `/franquia/suporte/${token}`, { ip });
+  conferir(sl.status === 200 && tela.status === 200, `link de suporte criado e página aberta (${tela.status})`);
+  const p1 = await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Sul", pergunta: "Como peço verba extra para janeiro?" }, ip });
+  const j1 = await json(p1);
+  const p2 = await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Sul", pergunta: "simular-sem: posso mudar o logotipo?" }, ip });
+  const j2 = await json(p2);
+  conferir(p1.status === 200 && /formulário de marketing/.test(j1.resposta ?? "") && !j1.chamado, "a Aura respondeu pela base");
+  conferir(p2.status === 200 && j2.resposta === null && j2.chamado === true, "fora da base: virou chamado para a franqueadora");
+  const ch = (await ler(f)).registros.filter((r) => r.setor === "suporte_rede" && r.tipo === "chamado");
+  conferir(ch.length === 2 && ch.some((r) => r.dados.status === "Aberto") && ch.some((r) => r.dados.status === "Respondido pela Aura"), `franqueado vê os chamados da unidade dele (${ch.map((r) => r.dados.status).join(", ")})`);
+  const ruim = await pedir(null, "/api/suporte-rede", { json: { token: "x".repeat(30), unidade: "Sul", pergunta: "Tem alguém aí?" }, ip });
+  await post(g, { acao: "suporte_link", desligar: true });
+  const desligado = await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Sul", pergunta: "Ainda funciona?" }, ip });
+  conferir(ruim.status === 404 && desligado.status === 404, `token falso ${ruim.status}, link desligado ${desligado.status}`);
+  // Diretoria lê todos os setores.
+  await post(g, { acao: "criar", setor: "diretoria", tipo: "indicador", dados: { nome: "Leads da rede", area: "Marketing", meta: 400, realizado: 280 } });
+  const dir = await post(g, { acao: "perguntar", setor: "diretoria", pedido: "Resumo executivo" });
+  conferir(dir.status === 200 && dir.j.texto, `assistente da diretoria respondeu (${dir.status})`);
+});
+
 await t.rodar();

@@ -1661,6 +1661,27 @@
     ]
    },
    {
+    "titulo": "Reti in franchising e tutti i reparti",
+    "itens": [
+     {
+      "titulo": "Un report per ogni affiliato, ogni mese",
+      "texto": "Campagne, investimento, lead, MQL, SQL, vendite, CTR, CPC, CPL, costo per MQL, ROAS e CAC di ogni punto vendita, confrontati con il mese precedente e con la mediana della rete. Parte da solo a inizio mese, con un link dedicato da inviare su WhatsApp."
+     },
+     {
+      "titulo": "Assistenza automatica per gli affiliati",
+      "texto": "Un link dove l'affiliato chiede e Aura risponde con la base del franchisor. Ciò che non è nella base diventa un ticket per il team."
+     },
+     {
+      "titulo": "Dalla prevendita alla direzione",
+      "texto": "Ingegneria, marketing, pubblicità a pagamento, prevendita, vendite, post-vendita, assistenza clienti, finanza, sviluppo e direzione, ogni reparto con i suoi campi, avvisi e assistente."
+     },
+     {
+      "titulo": "La visione della direzione",
+      "texto": "L'assistente della direzione legge tutti i reparti attivi e risponde con i numeri di tutta l'azienda."
+     }
+    ]
+   },
+   {
     "id": "gestao",
     "titulo": "Gestione del team",
     "itens": [
@@ -1760,7 +1781,8 @@
      "Pannello del responsabile e istruzioni aziendali",
      "Centrale di marketing e advertising a pagamento",
      "Bacheca attività con IA",
-     "Aura Code con database e area protetta da password"
+     "Aura Code con Aura Atelier: crea e modifica il sito cliccandoci sopra, con database e area protetta da password",
+     "Centrale aziendale con tutti i reparti, report di ogni affiliato e assistenza automatica della rete"
     ],
     "cta": "Scegli Team"
    },

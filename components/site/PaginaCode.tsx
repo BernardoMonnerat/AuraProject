@@ -68,6 +68,40 @@ export function PaginaCode({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      {/* Aura Atelier em destaque (26/12): a tela simples do Code, que também vem nos planos de empresa. */}
+      <section className="border-t border-line" aria-labelledby="atelier-code">
+        <div className="mx-auto max-w-content px-5 py-14 sm:py-20">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/[0.09] via-surface to-sky/[0.08] p-6 shadow-[0_30px_80px_-40px_rgba(37,99,235,0.45)] sm:p-10">
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
+            <div className="relative grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
+                  <Sparkles size={13} aria-hidden="true" /> {s.atelier.selo}
+                </p>
+                <h2 id="atelier-code" className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.atelier.titulo)}</h2>
+                <p className="mt-3 max-w-lg leading-relaxed text-muted">{s.atelier.sub}</p>
+                <p className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-text">
+                  <Check size={16} className="text-sky" aria-hidden="true" /> {s.atelier.planos}
+                </p>
+                <div className="mt-6">
+                  <Button href="/app/code">
+                    {s.atelier.cta} <ArrowRight size={16} aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {s.atelier.itens.map(([titulo, texto], i) => (
+                  <li key={titulo} className={`rounded-2xl border border-line bg-bg/70 p-4 backdrop-blur ${i > 3 ? "max-md:hidden" : ""}`}>
+                    <p className="text-sm font-semibold">{titulo}</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted">{texto}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="border-t border-line" aria-labelledby="como-code">
         <h2 id="como-code" className="sr-only">{s.comoTitulo}</h2>
         <ProcessStepper
