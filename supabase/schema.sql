@@ -260,7 +260,7 @@ create policy "messages_delete_own" on public.messages for delete using (auth.ui
 drop policy if exists "model_requests_select_own" on public.model_requests;
 create policy "model_requests_select_own" on public.model_requests for select using (auth.uid() = user_id);
 drop policy if exists "model_requests_insert_own" on public.model_requests;
-create policy "model_requests_insert_own" on public.model_requests for insert with check (auth.uid() = user_id);
+-- (sem regra de gravação para a pessoa: o uso é registrado só pelo servidor; auditoria 28/12, L5)
 
 drop policy if exists "usage_select_own" on public.usage;
 create policy "usage_select_own" on public.usage for select using (auth.uid() = user_id);

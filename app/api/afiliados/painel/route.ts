@@ -19,7 +19,7 @@ export async function GET() {
   const {
     data: { user },
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-  if (!user || !ehAdmin(user.email)) return resp({ erro: "acesso" }, 403);
+  if (!user || !ehAdmin(user)) return resp({ erro: "acesso" }, 403);
   const admin = createAdminClient();
   if (!admin) return resp({ erro: "banco" }, 503);
   const { data: afiliados, error } = await admin.from("afiliados").select("user_id,codigo,status,pix_tipo,pix_chave,cliques,created_at").order("created_at", { ascending: false }).limit(1_000);
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const lido = await jsonComLimite(req, 2_000);
   if (lido.grande) return resp({ erro: "pedido" }, 413);
   const { falta, user } = await contaComIdentidadeRecente();
-  if (!user || !ehAdmin(user.email)) return resp({ erro: "acesso" }, 403);
+  if (!user || !ehAdmin(user)) return resp({ erro: "acesso" }, 403);
   if (falta) return pedirConfirmacao();
   const raw = (lido.dados ?? {}) as { acao?: unknown; id?: unknown; total?: unknown };
   if (typeof raw.id !== "string" || !UUID.test(raw.id)) return resp({ erro: "pedido" }, 400);

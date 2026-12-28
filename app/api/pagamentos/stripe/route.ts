@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { avisoStripeAutentico, pagamentoDaCobranca, pagamentoDaFatura, pagamentoDaSessao } from "@/lib/stripe";
 import { tratarPagamento } from "@/lib/pagamentos";
 import { log } from "@/lib/log";
+import { lerCorpo } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,8 +18,10 @@ export const maxDuration = 60;
  * até 3 dias, com espera crescente).
  */
 export async function POST(req: Request) {
-  const corpo = await req.text();
-  if (corpo.length > 512_000) return new Response(null, { status: 413 });
+  // Lê no máximo 512 KB (auditoria L7): um corpo enorme não chega a ocupar a memória do servidor.
+  const bruto = await lerCorpo(req, 512_000);
+  if (!bruto) return new Response(null, { status: 413 });
+  const corpo = new TextDecoder().decode(bruto);
   if (!avisoStripeAutentico(corpo, req.headers.get("stripe-signature"))) {
     log.security("aviso_stripe_assinatura_invalida", {});
     return new Response(null, { status: 400 });

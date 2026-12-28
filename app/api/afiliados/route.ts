@@ -15,7 +15,7 @@ const resp = (b: unknown, status = 200) => Response.json(b, { status, headers: {
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
 async function situacao(admin: Admin, user: { id: string; email?: string | null }) {
-  const dono = ehAdmin(user.email);
+  const dono = ehAdmin(user);
   const { data: a, error } = await admin.from("afiliados").select("codigo,status,pix_tipo,pix_chave,cliques,modelo,hibrido_aprovado,cupom,cpa_centavos,revshare_pct").eq("user_id", user.id).maybeSingle();
   if (error) throw error;
   if (!a) return { participa: false, dono };

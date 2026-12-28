@@ -213,7 +213,12 @@ function valorEsperado(ref: Referencia, moeda: Moeda): { local: number; real: nu
  * ou cancelado depois de aprovado: desfaz o que ele concedeu. `refReserva` é a referência da assinatura,
  * para a cobrança recorrente que chegar sem external_reference.
  */
-export async function tratarPagamento(admin: Admin, pagamento: PagamentoMp, refReserva?: string) {
+/**
+ * `combinado`: valor (centavos) da assinatura no cartão que gerou a cobrança, gravado pelo servidor ao criar a
+ * assinatura. Renovação vale pelo combinado com o cliente, não pela tabela de hoje: depois de um aumento de preço
+ * ou do fim de uma promoção, quem já assinava continua com o plano (auditoria 28/12, M4).
+ */
+export async function tratarPagamento(admin: Admin, pagamento: PagamentoMp, refReserva?: string, combinado?: number) {
   const ref = lerReferencia(pagamento.external_reference) ?? lerReferencia(refReserva);
   if (!ref) return;
   const p = emReais(ref, pagamento);
@@ -230,7 +235,7 @@ export async function tratarPagamento(admin: Admin, pagamento: PagamentoMp, refR
   const cartao = p.operation_type === "recurring_payment" || refReserva !== undefined;
   let tipoComissao: Modelo | undefined;
   const r = await gravar(admin, ref.userId, { id, status: p.status, produto: ref.produto, payer }, async (conta) => {
-    const m = await calcularPagamento(admin, ref, p, cartao, conta);
+    const m = await calcularPagamento(admin, ref, p, cartao, conta, cartao ? combinado : undefined);
     if (m && p.provedor === "stripe") {
       // Pagamento internacional: a conta guarda a assinatura da Stripe, para renovar, cancelar e não cobrar duas vezes.
       if (m.chat) {
@@ -257,8 +262,10 @@ function creditoDe(id: string, delta: number, motivo: "plano" | "pacote", centav
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
 /** O que o pagamento aprovado comprou. null se o valor não confere: nada é concedido. */
-async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, cartao: boolean, conta: Conta): Promise<Mudanca | null> {
+async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, cartao: boolean, conta: Conta, combinado?: number): Promise<Mudanca | null> {
   const pago = Math.round(p.transaction_amount * 100);
+  /** Preço que vale para conferir: o da tabela, ou o combinado na assinatura quando for uma renovação no cartão. */
+  const preco = (tabela: number) => (combinado && combinado > 0 ? Math.min(tabela, combinado) : tabela);
   const id = String(p.id);
   // O vencimento conta da aprovação (date_approved), não da hora em que o aviso chegou, ou do vencimento atual quando
   // renova o mesmo plano antes do fim (periodoPago, abaixo).
@@ -273,7 +280,7 @@ async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, 
     const combo = ref.produto === "combo";
     const ps = ref.produto === "studio" ? planoStudio(ref.plano) : combo ? planoStudio(COMBO_STUDIO.studio) : null;
     const ciclo = ref.produto === "studio" ? ref.ciclo : "mensal";
-    if (pago < (combo ? COMBO_STUDIO.centavos : ps ? precoStudio(ps, ciclo) : PACOTE_STUDIO.centavos)) return divergente();
+    if (pago < preco(combo ? COMBO_STUDIO.centavos : ps ? precoStudio(ps, ciclo) : PACOTE_STUDIO.centavos)) return divergente();
     const m: Mudanca = { credito: creditoDe(id, ps ? ps.creditos : PACOTE_STUDIO.creditos, ps ? "plano" : "pacote", pago) };
     if (ps) {
       const atual = conta.studio;
@@ -327,7 +334,7 @@ async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, 
   }
 
   // Plano do chat. Confere o valor: um pagamento menor que o preço do plano não ativa nada.
-  if (pago < valorCobrado(ref.plano, ref.ciclo, ref.assentos)) return divergente();
+  if (pago < preco(valorCobrado(ref.plano, ref.ciclo, ref.assentos))) return divergente();
   const sub = conta.chat;
   // Business com outro número de lugares conta como outro plano: somar ao vencimento daria os lugares novos ao período inteiro.
   const mesmoPlano = sub?.plan === ref.plano && (ref.plano !== "business" || conta.assentos === ref.assentos);
@@ -367,7 +374,11 @@ async function calcularPagamento(admin: Admin, ref: Referencia, p: PagamentoMp, 
 async function tratarCobranca(admin: Admin, id: string) {
   const c = await buscarCobrancaAssinatura(id);
   const a = c.preapproval_id ? await buscarAssinatura(c.preapproval_id) : null;
-  if (c.payment?.id) await tratarPagamento(admin, await buscarPagamento(String(c.payment.id)), c.external_reference ?? a?.external_reference);
+  // Só vale o combinado da própria assinatura desta referência (criada pelo servidor no checkout).
+  const ext = c.external_reference ?? a?.external_reference;
+  const valor = a?.auto_recurring?.transaction_amount;
+  const combinado = a && a.external_reference === ext && typeof valor === "number" && valor > 0 ? Math.round(valor * 100) : undefined;
+  if (c.payment?.id) await tratarPagamento(admin, await buscarPagamento(String(c.payment.id)), ext, combinado);
   if (a) await tratarAssinatura(admin, a);
 }
 

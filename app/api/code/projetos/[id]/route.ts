@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { apagarMidiaDoProjeto } from "@/lib/code-midia";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, semBancoPermitido } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord, uuidOrNull } from "@/lib/validate";
@@ -36,7 +36,10 @@ function conversaValida(x: unknown): MensagemCode[] | null {
 /** Dono do projeto: devolve o usuário e o cliente admin, ou a resposta de erro. */
 async function dono(id: string) {
   const admin = createAdminClient();
-  if (!admin) return { admin: null, user: null };
+  if (!admin) {
+    if (!semBancoPermitido()) throw new Error("sem_chave_de_servico");
+    return { admin: null, user: null };
+  }
   const sb = await createClient();
   const {
     data: { user },
@@ -83,7 +86,7 @@ export async function PUT(req: Request, ctx: Ctx) {
   }
   if (typeof corpo.dados.senhaPainel === "string") {
     const sp = corpo.dados.senhaPainel;
-    if (sp && (sp.length < 6 || sp.length > 100)) return resp({ erro: "senha_curta" }, 400);
+    if (sp && (sp.length < 8 || sp.length > 100)) return resp({ erro: "senha_curta" }, 400);
     mudar.painel_hash = sp ? await resumoDaSenha(sp) : null;
   }
   const agora = new Date().toISOString();

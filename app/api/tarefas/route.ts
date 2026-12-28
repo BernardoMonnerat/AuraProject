@@ -8,7 +8,17 @@ import { isRecord } from "@/lib/validate";
 import { planoDaConta } from "@/lib/plano-conta";
 import { limitesDaConta, limitesDeRitmo } from "@/app/api/chat/limites";
 import { completar, extrairJson } from "@/lib/ia-simples";
-import { equipeDaPessoa } from "@/lib/equipe-espaco";
+import { equipeDaPessoa, unidadeTravada } from "@/lib/equipe-espaco";
+
+/**
+ * Franqueado travado numa unidade não vê o quadro da rede inteira (auditoria 28/12, M2): só as tarefas que ele criou
+ * ou que estão com o e-mail dele como responsável. Devolve o filtro do PostgREST, ou null quando vê tudo.
+ */
+async function soAsMinhas(admin: NonNullable<ReturnType<typeof createAdminClient>>, eq: Awaited<ReturnType<typeof equipeDaPessoa>>, userId: string): Promise<string | null> {
+  if (!eq || !(await unidadeTravada(admin, eq))) return null;
+  const e = eq.emailConvite && /^[^\s@,()"]+@[^\s@,()"]+$/.test(eq.emailConvite) ? `,responsavel.eq.${eq.emailConvite}` : "";
+  return `dono.eq.${userId}${e}`;
+}
 import { log } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -63,14 +73,17 @@ export async function GET() {
   if (!user) return resp({ erro: "conta" }, 401);
   if (!admin) return resp({ erro: "servico" }, 503);
   const eq = await equipeDaPessoa(admin, user.id);
-  const q = admin.from("tarefas").select(CAMPOS).order("created_at", { ascending: false }).limit(MAX_TAREFAS);
+  const minhas = await soAsMinhas(admin, eq, user.id);
+  let q = admin.from("tarefas").select(CAMPOS).order("created_at", { ascending: false }).limit(MAX_TAREFAS);
+  if (minhas) q = q.or(minhas);
   const { data: tarefas, error } = eq ? await q.eq("equipe_id", eq.id) : await q.eq("dono", user.id).is("equipe_id", null);
   if (error) {
     log.warn("tarefas_ler_falhou", { err: error });
     return resp({ erro: "servico" }, 503);
   }
   let pessoas: string[] = [];
-  if (eq) {
+  if (eq && minhas) pessoas = eq.emailConvite ? [eq.emailConvite] : [];
+  else if (eq) {
     const { data: m } = await admin.from("equipe_membros").select("email").eq("equipe_id", eq.id).eq("status", "ativo");
     pessoas = (m ?? []).map((x) => x.email).filter(Boolean);
   }
@@ -90,7 +103,14 @@ export async function POST(req: Request) {
   const eq = await equipeDaPessoa(admin, user.id);
   /** Só mexe em tarefas do próprio espaço (equipe ou pessoal). */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- os construtores de consulta do Supabase têm tipos fundos demais para um filtro genérico
-  const doEspaco = <Q,>(q: Q): Q => { const x = q as any; return (eq ? x.eq("equipe_id", eq.id) : x.eq("dono", user.id).is("equipe_id", null)) as Q; };
+  const minhas = await soAsMinhas(admin, eq, user.id);
+  const doEspaco = <Q,>(q: Q): Q => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let x = q as any;
+    x = eq ? x.eq("equipe_id", eq.id) : x.eq("dono", user.id).is("equipe_id", null);
+    if (minhas) x = x.or(minhas);
+    return x as Q;
+  };
 
   if (raw.acao === "criar") {
     const lista = (Array.isArray(raw.tarefas) ? raw.tarefas : []).slice(0, 30).map(limparTarefa).filter((t): t is Tarefa => !!t);
@@ -153,7 +173,8 @@ export async function POST(req: Request) {
     if (!modelo) return resp({ erro: "servico" }, 503);
     const hoje = new Date().toISOString().slice(0, 10);
     let pessoas: string[] = [];
-    if (eq) {
+    if (eq && minhas) pessoas = eq.emailConvite ? [eq.emailConvite] : [];
+    else if (eq) {
       const { data: m } = await admin.from("equipe_membros").select("email").eq("equipe_id", eq.id).eq("status", "ativo");
       pessoas = (m ?? []).map((x) => x.email);
     }

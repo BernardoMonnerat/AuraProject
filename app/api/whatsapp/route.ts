@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { planoDaConta } from "@/lib/plano-conta";
@@ -28,7 +29,9 @@ export const maxDuration = 300;
  */
 export async function GET(req: Request) {
   const u = new URL(req.url);
-  const ok = u.searchParams.get("hub.mode") === "subscribe" && u.searchParams.get("hub.verify_token") === process.env.WHATSAPP_VERIFY_TOKEN && !!process.env.WHATSAPP_VERIFY_TOKEN;
+  const esperado = Buffer.from(process.env.WHATSAPP_VERIFY_TOKEN ?? "");
+  const veio = Buffer.from(u.searchParams.get("hub.verify_token") ?? "");
+  const ok = u.searchParams.get("hub.mode") === "subscribe" && esperado.length > 0 && veio.length === esperado.length && timingSafeEqual(veio, esperado);
   return ok ? new Response(u.searchParams.get("hub.challenge") ?? "", { status: 200 }) : new Response("forbidden", { status: 403 });
 }
 

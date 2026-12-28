@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, semBancoPermitido } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord } from "@/lib/validate";
@@ -17,6 +17,7 @@ const CAMPOS = "id, user_id, nome, arquivos, conversa, chave, slug, publicado, p
 /** Projetos do Aura Code: GET lista os da conta, POST cria um novo ({ nome, arquivos? }). */
 export async function GET() {
   const admin = createAdminClient();
+  if (!admin && !semBancoPermitido()) return Response.json({ erro: "servico" }, { status: 503 });
   if (!admin)
     return resp({ logado: true, demo: true, semBanco: true, projetos: [...memoria.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map((l) => ({ id: l.id, nome: l.nome, atualizado: l.updated_at, slug: l.slug })) });
   const sb = await createClient();
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
   if (!arquivos) return resp({ erro: "arquivos" }, 400);
 
   const admin = createAdminClient();
+  if (!admin && !semBancoPermitido()) return Response.json({ erro: "servico" }, { status: 503 });
   if (!admin) return resp({ projeto: paraCliente(novoProjetoMemoria(nome, arquivos)) });
 
   const sb = await createClient();

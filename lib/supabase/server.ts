@@ -10,6 +10,8 @@ export async function createClientDoLogin() {
   const env = serverEnv();
   const cookieStore = await cookies();
   return createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
+    // Cookie da sessão: só por https em produção e sem ir junto em pedidos de outros sites (auditoria L6).
+    cookieOptions: { secure: process.env.NODE_ENV === "production" && !!process.env.VERCEL, sameSite: "lax", path: "/" },
     cookies: {
       getAll() {
         return cookieStore.getAll();

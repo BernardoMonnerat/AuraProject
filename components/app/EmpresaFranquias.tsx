@@ -6,7 +6,7 @@
  * - Suporte aos franqueados: link aberto onde a Aura responde pela base e abre chamado quando não sabe.
  */
 import { useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, FileBarChart2, LifeBuoy, Loader2, MessageCircle, RefreshCw } from "lucide-react";
+import { Check, Copy, ExternalLink, FileBarChart2, KeyRound, LifeBuoy, Loader2, MessageCircle, RefreshCw } from "lucide-react";
 import type { Registro } from "@/lib/empresa-setores";
 import { CHAVES, formatar, mesesComDados, nomeMes, porUnidade } from "@/lib/empresa-trafego";
 import { cn } from "@/lib/utils";
@@ -135,6 +135,20 @@ export function PainelRelatorios({ regs, relatorios, gestor, automatico, mesFech
                     {copiado === r.id ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                   </button>
                   <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" className="grid h-8 w-8 place-items-center rounded-lg border border-line" title="Mandar no WhatsApp"><MessageCircle size={14} /></a>
+                  {gestor && (
+                    <button
+                      type="button"
+                      title="Trocar o link (o antigo para de abrir)"
+                      onClick={async () => {
+                        const res = await enviar({ acao: "relatorio_trocar_link", id: r.id });
+                        if (res.ok) onMudou();
+                        else onErro(res.status, res.j);
+                      }}
+                      className="grid h-8 w-8 place-items-center rounded-lg border border-line"
+                    >
+                      <KeyRound size={14} />
+                    </button>
+                  )}
                 </div>
               </li>
             );

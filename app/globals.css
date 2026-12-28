@@ -567,3 +567,24 @@ body {
     hyphens: auto;
   }
 }
+
+/* Coruja da Aura (components/brand/CorujaAura.tsx) */
+.coruja { overflow: visible; }
+.coruja * { transform-box: fill-box; }
+.coruja-palpebras ellipse { transform-origin: 50% 0%; transform: scaleY(0); animation: coruja-piscar 5.2s infinite; }
+.coruja-palpebras ellipse:last-child { animation-delay: 0.04s; }
+.coruja-corpo { transform-origin: 50% 100%; animation: coruja-respirar 4s ease-in-out infinite; }
+.coruja-cabeca, .coruja-chapeu { transform-origin: 50% 90%; transition: transform 0.35s cubic-bezier(.3,1.4,.5,1); }
+.coruja-ouvindo .coruja-cabeca, .coruja-ouvindo .coruja-chapeu { transform: rotate(-9deg); }
+.coruja-pensando .coruja-estrelas circle { animation: coruja-brilho 0.9s ease-in-out infinite; }
+.coruja-pensando .coruja-estrelas circle:nth-child(2) { animation-delay: 0.2s; }
+.coruja-pensando .coruja-estrelas circle:nth-child(3) { animation-delay: 0.4s; }
+.coruja-pensando .coruja-estrelas circle:nth-child(4) { animation-delay: 0.6s; }
+.coruja-falando .coruja-corpo { animation: coruja-falar 0.7s ease-in-out infinite; }
+@keyframes coruja-piscar { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+@keyframes coruja-respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025, 0.985); } }
+@keyframes coruja-falar { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(2.5deg) translateY(-1.5px); } }
+@keyframes coruja-brilho { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(1.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .coruja *, .coruja-corpo { animation: none !important; transition: none !important; }
+}

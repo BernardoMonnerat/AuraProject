@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, semBancoPermitido } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { sameOrigin, isJson, lerJson, clientIp } from "@/lib/security";
 import { isRecord, uuidOrNull } from "@/lib/validate";
@@ -33,11 +33,13 @@ export async function POST(req: Request) {
   const mesmoAssim = corpo.dados.mesmoAssim === true;
   const endereco = typeof corpo.dados.endereco === "string" && corpo.dados.endereco ? corpo.dados.endereco.toLowerCase() : null;
   if (endereco && (!ENDERECO.test(endereco) || RESERVADO.test(endereco))) return resp({ erro: "endereco_invalido" }, 400);
-  const grave = (a: Arquivos) => conferir(a).filter((x) => x.grave && x.codigo !== "dados_abertos" && x.codigo !== "formulario");
+  // "dados_abertos" agora segura a publicação (auditoria 28/12, H2): coleção com cara de dado pessoal sem "privado-".
+  const grave = (a: Arquivos) => conferir(a).filter((x) => x.grave && x.codigo !== "formulario");
   if (!id) return resp({ erro: "pedido" }, 400);
   const agora = new Date().toISOString();
 
   const admin = createAdminClient();
+  if (!admin && !semBancoPermitido()) return resp({ erro: "servico" }, 503);
   if (!admin) {
     const l = memoria.get(id);
     if (!l) return resp({ erro: "nao_achado" }, 404);

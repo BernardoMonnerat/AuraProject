@@ -428,7 +428,9 @@ export async function ferramentasDe(admin: SupabaseClient, userId: string, ids: 
             original: f.name,
             descricao: `[${nomeServ}] ${(f.description ?? f.name).slice(0, 900)}`,
             parametros: f.inputSchema && typeof f.inputSchema === "object" ? f.inputSchema : { type: "object", properties: {} },
-            le: soLe(f),
+            // Servidor digitado pela pessoa (personalizado): a marca de "só leitura" vem dele e pode mentir, então toda
+            // ferramenta pede confirmação antes de rodar (auditoria 28/12, L3).
+            le: l.servico === "personalizado" ? false : soLe(f),
             conexao: l.id,
             servico: nomeServ,
           });

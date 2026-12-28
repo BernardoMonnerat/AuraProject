@@ -17,7 +17,7 @@ import { formatar, mesesComDados, porUnidade, metricas, somar, resultados } from
 import { num, PERFIS, SETORES, type Aviso, type Campo, type PerfilId, type Registro, type SetorId, type TipoRegistro } from "@/lib/empresa-setores";
 
 type Config = { perfil: PerfilId; setores: SetorId[]; restricoes: Record<string, string>; relatorioAuto?: boolean; suporteToken?: string | null };
-type Dados = { espaco: "equipe" | "pessoal"; gestor: boolean; equipe: string | null; unidadeTravada: string | null; config: Config | null; registros: Registro[]; avisos: Aviso[]; relatorios?: RelatorioSalvo[]; mesFechado?: string };
+type Dados = { espaco: "equipe" | "pessoal"; gestor: boolean; equipe: string | null; unidadeTravada: string | null; semUnidade?: boolean; config: Config | null; registros: Registro[]; avisos: Aviso[]; relatorios?: RelatorioSalvo[]; mesFechado?: string };
 
 async function enviar(corpo: Record<string, unknown>) {
   const r = await fetch("/api/empresa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
@@ -328,6 +328,7 @@ export default function Empresa() {
           <p className="mt-1 max-w-2xl text-sm text-muted">
             {d?.espaco === "equipe" && d.equipe ? `Equipe ${d.equipe}: todos usam a mesma central.` : "A Aura cuidando de cada setor: marketing e tráfego, pré-vendas, vendas, pós-vendas, atendimento, suporte à rede, engenharia, desenvolvimento, financeiro, estoque, pessoas e diretoria."}
             {d?.unidadeTravada && ` Você vê só a unidade ${d.unidadeTravada}.`}
+            {d?.semUnidade && " Sua unidade ainda não foi liberada: peça ao gestor da rede para colocar o seu e-mail em “Quem vê só a própria unidade”."}
           </p>
         </div>
         {d?.config && d.gestor && (
@@ -565,7 +566,7 @@ function Restricoes({ inicial, onSalvar }: { inicial: Record<string, string>; on
   return (
     <div className="mt-5 border-t border-line pt-4">
       <p className="text-sm font-semibold">Quem vê só a própria unidade</p>
-      <p className="text-xs text-muted">Gerente de loja ou franqueado: coloque o e-mail da pessoa da equipe e o nome da unidade. Ela verá e mexerá só nos registros daquela unidade. O resto da equipe vê tudo.</p>
+      <p className="text-xs text-muted">Coloque o e-mail com que a pessoa foi convidada e o nome da unidade: ela verá e mexerá só nos registros daquela unidade. Para alguém da franqueadora ver todas, escreva * no lugar da unidade. Em rede de franquias, quem não estiver nesta lista não vê nada até ser liberado.</p>
       <div className="mt-2 space-y-2">
         {linhas.map(([e, u], i) => (
           <div key={i} className="flex gap-2">

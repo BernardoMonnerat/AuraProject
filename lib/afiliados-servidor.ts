@@ -21,7 +21,8 @@ const MAX_CONTAS_APARELHO_DIA = 3;
 export function aparelhoDe(req: Request): string | null {
   const ip = clientIp(req);
   if (!ip || ip === IP_SEM_PROXY || ip === "unknown") return null;
-  const segredo = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "aura";
+  const segredo = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!segredo) return null; // sem segredo, um resumo "fixo" seria fácil de forjar: fica sem proteção por aparelho
   return createHmac("sha256", segredo).update(`${ipParaLimite(ip)}|${req.headers.get("user-agent") ?? ""}`).digest("hex").slice(0, 32);
 }
 
@@ -82,7 +83,14 @@ export async function ligarAoAfiliado(admin: Admin, user: User, opcoes: { cupom?
 }
 
 /** E-mails do dono da Aura (STUDIO_ADMINS, separados por vírgula): veem os painéis internos. */
-export function ehAdmin(email: string | undefined | null): boolean {
+/**
+ * Administrador da Aura: e-mail na lista STUDIO_ADMINS e já confirmado (auditoria 28/12, M3: sem a confirmação,
+ * alguém poderia criar conta com um e-mail da lista que ainda não existe). Também aceita ids em STUDIO_ADMIN_IDS.
+ */
+export function ehAdmin(user: { id?: string; email?: string | null; email_confirmed_at?: string | null } | null | undefined): boolean {
+  if (!user) return false;
+  const ids = (process.env.STUDIO_ADMIN_IDS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
+  if (user.id && ids.includes(user.id)) return true;
   const lista = (process.env.STUDIO_ADMINS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-  return !!email && lista.includes(email.toLowerCase());
+  return !!user.email && !!user.email_confirmed_at && lista.includes(user.email.toLowerCase());
 }

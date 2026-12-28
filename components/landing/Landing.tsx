@@ -19,14 +19,14 @@ import { Final } from "./Footer";
 import JsonLd from "./JsonLd";
 import TopoSites from "./sites/TopoSites";
 import NegociosSites from "./sites/NegociosSites";
-import { PassosSites, PrecoSites } from "./sites/BlocosSites";
+import { PassosSites } from "./sites/BlocosSites";
 import Topo from "./vitrine/Topo";
 import { SITES } from "@/lib/sites-copy";
-import Economize from "./vitrine/Economize";
 import MoedasIA from "./vitrine/MoedasIA";
 import AuraEmUso from "./vitrine/AuraEmUso";
 import Imagens from "./vitrine/Imagens";
-import { StudioChamada, Garantia, PorQueAura, Seguranca } from "./vitrine/Blocos";
+import { StudioChamada, Garantia, Seguranca } from "./vitrine/Blocos";
+import DicaCoruja from "./vitrine/DicaCoruja";
 
 /**
  * Página inicial em vitrine (1.8.0, inspirada no roteiro de venda de sites de IA por assinatura):
@@ -58,21 +58,22 @@ export default function Landing({ lang }: { lang: Lang }) {
       <TopoSites t={s.topo} criar="/app/code" whatsapp="#whatsapp-site" secao />
       <div className="hidden md:block"><NegociosSites t={s.negocios} /></div>
       <div className="hidden md:block"><PassosSites t={s.passos} /></div>
+      {/* 28/12 (versão final): os planos sobem para logo depois do que a Aura faz (antes ficavam a 75% da página),
+          com a coruja guiando a visita. Saíram da inicial o que repetia: Economize (= "quanto custaria separado"
+          dentro dos planos), Preço de sites (= planos) e Por que a Aura (= Diferenciais). */}
+      <DicaCoruja lang={lang} dica="planos" />
+      <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
+      <Garantia lang={lang} />
       <AuraWhatsapp lang={lang} />
-      <div className="hidden md:block"><PrecoSites t={s.preco} criar="/app/code" /></div>
-      <div className="hidden md:block"><Economize lang={lang} /></div>
       <div className="hidden md:block"><Conexoes t={DEMO[lang].conexoes} href="#planos" /></div>
       <div className="hidden md:block"><Mascote lang={lang} /></div>
       <div className="hidden md:block"><Galeria t={GALERIA[lang]} /></div>
       <div className="hidden md:block"><Diferenciais t={t.diff} /></div>
       <div className="hidden md:block"><StudioChamada lang={lang} /></div>
       <div className="hidden md:block"><ParaQuem lang={lang} /></div>
-      {/* No celular a comparação de preço já está dentro dos planos ("quanto custaria separado"). */}
       <div className="hidden md:block"><Comparar t={t.compare} /></div>
-      <Planos t={t.pricing} tc={t.checkout} calc={t.calc} lang={lang} />
-      <Garantia lang={lang} />
-      <div className="hidden md:block"><PorQueAura lang={lang} /></div>
       <div className="hidden md:block"><Seguranca lang={lang} /></div>
+      <DicaCoruja lang={lang} dica="duvidas" />
       <Faq t={t.faq} lang={lang} />
       <Final t={t.final} planos={caminho({ pagina: "precos" }, lang)} />
     </Casca>

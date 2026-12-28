@@ -16,6 +16,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { CASAS, type Moeda } from "./moedas";
 import { enderecoServico } from "./simulacao";
 import type { PagamentoMp } from "./mercadopago";
+import { log } from "./log";
 
 const API = () => enderecoServico("AURA_SIM_STRIPE_URL", "https://api.stripe.com");
 const VERSAO = "2024-06-20";
@@ -164,7 +165,11 @@ export async function pagamentoDaCobranca(id: string): Promise<PagamentoStripe |
   const c = await st<Cobranca>(`/charges/${encodeURIComponent(id)}`);
   if (!c.payment_intent) return null;
   const status = c.disputed ? "charged_back" : c.refunded ? "refunded" : null;
-  if (!status) return null; // estorno parcial: nada muda sozinho (o suporte decide)
+  if (!status) {
+    // Estorno parcial: nada muda sozinho (o suporte decide), mas fica anotado para alguém olhar.
+    log.warn("stripe_estorno_parcial", { cobranca: c.id, intencao: c.payment_intent });
+    return null;
+  }
   const pi = await st<Intencao>(`/payment_intents/${encodeURIComponent(c.payment_intent)}`);
   let ref = pi.metadata?.ref;
   if (!ref && pi.invoice) {

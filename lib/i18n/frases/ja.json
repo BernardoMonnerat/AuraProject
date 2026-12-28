@@ -508,7 +508,9 @@
   "Check before publishing": "公開前のチェック",
   "Aura tells you what is missing: a title for Google, mobile layout, broken links.": "Google 用のタイトル、スマホ表示、リンク切れなど足りない点を Aura が知らせます。",
   "Included in every paid plan, including Team and Business.": "すべての有料プランに含まれます。チームとビジネスも対象です。",
-  "Open Atelier": "Atelier を開く"
+  "Open Atelier": "Atelier を開く",
+  "Like what you see? You can start for free, no card needed. And if you subscribe and don't love it, you have 7 days to get your money back.": "気に入りましたか？カード不要で無料で始められます。購読して合わなければ、7日以内なら返金を受けられます。",
+  "Still have a question? Call me in the corner of the screen: I answer right away.": "まだ疑問がありますか？画面の隅から呼んでください。すぐに答えます。"
  },
  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "報酬の受け取り方を選べます：プランの支払いごとに {pct}%（すでに割引がある {n} 人以上のチームは {emp}%）、または新規登録者ごとの固定額（Pro は {cpa}、Business は 1 人あたり {cpab}）。リンクとクーポンは同じようにカウントされます。",
  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "広告であることを明記してください（#PR または「紹介リンク」）。Aura が実際にできることを伝え、収入を約束しないでください。スパム、Aura へのなりすまし、許可なく Aura の名前を使った有料広告はアカウント停止と報酬の取り消しの対象です。"

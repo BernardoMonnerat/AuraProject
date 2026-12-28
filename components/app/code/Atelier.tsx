@@ -631,7 +631,7 @@ export function SenhaPainel({ t, temSenha, salvar }: { t: TextoCode; temSenha: b
         className="mt-2 flex gap-1.5"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (v.length < 6) return;
+          if (v.length < 8) return;
           setOcupado(true);
           const r = await salvar(v);
           setOcupado(false);
@@ -642,8 +642,8 @@ export function SenhaPainel({ t, temSenha, salvar }: { t: TextoCode; temSenha: b
           }
         }}
       >
-        <input type="password" autoComplete="new-password" value={v} onChange={(e) => setV(e.target.value)} placeholder={t.at.senhaNova} minLength={6} maxLength={100} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-xs outline-none focus:border-primary/60" />
-        <button type="submit" disabled={v.length < 6 || ocupado} className="h-8 rounded-lg bg-primary px-3 text-xs font-medium text-white disabled:opacity-40">
+        <input type="password" autoComplete="new-password" value={v} onChange={(e) => setV(e.target.value)} placeholder={t.at.senhaNova} minLength={8} maxLength={100} className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-xs outline-none focus:border-primary/60" />
+        <button type="submit" disabled={v.length < 8 || ocupado} className="h-8 rounded-lg bg-primary px-3 text-xs font-medium text-white disabled:opacity-40">
           {ok ? <Check size={13} /> : t.at.salvar}
         </button>
         {temSenha && (

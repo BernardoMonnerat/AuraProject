@@ -33,16 +33,18 @@ const supaWs = supa ? ` ${supa.ws}` : "";
 
 /** CSP do site. `exemplo` = /exemplos/ (sites de exemplo do Aura Code): abre num iframe da própria Aura e usa o filme e
  * as fotos do CDN do 21st.dev, de onde o componente veio. */
+/** Barra de comentários da Vercel só nas prévias; no site de produção fica de fora da CSP (auditoria L6). */
+const live = process.env.VERCEL_ENV === "production" ? "" : " https://vercel.live";
 const montarCsp = (exemplo = false) => [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://vercel.live", // wasm: a física do chaveiro do Studio (Rapier)
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${live}`, // wasm: a física do chaveiro do Studio (Rapier)
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://*.googleusercontent.com${supaHttp} https://*.fal.media https://fal.media${exemplo ? " https://cdn.21st.dev" : ""}`,
   `media-src 'self' data: blob:${supaHttp} https://*.fal.media https://fal.media${exemplo ? " https://cdn.21st.dev" : ""}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob:${supaHttp}${supaWs} https://*.fal.media https://fal.media https://vercel.live`,
+  `connect-src 'self' data: blob:${supaHttp}${supaWs} https://*.fal.media https://fal.media${live}`,
   "worker-src 'self' blob:",
-  "frame-src 'self' https://vercel.live", // 'self': a prévia do Aura Code (/s/r_<chave>/)
+  `frame-src 'self'${live}`, // 'self': a prévia do Aura Code (/s/r_<chave>/)
   exemplo ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

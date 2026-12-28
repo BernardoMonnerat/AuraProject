@@ -8,8 +8,9 @@
  */
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowUp, Check, Loader2, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUp, Check, Loader2, RotateCcw, Sparkles, X } from "lucide-react";
 import AuraMark from "@/components/brand/AuraMark";
+import CorujaAura, { type EstadoCoruja } from "@/components/brand/CorujaAura";
 import dynamic from "next/dynamic";
 import { idioma, type Lang } from "@/lib/idiomas";
 import { caminho } from "@/lib/rotas";
@@ -97,6 +98,12 @@ function useChat(lang: Lang, erro: string) {
   return { msgs, ocupado, restantes, limite, enviar, limpar: () => setMsgs([]) };
 }
 
+/** Estado da coruja pelo momento da conversa: digitando → ouvindo; esperando → pensando; resposta chegando → falando. */
+function estadoDaCoruja(chat: ReturnType<typeof useChat>, digitando: boolean): EstadoCoruja {
+  if (chat.ocupado) return chat.msgs[chat.msgs.length - 1]?.content ? "falando" : "pensando";
+  return digitando ? "ouvindo" : "parada";
+}
+
 function Passos({ m, t }: { m: Msg; t: TextoChat }) {
   const passo = m.passo ?? 0;
   const itens = [t.passos[0], t.passos[1], m.rota ? (m.rota.fonte === "faq" ? t.fonteFaq : `${t.passos[2]} ${m.rota.ideal.nome}`) : t.passos[2]];
@@ -142,8 +149,9 @@ function RaioX({ m, lang, t }: { m: Msg; lang: Lang; t: TextoChat }) {
   );
 }
 
-function Conversa({ lang, t, chat, compacto }: { lang: Lang; t: TextoChat; chat: ReturnType<typeof useChat>; compacto?: boolean }) {
+function Conversa({ lang, t, chat, compacto, aoDigitar }: { lang: Lang; t: TextoChat; chat: ReturnType<typeof useChat>; compacto?: boolean; aoDigitar?: (v: boolean) => void }) {
   const [texto, setTexto] = useState("");
+  useEffect(() => aoDigitar?.(texto.trim().length > 0), [texto, aoDigitar]);
   const fim = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const precos = caminho({ pagina: "precos" }, lang);
@@ -259,12 +267,13 @@ function Conversa({ lang, t, chat, compacto }: { lang: Lang; t: TextoChat; chat:
 /** `t` vem do servidor (PAGINAS_COPY[lang].chat): assim o navegador não baixa os textos de todos os idiomas. */
 export function ChatTopo({ lang, t }: { lang: Lang; t: TextoChat }) {
   const chat = useChat(lang, t.erro);
+  const [digitando, setDigitando] = useState(false);
   return (
     <section aria-label={t.titulo} className="relative overflow-hidden rounded-4xl border border-line bg-surface/80 shadow-elev backdrop-blur-xl">
       <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/25 blur-3xl" aria-hidden="true" />
       <header className="relative flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <AuraMark size={26} glow />
+          <CorujaAura tamanho={40} estado={estadoDaCoruja(chat, digitando)} className="-my-1" />
           <div>
             <p className="text-sm font-semibold">{t.titulo}</p>
             <p className="text-xs text-muted">{t.sub}</p>
@@ -277,7 +286,7 @@ export function ChatTopo({ lang, t }: { lang: Lang; t: TextoChat }) {
         )}
       </header>
       <div className="relative flex min-h-[360px] flex-col">
-        <Conversa lang={lang} t={t} chat={chat} />
+        <Conversa lang={lang} t={t} chat={chat} aoDigitar={setDigitando} />
       </div>
     </section>
   );
@@ -287,6 +296,7 @@ export function ChatTopo({ lang, t }: { lang: Lang; t: TextoChat }) {
 export function ChatFlutuante({ lang, t, depoisDe = 0 }: { lang: Lang; t: TextoChat; depoisDe?: number }) {
   const chat = useChat(lang, t.erro);
   const [aberto, setAberto] = useState(false);
+  const [digitando, setDigitando] = useState(false);
   const [visivel, setVisivel] = useState(depoisDe === 0);
 
   useEffect(() => {
@@ -316,8 +326,8 @@ export function ChatFlutuante({ lang, t, depoisDe = 0 }: { lang: Lang; t: TextoC
         >
           <header className="flex items-center justify-between gap-3 border-b border-line bg-aura-gradient px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15">
-                <AuraMark size={18} />
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-white/15">
+                <CorujaAura tamanho={38} estado={estadoDaCoruja(chat, digitando)} />
               </span>
               <div>
                 <p className="text-sm font-semibold">Aura</p>
@@ -335,7 +345,7 @@ export function ChatFlutuante({ lang, t, depoisDe = 0 }: { lang: Lang; t: TextoC
               </button>
             </div>
           </header>
-          <Conversa lang={lang} t={t} chat={chat} compacto />
+          <Conversa lang={lang} t={t} chat={chat} compacto aoDigitar={setDigitando} />
         </div>
       )}
       <button
@@ -343,9 +353,16 @@ export function ChatFlutuante({ lang, t, depoisDe = 0 }: { lang: Lang; t: TextoC
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
         aria-label={aberto ? t.fechar : t.abrir}
-        className="fade-in fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-aura-gradient pl-4 pr-5 font-medium text-white shadow-glow transition-transform hover:scale-[1.03]"
+        className="group fade-in fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-aura-gradient pl-2 pr-5 font-medium text-white shadow-glow transition-transform hover:scale-[1.03]"
       >
-        {aberto ? <X size={20} aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}
+        {aberto ? (
+          <span className="grid h-11 w-11 place-items-center"><X size={20} aria-hidden="true" /></span>
+        ) : (
+          /* A coruja "sai" do botão: maior que ele, com o chapéu passando da borda. */
+          <span className="relative -mt-5 grid h-14 w-12 place-items-end transition-transform group-hover:-translate-y-1">
+            <CorujaAura tamanho={54} />
+          </span>
+        )}
         <span className="hidden sm:inline">{aberto ? t.fechar : t.abrir}</span>
       </button>
     </>
