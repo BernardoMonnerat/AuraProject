@@ -2,7 +2,7 @@
  * Área: central da empresa (2.17.0). Configurar perfil, cadastrar, movimento mexe no estoque, nota fiscal,
  * avisos automáticos, limpeza de campos, equipe compartilhada e quem só vê a própria unidade.
  */
-import { area, conferir, sim, novaConta, pedir, json, linha, hoje } from "./base.mjs";
+import { area, conferir, sim, novaConta, pedir, json, linha, hoje, definirPlano } from "./base.mjs";
 
 const t = area("empresa");
 const post = async (u, corpo) => { const r = await pedir(u, "/api/empresa", { json: corpo }); return { status: r.status, j: await json(r) }; };
@@ -122,7 +122,14 @@ t.cenario("franquias 2.21.0: tráfego, relatório de cada franqueado, rotina do 
   const sl = await post(g, { acao: "suporte_link" });
   const token = sl.j.suporte_token;
   await post(g, { acao: "criar", setor: "suporte_rede", tipo: "artigo", dados: { pergunta: "Como peço verba extra?", resposta: "Pelo formulário de marketing até o dia 20.", categoria: "Marketing" } });
+  for (const nome of ["Sul", "Norte"]) await post(g, { acao: "criar", setor: "unidades", tipo: "unidade", dados: { nome } });
   const ip = sim.novoIp();
+  // Sem plano pago do dono da rede, a IA não responde: tudo vira chamado (auditoria 28/12, M1).
+  const semPlano = await json(await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Sul", pergunta: "Como peço verba extra?" }, ip }));
+  conferir(semPlano.resposta === null && semPlano.chamado === true, "dono sem plano pago: virou chamado, sem gastar IA");
+  const inventada = await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Unidade Inventada", pergunta: "Oi" }, ip });
+  conferir(inventada.status === 400, `unidade fora da lista da rede → ${inventada.status}`);
+  await definirPlano(g.id, "business");
   const tela = await pedir(null, `/franquia/suporte/${token}`, { ip });
   conferir(sl.status === 200 && tela.status === 200, `link de suporte criado e página aberta (${tela.status})`);
   const p1 = await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Sul", pergunta: "Como peço verba extra para janeiro?" }, ip });
@@ -132,11 +139,17 @@ t.cenario("franquias 2.21.0: tráfego, relatório de cada franqueado, rotina do 
   conferir(p1.status === 200 && /formulário de marketing/.test(j1.resposta ?? "") && !j1.chamado, "a Aura respondeu pela base");
   conferir(p2.status === 200 && j2.resposta === null && j2.chamado === true, "fora da base: virou chamado para a franqueadora");
   const ch = (await ler(f)).registros.filter((r) => r.setor === "suporte_rede" && r.tipo === "chamado");
-  conferir(ch.length === 2 && ch.some((r) => r.dados.status === "Aberto") && ch.some((r) => r.dados.status === "Respondido pela Aura"), `franqueado vê os chamados da unidade dele (${ch.map((r) => r.dados.status).join(", ")})`);
+  conferir(ch.length === 3 && ch.some((r) => r.dados.status === "Aberto") && ch.some((r) => r.dados.status === "Respondido pela Aura"), `franqueado vê os chamados da unidade dele (${ch.map((r) => r.dados.status).join(", ")})`);
   const ruim = await pedir(null, "/api/suporte-rede", { json: { token: "x".repeat(30), unidade: "Sul", pergunta: "Tem alguém aí?" }, ip });
   await post(g, { acao: "suporte_link", desligar: true });
   const desligado = await pedir(null, "/api/suporte-rede", { json: { token, unidade: "Sul", pergunta: "Ainda funciona?" }, ip });
   conferir(ruim.status === 404 && desligado.status === 404, `token falso ${ruim.status}, link desligado ${desligado.status}`);
+  // Trocar o link de um relatório: o antigo para de abrir; franqueado não troca (auditoria L4).
+  const naoTroca = await post(f, { acao: "relatorio_trocar_link", id: sul.id });
+  const troca = await post(g, { acao: "relatorio_trocar_link", id: sul.id });
+  const velho = await pedir(null, `/franquia/relatorio/${sul.token}`);
+  const novo = await pedir(null, `/franquia/relatorio/${troca.j.token}`);
+  conferir(naoTroca.status === 403 && troca.status === 200 && velho.status === 404 && novo.status === 200, `trocar link: franqueado ${naoTroca.status}, gestor ${troca.status}, antigo ${velho.status}, novo ${novo.status}`);
   // Diretoria lê todos os setores.
   await post(g, { acao: "criar", setor: "diretoria", tipo: "indicador", dados: { nome: "Leads da rede", area: "Marketing", meta: 400, realizado: 280 } });
   const dir = await post(g, { acao: "perguntar", setor: "diretoria", pedido: "Resumo executivo" });

@@ -32,6 +32,8 @@ export async function POST(req: Request) {
   }
   if (!m) return resp({ erro: "convite" }, 404);
   if (!m.convite_expira || new Date(m.convite_expira).getTime() <= Date.now()) return resp({ erro: "vencido" }, 410);
+  // E-mail precisa estar confirmado: senão daria para criar conta com o e-mail convidado sem ser a pessoa (auditoria M3).
+  if (!user.email_confirmed_at) return resp({ erro: "email_nao_confirmado" }, 403);
   if ((user.email ?? "").toLowerCase() !== m.email) return resp({ erro: "outro_email", email: m.email.replace(/^(.).*(@.*)$/, "$1•••$2") }, 403);
   const { data: jaTem } = await admin.from("equipe_membros").select("id").eq("user_id", user.id).maybeSingle();
   if (jaTem) return resp({ erro: "ja_membro" }, 409);

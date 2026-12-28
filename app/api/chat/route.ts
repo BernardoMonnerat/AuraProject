@@ -717,7 +717,8 @@ async function gravarLedger(admin: SupabaseClient | null, user: SupabaseClient, 
     if (error.code === "23514") return error; // check constraint: o chamador decide (ver 'parado' abaixo)
     log.warn("ledger_close_failed", { err: error });
   }
-  const { error } = await user.from("model_requests").insert(row);
+  // Registro de uso só pelo servidor (a regra que deixava a pessoa gravar o próprio uso saiu em 2027-01-04).
+  const { error } = await (admin ?? user).from("model_requests").insert(row);
   return error;
 }
 

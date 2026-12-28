@@ -14,6 +14,24 @@ Como lançar uma versão nova:
 
 ---
 
+## [3.0.0] - 2026-12-28
+
+Versão final para abrir ao público. MAIOR porque muda regras de acesso (franquias fechadas por padrão, Aura Dados mais fechado, senha do painel com 8 caracteres) e o banco (migração `2027-01-04`).
+
+### Segurança
+- Auditoria completa de 28/12 (`docs/AUDITORIA-SEGURANCA-2026-12-28.md`): 16 correções, nenhuma crítica pendente. Só falta o domínio separado para os sites dos clientes.
+
+### Novo
+- A coruja da Aura: no chat da home e no botão do canto (pisca, ouve, pensa e fala), e como guia da página com dicas curtas.
+- Vídeo "Veja a Aura em 30 segundos" logo depois do topo, em português e inglês, sem som, só toca quando aparece na tela.
+- Guia curto da marca (`docs/MARCA-AURA.md`).
+- Trocar o link do relatório de um franqueado.
+
+### Mudado
+- Home reorganizada para converter: planos sobem para o meio da página, seções repetidas saíram.
+
+(Versões 2.6.0 a 2.21.0 estão anotadas nos commits.)
+
 ## [2.5.1] - 2026-12-15
 
 ### Corrigido

@@ -8,7 +8,7 @@ import { isRecord } from "@/lib/validate";
 import { planoDaConta } from "@/lib/plano-conta";
 import { limitesDaConta, limitesDeRitmo } from "@/app/api/chat/limites";
 import { completar } from "@/lib/ia-simples";
-import { blocoInstrucoesEmpresa, equipeDaPessoa } from "@/lib/equipe-espaco";
+import { blocoInstrucoesEmpresa, equipeDaPessoa, SEM_UNIDADE, unidadeTravada } from "@/lib/equipe-espaco";
 import { avisos, num, PERFIS, resumoParaIa, setor as achaSetor, SETORES, tipoDe, type PerfilId, type Registro, type SetorId } from "@/lib/empresa-setores";
 import { log } from "@/lib/log";
 import { gerarRelatorios, listarRelatorios, mesFechado, novoToken } from "@/lib/empresa-relatorios";
@@ -73,12 +73,17 @@ async function contexto() {
 
 type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 
-async function espaco(admin: Admin, userId: string, email: string | undefined): Promise<Ctx> {
+/**
+ * Setores que valem para a rede inteira: só o gestor grava (auditoria 28/12, M2). A base de respostas do suporte
+ * automático é lida pelo robô e repetida para todos os franqueados; a diretoria tem números da empresa toda.
+ */
+const soGestorGrava = (setor: string, tipo: string) => setor === "diretoria" || (setor === "suporte_rede" && tipo === "artigo");
+
+
+async function espaco(admin: Admin, userId: string, _email?: string): Promise<Ctx> {
   const eq = await equipeDaPessoa(admin, userId);
   if (!eq) return { equipeId: null, donoEspaco: userId, gestor: true, unidade: null, nomeEquipe: null, instrucoes: null };
-  const { data: cfg } = await admin.from("empresa_config").select("restricoes").eq("equipe_id", eq.id).maybeSingle();
-  const r = (cfg?.restricoes ?? {}) as Record<string, string>;
-  const unidade = !eq.gestor && email ? (r[email.toLowerCase()] ?? null) : null;
+  const unidade = await unidadeTravada(admin, eq);
   return { equipeId: eq.id, donoEspaco: userId, gestor: eq.gestor, unidade, nomeEquipe: eq.nome, instrucoes: eq.instrucoes };
 }
 
@@ -113,7 +118,8 @@ export async function GET() {
     espaco: c.equipeId ? "equipe" : "pessoal",
     gestor: c.gestor,
     equipe: c.nomeEquipe,
-    unidadeTravada: c.unidade,
+    unidadeTravada: c.unidade === SEM_UNIDADE ? null : c.unidade,
+    semUnidade: c.unidade === SEM_UNIDADE,
     config: config
       ? { perfil: config.perfil, setores: config.setores, restricoes: c.gestor ? config.restricoes : {}, relatorioAuto: !!config.relatorio_auto, suporteToken: c.gestor ? config.suporte_token : null }
       : null,
@@ -136,6 +142,7 @@ export async function POST(req: Request) {
   const raw = corpo.ok ? corpo.dados : null;
   if (!isRecord(raw)) return resp({ erro: "pedido" }, corpo.ok ? 400 : corpo.status);
   const c = await espaco(admin, user.id, user.email);
+  if (c.unidade === SEM_UNIDADE) return resp({ erro: "sem_unidade" }, 403);
   const base = () => ({ equipe_id: c.equipeId, dono: c.donoEspaco, criado_por: user.id });
 
   if (raw.acao === "configurar") {
@@ -165,6 +172,7 @@ export async function POST(req: Request) {
     const entrada = Array.isArray(raw.lista) ? raw.lista.slice(0, 500) : [raw.dados];
     const lista = entrada.map((d) => limpar(setorId, tipo, d)).filter((d): d is Record<string, string | number | null> => !!d);
     if (!lista.length) return resp({ erro: "pedido" }, 400);
+    if (c.equipeId && !c.gestor && soGestorGrava(setorId, tipo)) return resp({ erro: "so_gestor" }, 403);
     const { count } = await doEspaco(admin.from("empresa_registros").select("id", { count: "exact", head: true }), { ...c, unidade: null });
     if ((count ?? 0) + lista.length > MAX_REGISTROS) return resp({ erro: "limite" }, 409);
     // Quem só vê a própria unidade não cadastra outra unidade da rede.
@@ -212,6 +220,7 @@ export async function POST(req: Request) {
     if (!id) return resp({ erro: "pedido" }, 400);
     const { data: atual } = await doEspaco(admin.from("empresa_registros").select("setor, tipo, dados").eq("id", id), c).maybeSingle();
     if (!atual) return resp({ erro: "nao_achei" }, 404);
+    if (c.equipeId && !c.gestor && soGestorGrava(atual.setor, atual.tipo)) return resp({ erro: "so_gestor" }, 403);
     if (raw.acao === "apagar") {
       if (c.equipeId && !c.gestor) return resp({ erro: "so_gestor" }, 403);
       const { error } = await doEspaco(admin.from("empresa_registros").delete().eq("id", id), c);
@@ -243,6 +252,20 @@ export async function POST(req: Request) {
       log.warn("empresa_relatorios_falhou", { err: String(err) });
       return resp({ erro: "servico" }, 503);
     }
+  }
+  // Troca o link de um relatório (o antigo para de abrir na hora): link vazado ou franqueado que saiu (auditoria L4).
+  if (raw.acao === "relatorio_trocar_link") {
+    if (!c.gestor) return resp({ erro: "so_gestor" }, 403);
+    const id = typeof raw.id === "string" && /^[0-9a-f-]{36}$/i.test(raw.id) ? raw.id : null;
+    if (!id) return resp({ erro: "pedido" }, 400);
+    const token = novoToken();
+    const { data, error } = await doEspaco(admin.from("empresa_relatorios").update({ token }).eq("id", id), { ...c, unidade: null }).select("id").maybeSingle();
+    if (error) {
+      log.warn("empresa_relatorio_link_falhou", { err: error });
+      return resp({ erro: "servico" }, 503);
+    }
+    if (!data) return resp({ erro: "nao_achado" }, 404);
+    return resp({ ok: true, id, token });
   }
   if (raw.acao === "relatorio_auto" || raw.acao === "suporte_link") {
     if (!c.gestor) return resp({ erro: "so_gestor" }, 403);

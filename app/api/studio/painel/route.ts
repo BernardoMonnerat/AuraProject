@@ -17,7 +17,7 @@ export async function GET() {
   const {
     data: { user },
   } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-  if (!user || !ehAdmin(user.email)) return Response.json({ erro: "acesso" }, { status: 403 });
+  if (!user || !ehAdmin(user)) return Response.json({ erro: "acesso" }, { status: 403 });
   const admin = createAdminClient();
   if (!admin) return Response.json({ erro: "banco" }, { status: 500 });
 

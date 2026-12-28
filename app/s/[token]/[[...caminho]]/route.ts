@@ -31,7 +31,12 @@ export async function GET(req: Request, ctx: Ctx) {
     if (!inicio) return pagina404();
     return Response.redirect(`${url.origin}/s/${token}/${inicio}`, 307);
   }
-  const arquivo = caminho.map(decodeURIComponent).join("/");
+  let arquivo: string;
+  try {
+    arquivo = caminho.map(decodeURIComponent).join("/");
+  } catch {
+    return new Response("Não encontrado", { status: 404 }); // endereço com % quebrado
+  }
   if (!CAMINHO_OK.test(arquivo) || arquivo === ARQUIVO_REGRAS || p.arquivos[arquivo] === undefined) return pagina404();
 
   const ext = extensao(arquivo);

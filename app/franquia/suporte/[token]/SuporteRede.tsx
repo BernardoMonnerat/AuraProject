@@ -9,6 +9,7 @@ const ERROS: Record<string, string> = {
   devagar: "Muitas perguntas seguidas. Espere alguns minutos.",
   limite: "O suporte automático chegou ao limite de hoje. Tente amanhã ou fale direto com a franqueadora.",
   link: "Este link de suporte foi desligado pela franqueadora.",
+  unidade: "Escolha a sua unidade na lista. Se ela não aparece, peça à franqueadora para cadastrá-la.",
 };
 
 export default function SuporteRede({ token, unidades }: { token: string; unidades: string[] }) {

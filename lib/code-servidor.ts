@@ -180,8 +180,10 @@ DATA ("server"): for anything that must be saved and shared between visitors (bo
   await Aura.dados("bookings").atualizar(item.id, { status: "done" }); // merges fields
   await Aura.dados("bookings").apagar(item.id);
 Collection names: lowercase letters, numbers, - or _. Each item up to 8 KB, up to 2000 items per collection. Always handle errors (try/catch) and show loading states.
+PUBLISHED SITES: visitors can only list and add to a normal collection. Changing (atualizar) and deleting (apagar) always need the owner's password (Aura.entrar), so put those actions only on the password-protected admin page.
 PRIVATE DATA: anyone can read a normal collection through the site. So anything with personal data (contacts, leads, bookings, orders, sign-ups) MUST use a collection whose name starts with "privado-", e.g. Aura.dados("privado-contatos"). Visitors can only add to it. Reading, changing and deleting need the owner's password, checked on the server:
   const ok = await Aura.entrar(password); // true or false; on true, this page can use the "privado-..." collections
+Every public form gets a hidden anti-robot field: <input name="_site_extra" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">, sent together with the other fields; people never see or fill it.
 Build the admin page with a password field that calls Aura.entrar, and tell the person in <mensagem> to set that password in the Data tab. Never write a password or PIN in the code. The session lasts while the page is open. For a booking calendar that must show taken slots, also keep a public collection with only date and time, no names.
 localStorage, sessionStorage and cookies do NOT work in these sites (sandboxed): do not use them.
 Never store card numbers, government IDs, health data or visitors' passwords. There are no visitor accounts; if asked for customer logins or online card payments, say it is not available yet and offer an alternative (WhatsApp order, payment link the person provides).

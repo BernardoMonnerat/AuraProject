@@ -173,7 +173,7 @@ export type Achado = { codigo: CodigoChecagem; grave: boolean; onde: string; det
 const SEGREDO = /\b(sk-[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{30,}|ghp_[A-Za-z0-9]{30,}|APP_USR-[\w-]{20,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{20,}\.eyJ[\w-]{20,}\.[\w-]{10,})\b/;
 const EXEMPLO = /lorem ipsum|(seu|sua) (endereço|telefone|foto|e-?mail|texto|logo)( aqui)?\b|your (address|phone|photo|email|text|logo) here|https:\/\/wa\.me\/(?=["'\s?])|wa\.me\/(55)?(0{6,}|9{8,}|119{6,}|11999999999)|\(00\)|exemplo@|example@/i;
 /** Coleções que costumam guardar dados de pessoas. */
-const PESSOAL = /^(?!privado-).*(contato|lead|cadastro|cliente|agenda|reserva|pedido|inscri|interessad|orcament|mensage|contact|customer|client|booking|appointment|order|signup|subscriber|message|quote|waitlist)/;
+export const PESSOAL = /^(?!privado-).*(contato|lead|cadastro|cliente|agenda|reserva|pedido|inscri|interessad|orcament|mensage|contact|customer|client|booking|appointment|order|signup|subscriber|message|quote|waitlist)/;
 
 export const colecoesDe = (a: Arquivos) =>
   [...new Set(Object.entries(a).filter(([c]) => !ehImagem(c)).flatMap(([, v]) => [...v.matchAll(/Aura\.dados\(\s*["'`]([a-z0-9_-]{1,40})["'`]/g)].map((m) => m[1])))].sort();

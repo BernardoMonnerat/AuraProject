@@ -1,4 +1,4 @@
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, semBancoPermitido } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp, sameOriginStrict } from "@/lib/security";
 import { ajudanteEditor, numerar } from "@/lib/atelier";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
  * Só aceita envio da própria Aura (senão viraria um jeito de hospedar qualquer página no domínio) e só existe sem banco.
  */
 export async function POST(req: Request) {
-  if (createAdminClient()) return new Response("Não encontrado", { status: 404 });
+  if (createAdminClient() || !semBancoPermitido()) return new Response("Não encontrado", { status: 404 });
   if (!sameOriginStrict(req)) return new Response("Origem não permitida", { status: 403 });
   if (!hit(`code-previa:${clientIp(req)}`, 120, 60_000).ok) return new Response("Muitos acessos. Tente em 1 minuto.", { status: 429 });
   if (Number(req.headers.get("content-length") ?? 0) > LIMITES_CODE.bytesProjeto * 2) return new Response("Projeto grande demais", { status: 413 });

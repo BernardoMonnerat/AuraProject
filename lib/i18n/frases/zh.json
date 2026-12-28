@@ -508,7 +508,14 @@
   "Check before publishing": "发布前检查",
   "Aura tells you what is missing: a title for Google, mobile layout, broken links.": "Aura 会提示缺少的内容：Google 标题、手机适配、失效链接。",
   "Included in every paid plan, including Team and Business.": "所有付费方案均包含，包括团队版和企业版。",
-  "Open Atelier": "打开 Atelier"
+  "Open Atelier": "打开 Atelier",
+  "Like what you see? You can start for free, no card needed. And if you subscribe and don't love it, you have 7 days to get your money back.": "喜欢你看到的吗？可以免费开始，无需绑卡。订阅后如果不满意，7 天内可申请全额退款。",
+  "Still have a question? Call me in the corner of the screen: I answer right away.": "还有疑问？点屏幕角落叫我，我马上回答。",
+  "See Aura in 30 seconds": "30秒了解 Aura",
+  "Chat with the best AIs, websites in Aura Code and images in Studio, all in one place.": "与最好的 AI 对话，用 Aura Code 建网站，用 Studio 生成图片，一站搞定。",
+  "Aura introduction video, no sound": "Aura 介绍视频（无声音）",
+  "Play the video": "播放视频",
+  "Pause the video": "暂停视频"
  },
  "You choose how to earn: {pct}% of each plan payment (teams of {n} people or more, which already have a discount: {emp}%) or a fixed amount per new subscriber ({cpa} on Pro, {cpab} per person on Business). Your link and your coupon count the same way.": "你可以选择收益方式：每笔套餐付款的 {pct}%（{n} 人及以上、已享受折扣的团队为 {emp}%），或每位新订阅用户一笔固定金额（Pro 为 {cpa}，Business 每人 {cpab}）。你的链接和优惠码计算方式相同。",
  "Say it is advertising (#ad or \"referral link\"). Show what Aura really does and do not promise income. Spam, posing as Aura and paid ads with the Aura name without permission block your account and cancel commissions.": "请注明这是广告（#广告 或\"推荐链接\"）。如实展示 Aura 的功能，不要承诺收益。群发垃圾信息、冒充 Aura 以及未经许可使用 Aura 名称投放付费广告，将导致账户被封禁并取消佣金。"

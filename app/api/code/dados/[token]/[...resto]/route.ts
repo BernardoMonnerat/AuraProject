@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { contatoDoSite } from "@/lib/empresa-leads";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { PESSOAL } from "@/lib/atelier";
+import { consumirCota } from "@/lib/visitante";
+import { createAdminClient, semBancoPermitido } from "@/lib/supabase/admin";
 import { hit } from "@/lib/ratelimit";
 import { clientIp, lerJson } from "@/lib/security";
 import { isRecord, uuidOrNull } from "@/lib/validate";
@@ -48,9 +50,16 @@ async function abrir(req: Request, ctx: Ctx, escrita: boolean) {
   const id = idBruto === undefined ? null : uuidOrNull(idBruto);
   if (idBruto !== undefined && !id) return { erro: resp({ erro: "Registro não encontrado." }, 404) };
   const admin = createAdminClient();
+  if (!admin && !semBancoPermitido()) return { erro: resp({ erro: "Serviço indisponível." }, 503) };
   const p = await projetoPorToken(admin, token);
   if (!p) return { erro: resp({ erro: "Projeto não encontrado." }, 404) };
-  if (colecao.startsWith("privado-") && p.publicado && !(req.method === "POST" && !id)) {
+  // Site publicado (auditoria 28/12, H2): visitante só lista e adiciona. Mudar e apagar pede a senha do dono em
+  // qualquer coleção; ler pede a senha nas "privado-" e nas que têm cara de dado pessoal (agenda, pedidos, contatos...).
+  const m = req.method;
+  const exigeSenha =
+    p.publicado &&
+    ((colecao.startsWith("privado-") && !(m === "POST" && !id)) || m === "PUT" || m === "DELETE" || (m === "GET" && PESSOAL.test(colecao)));
+  if (exigeSenha) {
     const senha = req.headers.get("x-aura-senha") ?? "";
     if (!senha) return { erro: resp({ erro: "Área do dono: entre com a senha." }, 401) };
     if (!(await conferirSenha(ip, p.id, senha, p.painel))) return { erro: resp({ erro: "Senha incorreta." }, 401) };
@@ -61,10 +70,22 @@ async function abrir(req: Request, ctx: Ctx, escrita: boolean) {
 const podeTentar = (ip: string, projeto: string) => hit(`code-senha:${ip}:${projeto}`, 8, 60_000).ok && hit(`code-senha:${projeto}`, 60, 60 * 60_000).ok;
 
 /** Confere a senha da área do dono. Erros contam por IP e por projeto: não dá para adivinhar por tentativa. */
+/** Senhas erradas por projeto no dia, contadas no banco (vale para todos os servidores; auditoria 28/12, L1). */
+const MAX_ERROS_DIA = 100;
+async function errosHoje(projeto: string): Promise<number> {
+  const admin = createAdminClient();
+  if (!admin) return 0;
+  const { data } = await admin.from("uso_visitantes").select("pedidos").eq("chave", `cs:${projeto}`).eq("dia", new Date().toISOString().slice(0, 10)).maybeSingle();
+  return data?.pedidos ?? 0;
+}
+
 async function conferirSenha(ip: string, projeto: string, senha: string, guardada: string | null) {
   // Cada conferência conta como tentativa (a certa também): 8 por minuto por IP e 60 por hora no projeto.
   if (!podeTentar(ip, projeto)) return false;
-  return senhaConfere(senha, guardada);
+  if ((await errosHoje(projeto)) >= MAX_ERROS_DIA) return false;
+  const ok = await senhaConfere(senha, guardada);
+  if (!ok) await consumirCota(`cs:${projeto}`, MAX_ERROS_DIA + 1);
+  return ok;
 }
 
 async function corpoValido(req: Request) {

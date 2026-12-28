@@ -20,6 +20,9 @@ const voltar = (req: Request, extra: string) => Response.redirect(new URL(`/app/
  * pessoa para a tela de login do próprio serviço. Volta em /api/conexoes/retorno.
  */
 export async function GET(req: Request) {
+  // Só começa um login quando o pedido vem da própria Aura (ou foi digitado): outro site não dispara (auditoria L2).
+  const origem = req.headers.get("sec-fetch-site");
+  if (origem && origem !== "same-origin" && origem !== "none") return voltar(req, "conexao_erro=pedido");
   if (!hit(`conexoes-login:${clientIp(req)}`, 20, 10 * 60_000).ok) return voltar(req, "conexao_erro=devagar");
   const c = await contaEBanco();
   if ("erro" in c) return voltar(req, "conexao_erro=conta");

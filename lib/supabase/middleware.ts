@@ -51,6 +51,8 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    // Cookie da sessão: só por https em produção e sem ir junto em pedidos de outros sites (auditoria L6).
+    cookieOptions: { secure: process.env.NODE_ENV === "production" && !!process.env.VERCEL, sameSite: "lax", path: "/" },
     cookies: {
       getAll() {
         return request.cookies.getAll();
