@@ -1,7 +1,7 @@
 import { tr } from "@/lib/i18n/frases";
 import { destacar } from "@/components/ui/Destaque";
 import Link from "next/link";
-import { Clapperboard, Coins, Download, Sparkles, Volume2, Image as ImageIcon } from "lucide-react";
+import { Clapperboard, Coins, Download, Sparkles, Volume2, Image as ImageIcon, Timer } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Casca from "./Casca";
 import JsonLdPagina from "./JsonLdPagina";
@@ -9,7 +9,7 @@ import PlanosStudio from "@/components/studio/PlanosStudio";
 import GuardarIndicacao from "@/components/studio/GuardarIndicacao";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { caminho } from "@/lib/rotas";
-import { creditosDoVideo, MODELOS_STUDIO } from "@/lib/studio";
+import { creditosDoVideo, logoDaIaStudio, MODELOS_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { base, type Lang } from "@/lib/idiomas";
 import { GlazeLanding, type ChaveiroIa } from "@/components/ui/glaze-motion-landing";
@@ -118,17 +118,19 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
           <h2 id="modelos-studio" className="text-3xl font-semibold tracking-tight sm:text-4xl">{destacar(s.modelosTitulo)}</h2>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {MODELOS_STUDIO.map((m) => {
-              const d = m.duracoes[0];
+              const d = m.duracoes.includes(5) ? 5 : m.id === "veo" ? 8 : m.duracoes[0];
+              const ate = m.duracoes[m.duracoes.length - 1];
               return (
                 <li key={m.id} className="card flex flex-col p-5">
                   <div className="flex items-center justify-between">
-                    <p className="font-semibold">{m.nome}</p>
+                    <p className="flex items-center gap-2 font-semibold">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={logoDaIaStudio(m.id)} alt="" width={22} height={22} className="shrink-0" />{m.nome}</p>
                     {m.selo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{lb === "pt" ? m.selo.pt : tr(lang, m.selo.en)}</span>}
                   </div>
                   <p className="text-xs text-muted">{m.empresa} · {m.resolucao}</p>
                   <p className="mt-3 text-sm leading-relaxed text-muted">{lb === "pt" ? m.desc.pt : tr(lang, m.desc.en)}</p>
                   <div className="mt-auto flex flex-wrap gap-2 pt-4 text-[11px] text-muted">
                     <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Coins size={11} /> {d} s = {creditosDoVideo(m, d, m.som)} {lb === "en" ? tr(lang, "credits") : "créditos"}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Timer size={11} /> {m.duracoes.length > 3 ? `${m.duracoes[0]}–${ate} s` : m.duracoes.map((x) => `${x}`).join(" · ") + " s"}</span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><ImageIcon size={11} /> {lb === "en" ? tr(lang, "text or photo") : "texto ou foto"}</span>
                     {m.som && <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5"><Volume2 size={11} /> {lb === "en" ? tr(lang, "sound") : "som"}</span>}
                   </div>

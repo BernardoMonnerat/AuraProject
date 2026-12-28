@@ -8,7 +8,7 @@ import { ArrowUp, Coins, Download, ImagePlus, Loader2, PencilLine, Sparkles, X }
 import { useIdioma } from "@/components/app/Idioma";
 import { reduzirFoto } from "@/lib/foto-navegador";
 import {
-  creditosDaImagem, FORMATOS_IMAGEM, LIMITE_IMAGEM_BYTES, LIMITE_PEDIDO, MAX_IMAGENS_POR_PEDIDO, MAX_REFERENCIAS, MODELOS_IMAGEM, modeloImagem,
+  creditosDaImagem, FORMATOS_IMAGEM, logoDaIaStudio, LIMITE_IMAGEM_BYTES, LIMITE_PEDIDO, MAX_IMAGENS_POR_PEDIDO, MAX_REFERENCIAS, MODELOS_IMAGEM, modeloImagem,
   type FormatoImagem, type ModeloImagemId, type Resolucao,
 } from "@/lib/studio";
 
@@ -247,7 +247,8 @@ export default function Imagens() {
             <legend className="mb-2 text-xs text-muted">{t.modelo}</legend>
             <div className="flex flex-wrap gap-1.5">
               {MODELOS_IMAGEM.map((x) => (
-                <button key={x.id} type="button" aria-pressed={modelo === x.id} title={x.desc[lang]} onClick={() => setModelo(x.id)} className={chip(modelo === x.id)}>
+                <button key={x.id} type="button" aria-pressed={modelo === x.id} title={x.desc[lang]} onClick={() => setModelo(x.id)} className={`${chip(modelo === x.id)} inline-flex items-center gap-1.5`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}<img src={logoDaIaStudio(x.id)} alt="" width={14} height={14} className="shrink-0" />
                   {x.nome}
                 </button>
               ))}

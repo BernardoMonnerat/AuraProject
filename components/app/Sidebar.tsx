@@ -11,7 +11,6 @@ import { Building2,
   MessageSquare,
   Columns3,
   Layers,
-  FolderKanban,
   Clapperboard,
   Sparkles,
   Settings,
@@ -158,14 +157,15 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
   }
 
   const navItem = (href: string, label: string, Icon: React.ComponentType<{ size?: number; className?: string }>, badge?: string) => {
-    const active = pathname === href;
+    const active = pathname === href || (href !== "/app" && pathname.startsWith(`${href}/`));
     return (
       <Link
+        key={href}
         href={href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] transition-colors",
+          "flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors",
           active ? "bg-ink/[0.07] text-text" : "text-muted hover:bg-ink/[0.04] hover:text-text",
         )}
       >
@@ -214,21 +214,48 @@ export default function Sidebar({ user, onNavigate }: { user: AppUser | null; on
 
       {/* Menu e conversas rolam juntos: em tela baixa o plano e a conta continuam visíveis embaixo. */}
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
-      <nav className="space-y-0.5 px-3" aria-label={t.sidebar.navApp}>
-        {navItem("/app", t.sidebar.chats, MessageSquare)}
-        {navItem("/app/compare", t.sidebar.comparar, Columns3)}
-        {navItem("/app/models", t.sidebar.ias, Layers)}
-        {navItem("/app/studio", "Studio", Clapperboard, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/imagens", idioma === "en" ? "Images" : "Imagens", ImageIcon, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/code", "Aura Code", Code2, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/marketing", "Marketing", Megaphone, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/empresa", idioma === "en" ? "Company hub" : "Central da empresa", Building2, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/tarefas", idioma === "en" ? "Tasks" : "Tarefas", ListChecks, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/plugins", idioma === "en" ? "Connectors & skills" : "Conectores e skills", Puzzle, idioma === "en" ? "New" : "Novo")}
-        {navItem("/app/projects", t.sidebar.projetos, FolderKanban, t.sidebar.emBreve)}
-        {user && navItem("/app/afiliados", idioma === "en" ? "Affiliates" : "Afiliados", HandCoins, idioma === "en" ? "New" : "Novo")}
-        {user && uso?.plano === "business" && navItem("/app/equipe", t.novo.sidebar.equipe, Users)}
-        {navItem("/app/ajuda", idioma === "en" ? "Help center" : "Central de atendimento", Headset)}
+      {/* Menu em grupos (28/12): conversar, criar, empresa e o resto. Sem "Novo" em tudo e sem item que ainda não funciona. */}
+      <nav className="space-y-3 px-3" aria-label={t.sidebar.navApp}>
+        {[
+          {
+            titulo: idioma === "en" ? "Chat" : "Conversar",
+            itens: [
+              navItem("/app", t.sidebar.chats, MessageSquare),
+              navItem("/app/compare", t.sidebar.comparar, Columns3),
+              navItem("/app/models", t.sidebar.ias, Layers),
+            ],
+          },
+          {
+            titulo: idioma === "en" ? "Create" : "Criar",
+            itens: [
+              navItem("/app/studio", idioma === "en" ? "Videos · Studio" : "Vídeos · Studio", Clapperboard),
+              navItem("/app/imagens", idioma === "en" ? "Images" : "Imagens", ImageIcon),
+              navItem("/app/code", idioma === "en" ? "Websites · Aura Code" : "Sites · Aura Code", Code2),
+            ],
+          },
+          {
+            titulo: idioma === "en" ? "Business" : "Empresa",
+            itens: [
+              navItem("/app/empresa", idioma === "en" ? "Company hub" : "Central da empresa", Building2),
+              navItem("/app/marketing", "Marketing", Megaphone),
+              navItem("/app/tarefas", idioma === "en" ? "Tasks" : "Tarefas", ListChecks),
+              user && uso?.plano === "business" ? navItem("/app/equipe", t.novo.sidebar.equipe, Users) : null,
+            ],
+          },
+          {
+            titulo: idioma === "en" ? "More" : "Mais",
+            itens: [
+              navItem("/app/plugins", idioma === "en" ? "Connectors & skills" : "Conectores e skills", Puzzle),
+              user ? navItem("/app/afiliados", idioma === "en" ? "Affiliates" : "Afiliados", HandCoins) : null,
+              navItem("/app/ajuda", idioma === "en" ? "Help center" : "Central de atendimento", Headset),
+            ],
+          },
+        ].map((g) => (
+          <div key={g.titulo}>
+            <p className="px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted/80">{g.titulo}</p>
+            <div className="space-y-px">{g.itens}</div>
+          </div>
+        ))}
       </nav>
 
       <div className="mt-3 px-3 pb-2">

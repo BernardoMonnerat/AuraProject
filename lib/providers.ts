@@ -29,7 +29,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     monogram: "GP",
     tone: "text-blue-700 dark:text-blue-100 ring-blue-500/40 bg-blue-500/10",
     strength: "Broad general intelligence and reasoning",
-    officialLogo: false,
+    officialLogo: true,
   },
   anthropic: {
     id: "anthropic",
@@ -38,7 +38,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     monogram: "CL",
     tone: "text-sky-700 dark:text-sky-100 ring-sky-500/40 bg-sky-500/10",
     strength: "Careful reasoning, coding and natural writing",
-    officialLogo: false,
+    officialLogo: true,
   },
   google: {
     id: "google",
@@ -47,7 +47,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     monogram: "GE",
     tone: "text-cyan-700 dark:text-cyan-100 ring-cyan-500/40 bg-cyan-500/10",
     strength: "Very long context and multimodal input",
-    officialLogo: false,
+    officialLogo: true,
   },
   xai: {
     id: "xai",
@@ -56,7 +56,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     monogram: "GR",
     tone: "text-slate-700 dark:text-slate-100 ring-slate-400/40 bg-slate-400/10",
     strength: "Fast, conversational, opinionated",
-    officialLogo: false,
+    officialLogo: true,
   },
   meta: {
     id: "meta",
@@ -65,7 +65,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     monogram: "LL",
     tone: "text-blue-800 dark:text-blue-200 ring-blue-400/40 bg-blue-400/10",
     strength: "Open-weights, good value for everyday tasks",
-    officialLogo: false,
+    officialLogo: true,
   },
   mistral: {
     id: "mistral",
@@ -74,7 +74,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     monogram: "MI",
     tone: "text-sky-800 dark:text-sky-200 ring-sky-400/40 bg-sky-400/10",
     strength: "Efficient, strong in European languages",
-    officialLogo: false,
+    officialLogo: true,
   },
   openrouter: {
     id: "openrouter",
