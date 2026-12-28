@@ -21,6 +21,7 @@ import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import {
   creditosDoVideo, escolherModeloStudio, modeloStudio, ocasiao as acharOcasiao, LIMITE_IMAGEM_BYTES, LIMITE_PEDIDO, MODELOS_STUDIO, OCASIOES, SALDO_BAIXO,
   type Formato, type ModeloStudioId, type OcasiaoId,
+  duracaoProxima,
 } from "@/lib/studio";
 
 type Modo = "clipe" | "completo" | "comparar";
@@ -98,10 +99,10 @@ export default function Studio() {
   const oc = acharOcasiao(ocId)!;
   const modelo = modeloStudio(troca ?? (oc.modelo === "auto" ? escolherModeloStudio(pedido, !!foto) : oc.modelo))!;
   const outro = modeloStudio(modeloB === modelo.id ? (MODELOS_STUDIO.find((m) => m.id !== modelo.id)!.id) : modeloB)!;
-  const dur = modelo.duracoes.includes(duracao) ? duracao : modelo.duracoes[0];
+  const dur = duracaoProxima(modelo.id, duracao);
   const fmt = modelo.formatos.includes(formato) ? formato : modelo.formatos[0];
   const comSom = modelo.som && som;
-  const durB = outro.duracoes.includes(dur) ? dur : outro.duracoes[0];
+  const durB = duracaoProxima(outro.id, dur);
   const custo = creditosDoVideo(modelo, dur, comSom) + (modo === "comparar" ? creditosDoVideo(outro, durB, outro.som && som) : 0);
   const saldo = estado?.saldo ?? 0;
   const logado = !!estado?.logado;
@@ -366,6 +367,10 @@ export default function Studio() {
             </button>
           );
         })}
+        {/* Imagens ficam numa tela própria (/app/imagens), com o Nano Banana: atalho aqui para ninguém procurar. */}
+        <Link href="/app/imagens" title={lang === "en" ? "Create and edit images with Nano Banana" : "Criar e editar imagens com o Nano Banana"} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:bg-ink/[0.04] hover:text-text">
+          <ImagePlus size={15} /> {lang === "en" ? "Images" : "Imagens"} <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Nano Banana</span>
+        </Link>
         <span className="ml-2 hidden self-center text-xs text-muted md:inline">{t.modosDesc[modo]}</span>
       </nav>
 
@@ -592,7 +597,7 @@ export default function Studio() {
               <p className={rotulo}>{t.trocarIa}</p>
               <ul className="mt-2 space-y-1">
                 {MODELOS_STUDIO.map((m) => {
-                  const d = m.duracoes.includes(dur) ? dur : m.duracoes[0];
+                  const d = duracaoProxima(m.id, dur);
                   const ativo = m.id === modelo.id;
                   return (
                     <li key={m.id}>
@@ -613,11 +618,36 @@ export default function Studio() {
 
             <div>
               <p className={rotulo}>{t.duracao}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {modelo.duracoes.map((d) => (
-                  <button key={d} type="button" aria-pressed={dur === d} onClick={() => setDuracao(d)} className={chip(dur === d)}>{d} s</button>
-                ))}
-              </div>
+              {modelo.duracoes.length > 6 ? (
+                // IA que aceita qualquer duração numa faixa (Seedance até 30 s, Kling até 15 s): régua em vez de botões.
+                <div className="mt-2">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-2xl font-semibold tabular-nums">{dur} s</span>
+                    <span className="text-[11px] text-muted">{modelo.duracoes[0]}–{modelo.duracoes[modelo.duracoes.length - 1]} s</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={modelo.duracoes[0]}
+                    max={modelo.duracoes[modelo.duracoes.length - 1]}
+                    step={1}
+                    value={dur}
+                    onChange={(e) => setDuracao(Number(e.target.value))}
+                    aria-label={t.duracao}
+                    className="mt-1 w-full accent-[rgb(var(--primary))]"
+                  />
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {[5, 10, 15, 30].filter((d) => modelo.duracoes.includes(d)).map((d) => (
+                      <button key={d} type="button" aria-pressed={dur === d} onClick={() => setDuracao(d)} className={chip(dur === d)}>{d} s</button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {modelo.duracoes.map((d) => (
+                    <button key={d} type="button" aria-pressed={dur === d} onClick={() => setDuracao(d)} className={chip(dur === d)}>{d} s</button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>

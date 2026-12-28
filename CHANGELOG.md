@@ -14,6 +14,13 @@ Como lançar uma versão nova:
 
 ---
 
+## [3.0.1] - 2026-12-28
+
+### Corrigido
+- Studio: as durações seguem o que cada IA aceita de verdade: Seedance 2.5 de 4 a 30 s, Seedance 2.0 de 4 a 15 s, Kling 3.0 de 3 a 15 s (antes só 5 ou 10). Régua com atalhos de 5, 10, 15 e 30 s; créditos por segundo, como antes.
+- Atalho "Imagens · Nano Banana" na barra do Studio (as imagens ficam na tela própria, /app/imagens).
+- Página do Studio mostra a faixa de duração de cada IA.
+
 ## [3.0.0] - 2026-12-28
 
 Versão final para abrir ao público. MAIOR porque muda regras de acesso (franquias fechadas por padrão, Aura Dados mais fechado, senha do painel com 8 caracteres) e o banco (migração `2027-01-04`).

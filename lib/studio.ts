@@ -35,13 +35,16 @@ export type ModeloStudio = {
   selo?: Record<Lang, string>;
 };
 
+/** Segundos de `de` a `ate` (as durações que a fal aceita, conferidas em 28/12/2026 na especificação de cada IA). */
+const faixa = (de: number, ate: number) => Array.from({ length: ate - de + 1 }, (_, k) => de + k);
+
 export const MODELOS_STUDIO: ModeloStudio[] = [
   {
     id: "seedance-fast",
     nome: "Seedance 2.0",
     empresa: "ByteDance",
     endpoints: { texto: "bytedance/seedance-2.0/fast/text-to-video", imagem: "bytedance/seedance-2.0/fast/image-to-video" },
-    duracoes: [5, 10],
+    duracoes: faixa(4, 15),
     formatos: ["9:16", "16:9", "1:1"],
     som: true,
     usdPorSegundo: { comSom: 0.2419, semSom: 0.2419 }, // mesmo preço com ou sem som
@@ -54,7 +57,7 @@ export const MODELOS_STUDIO: ModeloStudio[] = [
     nome: "Seedance 2.5",
     empresa: "ByteDance",
     endpoints: { texto: "bytedance/seedance-2.5/us/text-to-video", imagem: "bytedance/seedance-2.5/us/image-to-video" },
-    duracoes: [5, 10],
+    duracoes: faixa(4, 30),
     formatos: ["9:16", "16:9", "1:1"],
     som: true,
     usdPorSegundo: { comSom: 0.473, semSom: 0.473 },
@@ -67,7 +70,7 @@ export const MODELOS_STUDIO: ModeloStudio[] = [
     nome: "Kling 3.0",
     empresa: "Kuaishou",
     endpoints: { texto: "fal-ai/kling-video/v3/pro/text-to-video", imagem: "fal-ai/kling-video/v3/pro/image-to-video" },
-    duracoes: [5, 10],
+    duracoes: faixa(3, 15),
     formatos: ["9:16", "16:9", "1:1"],
     som: true,
     usdPorSegundo: { comSom: 0.168, semSom: 0.112 },
@@ -224,7 +227,7 @@ export const isPlanoStudio = (v: unknown): v is PlanoStudioId => typeof v === "s
 /** Quantos vídeos de 5 s (ou a menor duração) cabem nos créditos, por modelo. Usado nos cards de plano. */
 export function videosPorCreditos(creditos: number) {
   return MODELOS_STUDIO.map((m) => {
-    const d = m.id === "hailuo" ? 6 : m.duracoes[0] === 4 ? 8 : 5;
+    const d = m.id === "hailuo" ? 6 : m.id === "veo" ? 8 : 5;
     const c = creditosDoVideo(m, d, true);
     return { id: m.id, nome: m.nome, duracao: d, creditos: c, videos: Math.floor(creditos / c) };
   });
