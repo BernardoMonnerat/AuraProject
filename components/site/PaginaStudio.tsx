@@ -9,7 +9,7 @@ import PlanosStudio from "@/components/studio/PlanosStudio";
 import GuardarIndicacao from "@/components/studio/GuardarIndicacao";
 import { PAGINAS_COPY } from "@/lib/paginas-copy";
 import { caminho } from "@/lib/rotas";
-import { creditosDoVideo, MODELOS_STUDIO } from "@/lib/studio";
+import { creditosDoVideo, logoDaIaStudio, MODELOS_STUDIO } from "@/lib/studio";
 import { STUDIO_TEXTO } from "@/lib/studio-texto";
 import { base, type Lang } from "@/lib/idiomas";
 import { GlazeLanding, type ChaveiroIa } from "@/components/ui/glaze-motion-landing";
@@ -123,7 +123,7 @@ export function PaginaStudio({ lang }: { lang: Lang }) {
               return (
                 <li key={m.id} className="card flex flex-col p-5">
                   <div className="flex items-center justify-between">
-                    <p className="font-semibold">{m.nome}</p>
+                    <p className="flex items-center gap-2 font-semibold">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={logoDaIaStudio(m.id)} alt="" width={22} height={22} className="shrink-0" />{m.nome}</p>
                     {m.selo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{lb === "pt" ? m.selo.pt : tr(lang, m.selo.en)}</span>}
                   </div>
                   <p className="text-xs text-muted">{m.empresa} · {m.resolucao}</p>

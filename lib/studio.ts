@@ -379,3 +379,13 @@ export function duracaoProxima(modelo: string, d: number) {
   if (!m) return 5;
   return m.duracoes.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a), m.duracoes[0]);
 }
+
+/** Símbolo de cada IA de vídeo e imagem (public/providers/studio, @lobehub/icons, MIT; marcas das empresas, só para identificar). */
+export function logoDaIaStudio(id: string): string {
+  if (id.startsWith("seedance")) return "/providers/studio/bytedance-color.svg";
+  if (id === "kling") return "/providers/studio/kling-color.svg";
+  if (id === "veo") return "/providers/studio/google-color.svg";
+  if (id === "hailuo") return "/providers/studio/hailuo-color.svg";
+  if (id.startsWith("nano-banana")) return "/providers/studio/nanobanana-color.svg";
+  return "/providers/studio/google-color.svg";
+}

@@ -22,6 +22,7 @@ import {
   creditosDoVideo, escolherModeloStudio, modeloStudio, ocasiao as acharOcasiao, LIMITE_IMAGEM_BYTES, LIMITE_PEDIDO, MODELOS_STUDIO, OCASIOES, SALDO_BAIXO,
   type Formato, type ModeloStudioId, type OcasiaoId,
   duracaoProxima,
+  logoDaIaStudio,
 } from "@/lib/studio";
 
 type Modo = "clipe" | "completo" | "comparar";
@@ -573,6 +574,7 @@ export default function Studio() {
               <p className={rotulo}>{modo === "comparar" ? t.ladoA : t.iaEscolhida}</p>
               <div className="mt-2 rounded-2xl border border-primary/40 bg-primary/[0.06] p-3">
                 <p className="flex items-center gap-1.5 font-semibold">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}<img src={logoDaIaStudio(modelo.id)} alt="" width={18} height={18} className="shrink-0" />
                   {modelo.nome}
                   {!troca && <span className="rounded-full bg-primary/15 px-1.5 py-px text-[10px] font-medium text-primary">{t.recomendada}</span>}
                 </p>
@@ -607,7 +609,7 @@ export default function Studio() {
                         onClick={() => setTroca(oc.modelo === m.id ? null : m.id)}
                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${ativo ? "bg-ink/[0.07] text-text" : "text-muted hover:bg-ink/[0.04] hover:text-text"}`}
                       >
-                        <span>{m.nome}</span>
+                        <span className="flex items-center gap-2">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={logoDaIaStudio(m.id)} alt="" width={14} height={14} className="shrink-0" />{m.nome}</span>
                         <span className="tabular-nums">{creditosDoVideo(m, d, m.som && som)} cr</span>
                       </button>
                     </li>

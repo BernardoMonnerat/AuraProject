@@ -14,6 +14,12 @@ Como lançar uma versão nova:
 
 ---
 
+## [3.1.0] - 2026-12-28
+
+### Mudado
+- Logos das IAs em todo o app (página IAs, chat, comparar, escolha de modelo) no lugar das siglas; logos também no Studio, em Imagens, na página do Studio e no globo de exemplos.
+- Menu lateral em grupos (Conversar, Criar, Empresa, Mais), sem "Novo" em todos os itens e sem "Projetos (em breve)".
+
 ## [3.0.1] - 2026-12-28
 
 ### Corrigido

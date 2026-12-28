@@ -31,6 +31,12 @@ function selo(sigla: string, i: number) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 const sigla = (ia: string) => (ia.slice(0, 2).toUpperCase());
+/** Logo da IA num selo branco (public/providers/selo); sigla só se a IA não tiver logo. */
+const LOGO_DA_IA: [RegExp, string][] = [[/gpt|openai/i, "openai"], [/claude|anthropic/i, "anthropic"], [/gemini|google/i, "google"], [/grok|xai/i, "xai"], [/llama|meta/i, "meta"], [/mistral/i, "mistral"]];
+const imagemDaIa = (ia: string, i: number) => {
+  const id = LOGO_DA_IA.find(([r]) => r.test(ia))?.[1];
+  return id ? `/providers/selo/${id}.svg` : selo(sigla(ia), i);
+};
 
 export default function GloboExemplos({ lang }: { lang: Lang }) {
   const t = PAGINAS_COPY[lang].globo;
@@ -45,7 +51,7 @@ export default function GloboExemplos({ lang }: { lang: Lang }) {
         company: c.motivo,
         ...CIDADES[i % CIDADES.length],
         country: "BR",
-        image: selo(sigla(c.ia), i),
+        image: imagemDaIa(c.ia, i),
         tone: ((i % 5) + 1) as 1 | 2 | 3 | 4 | 5,
       };
     }),
