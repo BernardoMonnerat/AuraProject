@@ -27,6 +27,7 @@ import AuraEmUso from "./vitrine/AuraEmUso";
 import Imagens from "./vitrine/Imagens";
 import { StudioChamada, Garantia, Seguranca } from "./vitrine/Blocos";
 import DicaCoruja from "./vitrine/DicaCoruja";
+import VideoAura from "./vitrine/VideoAura";
 
 /**
  * Página inicial em vitrine (1.8.0, inspirada no roteiro de venda de sites de IA por assinatura):
@@ -50,6 +51,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       {/* 25/12 (pedido do Gui): o topo volta a ser "todas as IAs numa só", com atalhos para o que a Aura faz.
           Os sites viram a segunda grande seção. No celular, o que repete fica só no computador. */}
       <Topo lang={lang} planos="#planos" />
+      <VideoAura lang={lang} />
       {/* Celular (26/12): versão mais direta. Ficam o que a Aura faz, o preço, a garantia e as dúvidas;
           vitrine das IAs, diferenciais, perfis e segurança aparecem só em telas maiores. */}
       <div className="hidden md:block"><MoedasIA t={VITRINE[lang].modelos} planos="#planos" /></div>
